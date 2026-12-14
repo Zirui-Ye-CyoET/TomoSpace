@@ -1,0 +1,2 @@
+# Architecture
+Start_TomoSpace.cmd launches TomoSpace.py relative to its own directory. The Python loopback service injects a per-run token and handles local exports. The browser reads MRC data in blocks, retains the volume in memory, and draws linked canvas views. The single-file client also works directly with browser file APIs. ROI and measurement records are separate in-memory collections. JSON export is explicit.
