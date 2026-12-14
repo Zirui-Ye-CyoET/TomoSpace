@@ -4,6 +4,7 @@ try{
  const p=await b.newPage(),errors=[];p.setDefaultTimeout(3500)
  p.on('pageerror',e=>{errors.push(e);console.error(e)})
  await p.goto(require('url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href)
+await p.click('#volumePanel > summary')
  const key=k=>p.keyboard.press(k),mouse=p.mouse
  async function drag(x,y,w,h){
   await mouse.move(x,y);await mouse.down();await mouse.move(x+w,y+h,{steps:3});await mouse.up()

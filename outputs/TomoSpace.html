@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>TomoSpace · v0.1.10</title>
+<!doctype html><meta charset="utf-8"><title>TomoSpace · v0.1.11-dev</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0a0d11;color:#dce2ea;font:13px "Segoe UI",sans-serif;min-width:970px;display:grid;grid-template-rows:54px 1fr 36px;height:100vh;min-height:660px}header,footer,.bar{display:flex;align-items:center;gap:12px;background:#191f27;padding:0 16px}strong{font-size:18px;letter-spacing:-.6px}b,em{color:#64dec8;font-style:normal}small,label{color:#99a9bb;font-size:12px}small{margin-right:auto}button,input{font:inherit;color:inherit;background:#262f3a;border:1px solid #394452;border-radius:5px;padding:7px;cursor:pointer}button:hover{border-color:#64dec8}.on{color:#64dec8;background:#173939;border-color:#31766c}main{display:grid;grid-template-columns:1fr 252px;gap:4px;min-height:0}section{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:1fr 1fr;gap:4px;min-height:0}article{position:relative;background:#10151c;overflow:hidden}canvas{position:absolute;top:33px;left:0;width:100%;height:calc(100% - 33px);cursor:crosshair;touch-action:none}.bar{height:33px;padding:0 12px;font:12px Consolas,monospace;justify-content:space-between}.bar span{color:#a6b6c8}aside{padding:16px;background:#191f27;overflow:auto}h3{font-size:11px;color:#a7b7ca;letter-spacing:1.5px;margin:0 0 12px}hr{border:none;border-top:1px solid #303844;margin:18px 0}p{line-height:1.55;color:#adbaca;font-size:12px}aside button{width:100%;margin-top:8px}#focus{background:#63dcc5;color:#102823;font-weight:600}#grid{display:grid;grid-template-columns:20px 1fr 1fr;align-items:center;gap:6px}input{width:100%;min-width:0;accent-color:#64dec8}output,footer{font:12px Consolas,monospace}output{display:block;margin-top:12px;color:#ffbd76}footer{justify-content:space-between}#note{color:#ffbd76}
 section{grid-template-columns:3fr 2fr;grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -63,35 +63,142 @@ aside .removePath{width:18px;margin:0;padding:0;background:none;border:none;colo
 aside .removePath:hover{background:#793c4b;color:white}
 #roiFolders .dropHere,#measureFolders .dropHere{outline:2px solid #ffc672;outline-offset:-2px;background:#4a3925}
 #questionText{white-space:pre-wrap;overflow-wrap:anywhere}
+#adjust{margin:12px 0;border-block:1px solid #35404d;padding:10px 0}
+#adjust summary{cursor:pointer;color:#b4c5d8;font:bold 11px "Segoe UI";letter-spacing:1.3px}
+#plane{float:right;color:#64dec8;font:12px Consolas}
+#hist{position:static;display:block;height:83px;background:#0c121a;border-radius:5px;cursor:ew-resize;margin:9px 0 4px}
+#histAxis{display:flex;justify-content:space-between;color:#a6b6c8;font:11px Consolas,monospace}
+:is(#adjust,#scalePanel) .pair{display:flex;align-items:center;gap:7px;margin-top:6px}
+:is(#adjust,#scalePanel) .pair>*{flex:1;min-width:0}
+:is(#adjust,#scalePanel) input,#adjust button,:is(#adjust,#scalePanel) select{padding:5px;margin:0;font-size:12px}
+:is(#adjust,#scalePanel) input[type=checkbox]{width:auto;vertical-align:middle}
+:is(#adjust,#scalePanel) input[type=number]{cursor:text;font-family:Consolas,monospace}
+:is(#adjust,#scalePanel) label{line-height:1.6}
+#adjust #png{margin-top:9px;color:#74e4ce;background:#163735;border-color:#32625d}
+:is(#adjust,#scalePanel) p{color:#ffbd76;margin:5px 0 0}
+:is(#adjust,#scalePanel) p:empty{display:none}
+:is(#adjust,#scalePanel) input:invalid{border-color:#ffbd76}
+aside details{padding:10px 0;border-bottom:1px solid #35404d}
+aside summary{cursor:pointer;color:#b4c5d8;font:bold 11px "Segoe UI";letter-spacing:1.3px}
+aside details[open]>summary{margin-bottom:9px}
+#adjust,#outputSettings{margin:0;border-top:none}
+#outputSettings{padding-top:0}
+#browse.on{background:#63dcc5;color:#102823;font-weight:600}
+#pathNote{font-size:11px;overflow-wrap:anywhere;color:#ffbd76}
+:is(#adjust,#scalePanel) input[type=range]{display:block;width:100%;padding:0;margin:5px 0}
+#scalePanel{margin-top:10px;padding:9px 0 0 10px;border-top:1px solid #35404d;border-bottom:0}
+#scalePanel summary{font-size:10px;letter-spacing:1px}
+#outputSettings:has(#browse.on) summary::after{content:' ✓';color:#64dec8}
+#adjust .level{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px;align-items:center}
+#adjust .level input[type=range]{grid-column:1/-1;margin:2px 0}
+#adjust .level .number{color:#c8ede7;text-align:right;font:12px Consolas;padding:3px 2px;appearance:textfield;background:#101820;border:1px solid transparent}
+#adjust .number::-webkit-inner-spin-button{appearance:none}
+#adjust .level .number:hover,#adjust .level .number:focus{border-color:#64dec8}
+#adjust .level:focus-within .number:focus{grid-column:1/-1;grid-row:1;z-index:1}
+#adjust .level:has(.number:focus) label{display:none}
+#adjust label{min-width:0}
+#pngNote{overflow-wrap:anywhere}
+#barStyle{width:100%;margin:6px 0}
+#barOptions[hidden],aside details[hidden]{display:none}
+#barOptions label{display:block}
+#adjust #png{font-size:13px;font-weight:600}
+#adjust #png:disabled{opacity:.5}
+#sliceViewport{position:relative;min-height:0;overflow:hidden;background:#10151c}
+#sliceViewport .bar{gap:9px}
+#sliceTitle{white-space:pre}
+#sliceOverview{position:static;display:block;width:100%;height:106px;object-fit:contain;background:#0e1621;border:1px solid #394758;border-radius:6px;margin:7px 0;pointer-events:none}
+#sliceOverview[hidden]{display:none}
+#sliceRows>div,#sliceRows label{cursor:pointer;touch-action:none}
+#sliceRows>div:hover{background:#23313e}
+#sliceRows .activeAxis{box-shadow:inset 0 0 0 1px #36665d}
+#sliceRows>div{display:grid;grid-template-columns:1fr 100px;align-items:center;gap:4px;margin-top:7px}
+#sliceRows input[type=number]{text-align:right;font:12px Consolas;padding:3px;cursor:text;color:#b4f5e6}
+#sliceRows input[type=range]{grid-column:1/-1;padding:0;margin:2px 0}
+#slicePanel p{margin:7px 0;color:#afc0d0}
+#slicePanel button{margin-top:2px;padding:5px}
+.slicing section,.slicing #roiPanel,.slicing #measurePanel,.slicing #measureHint,.slicing #box,.slicing #measure,.slicing #undo,.slicing #reset,.slicing #helpPanel{display:none}
+.slicing #nav{background:#262f3a;color:#dce2ea;border-color:#394452}
+#slicePanel .sliceTools{display:flex;gap:6px;align-items:center;margin:6px 0}
+#slicePanel .sliceTools button{display:flex;align-items:center;justify-content:center;gap:4px}
+#slicePanel #slImg{width:65px;padding:4px}
+#slMode{flex:1;min-width:0}
+#sliceRows>div{padding:3px 6px;border-left:2px solid transparent;margin:2px 0;gap:2px}
+#sliceRows .activeAxis{background:#20363c;border-color:#68decb}
+#sliceRows .activeAxis label{color:#81eed8}
+#sliceRows input[type=range]{outline-offset:2px}
+#sliceCanvas:focus{outline:none}
+#slicePanel #slHelp{padding:4px 0;border:0}
+#slicePanel #slHelp summary{font-size:10px}
+.slicing #controls{display:none}
+#zoomTools{display:flex;align-items:center;gap:4px;flex:none}
+#zoomTarget{min-width:33px;text-align:right;font:12px Consolas,monospace}
+#zoomValue{width:74px;text-align:center;padding:7px 2px;appearance:textfield;cursor:text}
+#zoomValue::-webkit-inner-spin-button{appearance:none}
+#zoomTools span{color:#99a9bb}
+@media(max-width:1130px){header{gap:4px;padding:0 6px}header button{padding:7px 5px}header strong{font-size:15px}}
 </style>
-<header><strong><b>◈</b> TomoSpace</strong><button class="on" id="open">Open MRC</button><input type="file" id="file" accept=".mrc,.rec,.map,.st"><small> / &nbsp; TS_001 &nbsp; / &nbsp; Synthetic volume · bin 4</small><button id="nav">✛ Navigate</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (M)" aria-pressed="false">↗ Measure · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header>
-<main><section></section><aside><div id="measureHint" hidden>MEASURE · Ctrl toggles rows. Shift selects a range. Only checked rows export.</div>
-<h3>VOLUME</h3><div id="dims">1024 × 1024 × 512 vox</div>
-<button id="voxel" hidden></button><p id="status">Demo · 1 nm/vox · v0.1.10</p>
+<header><strong><b>◈</b> TomoSpace</strong><button class="on" id="open">Open MRC</button><input type="file" id="file" accept=".mrc,.rec,.map,.st"><small> / &nbsp; TS_001 &nbsp; / &nbsp; Synthetic volume · bin 4</small><div id="zoomTools"><b id="zoomTarget"></b><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (M)" aria-pressed="false">↗ Measure · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header>
+<main><section></section><div id="sliceViewport" hidden>
+<div class="bar"><b>SLICER</b><span id="sliceTitle"></span><button id="sliceMap" class="on" aria-pressed="true" title="Toggle slice overview">Map</button><button id="sliceClose">Exit · Esc</button></div>
+<canvas tabindex="-1" id="sliceCanvas"></canvas></div><aside><details id="outputSettings" open><summary>WORKING DIRECTORY</summary>
+<div id="destination"></div><button id="browse">Browse…</button><button id="defaultPath" hidden>Use default path</button><div id="pathNote" role="status"></div></details>
+<details id="volumePanel"><summary>VOLUME</summary><div id="dims">1024 × 1024 × 512 vox</div>
+<button id="voxel" hidden></button><p id="status">Demo · 1 nm/vox · v0.1.11-dev</p>
 <div id="controls" hidden>
 <select id="mode"><option>Mean</option><option>Min</option><option>Max</option></select>
 <input id="depth" type="number" min="1" max="101" step="2" value="1"> slices
-<p><label>Brightness<input id="bright" type="range" min="-150" max="150" value="0"></label>
-<label><input style="width:auto" type="checkbox" id="invert"> Invert</label></p></div>
-<label>Contrast<input id="contrast" type="range" min="50" max="200" value="100"></label>
-<div id="measurePanel" hidden><hr><h3>MEASURE ITEMS · <b id="measureCount">0</b></h3>
+</div>
+</details>
+<details id="slicePanel" hidden open><summary>SLICER</summary>
+<div class="sliceTools">
+<button id="slPin" aria-pressed="false" title="Keep cursor centered"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h8l-1 6 3 3v1H4v-1l3-3zM10 12v6"/></svg>Pin</button>
+<button id="slRotate" aria-pressed="false" title="Left drag to turn · Right drag to roll · Middle drag to pan">↻ Rotate</button>
+</div>
+<canvas id="sliceOverview" width="296" height="244" aria-label="Slice position in volume"></canvas>
+<div id="sliceRows"></div>
+<div class="sliceTools"><label for="slImg" title="Total slices centered on this plane">Img</label><input id="slImg" min="1" max="1000" step="1" type="number" value="1"><select id="slMode" aria-label="Slicer projection"><option>Mean</option><option>Min</option><option>Max</option></select></div>
+<button id="slHigh" aria-pressed="true" class="on" title="Quadratic interpolation on the original grid. Turn off for nearest-neighbor sampling.">High Resolution</button>
+<button id="sliceReset">Reset orientation &amp; center</button>
+<p id="slHint">Click to mark · Drag to pan<br>Tab cycles axes · Hold Shift to fine-tune</p>
+<details id="slHelp"><summary>KEYPAD</summary><p>1 / 3 ±15 · 2 / 8 ±0.5 · 4 / 6 ±0.1<br>0 resets the selected axis (either keyboard).<br>Shift + 2 / 8, 4 / 6, 9 / 3 rotates around view X, Y, Z.</p></details>
+</details>
+<details id="adjust" open><summary><span id="plane"></span>IMAGE</summary>
+<canvas id="hist" width="448" height="166" aria-label="Slice histogram. Drag black and white markers or edit values below."></canvas>
+<div id="histAxis"><span></span><span></span></div>
+<div class="pair"><div class="level"><label for="black">Black</label><input aria-label="Black value" class="number" type="number" id="blackRead" step="any"><input id="black" type="range" step="any"></div><div class="level"><label for="white">White</label><input aria-label="White value" class="number" type="number" id="whiteRead" step="any"><input id="white" type="range" step="any"></div></div>
+<div class="pair"><div class="level"><label for="gamma">Gamma</label><input aria-label="Gamma value" class="number" type="number" id="gammaRead" step="any"><input id="gamma" type="range" min="0.1" max="10" step="any" value="1"></div><div class="level"><label for="bright">Brightness</label><input aria-label="Brightness value" class="number" type="number" id="brightRead" step="any"><input id="bright" type="range" min="-150" max="150" step="any" value="0"></div></div>
+<div class="pair"><label><input type="checkbox" id="invert"> Invert</label>
+<button id="autoLevels" title="Use slice percentiles (0.5–99.5%)">Auto</button><button id="resetLevels" title="Restore initial volume display">Reset</button></div>
+<p id="levelNote" role="status"></p>
+<button id="png">Snapshot</button><p id="pngNote" role="status"></p>
+<details id="scalePanel"><summary>SCALE BAR</summary>
+<div class="pair"><label><input id="barOn" type="checkbox"> Show</label>
+<select id="barUnit" aria-label="Scale bar units"><option value="px">Pixels</option><option value="nm">Distance · nm</option><option value="um">Distance · µm</option><option value="A">Distance · Å</option></select></div>
+<div id="barOptions" hidden><div class="pair"><label for="barSize" id="barLabel">Length (px)</label><input type="number" id="barSize" value="100" min="0" step="any" required></div>
+<select id="barStyle" aria-label="Scale bar style"><option value="outline">White · black outline</option><option value="plain">White · no outline</option></select>
+<label><input type="checkbox" id="barText" checked> Draw label</label></div>
+</details>
+<p id="barNote" role="status"></p>
+</details>
+<details open hidden id="measurePanel"><summary>MEASURE ITEMS · <b id="measureCount">0</b></summary>
+<div id="measureHint" hidden>MEASURE · Ctrl toggles rows. Shift selects a range. Only checked rows export.</div>
 <div class="tools"><button id="folderCreate">+ Folder</button><button id="measureNew">+ New measure</button></div>
 <div id="measureFolders"></div><div id="activePath"></div>
 <div id="measureItems"></div><div id="measureEmpty">No measurements yet.</div>
 <div class="tools" style="margin-top:7px"><select id="measureScope" aria-label="Selection and export scope"><option value="folder">This folder</option><option value="all">All folders</option></select><span id="measureSelection"></span></div>
 <div class="tools"><button id="selectMeasures">Select all</button><button id="clearMeasures">Deselect all</button></div>
 <div class="row"><button id="measureExport">Export JSON</button><button id="measureImport">Import JSON</button></div>
-<input type="file" id="measureFile" accept=".json" hidden><div id="measureStatus"></div></div>
-<div id="roiPanel"><hr><h3>ROI ITEMS · <b id="count">0</b></h3>
+<input type="file" id="measureFile" accept=".json" hidden><div id="measureStatus"></div></details>
+<details open hidden id="roiPanel"><summary>ROI ITEMS · <b id="count">0</b></summary>
 <div class="tools"><button id="roiCreateFolder">+ Folder</button><button id="create">+ Create ROI</button></div>
 <div id="roiFolders"></div><div id="roiActive"></div><p id="empty"></p><div id="items"></div>
 <div class="tools"><select id="roiScope"><option value="folder">This folder</option><option value="all">All folders</option></select><span id="roiSelection"></span></div>
 <div class="tools"><button id="roiSelect">Select all</button><button id="roiClear">Deselect all</button></div>
 <div id="details" hidden><output></output>
 <div id="grid"><i></i><label>Start</label><label>End excl.</label></div>
-<button id="commit" class="on" hidden>Save &amp; next ↵</button><button id="focus">Open virtual crop</button></div><div id="outputSettings"><div id="destination"></div><button id="browse">Browse…</button><button id="defaultPath" hidden>Use default path</button></div><button id="exportMRC" class="on">Export MRC</button><button id="batch" class="on">Export All MRC</button><div id="report" role="status"></div><button id="save">Export checked · JSON</button>
-<button id="restore">Import ROIs</button><input id="json" type="file" accept=".json"></div>
-<hr><h3>CONTROLS</h3><p id="help"></p><p>Scroll to step through slices. R starts a new ROI. Drag inside to move, edges to resize. M measures on slices. In 3D, edges move adjacent faces. Dots move one face. Drag empty 3D space to rotate.</p><p id="note">ROI edits never change the MRC.</p></aside></main>
+<button id="commit" class="on" hidden>Save &amp; next ↵</button><button id="focus">Open virtual crop</button></div><button id="exportMRC" class="on">Export MRC</button><button id="batch" class="on">Export All MRC</button><div id="report" role="status"></div><button id="save">Export checked · JSON</button>
+<button id="restore">Import ROIs</button><input id="json" type="file" accept=".json"></details>
+<details id="helpPanel"><summary>CONTROLS</summary><p id="help"></p><p>Scroll to step through slices. R starts a new ROI. Drag inside to move, edges to resize. M measures on slices. In 3D, edges move adjacent faces. Dots move one face. Drag empty 3D space to rotate.</p><p id="note">ROI edits never change the MRC.</p></details></aside></main>
 <footer><span id="world"></span><span id="local"></span><b id="state"></b></footer>
 <dialog id="itemDialog"><form id="itemForm"><h2>Rename item</h2><p>Leave blank to restore the automatic label.</p><input id="itemName" maxlength="60"><div class="row"><button type="button" id="itemCancel">Cancel</button><button type="submit" class="on">Rename</button></div></form></dialog>
 <dialog id="question"><h2>Confirm action</h2><p id="questionText"></p><div class="row"><button id="decline">Cancel</button><button class="on" id="proceed">Confirm</button></div></dialog>
@@ -114,10 +221,12 @@ aside .removePath:hover{background:#793c4b;color:white}
 </dialog>
 <script>
 const local=window.localOutput
-let chosen=null,offline=false,writing=false
+let capturing=false,chosen=null,offline=false,writing=false
 function setDestination(){
  const label=document.querySelector('#destination')
- label.textContent=chosen?'Selected folder · '+chosen.name:local&&!offline?'Output · '+local.path:offline?'Service offline · Browser downloads':'Browser downloads'
+ document.querySelector('#browse').classList.toggle('on',!!chosen)
+ document.querySelector('#browse').textContent=chosen?'✓ Browse…':'Browse…'
+ label.textContent=chosen?chosen.name:local&&!offline?local.path:offline?'Service offline · Choose a folder':'Browser downloads'
  document.querySelector('#defaultPath').hidden=!chosen&&!offline
  document.querySelector('#defaultPath').textContent=local?'Use default path':'Use downloads'
 }
@@ -139,23 +248,25 @@ async function postLocal(path,body){
  if(!res.ok)throw Error(text)
  return text
 }
-async function saveLocal(name,blob,dir='root'){
+async function saveLocal(name,blob,dir='ROI'){
  if(chosen){
+  const folder=await chosen.getDirectoryHandle(dir,{create:true})
   const dot=name.lastIndexOf('.')
   for(let i=1;i<=9999;i++){
    const actual=i===1?name:name.slice(0,dot)+'_'+String(i).padStart(3,'0')+name.slice(dot)
-   try{await writeNew(chosen,actual,blob);return actual}
+   try{await writeNew(folder,actual,blob);return actual}
    catch(err){if(!err.message.startsWith('File already exists:'))throw err}
   }
   throw Error('Select another folder.')
  }
+ if(!serverActive())throw Error('Select a working directory.')
  return postLocal('/save/'+dir+'/'+encodeURIComponent(name),blob)
 }
-async function localCopy(name,blob,area){
- if(writing||exporting)return
+async function localCopy(name,blob,area,feature){
+ if(writing||exporting||(capturing&&feature!=='Image'))return
  writing=true;updatePanel()
  area.textContent='Saving…'
- try{area.textContent='Saved · '+await saveLocal(name,blob)}
+ try{area.textContent='Saved · '+feature+'/'+await saveLocal(name,blob,feature)}
  catch(err){
   area.textContent='Save failed · '+err.message
   const retry=document.createElement('button')
@@ -164,8 +275,8 @@ async function localCopy(name,blob,area){
  }finally{writing=false;updatePanel()}
 }
 async function browse(){
- if(exporting||writing)return
- const report=document.querySelector('#report')
+ if(exporting||writing||capturing)return
+ const report=document.querySelector('#pathNote')
  if(!window.showDirectoryPicker){
   report.textContent='Folder selection requires desktop Chrome or Edge. Use browser downloads instead.'
   return
@@ -173,7 +284,7 @@ async function browse(){
  try{
   const dir=await window.showDirectoryPicker({mode:'readwrite',id:'tomospace-output',...(chosen?{startIn:chosen}:{})})
   if(await dir.requestPermission({mode:'readwrite'})!=='granted')throw Error('Write access was not granted.')
-  chosen=dir;setDestination()
+  chosen=dir;setDestination();$('#outputSettings').open=false
   report.textContent='Ready · '+dir.name+' · Applies to all exports in this tab.'
  }catch(err){if(err.name!=='AbortError')report.textContent='Folder unchanged · '+err.message}
 }
@@ -182,6 +293,7 @@ const $=s=>document.querySelector(s), D=[1024,1024,512], axes='XYZ',full=[[0,0,0
 let volume=null,R=copy(full),P=[512,512,256],crop=false,draw=false,angle=.61,historyROI=[],drag=null,seed=86
 let measuring=false, ruler=null
 function measureMode(on){
+ if(on)$('#measurePanel').open=true
  lastPanel=on?'measure':'roi'
  measuring=on
  if(!on)ruler=null
@@ -670,7 +782,7 @@ $('#measureExport').onclick=()=>{
    ...geometry(m),mode:m.mode,thickness:m.thickness,readout:measureText(m)}))}
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'})
  const name=source()+(allScope()?'':'.'+folder.replaceAll('/','_').slice(0,80))+'.measures.json'
- if(chosen||serverActive())return localCopy(name,blob,$('#measureStatus'))
+ if(chosen||local)return localCopy(name,blob,$('#measureStatus'),'Measure')
  downloadBlob(name,blob)
 }
 $('#measureImport').onclick=()=>$('#measureFile').click()
@@ -700,7 +812,7 @@ function paintMeasure(v){
  const {g,c}=v
  g.clearRect(0,0,c.width,c.height)
  slice(v,c.width,c.height)
- drawMeasure(v)
+ drawMeasure(v);barOnScreen(v)
 }
 function drawMeasure(v){
  if(!measuring||!v.a||!samePlane(v))return
@@ -742,24 +854,14 @@ c.onpointerdown=e=>start(e,v);c.onpointermove=e=>move(e,v);c.onpointerup=c.onpoi
 t.addEventListener('pointerdown',()=>selectView(i),true)
 c.onauxclick=e=>{if(e.button===1&&measuring)e.preventDefault()}
 c.onmousedown=e=>{if(e.button===1&&measuring)e.preventDefault()}
-c.onwheel=e=>{if(!a)return;e.preventDefault();if(drag)return;let k=a[2],B=crop?R:full;P[k]=clamp(P[k]+Math.sign(e.deltaY)*(e.shiftKey?10:1),B[0][k],B[1][k]-1);render()}
+c.onwheel=e=>{if(!a)return;e.preventDefault();if(drag)return;selectView(i);let k=a[2],B=crop?R:full;P[k]=clamp(P[k]+Math.sign(e.deltaY)*(e.shiftKey?10:1),B[0][k],B[1][k]-1);render()}
 return v})
 function slice(v,w,h){
-let {g,a:[i,j,k]}=v,[l,u]=crop?R:full,dx=u[i]-l[i],dy=u[j]-l[j],s=Math.min((w-24)/dx,(h-20)/dy),x=n=>(w-dx*s)/2+(n-l[i])*s,y=n=>(h+dy*s)/2-(n-l[j])*s
+let {g,a:[i,j,k]}=v,[l,u]=crop?R:full,dx=u[i]-l[i],dy=u[j]-l[j],fit=v.fit=Math.min((w-24)/dx,(h-20)/dy),s=v.zoom??fit,x=n=>v.pan[0]+(w-dx*s)/2+(n-l[i])*s,y=n=>v.pan[1]+(h+dy*s)/2-(n-l[j])*s
 v.transform={x,y,s,l,u};v.readout=null
 v.pos=(a,b)=>[draw?Math.round((a-x(0))/s):Math.floor((a-x(0))/s),draw?Math.round((y(0)-b)/s):Math.floor((y(0)-b)/s)]
 v.s.textContent=axes[k]+'  '+P[k]+' / '+(D[k]-1)
-if(volume){realSlice(v,i,j,k,x,y,dx,dy,s,l,u)}else{
-let key=[w,h,P[k],...l,...u,$('#contrast').value].join()
-if(v.key!==key){
-let m=document.createElement('canvas');m.width=w;m.height=h;let z=m.getContext('2d'),im=z.createImageData(w,h),r=353+P[k],gain=$('#contrast').value/100
-for(let n=0;n<im.data.length;n+=4){r=(Math.imul(1664525,r)+1013904223)>>>0;let f=146+gain*((r>>>24)-128)*.48;im.data.set([f,f+2,f+4,255],n)}
-z.putImageData(im,0,0)
-for(let p of cells){let rr=p[3]**2-(p[k]-P[k]-.5)**2;if(rr<=0)continue
-let radius=Math.sqrt(rr)*s;z.beginPath();z.arc(x(p[i]),y(p[j]),radius,0,7);z.strokeStyle='rgba(15,20,25,'+(.52*gain)+')';z.lineWidth=Math.max(1,s*5);z.stroke();z.fillStyle=p[3]>30?'#e0e6ee22':'#12141848';z.fill()
-if(radius>15){z.beginPath();z.arc(x(p[i]),y(p[j]),radius-5,0,7);z.stroke()}}
-v.img=m;v.key=key}
-}
+realSlice(v,i,j,k,x,y,dx,dy,s,l,u)
 g.save();g.beginPath();g.rect(x(l[i]),y(u[j]),dx*s,dy*s);g.clip();g.drawImage(v.img,0,0)
 g.strokeStyle='#71ffe7';g.lineWidth=1;g.beginPath();g.moveTo(x(P[i]+.5),0);g.lineTo(x(P[i]+.5),h);g.moveTo(0,y(P[j]+.5));g.lineTo(w,y(P[j]+.5));g.stroke()
 v.rect=null
@@ -776,8 +878,8 @@ if(!crop){
  for(let a of [0,1])for(let b of [0,1])g.fillRect(rect[0]+a*rect[2]-3,rect[1]+b*rect[3]-3,6,6)
 }}
 function scene(v,w,h){
-let g=v.g,c=Math.cos(angle),s=Math.sin(angle),m=Math.min((w-54)/Math.hypot(...D.slice(0,2)),(h-36)/(.48*Math.hypot(...D.slice(0,2))+.877*D[2]))
-let proj=([x,y,z])=>[w/2+m*((x-D[0]/2)*c-(y-D[1]/2)*s),h/2+m*(.48*((x-D[0]/2)*s+(y-D[1]/2)*c)-.877*(z-D[2]/2))]
+let g=v.g,c=Math.cos(angle),s=Math.sin(angle),fit=v.fit=Math.min((w-54)/Math.hypot(...D.slice(0,2)),(h-36)/(.48*Math.hypot(...D.slice(0,2))+.877*D[2])),m=v.zoom??fit
+let proj=([x,y,z])=>[v.pan[0]+w/2+m*((x-D[0]/2)*c-(y-D[1]/2)*s),v.pan[1]+h/2+m*(.48*((x-D[0]/2)*s+(y-D[1]/2)*c)-.877*(z-D[2]/2))]
 let line=(p,q)=>{g.beginPath();g.moveTo(...proj(p));g.lineTo(...proj(q));g.stroke()}
 v.edges=[]
 v.basis=[[c*m,.48*s*m],[-s*m,.48*c*m],[0,-.877*m]]
@@ -797,8 +899,12 @@ const center=proj(D.map((_,i)=>(R[0][i]+R[1][i])/2))
 g.fillStyle='#16202b';g.strokeStyle='#ffc478';g.lineWidth=1.5;g.beginPath();g.arc(...center,4,0,7);g.fill();g.stroke()
 v.s.textContent='Move · Shift for Z'}
 function render(){
+if(oblique.on){finishSlice();return}
 if(crop)P=P.map((n,i)=>clamp(n,R[0][i],R[1][i]-1))
-views.forEach(v=>{let {c}=v;if(!c.clientWidth)return;c.width=c.clientWidth;c.height=c.clientHeight;(v.a?slice:scene)(v,c.width,c.height);drawMeasure(v)})
+views.forEach(v=>{let {c}=v;if(!c.clientWidth)return;c.width=c.clientWidth;c.height=c.clientHeight;(v.a?slice:scene)(v,c.width,c.height);drawMeasure(v)
+ if(v.a)barOnScreen(v)
+})
+syncZoom();refreshImagePanel()
 document.querySelectorAll('#grid input').forEach((e,n)=>e.value=R[n%2][n>>1])
 $('output').textContent=R[1].map((x,i)=>x-R[0][i]).join(' × ')+' vox'
 $('#world').textContent=volume?.offsetXYZ?'Crop XYZ '+P.join(' ')+'   ·   Parent XYZ '+P.map((x,i)=>x+volume.offsetXYZ[i]).join(' '):'Parent voxel   '+P.join('   ')
@@ -848,6 +954,11 @@ function resize(v,target,x,y){
 }
 function start(e,v){
 if(drag)return
+if(e.button===1&&!measuring){
+ e.preventDefault();v.c.setPointerCapture(e.pointerId)
+ drag={pan:v.pan.slice(),x:e.offsetX,y:e.offsetY,id:e.pointerId}
+ return
+}
 if(measuring&&v.a){if(document.activeElement?.matches('input'))document.activeElement.blur();beginMeasure(e,v);return}
 if(e.button!==0)return
 let x=e.offsetX,y=e.offsetY;v.c.setPointerCapture(e.pointerId);drag={id:e.pointerId,x,y,angle,b:copy(R)}
@@ -864,6 +975,13 @@ if(drag.target)return
 if(v.a){drag.p=v.pos(x,y);if(!draw)move(e,v)}
 }
 function move(e,v){
+if(drag?.pan){
+ if(v.c.hasPointerCapture(e.pointerId)){
+  v.pan=[drag.pan[0]+e.offsetX-drag.x,drag.pan[1]+e.offsetY-drag.y]
+  render()
+ }
+ return
+}
 if(measuring&&v.a){
  v.c.style.cursor=measureHit(v,e.offsetX,e.offsetY)?.cursor||'crosshair'
  if(samePlane(v)&&(ruler.waiting||(drag?.ruler&&v.c.hasPointerCapture(e.pointerId)))){
@@ -936,7 +1054,8 @@ function sizeText(indices,box=R){
  return [indices.map(i=>distance(d[i],i)).join(' × ')+' nm',indices.map(i=>d[i]).join(' × ')+' vox']
 }
 function selectView(i){
- selected=i
+ selected=i;syncZoom()
+ if(views[i].a){imageView=views[i];if(imageView.raw)refreshImagePanel()}
  views.forEach((v,j)=>v.c.parentElement.classList.toggle('selected',j===i))
 }
 function promote(i){
@@ -953,6 +1072,7 @@ function activate(i){
  $('#items').children[roiRows().indexOf(item)]?.scrollIntoView({block:'nearest'})
 }
 function beginROI(){
+ $('#roiPanel').open=true
  lastPanel='roi'
  measuring=false;ruler=null
  pending=false;picked=false;enabled=true;draw=true;crop=false
@@ -965,6 +1085,7 @@ function cancelROI(){
 }
 function finish(e,v){
  if(!drag||drag.id!==e.pointerId)return
+ if(drag.pan){drag=null;return}
  if(drag.ruler){
   const before=drag.before
   if(e.type==='pointerup'){
@@ -986,12 +1107,15 @@ function finish(e,v){
  drag=null
 }
 function updatePanel(){
+ $('#slicer').disabled=!!(draw||pending||exporting)
+ $('#slicer').title=draw||pending?'Finish ROI picking first':'Oblique slice · '+String.fromCharCode(92)
  const on=visible()
  $('#box').className=enabled?'on':''
  $('#box').setAttribute('aria-pressed',enabled)
  $('#box').textContent=enabled?'☑ ROI · R':'☐ ROI · R'
  $('#measure').className=measuring?'on':''
  $('#measure').setAttribute('aria-pressed',measuring)
+ $('#roiPanel').hidden=!items.length&&!draw&&!pending&&roiFolders.length===1
  $('#measureHint').hidden=!measuring
  
  $('#create').textContent=draw||pending?'Exit picking · Esc':'+ Create ROI'
@@ -1006,9 +1130,10 @@ function updatePanel(){
  $('#empty').hidden=roiRows().length>0&&!draw&&!pending
  $('#empty').textContent=pending?'Adjust '+roiName(items.length)+' · Enter saves & starts next · Esc discards':draw?'Draw '+roiName(items.length)+' · Esc exits':'No regions yet.'
  $('#details').hidden=!on&&!crop
- for(const id of ['#browse','#defaultPath'])$(id).disabled=exporting||writing
+ for(const id of ['#browse','#defaultPath'])$(id).disabled=exporting||writing||capturing
+ $('#png').disabled=capturing||writing||exporting||!!(mainView().a&&barSpec(mainView()).error)
  $('#save').disabled=!items.length||exporting||writing
- if(writing){$('#exportMRC').disabled=true;$('#batch').disabled=true}
+ if(writing||capturing){$('#exportMRC').disabled=true;$('#batch').disabled=true}
  $('#undo').disabled=draw||(pending?!historyROI.length:(!removed.length&&(!on||!historyROI.length)))
  $('#undo').textContent=undoDeleteFirst()?'↶ Restore ROI':'↶ Undo'
  $('#nav').className=draw||measuring?'':'on'
@@ -1027,13 +1152,15 @@ function updatePanel(){
  $('#batch').title=nChecked?'Export '+nChecked+' checked ROIs':'Check ROI rows to export'
  $('#save').disabled=!nChecked||writing||exporting
  displayMeasureItems()
+ if(capturing){for(const id of ['save','measureExport','batch'])$('#'+id).disabled=true}
  if(!on)$('#local').textContent=''
 }
 $('#commit').onclick=saveNext
 $('#measure').onclick=()=>measureMode(!measuring)
-$('#nav').onclick=()=>{if(measuring){measureMode(false);return}if(draw||pending)exitPicking();else render()}
+$('#nav').onclick=()=>{if(oblique.on){slicerMode(false);return}if(measuring){measureMode(false);return}if(draw||pending)exitPicking();else render()}
 $('#create').onclick=()=>{if(draw||pending)exitPicking();else beginROI()}
 $('#box').onclick=()=>{
+ $('#roiPanel').open=true
  measuring=false;ruler=null
  if(draw||pending)cancelROI()
  picked=false;enabled=!enabled
@@ -1050,14 +1177,14 @@ $('#undo').onclick=()=>{
  if(historyROI.length){const prev=historyROI.pop();R=prev.box;if(prev.point)P=prev.point;if(!pending&&items[current])items[current].bounds=R}
  render()
 }
-$('#reset').onclick=()=>{measuring=false;ruler=null;cancelROI();P=D.map(n=>n>>1);crop=false;angle=.61;render()}
-$('#contrast').oninput=render
+$('#reset').onclick=()=>{resetZoom();measuring=false;ruler=null;cancelROI();P=D.map(n=>n>>1);crop=false;angle=.61;render()}
+
 function source(){return volume?.name??'synthetic_TS_001'}
 $('#save').onclick=()=>{
  const rows=roiSelected().map(({name,label,folder,bounds:[start,endExclusive]})=>({name,label,folder,start,endExclusive,localToParentTranslation:start}))
  if(!rows.length)return
  const data={source:source(),shapeXYZ:D,bin:volume?null:4,voxelSizeAngstrom:metric(),units:'zero-based voxels XYZ',...rows[0],count:rows.length,items:rows}
- if(chosen||serverActive())return localCopy(source()+'.roi.json',new Blob([JSON.stringify(data,null,2)]),$('#report'))
+ if(chosen||local)return localCopy(source()+'.roi.json',new Blob([JSON.stringify(data,null,2)]),$('#report'),'ROI')
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)]))
  a.download=source()+'.roi.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
@@ -1087,8 +1214,31 @@ function toggle(t){
  })
  render()
 }
+// Keep Tab within the current set of continuous controls, including reverse order.
+window.addEventListener('keydown',e=>{
+ if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('dialog'))return
+ e.preventDefault()
+ const group=e.target.closest('#sliceRows,#adjust')
+ if(!group||!e.target.matches('input[type=range],.level .number,#sliceRows input'))return
+ const sliders=Array.from(group.querySelectorAll('input[type=range]:enabled')).filter(x=>x.getClientRects().length)
+ if(!sliders.length)return
+ const current=e.target.type==='range'?e.target:e.target.parentElement.querySelector('input[type=range]')
+ const i=sliders.indexOf(current)
+ if(i<0)return
+ const next=sliders[(i+(e.shiftKey?-1:1)+sliders.length)%sliders.length]
+ next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})
+},true)
 window.onkeydown=e=>{
  if(editor.open||$('#itemDialog').open||$('#folderDialog').open||$('#question').open||drag)return
+ if(zoomKey(e))return
+ if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.code==='Backslash'||e.key===String.fromCharCode(92))&&!e.target.matches('textarea')){
+  e.preventDefault();slicerMode(!oblique.on);return
+ }
+ if(oblique.on){
+  if(axisKeys(e))return
+  if(e.key==='Escape'){e.preventDefault();slicerMode(false)}
+  return
+ }
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'&&!e.target.matches('input,select,textarea')){
   e.preventDefault()
   if(lastPanel==='measure'&&!$('#measurePanel').hidden)markScope(!e.shiftKey)
@@ -1175,18 +1325,105 @@ async function readMRC(file){
  const ends=labels.slice(80).match(/^END_XYZ_EXCLUSIVE (\d+) (\d+) (\d+)/)
  const parentShape=labels.slice(160).match(/^PARENT_SHAPE_XYZ (\d+) (\d+) (\d+)/)
  const offsetXYZ=starts&&ends&&parentShape&&shape.every((n,i)=>+starts[i+1]+n===+ends[i+1]&&+ends[i+1]<=+parentShape[i+1])?starts.slice(1).map(Number):null
- return {file,header,le,order,unsigned,offsetXYZ,grid:[int(7),int(8),int(9)],disk:spacing.slice(),name:file.name,mode,shape,stride,blocks,lut,spacing,center:(lo+hi)/2,width:hi-lo||sample.at(-1)-sample[0]||1}
+ return {file,header,le,order,unsigned,offsetXYZ,grid:[int(7),int(8),int(9)],disk:spacing.slice(),name:file.name,mode,shape,stride,blocks,lut,spacing,sampleMin:sample[0],sampleMax:sample.at(-1),center:(lo+hi)/2,width:hi-lo||sample.at(-1)-sample[0]||1}
 }
-function imageFor(v,i,j,k){
- const {stride:S,blocks,lut,center,width}=volume
- const [l,u]=crop?R:full,half=clamp(Math.floor(+$('#depth').value/2),0,50)
- const start=Math.max(l[k],P[k]-half),end=Math.min(u[k],P[k]+half+1)
- const mode=$('#mode').value,inv=$('#invert').checked,bright=+$('#bright').value,gain=+$('#contrast').value*2.55/width
- const key=[start,end,mode,inv,bright,gain].join()
- if(v.realKey===key)return v.real
- const img=v.real??document.createElement('canvas')
- img.width=D[i];img.height=D[j]
- const ctx=img.getContext('2d'),im=ctx.createImageData(img.width,img.height),data=im.data
+let levelRange,imageView=views[0],black,white,gamma,brightness,inverted
+function setLevels(lo,hi,power=1){
+ black=lo;white=hi;gamma=power
+ syncSliders()
+ $('#levelNote').textContent=''
+}
+function resetLevels(){
+ const center=volume?.center??128,width=Math.max(volume?.width??255,Math.abs(center)*1e-12)
+ levelRange=[Math.min(volume?.sampleMin??0,center-width*128/255),Math.max(volume?.sampleMax??255,center+width*127/255)]
+ brightness=0
+ setLevels(center-width*128/255,center+width*127/255)
+ $('#bright').value=brightness=0
+ $('#invert').checked=inverted=false
+}
+function syncSliders(){
+ const [lo,hi]=levelRange
+ for(const [key,value] of Object.entries({black,white,gamma,bright:brightness??0})){
+  const el=$('#'+key)
+  if(key==='black'||key==='white'){
+   el.min=Math.min(lo,black);el.max=Math.max(hi,white)
+  }
+  el.value=value
+  el.title=String(value)
+  const field=$('#'+key+'Read')
+  field.title=String(value)
+  if(document.activeElement!==field)field.value=+value.toPrecision(5)
+ }
+}
+for(const key of ['black','white','gamma','bright']){
+ const field=$('#'+key+'Read')
+ field.onfocus=()=>{field.value=field.title;field.select()}
+ field.onkeydown=e=>{
+  e.stopPropagation()
+  if(e.key==='Escape'){field.value=field.title;field.blur()}
+  if(e.key==='Enter'){e.preventDefault();field.blur()}
+ }
+ field.onblur=()=>{
+  const n=field.valueAsNumber
+  let error=''
+  if(!Number.isFinite(n))error='Enter a finite value.'
+  else if(key==='black'||key==='white'){
+   const lo=key==='black'?n:black,hi=key==='white'?n:white
+   if(!(lo<hi&&Number.isFinite(hi-lo)))error='Black must be lower than White.'
+   else {black=lo;white=hi}
+  }else if(key==='gamma'){
+   if(n<.1||n>10)error='Gamma must be between 0.1 and 10.'
+   else gamma=n
+  }else if(n < -150||n>150)error='Brightness must be between -150 and 150.'
+  else brightness=n
+  $('#levelNote').textContent=error
+  syncSliders();render()
+ }
+}
+function editLevels(e){
+ $('#levelNote').textContent=''
+ const gap=Math.min((levelRange[1]-levelRange[0])/65536,(white-black)/2)
+ const n=e.target.valueAsNumber
+ if(e.target.id==='black')black=Math.min(n,white-gap)
+ if(e.target.id==='white')white=Math.max(n,black+gap)
+ gamma=+$('#gamma').value
+ brightness=+$('#bright').value;inverted=$('#invert').checked
+ syncSliders();render()
+}
+for(const id of ['black','white','gamma','bright','invert'])$('#'+id).oninput=editLevels
+$('#resetLevels').onclick=()=>{resetLevels();render()}
+
+// Keep the original 128-centered linear mapping for the initial MRC window.
+function grayFor(value){
+ const t=clamp((value-black)/(white-black),0,1)
+ const f=gamma===1?t:Math.pow(t,1/gamma)
+ return clamp(brightness+255*(inverted?1-f:f),0,255)
+}
+function demoPlane(i,j,k){
+ const m=document.createElement('canvas'),w=m.width=D[i],h=m.height=D[j]
+ const g=m.getContext('2d'),im=g.createImageData(w,h)
+ let r=353+P[k]
+ for(let n=0;n<im.data.length;n+=4){
+  r=(Math.imul(1664525,r)+1013904223)>>>0
+  const f=146+((r>>>24)-128)*.48
+  im.data[n]=im.data[n+1]=im.data[n+2]=f;im.data[n+3]=255
+ }
+ g.putImageData(im,0,0)
+ for(const p of cells){
+  const rr=p[3]**2-(p[k]-P[k]-.5)**2
+  if(rr<=0)continue
+  const radius=Math.sqrt(rr)
+  g.beginPath();g.arc(p[i],h-p[j],radius,0,7);g.strokeStyle='rgba(15,20,25,.52)';g.lineWidth=5;g.stroke()
+  g.fillStyle=p[3]>30?'#e0e6ee22':'#12141848';g.fill()
+  if(radius>15){g.beginPath();g.arc(p[i],h-p[j],radius-5,0,7);g.stroke()}
+ }
+ const data=g.getImageData(0,0,w,h).data,raw=new Uint8Array(w*h)
+ for(let n=0;n<raw.length;n++)raw[n]=data[4*n]
+ return raw
+}
+function projectPlane(i,j,k,start,end,mode){
+ if(!volume)return demoPlane(i,j,k)
+ const {stride:S,blocks,lut}=volume,raw=new Float32Array(D[i]*D[j])
  let p=0
  for(let y=D[j]-1;y>=0;y--){
   let base=y*S[j]+start*S[k]
@@ -1197,18 +1434,849 @@ function imageFor(v,i,j,k){
     if(lut)value=lut[value]
     result=mode==='Mean'?result+value:mode==='Min'?Math.min(result,value):Math.max(result,value)
    }
-   if(mode==='Mean')result/=end-start
-   let gray=128+bright+(result-center)*gain*(inv?-1:1)
-   data[p++]=gray;data[p++]=gray;data[p++]=gray;data[p++]=255
+   raw[p++]=mode==='Mean'?result/(end-start):result
   }
  }
- ctx.putImageData(im,0,0);v.real=img;v.realKey=key
+ return raw
+}
+function imageFor(v,i,j,k){
+ const [l,u]=crop?R:full,half=clamp(Math.floor(+$('#depth').value/2),0,50)
+ const start=Math.max(l[k],P[k]-half),end=Math.min(u[k],P[k]+half+1)
+ const mode=$('#mode').value,key=[start,end,mode].join()
+ if(!v.raw||key!==v.planeKey){
+  v.raw=projectPlane(i,j,k,start,end,mode)
+  v.planeKey=key;v.histogram=null;v.realKey=null
+ }
+ return mappedPlane(v,D[i],D[j])
+}
+function mappedPlane(v,width,height){
+ const mapping=[black,white,gamma,brightness,inverted].join()
+ if(v.realKey===mapping)return v.real
+ const img=v.real??document.createElement('canvas')
+ img.width=width;img.height=height
+ const ctx=img.getContext('2d'),im=ctx.createImageData(img.width,img.height),data=im.data
+ for(let n=0,p=0;n<v.raw.length;n++){
+  const value=v.raw[n]
+  const gray=Number.isFinite(value)?grayFor(v.contrast?value*v.contrast.gain+v.contrast.bias:value):0
+  data[p++]=gray;data[p++]=gray;data[p++]=gray;data[p++]=255
+ }
+ ctx.putImageData(im,0,0);v.real=img;v.realKey=mapping
  return img
 }
+
+// Slicer coordinates refer to voxel centers, with Y up. Rows of Rx Ry Rz
+// are the output unit vectors expressed in the original XYZ grid.
+const oblique={axis:0,pan:[0,0],cursor:[0,0],pin:false,rotate:false,high:true,a:[0,1,2],on:false,angles:[0,0,0],offset:0,c:$('#sliceCanvas')}
+const sliceAxes=['X','Y','Z','Position']
+function sliceBasis(angles){
+ const [x,y,z]=angles.map(a=>a*Math.PI/180)
+ const cx=Math.cos(x),sx=Math.sin(x),cy=Math.cos(y),sy=Math.sin(y),cz=Math.cos(z),sz=Math.sin(z)
+ return [[cy*cz,-cy*sz,sy],
+  [cx*sz+sx*sy*cz,cx*cz-sx*sy*sz,-sx*cy],
+  [sx*sz-cx*sy*cz,sx*cz+cx*sy*sz,cx*cy]]
+  .map(row=>row.map(n=>Math.abs(n)<1e-14?0:n))
+}
+function sliceFrame(){
+ const v=oblique,[lo,hi]=crop?R:full
+ const [right,up,normal]=sliceBasis(v.angles)
+ let min=0,max=0
+ for(let i=0;i<3;i++){
+  const a=(lo[i]-v.pivot[i])*normal[i],b=(hi[i]-1-v.pivot[i])*normal[i]
+  min+=Math.min(a,b);max+=Math.max(a,b)
+ }
+ v.offset=clamp(v.offset,min,max)
+ const center=v.pivot.map((p,i)=>p+normal[i]*v.offset-right[i]*v.cursor[0]-up[i]*v.cursor[1])
+ Object.assign(v,{right,up,normal,center,lo,hi,w:hi[0]-lo[0],h:hi[1]-lo[1],min,max})
+}
+function syncSlice(){
+ const v=oblique
+ sliceFrame()
+ sliceAxes.forEach((name,i)=>{
+  const range=$('#sl'+name),field=$('#sl'+name+'Value'),n=i===3?v.offset:v.angles[i]
+  range.min=field.min=i===3?v.min:-180
+  range.max=field.max=i===3?v.max:180
+  range.disabled=range.min===range.max
+  range.value=n
+  if(document.activeElement!==field)field.value=+n.toFixed(5)
+  field.title=String(n)
+ })
+}
+// A small continuous 3D phantom is used only for the built-in demonstration.
+function demoGrid(){
+ const blocks=[new Uint8Array(256*256*128)],data=blocks[0]
+ let r=381
+ for(let i=0;i<data.length;i++){
+  r=(Math.imul(1664525,r)+1013904223)>>>0
+  data[i]=116+(r>>>26)
+ }
+ for(const [a,b,c,size] of cells){
+  const x=a/4,y=b/4,z=c/4,r=size/4
+  for(let k=Math.max(0,Math.floor(z-r));k<=Math.min(127,z+r);k++)
+   for(let j=Math.max(0,Math.floor(y-r));j<=Math.min(255,y+r);j++)
+    for(let i=Math.max(0,Math.floor(x-r));i<=Math.min(255,x+r);i++){
+     const d=Math.sqrt((i-x)**2+(j-y)**2+(k-z)**2)
+     if(d<=r)data[k*65536+j*256+i]*=r-d<1.2 ? .35 : .92
+    }
+ }
+ return {blocks,stride:[1,256,65536],shape:[256,256,128]}
+}
+// Sample the original XYZ lattice. HQ fits a local quadratic from the
+// central voxel and its six axial neighbours (no extra smoothing pass).
+function sliceSampler(v,hq){
+ const data=volume||(v.demo??=demoGrid())
+ const {blocks,stride:[sx,sy,sz],lut}=data
+ const scale=volume?1:.25
+ const [lx,ly,lz]=v.lo.map(x=>Math.floor(x*scale))
+ const [hx,hy,hz]=v.hi.map(x=>Math.floor((x-1)*scale))
+ const read=lut?n=>lut[blocks[n>>>23][n&(chunk-1)]]:n=>blocks[n>>>23][n&(chunk-1)]
+ function curve(a,b,c,d){return .5*d*((c-a)+d*(a+c-2*b))}
+ const [x0,y0,z0]=v.lo.map(n=>n-.5),[x1,y1,z1]=v.hi.map(n=>n-.5)
+ return (x,y,z)=>{
+  if(x<x0||x>=x1||y<y0||y>=y1||z<z0||z>=z1)return NaN
+  x*=scale;y*=scale;z*=scale
+  const i=Math.min(hx,Math.floor(x+.5)),j=Math.min(hy,Math.floor(y+.5)),k=Math.min(hz,Math.floor(z+.5))
+  const p=i*sx+j*sy+k*sz,b=read(p)
+  if(!hq)return b
+  let result=b
+  if(i!==x)result+=curve(i===lx?b:read(p-sx),b,i===hx?b:read(p+sx),x-i)
+  if(j!==y)result+=curve(j===ly?b:read(p-sy),b,j===hy?b:read(p+sy),y-j)
+  if(k!==z)result+=curve(k===lz?b:read(p-sz),b,k===hz?b:read(p+sz),z-k)
+  return result
+ }
+}
+// Match the appearance of a thick mean projection to one central slice.
+// Estimate contrast on the central 80%, leaving raw intensities intact.
+function stackContrast(raw,W,H,reference){
+ const marginX=Math.floor(W/10),marginY=Math.floor(H/10)
+ const step=Math.max(1,Math.ceil(Math.sqrt(W*H/10000)))
+ let n=0,a=0,b=0,aa=0,bb=0
+ for(let y=marginY;y<H-marginY;y+=step)for(let x=marginX;x<W-marginX;x+=step){
+  const m=raw[x+y*W],s=reference(x,y)
+  if(!Number.isFinite(m)||!Number.isFinite(s))continue
+  n++
+  const da=m-a,db=s-b
+  a+=da/n;b+=db/n;aa+=da*(m-a);bb+=db*(s-b)
+ }
+ if(n<2||aa<=0||bb<=0)return null
+ const gain=Math.sqrt(bb/aa)
+ return {gain,bias:b-a*gain}
+}
+function* sampleSlice(v,preview,native=false){
+ const {center:C,right:A,up:B,normal:N,w,h}=v
+ const requested=clamp(Math.round(+$('#slImg').value)||1,1,1000),mode=$('#slMode').value
+ const fit=Math.min(1,v.zoom??Math.min((v.c.clientWidth-24)/w,(v.c.clientHeight-20)/h))
+ const interactive=preview&&w*h*requested>160000
+ const count=interactive?Math.min(requested,requested%2?3:4):requested
+ const half=(count-1)/2,hq=v.high&&!interactive
+ const ratio=native?1:interactive?Math.min(fit,Math.sqrt(620000/(w*h*count))):fit
+ const W=Math.max(1,Math.round(w*ratio)),H=Math.max(1,Math.round(h*ratio))
+ const key=[...C,...v.angles,W,H,mode,count,hq,interactive].join()
+ if(v.planeKey===key)return
+ // Parallel stacks overlap when the wheel advances one or more whole slices.
+ // Reuse only a completed stack. Never mutate the old one in a cancellable job.
+ const reusable=!preview&&!native&&mode==='Mean'&&count>1&&W*H<=2097152
+ const signature=reusable?[...v.pivot,...v.cursor,...v.angles,W,H,count,hq].join():null
+ const previous=reusable&&v.stack?.signature===signature?v.stack:null
+ const shift=previous?v.offset-previous.offset:NaN
+ const roll=Number.isInteger(shift)&&Math.abs(shift)<count&&(previous.planes||Math.abs(shift)*2<=count)
+ const work=roll?Math.max(1,2*Math.abs(shift)):count
+ const rows=Math.max(1,Math.floor((hq?50000:160000)/(W*work)))
+ if(!preview&&rows<H)yield 0
+ const raw=new Float32Array(W*H),sample=sliceSampler(v,hq)
+ const x0=.5*w/W-.5-Math.floor(w/2),y0=h-.5-.5*h/H-Math.floor(h/2)
+ const dx=w/W,dy=h/H
+ const mean=mode==='Mean',max=mode==='Max',fill=volume?.center??128
+ const stack=reusable?{signature,offset:v.offset,sum:new Float64Array(W*H),valid:new Uint16Array(W*H)}:null
+ // Retain at most 48 MiB of contributions. Overlapping planes are immutable.
+ const planes=stack&&W*H*count<=12582912?Array.from({length:count},(_,i)=>
+  (roll&&previous.planes?.[i+shift])||new Float32Array(W*H)):null
+ if(stack)stack.planes=planes
+ const enter=shift>0?half-shift+1:-half,leave=shift>0?-half-shift:half+1
+ const first=roll?enter:-half,end=roll?enter+Math.abs(shift):half+1
+ for(let j=0,p=0;j<H;j++){
+  if(!preview&&j&&j%rows===0)yield j/H
+  const y=y0-j*dy
+  const a=C[0]+y*B[0],b=C[1]+y*B[1],c=C[2]+y*B[2]
+  for(let i=0;i<W;i++){
+   const x=x0+i*dx
+   const X=a+x*A[0],Y=b+x*A[1],Z=c+x*A[2]
+   if(!half){raw[p++]=sample(X,Y,Z);continue}
+   let n=0,sum=mean?0:max?-Infinity:Infinity
+   if(roll){
+    sum=previous.sum[p];n=previous.valid[p]
+    for(let k=leave;k<leave+Math.abs(shift);k++){
+     const old=planes?previous.planes[k+half+shift][p]:sample(X+k*N[0],Y+k*N[1],Z+k*N[2])
+     if(Number.isFinite(old)){sum-=old;n--}
+    }
+   }
+   for(let k=first;k<end;k++){
+    const d=interactive&&half?k*(requested-1)/(2*half):k
+    let value=sample(X+d*N[0],Y+d*N[1],Z+d*N[2])
+    if(planes){value=Math.fround(value);planes[k+half][p]=value}
+    if(!Number.isFinite(value))continue
+    n++;sum=mean?sum+value:max?Math.max(sum,value):Math.min(sum,value)
+   }
+   if(stack){stack.sum[p]=sum;stack.valid[p]=n}
+   raw[p++]=n?(mean?(sum+(count-n)*fill)/count:sum):NaN
+  }
+ }
+ let contrast=null
+ if(mean&&requested>4){
+  const central=sliceSampler(v,false)
+  contrast=stackContrast(raw,W,H,(i,j)=>{
+   const x=x0+i*dx,y=y0-j*dy
+   return central(C[0]+x*A[0]+y*B[0],C[1]+x*A[1]+y*B[1],C[2]+x*A[2]+y*B[2])
+  })
+ }
+ if(!preview&&!native)v.stack=stack
+ Object.assign(v,{raw,planeKey:key,realKey:null,histogram:null,W,H,contrast,interactive,count})
+}
+
+
+// Orthographic overview in source coordinates. Intersect all twelve box edges
+// with the current plane so the outline follows both tilt and position.
+function sliceOverview(v){
+ const canvas=$('#sliceOverview'),g=canvas.getContext('2d')
+ const {center,lo,hi,normal,right,up}=v
+ const mid=lo.map((a,i)=>(a+hi[i]-1)/2)
+ const scale=200/Math.hypot(...hi.map((a,i)=>a-lo[i]))
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+ const diff=(a,b)=>a.map((x,i)=>x-b[i])
+ function project(p){
+  const [x,y,z]=diff(p,mid)
+  return [148+scale*(.82*x-.572*y),121+scale*(.32*x+.46*y-.828*z)]
+ }
+ const corners=Array.from({length:8},(_,mask)=>lo.map((a,i)=>mask&(1<<i)?hi[i]-.5:a-.5))
+ const polygon=[]
+ g.clearRect(0,0,296,244)
+ g.lineWidth=2;g.strokeStyle='#8093a8';g.beginPath()
+ for(let n=0;n<8;n++)for(let bit of [1,2,4]){
+  if(n&bit)continue
+  const a=corners[n],b=corners[n|bit]
+  g.moveTo(...project(a));g.lineTo(...project(b))
+  const d=dot(diff(a,center),normal),e=dot(diff(b,center),normal)
+  if(d!==e&&d*e<=0)polygon.push(a.map((x,i)=>x+(b[i]-x)*d/(d-e)))
+ }
+ g.stroke()
+ if(polygon.length){
+  const mean=lo.map((_,i)=>polygon.reduce((t,p)=>t+p[i],0)/polygon.length)
+  const angle=p=>Math.atan2(dot(diff(p,mean),up),dot(diff(p,mean),right))
+  polygon.sort((a,b)=>angle(a)-angle(b))
+  g.beginPath();for(const p of polygon)g.lineTo(...project(p))
+  g.closePath();g.fillStyle='#60ebcb48';g.fill()
+  g.strokeStyle='#70f4d8';g.lineWidth=3;g.stroke()
+ }
+ const origin=project(cursorXYZ(v))
+ g.fillStyle='#ffbb73';g.beginPath();g.arc(...origin,4,0,2*Math.PI);g.fill()
+ // A short normal indicates the direction of increasing Position.
+ g.beginPath();g.moveTo(...origin)
+ g.lineTo(...project(cursorXYZ(v).map((a,i)=>a+normal[i]*35/scale)))
+ g.strokeStyle='#ffbb73';g.stroke()
+ g.font='bold 19px Consolas';g.textAlign='center';g.textBaseline='middle'
+ for(let i=0;i<3;i++){
+  const p=mid.slice();p[i]=hi[i]-.5+14/scale
+  g.fillStyle='#d2deec';g.fillText(axes[i],...project(p))
+ }
+}
+
+
+$('#sliceMap').onclick=()=>{
+ const map=$('#sliceOverview')
+ map.hidden=!map.hidden
+ $('#sliceMap').classList.toggle('on',!map.hidden)
+ $('#sliceMap').setAttribute('aria-pressed',!map.hidden)
+ if(!map.hidden)sliceOverview(oblique)
+}
+function paintSlicer(panning=false){
+ const v=oblique
+ const {c,w,h,W,H}=v
+ const img=mappedPlane(v,W,H)
+ const width=c.clientWidth,height=c.clientHeight
+ if(c.width!==width)c.width=width
+ if(c.height!==height)c.height=height
+ const fit=v.fit=Math.min((width-24)/w,(height-20)/h),s=v.zoom??fit,x=(width-w*s)/2+v.pan[0],y=(height-h*s)/2+v.pan[1]
+ const g=c.getContext('2d')
+ g.clearRect(0,0,width,height)
+ g.drawImage(img,x,y,w*s,h*s)
+ scaleBar(v,g,0,height,s);syncZoom()
+ const cx=x+(Math.floor(w/2)+.5)*s,cy=y+(h-Math.floor(h/2)-.5)*s
+ v.screen={cx,cy,s}
+ if(!$('#sliceOverview').hidden)sliceOverview(v)
+ g.fillStyle='#64dec8'
+ const mx=cx+v.cursor[0]*s,my=cy-v.cursor[1]*s
+ for(const d of [-15,5]){g.fillRect(mx+d,my,10,1);g.fillRect(mx,my+d,1,10)}
+ $('#sliceTitle').textContent=v.angles.map((a,i)=>axes[i]+' '+a.toFixed(2)+'°').join('   ')+'   ·   '+v.offset.toFixed(2)+' vox'
+ $('#world').textContent='Cursor XYZ   '+cursorXYZ(v).map(n=>n.toFixed(2)).join('   ')
+ $('#local').textContent=W+' × '+H+(v.interactive?' · Preview':'')+' · Img '+v.count
+ $('#state').textContent=crop?'SLICER · ROI':'SLICER'
+ if(!panning)refreshImagePanel()
+}
+let sliceFrameId=0,sliceTimer=0,sliceJob=null,sliceTask=0
+function cancelRefinement(){
+ clearTimeout(sliceTask)
+ scrolling=queuedPosition=false
+ sliceJob=null
+}
+function refineSlice(){
+ if(!sliceJob)return
+ const start=performance.now()
+ let step
+ do{step=sliceJob.next()}while(!step.done&&performance.now()-start<7)
+ if(step.done){
+  sliceJob=null
+  paintSlicer()
+ }else{
+  $('#local').textContent='Refining · '+Math.round(step.value*100)+'%'
+  sliceTask=setTimeout(refineSlice,0)
+ }
+}
+function previewSlice(){
+ sampleSlice(oblique,true).next()
+ paintSlicer()
+}
+// Coalesce position input without restarting a partly computed stack on each tick.
+// Capture the sampling geometry and publish completed frames only.
+let scrolling=false,queuedPosition=false
+function queuePosition(){
+ queuedPosition=true
+ if(scrolling||sliceFrameId)return
+ sliceFrameId=requestAnimationFrame(()=>{
+  sliceFrameId=0;queuedPosition=false;scrolling=true
+  const frame={...oblique}
+  const job=sampleSlice(frame,false)
+  sliceJob=job
+  function advance(){
+   const start=performance.now()
+   do{
+    if(job.next().done){
+     sliceJob=null;scrolling=false
+     for(const key of ['raw','planeKey','realKey','histogram','W','H','contrast','interactive','count','stack'])
+      oblique[key]=frame[key]
+     paintSlicer()
+     if(queuedPosition)queuePosition()
+     return
+    }
+   }while(performance.now()-start<10)
+   sliceTask=setTimeout(advance,0)
+  }
+  advance()
+ })
+}
+function requestSlice(position=false){
+ if(position&&oblique.raw&&!oblique.interactive&&(!sliceJob||scrolling)&&!sliceTimer){
+  queuePosition();return
+ }
+ cancelRefinement()
+ if(!sliceFrameId)sliceFrameId=requestAnimationFrame(()=>{sliceFrameId=0;previewSlice()})
+ clearTimeout(sliceTimer)
+ sliceTimer=setTimeout(finishSlice,95)
+}
+function finishSlice(){
+ cancelAnimationFrame(sliceFrameId);sliceFrameId=0;clearTimeout(sliceTimer);sliceTimer=0
+ cancelRefinement()
+ if(!oblique.on)return
+ syncSlice()
+ const job=sampleSlice(oblique,false)
+ if(job.next().done){paintSlicer();return}
+ previewSlice()
+ sliceJob=job
+ sliceTask=setTimeout(refineSlice,0)
+}
+function setSliceValue(i,n){
+ const v=oblique
+ if(i===3)v.offset=clamp(n,v.min,v.max)
+ else v.angles[i]=clamp(n,-180,180)
+ syncSlice();requestSlice(i===3)
+}
+sliceAxes.forEach((name,i)=>{
+ const row=document.createElement('div'),id='sl'+name
+ row.innerHTML='<label for="'+id+'">'+name+(i===3?' · vox':' · °')+'</label><input id="'+id+'Value" aria-label="'+name+' value" type="number" step="any"><input id="'+id+'" type="range" step="any">'
+ $('#sliceRows').append(row)
+ const range=$('#'+id),field=$('#'+id+'Value')
+ row.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return
+  setAxis(i)
+  if(e.target!==field&&e.target!==range){
+   e.preventDefault();range.focus({preventScroll:true})
+  }
+ },true)
+ row.onclick=e=>{if(e.target!==field)setAxis(i)}
+ moveSlider(range,i)
+ range.onfocus=()=>setAxis(i)
+ range.oninput=()=>{setAxis(i);setSliceValue(i,range.valueAsNumber)}
+ range.onchange=finishSlice
+ field.onfocus=()=>{setAxis(i);field.select()}
+ field.onblur=()=>{
+  if(Number.isFinite(field.valueAsNumber))setSliceValue(i,field.valueAsNumber)
+  finishSlice()
+ }
+ field.onkeydown=e=>{
+  if(e.key==='Enter'||e.key==='Escape'){e.stopPropagation();e.preventDefault();if(e.key==='Escape')field.value=field.title;field.blur()}
+ }
+ range.onkeydown=e=>{
+  if(e.code.startsWith('Numpad'))return
+  if(!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key))return
+  e.preventDefault()
+  setSliceValue(i,range.valueAsNumber+(['ArrowLeft','ArrowDown'].includes(e.key)?-1:1)*(e.shiftKey ? .01:.1))
+ }
+})
+function resetSlicer(){
+ const v=oblique
+ v.cursor=[0,0];v.pan=[0,0]
+ v.angles=[0,0,0];v.offset=0;v.pivot=P.slice();finishSlice()
+}
+function slicerMode(on){
+ const v=oblique
+ if(v.on===on)return
+ if(on&&(drag||pending||draw||exporting))return
+ v.on=on
+ document.body.classList.toggle('slicing',on)
+ $('#slicer').classList.toggle('on',on);$('#slicer').setAttribute('aria-pressed',on)
+ $('#slicePanel').hidden=$('#sliceViewport').hidden=!on
+ if(on){
+  measuring=false;ruler=null
+  v.previous=imageView;imageView=v
+  setAxis(0)
+  $('#slicePanel').open=true;$('#nav').classList.remove('on')
+  $('aside').scrollTop=0
+  resetSlicer()
+ }else{
+  viewDrag=null;imageView=v.previous
+  v.stack=v.raw=v.real=v.histogram=v.planeKey=null;v.interactive=false;finishSlice();render()
+ }
+}
+$('#slicer').onclick=()=>slicerMode(!oblique.on)
+$('#sliceReset').onclick=resetSlicer
+$('#sliceClose').onclick=()=>slicerMode(false)
+oblique.c.onwheel=e=>{
+ if(!e.deltaY||e.ctrlKey)return
+ e.preventDefault()
+ setSliceValue(3,oblique.offset+Math.sign(e.deltaY)*(e.shiftKey ? .1:1))
+}
+// View coordinates increase rightward and upward. The cursor is a point in
+// the sampled plane, while pan is a display offset in CSS pixels.
+function cursorXYZ(v){
+ return v.center.map((a,i)=>a+v.cursor[0]*v.right[i]+v.cursor[1]*v.up[i])
+}
+function setAxis(i,focus=false){
+ oblique.axis=i
+ Array.from($('#sliceRows').children).forEach((row,j)=>row.classList.toggle('activeAxis',j===i))
+ if(focus)$('#sl'+sliceAxes[i]).focus({preventScroll:true})
+}
+function adjustAxis(i,delta){
+ setAxis(i)
+ setSliceValue(i,delta===null?0:(i===3?oblique.offset:oblique.angles[i])+delta)
+}
+function axisKeys(e){
+ if(e.ctrlKey||e.metaKey||e.altKey)return false
+
+ if(e.target.matches('input:not([type=range]),textarea,select'))return false
+ if((e.code==='Digit0'||e.key==='0')&&!e.shiftKey){
+  e.preventDefault();adjustAxis(oblique.axis,null);return true
+ }
+ if(e.key==='['||e.key===']'){
+  e.preventDefault();changeImg(e.key===']'?1:-1);return true
+ }
+ const key=e.code.replace(/^Numpad/,'')
+ const nudges={'0':null,1:-15,3:15,2:-.5,8:.5,4:-.1,6:.1}
+ if(!e.code.startsWith('Numpad')||(!Object.hasOwn(nudges,key)&&!(e.shiftKey&&key==='9')))return false
+ e.preventDefault()
+ const turn={4:[0,-1,0],6:[0,1,0],2:[-1,0,0],8:[1,0,0],9:[0,0,1],3:[0,0,-1]}
+ if(e.shiftKey&&turn[key])rotateView(...turn[key])
+ else adjustAxis(oblique.axis,nudges[key])
+ return true
+}
+// Compose incremental rotations in viewer coordinates, then recover the
+// equivalent Rx Ry Rz angles. Keep the nearest Euler branch across ±90°.
+function rotateView(dx,dy,dz){
+ const v=oblique,old=v.angles
+ const m=sliceBasis(old),r=sliceBasis([dx,dy,dz])
+ const [a,b,c]=r.map(row=>[0,1,2].map(i=>row[0]*m[0][i]+row[1]*m[1][i]+row[2]*m[2][i]))
+ const deg=180/Math.PI,wrap=n=>((n+540)%360)-180
+ const cy=Math.hypot(a[0],a[1])
+ let next
+ if(cy<1e-9){
+  const sign=Math.sign(a[2])
+  next=[old[0],90*sign,wrap(Math.atan2(b[0],b[1])*deg-sign*old[0])]
+ }else{
+  next=[Math.atan2(-b[2],c[2])*deg,Math.atan2(a[2],cy)*deg,Math.atan2(-a[1],a[0])*deg]
+  const alt=[wrap(next[0]+180),wrap(180-next[1]),wrap(next[2]+180)]
+  const distance=q=>q.reduce((sum,n,i)=>sum+wrap(n-old[i])**2,0)
+  if(distance(alt)<distance(next))next=alt
+ }
+ const point=cursorXYZ(v)
+ v.angles=next
+ v.pivot=point.map((p,i)=>p-c[i]*v.offset)
+ syncSlice();requestSlice()
+}
+function toggleSliceTool(button,on){
+ button.classList.toggle('on',on)
+ button.setAttribute('aria-pressed',String(on))
+}
+function locateCursor(point,uv,pinned){
+ const v=oblique
+ v.cursor=pinned?[0,0]:uv
+ v.pivot=point.map((p,i)=>p-v.normal[i]*v.offset)
+ if(pinned)v.pan=[0,0]
+ finishSlice()
+}
+$('#slPin').onclick=()=>{
+ const v=oblique
+ v.pin=!v.pin;toggleSliceTool($('#slPin'),v.pin)
+ if(v.pin)locateCursor(cursorXYZ(v),[0,0],true)
+}
+$('#slRotate').onclick=()=>{
+ const v=oblique
+ v.rotate=!v.rotate;toggleSliceTool($('#slRotate'),v.rotate)
+ $('#slHint').innerHTML=v.rotate?'Drag to turn · Right drag to roll<br>Middle drag to pan · Shift for fine control':'Click to mark · Drag to pan<br>Tab cycles axes · Hold Shift to fine-tune'
+ v.c.style.cursor=v.rotate?'grab':'crosshair'
+}
+$('#slHigh').onclick=()=>{
+ const v=oblique
+ v.high=!v.high;toggleSliceTool($('#slHigh'),v.high)
+ finishSlice()
+}
+$('#slImg').onchange=e=>{
+ e.target.value=clamp(Math.round(+e.target.value)||1,1,1000)
+ $('#slMode').value='Mean'
+ finishSlice()
+}
+function changeImg(delta){
+ const input=$('#slImg')
+ input.value=clamp((Math.round(+input.value)||1)+delta,1,1000)
+ $('#slMode').value='Mean'
+ requestSlice()
+}
+$('#slImg').addEventListener('wheel',e=>{
+ if(!e.deltaY||e.ctrlKey)return
+ e.preventDefault();changeImg(-Math.sign(e.deltaY))
+},{passive:false})
+$('#slMode').onchange=finishSlice
+$('#slImg').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
+function moveSlider(el,i){
+ let hold=null
+ const change=n=>{
+  if(i!==null)setSliceValue(i,n)
+  else{el.value=n;el.dispatchEvent(new Event('input',{bubbles:true}))}
+ }
+ el.onpointerdown=e=>{
+  if(e.button!==0||hold)return
+  e.preventDefault();el.focus({preventScroll:true})
+  el.setPointerCapture(e.pointerId)
+  if(i!==null)setAxis(i)
+  const rect=el.getBoundingClientRect(),length=Math.max(1,rect.width-16)
+  const span=+el.max-+el.min,step=span/length
+  const pos=e.clientX-rect.left-8
+  if(!e.shiftKey&&Math.abs(pos-(el.valueAsNumber-el.min)/step)>9)change(+el.min+pos*step)
+  hold={x:e.clientX,step}
+ }
+ el.onpointermove=e=>{
+  if(!hold||!el.hasPointerCapture(e.pointerId))return
+  const step=e.shiftKey?(i===null?hold.step*.05:.01):hold.step
+  change(el.valueAsNumber+(e.clientX-hold.x)*step)
+  hold.x=e.clientX
+ }
+ el.onlostpointercapture=()=>{if(hold&&i!==null)finishSlice();hold=null}
+ el.addEventListener('wheel',e=>{
+  if(e.ctrlKey||!e.deltaY)return
+  e.preventDefault()
+  const dir=-Math.sign(e.deltaY)
+  if(i!==null){
+   el.focus({preventScroll:true})
+   adjustAxis(i,dir*(e.shiftKey ? .01:1))
+  }else{
+   const step=el.id==='gamma' ? .05:el.id==='bright'?1:(el.max-el.min)/200
+   change(el.valueAsNumber+dir*step*(e.shiftKey ? .1:1))
+  }
+ },{passive:false})
+}
+for(const key of ['black','white','gamma','bright'])moveSlider($('#'+key),null)
+let viewDrag=null
+oblique.c.onpointerdown=e=>{
+ if(viewDrag||![0,1,2].includes(e.button))return
+ const v=oblique
+ e.preventDefault();v.c.focus({preventScroll:true});v.c.setPointerCapture(e.pointerId)
+ viewDrag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,mode:e.button===1||!v.rotate?'pan':e.button===2||e.altKey?'roll':'turn'}
+ v.c.style.cursor='grabbing'
+}
+oblique.c.oncontextmenu=e=>e.preventDefault()
+oblique.c.onpointermove=e=>{
+ const d=viewDrag,v=oblique
+ if(!d||d.id!==e.pointerId)return
+ const dx=e.clientX-d.x,dy=e.clientY-d.y
+ if(!d.moved&&Math.hypot(dx,dy)<2)return
+ d.moved=true;d.x=e.clientX;d.y=e.clientY
+ const factor=e.shiftKey ? .08:1
+ if(d.mode==='pan'){
+  if(v.pin)return
+  const {s}=v.screen
+  const limitX=(v.c.width+v.w*s)/2-20,limitY=(v.c.height+v.h*s)/2-20
+  v.pan=[clamp(v.pan[0]+dx*factor,-limitX,limitX),clamp(v.pan[1]+dy*factor,-limitY,limitY)]
+  paintSlicer(true)
+ }else{
+  const step=180/Math.max(200,Math.min(v.c.width,v.c.height))*factor
+  if(d.mode==='roll')rotateView(0,0,-dx*step)
+  else rotateView(dy*step,dx*step,0)
+ }
+}
+oblique.c.onpointerup=e=>{
+ const d=viewDrag,v=oblique
+ if(!d||d.id!==e.pointerId)return
+ if(!d.moved&&e.button===0){
+  const {cx,cy,s}=v.screen,uv=[(e.offsetX-cx)/s,(cy-e.offsetY)/s]
+  const point=v.center.map((n,i)=>n+uv[0]*v.right[i]+uv[1]*v.up[i])
+  if(point.every((n,i)=>n>=v.lo[i]&&n<=v.hi[i]-1))locateCursor(point,uv,v.pin)
+ }else if(d.mode!=='pan')finishSlice()
+}
+oblique.c.onlostpointercapture=()=>{
+ viewDrag=null
+ oblique.c.style.cursor=oblique.rotate?'grab':'crosshair'
+}
+
+
+// Histogram uses projected source values before clipping and overlays.
+function sliceStats(v){
+ const [i,j]=v.a,[l,u]=v===oblique?[[0,0],[v.W,v.H]]:crop?R:full,key=[l[i],l[j],u[i],u[j]].join()
+ const width=v===oblique?v.W:D[i],height=v===oblique?v.H:D[j]
+ if(v.histogram?.key===key)return v.histogram
+ const bins=new Uint32Array(256)
+ let min=Infinity,max=-Infinity,count=0
+ for(let pass=0;pass<2;pass++){
+  for(let y=height-u[j];y<height-l[j];y++){
+   for(let x=l[i],p=y*width+x;x<u[i];x++,p++){
+    const value=v.raw[p]
+    if(!Number.isFinite(value))continue
+    if(!pass){min=Math.min(min,value);max=Math.max(max,value);count++}
+    else bins[Math.round((value-min)/(max-min||1)*255)]++
+   }
+  }
+ }
+ if(!count){min=black;max=white}
+ return v.histogram={key,bins,min,max,count}
+}
+$('#autoLevels').onclick=()=>{
+ const {min,max,bins,count}=sliceStats(imageView)
+ if(!count)return
+ function percentile(q){
+  let sum=0
+  for(let n=0;n<256;n++)if((sum+=bins[n])>count*q)return min+(max-min)*n/255
+ }
+ const a=percentile(.005),b=percentile(.995)
+ if(a<b)setLevels(a,b)
+ else if(min<max)setLevels(min,max)
+ else {const delta=Math.max(.5,Math.abs(min)*1e-6);setLevels(min-delta,max+delta)}
+ $('#bright').value=brightness=0;syncSliders();render()
+}
+const hist=$('#hist')
+let domain,grip
+function drawHistogram(v){
+ const {bins,min,max,count}=sliceStats(v),g=hist.getContext('2d')
+ if(!grip)domain=[Math.min(min,black),Math.max(max,white)]
+ if(min<levelRange[0]||max>levelRange[1]){
+  levelRange=[Math.min(min,levelRange[0]),Math.max(max,levelRange[1])]
+  syncSliders()
+ }
+ const [lo,hi]=domain,X=n=>12+424*(n-lo)/(hi-lo)
+ $('#histAxis').firstChild.textContent=+lo.toPrecision(5)
+ $('#histAxis').lastChild.textContent=+hi.toPrecision(5)
+ g.clearRect(0,0,448,166)
+ const peak=Math.sqrt(Math.max(1,...bins))
+ g.fillStyle='#557889'
+ for(let n=0;n<256;n++){
+  const h=108*Math.sqrt(bins[n])/peak
+  g.fillRect(X(min+(max-min)*n/255),124-h,2,h)
+ }
+ g.beginPath()
+ for(let x=0;x<=424;x++){
+  const value=grayFor(lo+(hi-lo)*x/424)
+  g.fillStyle='rgb('+value+','+value+','+value+')';g.fillRect(12+x,130,1,16)
+  g.lineTo(12+x,123-value*105/255)
+ }
+ g.strokeStyle='#67dcc6';g.lineWidth=2;g.stroke()
+ for(const [value,color] of [[black,'#ffb669'],[white,'#f6f9ff']]){
+  const x=X(value)
+  g.fillStyle=color;g.fillRect(x-1,8,2,139)
+  g.beginPath();g.moveTo(x,141);g.lineTo(x-10,160);g.lineTo(x+10,160);g.fill()
+ }
+ $('#autoLevels').disabled=!count
+ hist.title=count?'Raw range: '+min+' to '+max+' · '+count+' pixels · √count':'No finite pixels'
+}
+function histValue(e){
+ const box=hist.getBoundingClientRect(),[a,b]=domain
+ return a+clamp(((e.clientX-box.left)*448/box.width-12)/424,0,1)*(b-a)
+}
+function slideLevel(e){
+ if(!grip)return
+ const value=+histValue(e).toPrecision(9),gap=Math.min((domain[1]-domain[0])/4096,(white-black)/2)
+ if(grip==='low')setLevels(Math.min(value,white-gap),white,gamma)
+ else setLevels(black,Math.max(value,black+gap),gamma)
+ render()
+}
+hist.onpointerdown=e=>{
+ const value=histValue(e)
+ grip=value<(black+white)/2?'low':'high'
+ hist.setPointerCapture(e.pointerId);slideLevel(e)
+}
+hist.onpointermove=slideLevel
+hist.onlostpointercapture=()=>{grip=null;drawHistogram(imageView)}
+
+function planeName(v){return v===oblique?'Slicer':axes[v.a[0]]+axes[v.a[1]]}
+const barUnits={px:['px',0],nm:['nm',10],um:['µm',10000],A:['Å',1]}
+function barSpec(v){
+ if(!$('#barOn').checked)return {}
+ const i=v.a[0],steps=metric()
+ const spacing=v===oblique?Math.hypot(...v.right.map((n,d)=>n===0?0:steps[d]>0?n*steps[d]:NaN)):steps[i]
+ const size=$('#barSize').valueAsNumber
+ const [unit,factor]=barUnits[$('#barUnit').value]
+ if(!(size>0))return {error:'Enter a positive length.'}
+ if(factor&&!(Number.isFinite(spacing)&&spacing>0))return {error:'Set '+(v===oblique?'XYZ':axes[i])+' voxel size or use pixels.'}
+ if(!factor&&!Number.isInteger(size))return {error:'Use a whole number of pixels.'}
+ const pixels=factor?size*factor/spacing:size
+ const [l,u]=crop?R:full
+ if(pixels>u[i]-l[i])return {error:'Bar exceeds image width.'}
+ return {pixels,label:size+' '+unit}
+}
+function scaleBar(v,g,left,bottom,zoom){
+ let {pixels,label}=barSpec(v)
+ if(!pixels)return
+ const screen=g.canvas===v.c,w=g.canvas.width,h=g.canvas.height
+ if(!w||!h)return
+ const margin=Math.min(12,w*.04,h*.06)
+ // Keep a true, labelled length even if the requested bar exceeds the viewport.
+ if(screen&&pixels*zoom>w-2*margin&&$('#barText').checked){
+  const factor=2**Math.ceil(Math.log2(pixels*zoom/(w-2*margin)))
+  pixels/=factor;label=parseFloat(label)/factor+' '+label.split(' ')[1]
+ }
+ const length=pixels*zoom,pad=screen?margin:Math.min(margin,(w-length)/2)
+ if(screen&&length>w-2*pad)return
+ const right=left+w-pad,y=bottom-pad
+ g.save()
+ g.font='600 '+Math.min(16,h*.22,w*.12)+'px Segoe UI, sans-serif'
+ g.textAlign='right';g.textBaseline='bottom'
+ const thick=Math.min(4,h*.06)
+ g.strokeStyle='#000';g.lineWidth=3;g.lineJoin='round'
+ const outline=$('#barStyle').value==='outline'
+ if($('#barText').checked){
+ if(outline)g.strokeText(label,right,y-thick-2,w-2*pad)
+ g.fillStyle='#fff';g.fillText(label,right,y-thick-2,w-2*pad)
+ }
+ if(outline){g.fillStyle='#000';g.fillRect(right-length-1,y-thick-1,length+2,thick+2)}
+ g.fillStyle='#fff';g.fillRect(right-length,y-thick,length,thick)
+ g.restore()
+}
+function mainView(){
+ if(oblique.on)return oblique
+ return views.find(v=>v.c.parentElement.classList.contains('big'))||views[primary]
+}
+function refreshImagePanel(){
+ const v=imageView,[i,j,k]=v.a,[l,u]=crop?R:full
+ if(v!==oblique)imageFor(v,i,j,k)
+ $('#plane').textContent=v===oblique?'SLICER':planeName(v)+' · '+axes[k]+' '+P[k]
+ if($('#adjust').open&&!v.interactive)drawHistogram(v)
+ $('#barOptions').hidden=!$('#barOn').checked
+ $('#barLabel').textContent='Length ('+barUnits[$('#barUnit').value][0]+')'
+ const warnings=new Map()
+ for(const t of oblique.on?[oblique]:views.filter(t=>t.a)){
+  const error=barSpec(t).error
+  if(error)warnings.set(error,[...(warnings.get(error)||[]),planeName(t)])
+ }
+ $('#barNote').textContent=Array.from(warnings,([msg,planes])=>planes.join('/')+': '+msg).join(' ')
+ const target=mainView()
+ $('#png').title=target.a&&barSpec(target).error||'Snapshot · '+(target.a?planeName(target):'3D')
+ $('#png').disabled=capturing||writing||exporting||!!(target.a&&barSpec(target).error)
+}
+$('#adjust').ontoggle=refreshImagePanel
+$('#barStyle').onchange=$('#barText').onchange=$('#barOn').onchange=$('#barSize').oninput=render
+$('#barUnit').onchange=()=>{
+ $('#barOn').checked=true
+ render()
+}
+// The screen and snapshot share a single projection and orientation path.
+function paintPlane(g,v,left,top,zoom){
+ const [i,j,k]=v.a,[l,u]=crop?R:full,w=u[i]-l[i],h=u[j]-l[j]
+ g.save()
+ g.translate(left,top);g.scale(zoom,zoom)
+ if(v===oblique)g.drawImage(v.real,0,0,w,h)
+ else g.drawImage(imageFor(v,i,j,k),l[i],D[j]-u[j],w,h,0,0,w,h)
+ g.restore()
+}
 function realSlice(v,i,j,k,x,y,dx,dy,s,l,u){
- let m=document.createElement('canvas');m.width=v.c.width;m.height=v.c.height
- m.getContext('2d').drawImage(imageFor(v,i,j,k),l[i],D[j]-u[j],dx,dy,x(l[i]),y(u[j]),dx*s,dy*s)
+ const m=document.createElement('canvas');m.width=v.c.width;m.height=v.c.height
+ paintPlane(m.getContext('2d'),v,x(l[i]),y(u[j]),s)
  v.img=m
+}
+// Server-backed sessions share a counter across tabs. Standalone HTML uses the tab session.
+let lastSlice=0
+function rememberSlice(n){
+ lastSlice=n
+ try{sessionStorage.setItem('TomoSpace.slice',String(n))}catch{}
+}
+async function saveSnapshot(blob,area){
+ let folder=null
+ if(chosen)folder=await chosen.getDirectoryHandle('Image',{create:true})
+ else if(local&&!serverActive())throw Error('Select a working directory.')
+ if(!local||offline){
+  try{lastSlice=Math.max(lastSlice,Number(sessionStorage.getItem('TomoSpace.slice'))||0)}catch{}
+ }
+ if(folder){
+  for await(const entry of folder.keys()){
+   const match=/^Slice_(\d+)\.png$/i.exec(entry)
+   if(match&&Number.isSafeInteger(+match[1]))lastSlice=Math.max(lastSlice,+match[1])
+  }
+ }
+ for(;;){
+  let n=lastSlice+1
+  if(!Number.isSafeInteger(n))throw Error('Snapshot number out of range.')
+  if(local&&!offline){
+   try{n=Number(await postLocal('/next-slice/'+n,null))}
+   catch(err){if(!folder||!offline)throw err}
+  }
+  rememberSlice(n)
+  const name='Slice_'+String(n).padStart(3,'0')+'.png'
+  if(folder){
+   try{await writeNew(folder,name,blob)}
+   catch(err){if(err.message.startsWith('File already exists:'))continue;throw err}
+  }else if(local){
+   const saved=await saveLocal(name,blob,'Image')
+   rememberSlice(Number(saved.slice(6,-4)))
+   area.textContent='Saved · Image/'+saved
+   return
+  }else{
+   downloadBlob(name,blob);area.textContent='Downloaded · '+name
+   return
+  }
+  area.textContent='Saved · Image/'+name
+  return
+ }
+}
+$('#png').onclick=async()=>{
+ if(writing||exporting||capturing)return
+ if(oblique.on){
+  cancelAnimationFrame(sliceFrameId);sliceFrameId=0;clearTimeout(sliceTimer);sliceTimer=0
+  cancelRefinement();syncSlice()
+  const job=sampleSlice(oblique,false,true)
+  while(!job.next().done){ /* native snapshot, independent of viewport scale */ }
+  paintSlicer()
+ }
+ const v=mainView(),img=document.createElement('canvas'),area=$('#pngNote')
+ if(v.a){
+  const [i,j,k]=v.a,[l,u]=crop?R:full
+  img.width=u[i]-l[i];img.height=u[j]-l[j]
+  const g=img.getContext('2d')
+  paintPlane(g,v,0,0,1)
+  scaleBar(v,g,0,img.height,1)
+ }else{
+  img.width=v.c.width;img.height=v.c.height
+  const g=img.getContext('2d')
+  g.fillStyle='#10151c';g.fillRect(0,0,img.width,img.height);g.drawImage(v.c,0,0)
+ }
+ capturing=true;area.textContent='Saving…';updatePanel()
+ try{
+  const blob=await new Promise(resolve=>img.toBlob(resolve,'image/png'))
+  if(!blob)throw Error('PNG encoding failed.')
+  await saveSnapshot(blob,area)
+ }catch(e){area.textContent=e.message}
+ finally{capturing=false;updatePanel()}
 }
 const fields=['#vx','#vy','#vz'].map($),editor=$('#editor')
 const fmt=x=>Number.isFinite(x)&&x>0?String(+x.toPrecision(7)):'?'
@@ -1257,7 +2325,7 @@ $('#apply').onclick=()=>{
  volume.spacing=values();showVoxel();render();$('#status').textContent='Mode '+volume.mode+' · Session only';editor.close()
 }
 $('#download').onclick=()=>{
- if(chosen||serverActive())return localCopy('edited-'+volume.name,new Blob([volume.file.slice(0,40),patch(),volume.file.slice(52)]),$('#message'))
+ if(chosen||local)return localCopy('edited-'+volume.name,new Blob([volume.file.slice(0,40),patch(),volume.file.slice(52)]),$('#message'),'Volume')
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([volume.file.slice(0,40),patch(),volume.file.slice(52)]))
  a.download='edited-'+volume.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
@@ -1316,14 +2384,16 @@ async function loadVolume(f,handle){
 
 $('#open').disabled=true
  try{
-  volume=await readMRC(f);volume.handle=handle;showVoxel()
+  const loaded=await readMRC(f)
+  slicerMode(false);oblique.demo=null
+  volume=loaded;volume.handle=handle;showVoxel()
   D.splice(0,3,...volume.shape)
-  for(const v of views){v.realKey=null;v.real=null}
+  for(const v of views){v.realKey=null;v.real=null;v.raw=null;v.histogram=null}
   $('small').textContent=f.name
   $('#dims').textContent=D.join(' × ')+' vox'
   $('#controls').hidden=false
   $('#status').textContent='Mode '+volume.mode+' · File header'
-  $('#depth').value=1;$('#contrast').value=100;$('#bright').value=0;$('#invert').checked=false
+  $('#depth').value=$('#slImg').value=1;$('#slMode').value='Mean';resetLevels();imageView=views[0]
   roiFolders=['Common'];roiFolder='Common';roiAnchor=null;$('#roiScope').value='folder'
   resetFolders();measures=[];measureUndo=[];listSignature='';$('#measureStatus').replaceChildren()
   items=[];current=-1;enabled=false;removed=[];pending=false;picked=false;$('#report').replaceChildren();listItems();$('#reset').click();toggle(null)
@@ -1331,7 +2401,7 @@ $('#open').disabled=true
  finally{$('#open').disabled=false;$('#voxel').disabled=false;updatePanel()}
 }
 $('#depth').onchange=e=>{e.target.value=clamp(2*Math.floor(+e.target.value/2)+1,1,101);render()}
-$('#mode').onchange=$('#bright').oninput=$('#invert').onchange=render
+$('#mode').onchange=render
 
 
 function cropInfo(v,box,name){
@@ -1406,12 +2476,12 @@ $('#exportMRC').onclick=async()=>{
   const info={...cropInfo(volume,copy(R),items[current].name),folder:items[current].folder,label:items[current].label}
   report.textContent='Preparing '+info.file
   const blob=await cropMRC(volume,info,n=>report.textContent='Cropping '+n+'%')
-  if(chosen||serverActive()){
+  if(chosen||local){
    try{
    const actual=await saveLocal(info.file,blob)
    info.file=actual
    const meta=await saveLocal(actual.slice(0,-4)+'.roi.json',new Blob([JSON.stringify(info,null,2)]))
-   report.textContent='Saved · '+actual+' + '+meta
+   report.textContent='Saved · ROI/'+actual+' + '+meta
    return
    }catch(err){
     report.textContent='Export incomplete · '+err.message
@@ -1486,7 +2556,7 @@ function roiArchive(){
 }
 async function freshFolder(root){
  for(let i=1;i<=9999;i++){
-  const name=i===1?'ROI':'ROI_'+String(i).padStart(3,'0')
+  const name='Batch_'+String(i).padStart(3,'0')
   try{
    const dir=await root.getDirectoryHandle(name,{create:true})
    if((await dir.keys().next()).done)return dir
@@ -1508,7 +2578,7 @@ async function exportAll(zipOnly=false){
  if(!volume||exporting||!roiSelected().length||pending||$('#open').disabled)return
  const v=volume,report=$('#report'),stem=v.name.replace(/\.[^.]+$/,'')
  const useServer=!!serverActive()&&!zipOnly
- const zip=zipOnly||(!useServer&&!chosen&&(!window.showDirectoryPicker||offline))?roiArchive():null
+ const zip=zipOnly||(!local&&!chosen&&!window.showDirectoryPicker)?roiArchive():null
  let dir=null,done=0
  exporting=true;$('#open').disabled=true;$('#voxel').disabled=true
  updatePanel()
@@ -1520,8 +2590,9 @@ async function exportAll(zipOnly=false){
   if(useServer)dir={name:await postLocal('/batch',null)}
   else if(!zip){
    report.textContent='Choose a parent folder for ROI…'
-   const root=chosen||await window.showDirectoryPicker({mode:'readwrite',id:'tomospace-rois'})
-   dir=await freshFolder(root)
+   const root=chosen||await window.showDirectoryPicker({mode:'readwrite',id:'tomospace-output'})
+   if(!chosen){chosen=root;setDestination();$('#outputSettings').open=false}
+   dir=await freshFolder(await root.getDirectoryHandle('ROI',{create:true}))
   }
   const save=(name,blob)=>useServer?saveLocal(name,blob,dir.name):zip?zip.add(name,blob):writeNew(dir,name,blob)
   for(const row of rows){
@@ -1539,7 +2610,7 @@ async function exportAll(zipOnly=false){
    a.textContent='Download ZIP again';a.click()
    report.replaceChildren(done+' MRC files + '+jsonName+' in ROI/ · ',a)
    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},300000)
-  }else report.textContent=dir.name+'/ · '+done+' MRC files + '+jsonName
+  }else report.textContent='ROI/'+dir.name+'/ · '+done+' MRC files + '+jsonName
  }catch(err){
   if(!dir&&err.name==='AbortError'){report.textContent='Folder selection cancelled.';return}
   report.textContent=(dir?dir.name+'/ · '+done+' complete. Batch incomplete. ':'Export failed. ')+err.message
@@ -1553,9 +2624,89 @@ async function exportAll(zipOnly=false){
 $('#batch').onclick=()=>exportAll()
 
 $('#browse').onclick=browse
-$('#defaultPath').onclick=()=>{chosen=null;offline=false;setDestination();$('#report').replaceChildren()}
+$('#defaultPath').onclick=()=>{chosen=null;offline=false;setDestination();$('#outputSettings').open=false;$('#pathNote').replaceChildren()}
 setDestination()
-window.onresize=render;listItems();promote(0)
+// Explicit zoom is CSS pixels per source pixel. Null keeps the view fitted.
+function zoomTarget(){
+ if(oblique.on)return oblique
+ return views.find(v=>v.c.parentElement.classList.contains('big'))||views[selected]
+}
+function currentScale(v){
+ return v.zoom??v.fit??1
+}
+function syncZoom(){
+ const v=zoomTarget(),field=$('#zoomValue')
+ $('#zoomTarget').textContent=v===oblique?'Slicer':v.a?planeName(v):'3D'
+ if(document.activeElement!==field)field.value=+currentScale(v).toPrecision(5)
+ $('#zoomFit').classList.toggle('on',v.zoom==null)
+}
+function resetZoom(){
+ for(const v of [...views,oblique]){v.zoom=null;v.pan=[0,0]}
+}
+function changeZoom(next){
+ const v=zoomTarget()
+ if(next!==null&&(!Number.isFinite(next)||next<=0)){syncZoom();return}
+ const before=currentScale(v)
+ v.zoom=next==null?null:clamp(next,.001,512)
+ const after=currentScale(v)
+ if(next==null)v.pan=[0,0]
+ else{
+  // Keep the point under the crosshair stationary while zooming.
+  const pan=v.pan
+  let u=0,t=0
+  if(v===oblique){
+   u=v.cursor[0]+Math.floor(v.w/2)+.5-v.w/2
+   t=-(v.cursor[1]+Math.floor(v.h/2)+.5-v.h/2)
+  }else if(v.a){
+   const [i,j]=v.a,[lo,hi]=crop?R:full
+   u=P[i]+.5-(lo[i]+hi[i])/2;t=(lo[j]+hi[j])/2-P[j]-.5
+  }
+  v.pan=[u,t].map((d,i)=>{
+   const anchor=pan[i]+d*before,limit=(i?v.c.height:v.c.width)/2
+   return Math.abs(anchor)<limit?anchor-d*after:pan[i]*after/before
+  })
+ }
+ syncZoom()
+ if(v===oblique){
+  if(v.raw)paintSlicer()
+  finishSlice()
+ }else render()
+}
+function stepZoom(sign){
+ const z=currentScale(zoomTarget())
+ const steps=[.001,.002,.005,.01,.02,.04,.0625,.1,.125,.2,.25,1/3,.5,2/3,.8,1,1.25,1.5,2,2.5,3,4,5,6,8,10,12,16,24,32,48,64,96,128,192,256,384,512]
+ changeZoom(sign>0?steps.find(n=>n>z*1.00001)??512:steps.reverse().find(n=>n<z*.99999)??.001)
+}
+$('#zoomIn').onclick=()=>stepZoom(1)
+$('#zoomOut').onclick=()=>stepZoom(-1)
+$('#zoomFit').onclick=()=>changeZoom(null)
+const zoomField=$('#zoomValue')
+zoomField.onfocus=()=>zoomField.select()
+zoomField.onblur=()=>{
+ const n=zoomField.valueAsNumber
+ if(Number.isFinite(n)&&n>0&&n!==+currentScale(zoomTarget()).toPrecision(5))changeZoom(n)
+ else syncZoom()
+}
+zoomField.onkeydown=e=>{
+ e.stopPropagation()
+ if(e.key==='Enter'||e.key==='Escape'){
+  e.preventDefault()
+  if(e.key==='Escape')zoomField.value=''
+  zoomField.blur()
+ }
+}
+function zoomKey(e){
+ if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input:not([type=range]),textarea,select')||e.target.isContentEditable)return false
+ const sign=['+','='].includes(e.key)||e.code==='NumpadAdd'?1:e.key==='-'||e.code==='NumpadSubtract'?-1:0
+ if(!sign)return false
+ e.preventDefault();stepZoom(sign);return true
+}
+function barOnScreen(v){
+ scaleBar(v,v.g,0,v.c.height,v.transform.s)
+}
+
+
+resetZoom();resetLevels();window.onresize=render;listItems();promote(0)
 </script>
 
 

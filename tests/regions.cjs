@@ -28,7 +28,7 @@ for(const mode of [2]){
  for(let [i,n] of [[10,64],[11,96],[12,128]])input.writeFloatLE(n,i*4)
  await p.setInputFiles('#file',{name:'ref.mrc',buffer:input,mimeType:'application/octet-stream'})
  await p.waitForFunction(()=>volume?.mode===2)
- await p.click('#create')
+ assert(await p.isHidden('#roiPanel'));await p.click('#box')
  for(let i=0;i<3;i++){await draw();await enter()}
  await p.keyboard.press('Escape')
  assert(await p.isDisabled('#save'))

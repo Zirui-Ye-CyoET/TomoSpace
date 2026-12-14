@@ -4,6 +4,7 @@ try{
 const p=await browser.newPage(),errors=[]
 p.on('pageerror',e=>{console.error(e);errors.push(e)})
 await p.goto(require('url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href)
+await p.click('#volumePanel > summary')
 p.setDefaultTimeout(4000)
 console.log(await p.locator('article').evaluateAll(a=>a.map(e=>[e.offsetLeft,e.offsetTop,e.clientWidth,e.clientHeight])))
 for(let i=0;i<4;i++){await p.locator('.bar button').nth(i).click();assert.equal(await p.locator('article:visible').count(),1);await p.keyboard.press('Escape')}

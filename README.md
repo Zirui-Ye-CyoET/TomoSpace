@@ -4,7 +4,7 @@ Cryo-ET volume viewer for Windows. The v0.1.10 baseline includes linked orthogon
 
 ## Run locally
 
-Install Python 3.14 and Edge or Chrome. Double-click Start_TomoSpace.cmd in the checkout and keep its console open. The launcher uses only the Python standard library and serves the UI on loopback. Use Browse to choose a separate local output directory. Read [the Chinese manual](outputs/Manual.zh-CN.md).
+Install Python 3.14 and Edge or Chrome. Double-click Start_TomoSpace.cmd in the checkout and keep its console open. The launcher uses only the Python standard library and serves the UI on loopback. Use Browse at the top of the sidebar to select a working directory. Snapshot writes to Image/, measurements to Measure/, ROI files to ROI/ and edited volume copies to Volume/. Read [the Chinese manual](outputs/Manual.zh-CN.md).
 
 ## Two Windows workstations
 
@@ -16,11 +16,13 @@ Open that checkout as a Codex project. Read [AGENTS.md](AGENTS.md) and [HANDOFF.
 
 ## Browser checks
 
-From the repository root, with Node.js 24 and desktop Edge installed, install the test dependency once and run the three synthetic checks.
+From the repository root, with Node.js 24 and desktop Edge installed, install the test dependency once and run the five synthetic checks.
 
     npm install --no-save --package-lock=false playwright@1.62.1
     node tests/mrc.cjs
     node tests/measurements.cjs
     node tests/regions.cjs
+    node tests/display.cjs
+    node tests/slicer.cjs
 
 See [architecture](docs/ARCHITECTURE.md), [coordinate conventions](docs/COORDINATES.md), [limitations](docs/KNOWN_ISSUES.md), [history](CHANGELOG.md) and [roadmap](ROADMAP.md).
