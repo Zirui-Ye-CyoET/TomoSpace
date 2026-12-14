@@ -1,4 +1,3 @@
 @echo off
-cd /d "%~dp0"
-python TomoSpace.py
+python "%~dp0TomoSpace.py" %*
 if errorlevel 1 pause

@@ -8,6 +8,42 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  p.setDefaultTimeout(4000)
  const count=()=>p.evaluate(()=>obj.items.length)
  const n=await count()
+ // Dragging in Pick mode must leave both the selected particle and the cursor intact.
+ await p.click('#modTree .instance')
+ await p.click('#modAdd')
+ const state=()=>p.evaluate(()=>[P,instance,obj.items.length,obj.items[instance][0]])
+ const original=await state()
+ for(const i of [0,1,3]){
+  const canvas=p.locator('article canvas').nth(i)
+  const r=await canvas.boundingBox()
+  const pan=()=>p.evaluate(i=>views[i].pan,i)
+  const before=await pan()
+  await p.mouse.move(r.x+r.width/2,r.y+r.height/2)
+  await p.mouse.down()
+  await p.mouse.move(r.x+r.width/2+32,r.y+r.height/2+15,{steps:4})
+  await p.mouse.up()
+  const after=await pan()
+  assert(Math.abs(after[0]-before[0]-32)<1&&Math.abs(after[1]-before[1]-15)<1)
+  assert.deepEqual(await state(),original)
+ }
+ await p.click('#modPin')
+ for(const i of [0,1,3]){
+  await p.locator('article .bar b').nth(i).click()
+  await p.fill('#zoomValue','7.25');await p.press('#zoomValue','Enter')
+  assert(await p.evaluate(()=>views.filter(v=>v.a).every(v=>{
+   const [x,y]=modProject(v,obj.items[instance][0])
+   return Math.hypot(x-v.c.width/2,y-v.c.height/2)<.001
+  })))
+ }
+ for(const id of ['modSizeBar','modWidthBar','gamma','bright','black','white']){
+  const range=p.locator('#'+id)
+  await range.hover()
+  const old=await range.inputValue()
+  await p.mouse.wheel(0,id==='white'?100:-100)
+  await p.waitForFunction(([id,old])=>document.getElementById(id).value!==old,[id,old])
+ }
+ await p.reload();await p.waitForSelector('#modTree .instance')
+
  await p.click('#modTree .instance')
  await p.keyboard.press('Delete');assert.equal(await count(),n-1)
  await p.click('#modBack');assert.equal(await count(),n)
@@ -15,6 +51,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   await p.press('#mod'+key+'Bar','ArrowRight')
  }
  assert.deepEqual(await p.evaluate(()=>[obj.size,obj.width]),[18,2.5])
+ assert.equal(await p.inputValue('#modNm'),'18')
+ await p.fill('#modSize','13.25');await p.press('#modSize','Enter')
+ assert.equal(await p.inputValue('#modNm'),'13.25')
+ await p.click('#modBack')
  for(const slicer of [false,true]){
   if(slicer){
    await p.click('#slicer')
@@ -46,10 +86,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  await p.press('#modInstance','Enter')
  assert.equal(await rows.nth(1).locator('span').first().innerText(),'manual')
  await p.fill('#modBase','ribo_')
- await p.click('#modApply')
+ await p.press('#modBase','Enter')
  assert.deepEqual(await p.evaluate(()=>obj.names.slice(0,3)),['ribo_001','ribo_002','ribo_003'])
  await p.click('#modBack');assert.equal(await p.inputValue('#modInstance'),'manual')
- await p.fill('#modBase','ribo');await p.click('#modApply')
+ await p.fill('#modBase','ribo');await p.press('#modBase','Enter')
  await p.keyboard.press('Delete')
  assert.equal(await p.evaluate(()=>obj.names[1]),'ribo_003')
  const xy=await p.locator('article.primaryPlane canvas').boundingBox()

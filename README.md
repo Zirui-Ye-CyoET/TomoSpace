@@ -6,6 +6,17 @@ Cryo-ET volume viewer for Windows. The v0.1.10 baseline includes linked orthogon
 
 Install Python 3.14 and Edge or Chrome. Double-click Start_TomoSpace.cmd in the checkout and keep its console open. The launcher uses only the Python standard library and serves the UI on loopback. Use Browse at the top of the sidebar to select a working directory. Snapshot writes to Image/, measurements to Measure/, ROI files to ROI/ and edited volume copies to Volume/. Read [the Chinese manual](outputs/Manual.zh-CN.md).
 
+## Multiple tomograms
+
+Select multiple files in Open MRC or pass file paths and patterns to the launcher. Relative paths use the caller's directory. Quoted glob patterns are expanded by Python. Gallery reads middle XY sections first and enables Summary as soon as the contact sheet is ready. Full volumes decode in a worker before View is enabled. Summary creates searchable A4 Word contact sheets in Summary/ with selectable entries and per-image scale bars. Oversized volumes use an 8-bit preview stack that preserves every Z slice and may reduce XY resolution. Navigate loads the active volume at full resolution.
+
+    python TomoSpace.py "data/*/*.mrc"
+    python3 TomoSpace.py "data/**/*.mrc"
+
+Multi-file batches open Start. Enter an existing writable working directory or use Browse. Select rows with Ctrl/Cmd or Shift to stage voxel calibration, numbered aliases and binning. Double-click a name for individual editing. Confirm to enter Gallery. Aliases and calibration are session-only. Higher total bin factors must be integer multiples of the input factor. New MRC copies in Volume/ become active for the session. Use previous volume in Start to return to the source.
+
+Confirm or switch from Start to Gallery, View or Summary to apply binning. Click a thumbnail to select it, Ctrl/Cmd-click to toggle and Shift-click to select a range. Checkboxes toggle individual volumes. View and double-click go straight to Navigate for a single volume. Multiple selections open View with endpoint markers only in View. Use the wheel to scroll XY/XZ/YZ, drag in 3D to rotate the maximum intensity projection, use 1 and 2 for previous and next, double Enter for Navigate, and Esc to return. Use Tomograms to reopen Gallery or revisit annotations during the session. Save models and export ROI and measurement records before closing the tab.
+
 ## Two Windows workstations
 
 Clone the private repository once on each additional PC, into a new or empty folder. The clone need not use the same drive letter.
@@ -16,7 +27,7 @@ Open that checkout as a Codex project. Read [AGENTS.md](AGENTS.md) and [HANDOFF.
 
 ## Browser checks
 
-From the repository root, with Node.js 24 and desktop Edge installed, install the test dependency once and run the ten synthetic checks (model_io also needs Python on PATH).
+From the repository root, with Node.js 24 and desktop Edge installed, install the test dependency once and run the eleven synthetic checks (model_io and tomograms also need Python on PATH).
 
     npm install --no-save --package-lock=false playwright@1.62.1
     node tests/mrc.cjs
@@ -29,5 +40,6 @@ From the repository root, with Node.js 24 and desktop Edge installed, install th
     node tests/model.cjs
     node tests/classify.cjs
     node tests/model_io.cjs
+    node tests/tomograms.cjs
 
 See [architecture](docs/ARCHITECTURE.md), [coordinate conventions](docs/COORDINATES.md), [limitations](docs/KNOWN_ISSUES.md), [history](CHANGELOG.md) and [roadmap](ROADMAP.md).

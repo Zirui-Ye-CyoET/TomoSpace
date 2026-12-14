@@ -15,6 +15,31 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   return v.detail&&Math.abs(x-v.c.width/2)<1&&Math.abs(y-v.c.height/2)<1
  })))
 
+ const scales=()=>p.evaluate(()=>views.filter(v=>v.a).map(v=>v.transform.s))
+ const initial=await scales()
+ await p.click('#zoomIn')
+ const zoomed=await scales()
+ for(const i of [1,2])assert(Math.abs(zoomed[i]/initial[i]-zoomed[0]/initial[0])<1e-5)
+ const setXY=async n=>{await p.fill('#zoomValue',String(n));await p.press('#zoomValue','Enter');return scales()}
+ const eight=await setXY(8),twenty=await setXY(20),five=await setXY(5)
+ for(const i of [1,2]){
+  const ratio=initial[i]/initial[0]
+  for(const result of [eight,twenty,five])assert(Math.abs(result[i]-Math.min(8,result[0]*ratio))<1e-5)
+ }
+ await p.locator('article .bar b').nth(1).click()
+ await setXY(12)
+ await p.locator('article .bar b').first().click()
+ assert.equal((await setXY(30))[1],12)
+ assert.deepEqual(await p.evaluate(()=>[0,1,2].map(type=>highlightFor({type}))),['#ffc857','#72e5ed','#ffad82'])
+ await setXY(zoomed[0])
+ await p.evaluate(()=>{views[1].pan=[20,30];views[1].followParticle=false;render()})
+ const xy=await p.locator('article canvas').first().boundingBox()
+ const [x,y]=await p.evaluate(()=>modProject(views[0],obj.items[instance][0]))
+ await p.mouse.click(x+xy.x,y+xy.y)
+ assert(await p.evaluate(()=>[views[1],views[3]].every(v=>{
+  const [x,y]=modProject(v,obj.items[instance][0])
+  return Math.hypot(x-v.c.width/2,y-v.c.height/2)<.01
+ })))
  await rows.nth(2).click({modifiers:['Control']})
  assert.equal(await chosen.count(),2)
  await rows.nth(4).click({modifiers:['Shift']})
@@ -35,6 +60,17 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  assert.deepEqual(await counts(),[n-1,m+1])
  assert.equal(await p.evaluate(()=>new Set(obj.names).size),m+1)
  await p.click('#triSwitch');assert.equal(await planes(),4)
+ await p.click('#modFocus')
+ const resize=async(index,dx,dy)=>{
+  const r=await p.locator('.splitGrip').nth(index).boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2
+  await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+dx,y+dy,{steps:4});await p.mouse.up()
+ }
+ const sizes=()=>p.evaluate(()=>views.map(v=>[v.c.clientWidth,v.c.clientHeight]))
+ const before=await sizes()
+ await resize(0,-55,0);await resize(1,0,24);await resize(2,0,-19)
+ const after=await sizes()
+ assert(after[0][0]<before[0][0]-50&&after[1][1]>before[1][1]+20&&after[2][1]>before[2][1]+15)
+ await p.click('#modFocus')
  await p.click('#triSwitch');assert.equal(await planes(),3)
  await p.click('#nav');assert.equal(await planes(),4)
  await p.click('#box');assert.equal(await planes(),3)
