@@ -31,7 +31,7 @@ header{gap:8px}header small{min-width:0}
 #measureFolders span{flex:1}
 #measureFolders small{margin:0;font:11px Consolas,monospace;color:#aab9c8}
 #measureFolders>div:hover,.measureRow:hover{background:#2c3543}
-#measureFolders [aria-current=true],.measureRow[aria-current=true]{background:#42203e;border-left-color:#fa83ed}
+#measureFolders [aria-current=true]{background:#42203e;border-left-color:#fa83ed}
 .measureRow{font:11px Consolas,monospace;padding-right:2px}
 .measureRow.checked{color:#ffb0f4}
 .measureRow span:nth-child(2){margin-left:auto;color:#efb4e3}
@@ -51,7 +51,7 @@ header{gap:8px}header small{min-width:0}
 #roiFolders span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #roiFolders small{margin:0;font:11px Consolas,monospace}
 #roiFolders>div:hover,#items .measureRow:hover{background:#303a47}
-#roiFolders [aria-current=true],#items [aria-current=true]{border-color:#58d6bf;background:#184039}
+#roiFolders [aria-current=true]{border-color:#58d6bf;background:#184039}
 #items .measureRow.checked,#items .measureRow span:nth-child(2){color:#99e3d6}
 #items .measureRow input{accent-color:#70daca}
 #roiPanel .tools{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:5px 0}
@@ -116,7 +116,7 @@ aside details[open]>summary{margin-bottom:9px}
 #sliceRows input[type=range]{grid-column:1/-1;padding:0;margin:2px 0}
 #slicePanel p{margin:7px 0;color:#afc0d0}
 #slicePanel button{margin-top:2px;padding:5px}
-.slicing section,.slicing #roiPanel,.slicing #measurePanel,.slicing #measureHint,.slicing #box,.slicing #measure,.slicing #undo,.slicing #reset,.slicing #helpPanel{display:none}
+.slicing section,.slicing #roiPanel,.slicing #measurePanel,.slicing #measureHint,.slicing #box,.slicing #measure,.slicing #undo,.slicing #reset{display:none}
 .slicing #nav{background:#262f3a;color:#dce2ea;border-color:#394452}
 #slicePanel .sliceTools{display:flex;gap:6px;align-items:center;margin:6px 0}
 #slicePanel .sliceTools button{display:flex;align-items:center;justify-content:center;gap:4px}
@@ -136,9 +136,99 @@ aside details[open]>summary{margin-bottom:9px}
 #zoomValue::-webkit-inner-spin-button{appearance:none}
 #zoomTools span{color:#99a9bb}
 @media(max-width:1130px){header{gap:4px;padding:0 6px}header button{padding:7px 5px}header strong{font-size:15px}}
+/* Model workspace */
+#modTools,#modManager,#modInspector,#modNotice{display:none}
+#modToggle{color:#78e4cf}
+#modToggle.on,#modTools .on{background:#65dec8;color:#0b2625;font-weight:600}
+.modDemo #nav{background:#262f3a;color:#dce2ea;border-color:#394452}
+.modDemo main{grid-template-columns:250px minmax(0,1fr) clamp(246px,20vw,320px);grid-template-rows:43px minmax(0,1fr)}
+.modDemo main>aside{grid-area:1/1/3/2}
+.modDemo section,.modDemo #sliceViewport{grid-area:2/2/3/3}
+.modDemo #modManager{grid-area:1/3/3/4;background:#191f27;display:flex;flex-direction:column;min-height:0}
+.modDemo #modTools{grid-area:1/2/2/3;display:flex;align-items:center;gap:5px;padding:0 8px;background:#141b23}
+.modDemo #modInspector,.modDemo #modNotice{display:block}
+.modDemo #measurePanel,.modDemo #roiPanel,.modDemo #undo,.modDemo #reset{display:none}
+#modTools button,#modManager button{padding:5px 8px;font-size:12px;white-space:nowrap}
+#modTools b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:auto}
+#modTools button:disabled{opacity:.45;cursor:default}
+.modHead{display:flex;align-items:center;justify-content:space-between;padding:14px 13px 10px}
+.modHead strong{font-size:15px;letter-spacing:0}
+#modManager em{font:11px Consolas;color:#f6c67a;background:#393123;border:1px solid #644f32;padding:3px 6px;border-radius:4px}
+#modManager input{cursor:text;padding:8px 10px;background:#10161d}
+#modSearch{margin:0 12px 10px;width:calc(100% - 24px)}
+#modTree{flex:1;overflow:auto;border-top:1px solid #35404d;padding:4px 8px}
+#modTree summary{cursor:pointer;padding:12px 6px 7px;color:#97acc1;font-size:11px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase}
+#modTree button{border:0;background:transparent;color:inherit;text-align:left;padding:6px}
+#modTree button:hover{background:#324052}
+.modRow{display:flex;align-items:center;margin:2px 0;border-radius:5px;gap:2px;padding:2px;color:#dbe6f1}
+.modRow.chosen{background:#1a3e40;color:#86f0db;box-shadow:inset 2px 0 #61d7c0}
+.modRow .objName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.modRow i,#modTools i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.modRow span{color:#a4b7ca;font:12px Consolas}
+#modTree .instance{display:flex;padding:6px 9px 6px 14px;margin:0 0 0 17px;border-radius:0;border-left:1px solid #394654;justify-content:space-between;width:calc(100% - 17px);color:#b6c6d6;font:12px Consolas}
+#modTree .instance.chosen{color:#8beed9;background:#22393e}
+#modTree .muted{opacity:.46}
+#modTree svg{vertical-align:middle;width:15px;height:15px}
+#modNotice{border-top:1px solid #35404d;padding:12px;color:#94a8bb;font-size:12px;line-height:1.6}
+#modNotice button{width:100%;margin-bottom:9px}
+#modInspector label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px}
+#modInspector input,#modInspector select{width:62%;padding:5px;cursor:text}
+#modInspector input[type=color]{height:29px;cursor:pointer}
+#modInspector p{margin:8px 0 0;font:12px/1.6 Consolas;color:#98b5c4}
+.modDemo.compact main{grid-template-columns:0 minmax(0,1fr) 0}
+.modDemo.compact #modManager,.modDemo.compact main>aside{display:none}
+@media(max-width:1190px){header{gap:4px;padding:0 5px}header button{padding:7px 4px}header small{display:none}#zoomTools{margin-right:auto}#modTools{gap:2px}#modTools button{padding:5px}}
+#modInspector input[type=range]{display:block;width:100%;padding:0;margin:4px 0;cursor:pointer}
+#modInspector input[type=number]{width:66px;text-align:right}
+#modTip{color:#b5d7d7}
+#modBaseRow{margin-top:10px;border-top:1px solid #35404d}
+#modBaseRow div{display:flex;align-items:center;gap:5px;margin-top:6px}
+#modPreview{flex:1;color:#9cb7ca;overflow-wrap:anywhere;font:11px Consolas}
+#modInspector #modApply{width:auto;padding:4px 9px;margin:0}
+#modActions{display:flex;gap:6px}
+#modActions button{flex:1;min-width:0;padding:6px 2px}
+#modDel{color:#ffaca9}
+#modDel:disabled{opacity:.45;cursor:default}
+#modInspector[hidden]{display:none}
+#modTree .modRow .modRename{flex:1;min-width:0}
+#modTree .objName:focus-visible{outline:1px solid #65dec8}
+#modInspector button:disabled{opacity:.45;cursor:default}
+#modTree .instance span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modTree .instance span:last-child{flex:none;margin-left:6px}
+#modTree .modRename{padding:4px 8px;border-color:#65dec8}
+#modInfo{overflow-wrap:anywhere}
+section.tri:not(.max){grid-template-columns:minmax(0,2fr) minmax(161px,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+section.tri:not(.max) article.primaryPlane{grid-area:1/1/3/2!important}
+section.tri:not(.max) article:nth-child(3){display:none}
+section.tri .bar{gap:5px;padding:0 7px}
+section.tri article:not(.primaryPlane) .bar{font-size:11px}
+.bar #triSwitch{font:11px "Segoe UI";white-space:nowrap;color:#8ce5d5;padding:3px 6px}
+#modTree .instance{user-select:none;cursor:grab}
+#modTree .instance.chosen{border-left:2px solid #6ee4d2;background:#224545}
+#modTree .modRow.dropHere{outline:1px solid #64dec8;background:#20524e}
+#modTree .modRow.dropBlocked{outline:1px solid #e49487}
+#modHint{font-size:11px;color:#91a7bd;padding:0 13px 9px}
+#modelFiles{display:flex;gap:4px;margin:0 12px 7px}
+#modelFiles button{flex:1;padding:5px 3px}
+#modelStatus{font:11px Consolas;color:#9cbace;overflow-wrap:anywhere;margin:0 12px 6px}
+#modelAuto{color:#74e6c5;font:11px Consolas}
+#helpPanel table{width:100%;font-size:12px;border-collapse:collapse}
+#helpPanel td{padding:5px 2px;border-bottom:1px solid #2c3946}
+#helpPanel td:first-child{color:#7de5d4;font-family:Consolas}
+#items .measureRow.pickedRow,#measureItems .measureRow.pickedRow{background:#264b50;box-shadow:inset 3px 0 #65dec8}
 </style>
-<header><strong><b>◈</b> TomoSpace</strong><button class="on" id="open">Open MRC</button><input type="file" id="file" accept=".mrc,.rec,.map,.st"><small> / &nbsp; TS_001 &nbsp; / &nbsp; Synthetic volume · bin 4</small><div id="zoomTools"><b id="zoomTarget"></b><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (M)" aria-pressed="false">↗ Measure · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header>
-<main><section></section><div id="sliceViewport" hidden>
+<header><strong><b>◈</b> TomoSpace</strong><button class="on" id="open">Open MRC</button><input type="file" id="file" accept=".mrc,.rec,.map,.st"><small> / &nbsp; TS_001 &nbsp; / &nbsp; Synthetic volume · bin 4</small><div id="zoomTools"><b id="zoomTarget"></b><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (M)" aria-pressed="false">↗ Measure · M</button><button id="modToggle" aria-pressed="false" title="Model workspace">◇ Model</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header>
+<main>
+<div id="modTools"><b id="modActive"></b><button id="modSelect">Select</button><button id="modAdd">＋ Pick</button><button id="modFinish">Finish</button><button id="modBack" title="Undo last demo edit">↶ Undo</button><button id="modFocus">Focus</button></div>
+<div id="modManager">
+<div class="modHead"><strong>Model Manager</strong><span id="modelAuto">Auto</span></div>
+<div id="modelFiles"><button id="modelOpen">Open</button><button id="modelSave" class="on">Save</button><button id="modelExport">Export .mod</button><button id="modelRecover" hidden>Recover</button></div>
+<input type="file" hidden id="modelFile" accept=".mod,.json"><div id="modelStatus" role="status"></div>
+<input id="modSearch" type="search" placeholder="Search objects or instances" aria-label="Search model">
+<div id="modTree"></div>
+<div id="modNotice"><div id="modActions"><button id="modNew">＋ New object</button><button id="modDel">Del object</button></div></div>
+</div>
+<section></section><div id="sliceViewport" hidden>
 <div class="bar"><b>SLICER</b><span id="sliceTitle"></span><button id="sliceMap" class="on" aria-pressed="true" title="Toggle slice overview">Map</button><button id="sliceClose">Exit · Esc</button></div>
 <canvas tabindex="-1" id="sliceCanvas"></canvas></div><aside><details id="outputSettings" open><summary>WORKING DIRECTORY</summary>
 <div id="destination"></div><button id="browse">Browse…</button><button id="defaultPath" hidden>Use default path</button><div id="pathNote" role="status"></div></details>
@@ -159,9 +249,19 @@ aside details[open]>summary{margin-bottom:9px}
 <div class="sliceTools"><label for="slImg" title="Total slices centered on this plane">Img</label><input id="slImg" min="1" max="1000" step="1" type="number" value="1"><select id="slMode" aria-label="Slicer projection"><option>Mean</option><option>Min</option><option>Max</option></select></div>
 <button id="slHigh" aria-pressed="true" class="on" title="Quadratic interpolation on the original grid. Turn off for nearest-neighbor sampling.">High Resolution</button>
 <button id="sliceReset">Reset orientation &amp; center</button>
-<p id="slHint">Click to mark · Drag to pan<br>Tab cycles axes · Hold Shift to fine-tune</p>
-<details id="slHelp"><summary>KEYPAD</summary><p>1 / 3 ±15 · 2 / 8 ±0.5 · 4 / 6 ±0.1<br>0 resets the selected axis (either keyboard).<br>Shift + 2 / 8, 4 / 6, 9 / 3 rotates around view X, Y, Z.</p></details>
 </details>
+<details id="modInspector" open><summary>OBJECT PROPERTIES</summary>
+<label>Name<input id="modName" maxlength="40"></label>
+<label>Type<select id="modType"><option>Particle</option><option>Filament</option><option>Membrane</option></select></label>
+<label>Color<input type="color" id="modColor"></label>
+<div id="modRadiusRow"><label for="modSize">Radius (vox)<input type="number" min="1" max="100" id="modSize"></label>
+<input type="range" min="1" max="100" id="modSizeBar" aria-label="Particle radius"></div>
+<label for="modWidth">Line (px)<input type="number" min="0.5" max="12" step="0.5" id="modWidth"></label>
+<input type="range" min="0.5" max="12" step="0.5" id="modWidthBar" aria-label="Line width">
+<div id="modBaseRow"><label>Basename<input id="modBase" maxlength="36" placeholder="PT"></label>
+<div><span id="modPreview"></span><button id="modApply" title="Replace all particle names in this object">Apply</button></div></div>
+<div id="modInstanceRow"><label>Instance<input id="modInstance" maxlength="60"></label></div>
+<p id="modInfo"></p></details>
 <details id="adjust" open><summary><span id="plane"></span>IMAGE</summary>
 <canvas id="hist" width="448" height="166" aria-label="Slice histogram. Drag black and white markers or edit values below."></canvas>
 <div id="histAxis"><span></span><span></span></div>
@@ -181,7 +281,6 @@ aside details[open]>summary{margin-bottom:9px}
 <p id="barNote" role="status"></p>
 </details>
 <details open hidden id="measurePanel"><summary>MEASURE ITEMS · <b id="measureCount">0</b></summary>
-<div id="measureHint" hidden>MEASURE · Ctrl toggles rows. Shift selects a range. Only checked rows export.</div>
 <div class="tools"><button id="folderCreate">+ Folder</button><button id="measureNew">+ New measure</button></div>
 <div id="measureFolders"></div><div id="activePath"></div>
 <div id="measureItems"></div><div id="measureEmpty">No measurements yet.</div>
@@ -198,12 +297,20 @@ aside details[open]>summary{margin-bottom:9px}
 <div id="grid"><i></i><label>Start</label><label>End excl.</label></div>
 <button id="commit" class="on" hidden>Save &amp; next ↵</button><button id="focus">Open virtual crop</button></div><button id="exportMRC" class="on">Export MRC</button><button id="batch" class="on">Export All MRC</button><div id="report" role="status"></div><button id="save">Export checked · JSON</button>
 <button id="restore">Import ROIs</button><input id="json" type="file" accept=".json"></details>
-<details id="helpPanel"><summary>CONTROLS</summary><p id="help"></p><p>Scroll to step through slices. R starts a new ROI. Drag inside to move, edges to resize. M measures on slices. In 3D, edges move adjacent faces. Dots move one face. Drag empty 3D space to rotate.</p><p id="note">ROI edits never change the MRC.</p></details></aside></main>
+<details id="helpPanel"><summary>CONTROLS</summary><table>
+<tr><td>Wheel</td><td>Slice</td></tr><tr><td>+ / −</td><td>Zoom</td></tr>
+<tr><td>Ctrl + ← / →</td><td>Main view</td></tr><tr><td>R / M</td><td>ROI / Measure</td></tr>
+<tr><td>Enter / Esc</td><td>Finish / Exit</td></tr><tr><td>&#92;</td><td>Slicer</td></tr>
+<tr><td>Tab / 0</td><td>Next axis / Zero</td></tr><tr><td>Shift</td><td>Fine control</td></tr>
+<tr><td>Left click</td><td>Select point</td></tr><tr><td>Middle click</td><td>Add point</td></tr>
+<tr><td>Right click</td><td>Move point</td></tr><tr><td>Ctrl / Shift</td><td>Multi / Range</td></tr>
+<tr><td>Del</td><td>Delete</td></tr><tr><td>Ctrl + Z</td><td>Model undo</td></tr>
+</table></details></aside></main>
 <footer><span id="world"></span><span id="local"></span><b id="state"></b></footer>
-<dialog id="itemDialog"><form id="itemForm"><h2>Rename item</h2><p>Leave blank to restore the automatic label.</p><input id="itemName" maxlength="60"><div class="row"><button type="button" id="itemCancel">Cancel</button><button type="submit" class="on">Rename</button></div></form></dialog>
+<dialog id="itemDialog"><form id="itemForm"><h2>Rename item</h2><input id="itemName" maxlength="60"><div class="row"><button type="button" id="itemCancel">Cancel</button><button type="submit" class="on">Rename</button></div></form></dialog>
 <dialog id="question"><h2>Confirm action</h2><p id="questionText"></p><div class="row"><button id="decline">Cancel</button><button class="on" id="proceed">Confirm</button></div></dialog>
 <dialog id="folderDialog"><form id="folderForm">
-<h2>New measurement folder</h2><p>New measurements will be recorded here.</p>
+<h2>New measurement folder</h2>
 <label>Parent folder<select id="folderParent"></select></label>
 <label>Folder name<input id="folderName" maxlength="60" required autocomplete="off"></label><p id="folderError"></p>
 <div class="row"><button type="button" id="folderCancel">Cancel</button><button type="submit" class="on">Create folder</button></div>
@@ -223,6 +330,7 @@ aside details[open]>summary{margin-bottom:9px}
 const local=window.localOutput
 let capturing=false,chosen=null,offline=false,writing=false
 function setDestination(){
+ document.querySelector('#modelRecover').hidden=!!(chosen||local&&!offline)
  const label=document.querySelector('#destination')
  document.querySelector('#browse').classList.toggle('on',!!chosen)
  document.querySelector('#browse').textContent=chosen?'✓ Browse…':'Browse…'
@@ -284,8 +392,8 @@ async function browse(){
  try{
   const dir=await window.showDirectoryPicker({mode:'readwrite',id:'tomospace-output',...(chosen?{startIn:chosen}:{})})
   if(await dir.requestPermission({mode:'readwrite'})!=='granted')throw Error('Write access was not granted.')
-  chosen=dir;setDestination();$('#outputSettings').open=false
-  report.textContent='Ready · '+dir.name+' · Applies to all exports in this tab.'
+  chosen=dir;setDestination();if(modSource===volume)changedModel();$('#outputSettings').open=false
+  report.textContent='Ready · '+dir.name+''
  }catch(err){if(err.name!=='AbortError')report.textContent='Folder unchanged · '+err.message}
 }
 
@@ -294,6 +402,7 @@ let volume=null,R=copy(full),P=[512,512,256],crop=false,draw=false,angle=.61,his
 let measuring=false, ruler=null
 function measureMode(on){
  if(on)$('#measurePanel').open=true
+ listSelectionActive=false
  lastPanel=on?'measure':'roi'
  measuring=on
  if(!on)ruler=null
@@ -383,7 +492,7 @@ function resetROIView(){
  picked=false;enabled=false;crop=false;current=-1;cancelROI()
 }
 function choosePath(k,path){
- lastPanel=k
+ lastPanel=k;listSelectionActive=true
  if(k==='measure'){chooseFolder(path);return}
  if(pending&&path!==roiFolder){$('#report').textContent='Save or cancel the ROI draft first.';return}
  roiAnchor=null;roiFolder=path
@@ -406,7 +515,7 @@ function openFolder(k,path=null){
  const parent=$('#folderParent')
  editFolder={k,path}
  $('#folderDialog h2').textContent=path?'Rename folder':'New '+(k==='roi'?'ROI':'measurement')+' folder'
- $('#folderDialog p').textContent=path?'Subfolders and items follow the new name.':'New items will be recorded here.'
+
  $('#folderDialog button[type=submit]').textContent=path?'Rename':'Create folder'
  parent.replaceChildren(new Option('Top level',''))
  for(const f of folderOrder(paths(k)))parent.add(new Option(f,f))
@@ -489,7 +598,7 @@ function draggableItem(row,k,m){
  row.draggable=true
  row.ondragstart=e=>{
   if(e.target.matches('input')||drag){e.preventDefault();return}
-  const group=m.checked?records(k).filter(t=>t.folder===m.folder&&t.checked):[m]
+  const group=rowSelection[k].has(m)?selectedRows(k):[m]
   transfer={k,group,from:m.folder};e.dataTransfer.effectAllowed='move'
   e.dataTransfer.setData('text/plain',group.length+' items')
  }
@@ -521,6 +630,7 @@ function pathRows(k,root){
     const {group,from}=transfer;transfer=null
     ask('Move '+group.length+' item(s) from “'+from+'” to “'+path+'”?','Move',()=>{
      for(const m of group)m.folder=path
+     rowSelection[k].clear()
      if(k==='roi'){
       roiAnchor=null
       if(group.includes(items[current])&&!draw&&!pending)resetROIView()
@@ -533,10 +643,45 @@ function pathRows(k,root){
  }
  for(const row of root.children)row.setAttribute('aria-current',row.dataset.path===active)
 }
+let listSelectionActive=false
+const rowSelection={measure:new Set(),roi:new Set()}
+const rowScope=k=>k==='roi'?roiScope():inScope()
+const selectedRows=k=>rowScope(k).filter(m=>rowSelection[k].has(m))
+function highlight(k,m,e){
+ lastPanel=k;listSelectionActive=true
+ const rows=k==='roi'?roiRows():inFolder(),chosen=rowSelection[k]
+ const a=rows.indexOf(k==='roi'?roiAnchor:anchor),b=rows.indexOf(m)
+ const ctrl=e.ctrlKey||e.metaKey
+ if(!ctrl)chosen.clear()
+ if(e.shiftKey&&a>=0){
+  for(let i=Math.min(a,b);i<=Math.max(a,b);i++)chosen.add(rows[i])
+ }else{
+  if(ctrl&&chosen.has(m))chosen.delete(m)
+  else chosen.add(m)
+  if(k==='roi')roiAnchor=m
+  else anchor=m
+ }
+ if(k==='roi')updateROISelection()
+ else updateChecks()
+}
+function setChecks(k,m,state){
+ lastPanel=k;listSelectionActive=true
+ const group=rowSelection[k].has(m)?selectedRows(k):[m]
+ for(const item of group)item.checked=state
+ if(k==='roi')updateROISelection()
+ else updateChecks()
+}
+function markAll(k,state){
+ lastPanel=k;listSelectionActive=true
+ const set=rowSelection[k]
+ set.clear()
+ for(const m of rowScope(k)){m.checked=state;if(state)set.add(m)}
+}
 function updateROISelection(){
  const scope=roiScope(),n=scope.filter(m=>m.checked).length
- $('#roiSelection').textContent=n+' / '+scope.length+' selected'
- $('#roiSelect').disabled=n===scope.length;$('#roiClear').disabled=!n
+ const count=selectedRows('roi').length
+ $('#roiSelection').textContent=count+' sel · '+n+' ✓'
+ $('#roiSelect').disabled=n===scope.length&&count===n;$('#roiClear').disabled=!n&&!count
  $('#save').disabled=!n||exporting||writing
  $('#batch').disabled=!volume||$('#open').disabled||exporting||writing||!n||pending
  $('#batch').title=n?'Export '+n+' checked ROIs':'Check ROI rows to export'
@@ -545,19 +690,13 @@ function updateROISelection(){
  for(const row of $('#roiFolders').children)row.lastChild.textContent=totals.get(row.dataset.path).join('/')
  roiRows().forEach((m,i)=>{
   const row=$('#items').children[i]
+  row.classList.toggle('pickedRow',rowSelection.roi.has(m))
   row.querySelector('input').checked=!!m.checked;row.classList.toggle('checked',!!m.checked)
  })
 }
 function selectROIs(state){
- for(const m of roiScope())m.checked=state
+ markAll('roi',state)
  roiAnchor=null;updateROISelection()
-}
-function markROI(m,e){
- const rows=roiRows(),a=rows.indexOf(roiAnchor),b=rows.indexOf(m)
- if(e.shiftKey&&a>=0){
-  for(let i=Math.min(a,b);i<=Math.max(a,b);i++)rows[i].checked=!(e.ctrlKey||e.metaKey)
- }else{m.checked=!m.checked;roiAnchor=m}
- updateROISelection()
 }
 $('#roiSelect').onclick=()=>selectROIs(true)
 $('#roiClear').onclick=()=>selectROIs(false)
@@ -566,7 +705,7 @@ for(const k of ['roi','measure'])$('#'+k+'Panel').addEventListener('pointerdown'
 function listItems(){
  const list=$('#items'),scroll=list.scrollTop
  pathRows('roi',$('#roiFolders'))
- $('#roiActive').textContent='Recording in / '+roiFolder
+ $('#roiActive').textContent='/ '+roiFolder
  list.replaceChildren()
  items.forEach((item,i)=>{
   item.name=roiName(i)
@@ -574,11 +713,11 @@ function listItems(){
   const row=document.createElement('div'),title=document.createElement('span'),size=document.createElement('span'),check=document.createElement('input')
   row.className='measureRow';row.tabIndex=0;row.dataset.index=i
   title.textContent=item.label?String(i+1).padStart(3,'0')+' '+item.label:item.name;check.type='checkbox';check.setAttribute('aria-label','Include '+item.name)
-  check.onclick=e=>{e.stopPropagation();markROI(item,e);check.blur()}
+  check.onclick=e=>{e.stopPropagation();setChecks('roi',item,check.checked);check.blur()}
   row.onclick=e=>{
    if(labelClick(e,item))return
-   if(e.ctrlKey||e.metaKey||e.shiftKey)markROI(item,e)
-   else{roiAnchor=item;activate(i)}
+   highlight('roi',item,e)
+   if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey)activate(i)
   }
   row.onkeydown=e=>{if(e.target===row)rowKey(e)}
   row.append(title,size,check);draggableItem(row,'roi',item);list.append(row)
@@ -591,10 +730,11 @@ function updateChecks(){
  const rows=inFolder(),scope=allScope()?measures:rows
  const checked=scope.filter(m=>m.checked).length
  $('#measureCount').textContent=measures.length
- $('#measureSelection').textContent=checked+' / '+scope.length+' selected'
+ const count=selectedRows('measure').length
+ $('#measureSelection').textContent=count+' sel · '+checked+' ✓'
  $('#measureExport').disabled=!checked||exporting||writing
- $('#selectMeasures').disabled=checked===scope.length
- $('#clearMeasures').disabled=!checked
+ $('#selectMeasures').disabled=checked===scope.length&&count===checked
+ $('#clearMeasures').disabled=!checked&&!count
  const totals=new Map(folders.map(f=>[f,[0,0]]))
  for(const m of measures){
   const count=totals.get(m.folder)
@@ -604,20 +744,13 @@ function updateChecks(){
  for(const entry of folderList.children)entry.lastChild.textContent=totals.get(entry.dataset.path).join('/')
  rows.forEach((m,i)=>{
   const row=measureList.children[i]
+  row.classList.toggle('pickedRow',rowSelection.measure.has(m))
   row.querySelector('input').checked=!!m.checked
   row.classList.toggle('checked',!!m.checked)
  })
 }
-function markMeasure(m,e){
- const rows=inFolder(),a=rows.indexOf(anchor),b=rows.indexOf(m)
- if(e.shiftKey&&a>=0){
-  const check=!(e.ctrlKey||e.metaKey)
-  for(let k=Math.min(a,b);k<=Math.max(a,b);k++)rows[k].checked=check
- }else{m.checked=!m.checked;anchor=m}
- updateChecks()
-}
 function markScope(state){
- for(const m of inScope())m.checked=state
+ markAll('measure',state)
  anchor=null;updateChecks()
 }
 $('#selectMeasures').onclick=()=>markScope(true)
@@ -636,13 +769,13 @@ function displayMeasureItems(){
  }
  const sig=JSON.stringify([active,folder,measures.length,...metric()])
  if(listSignature===sig){
-  $('#measureExport').disabled=writing||exporting||$('#clearMeasures').disabled
+  $('#measureExport').disabled=writing||exporting||!inScope().some(m=>m.checked)
   return
  }
  listSignature=sig
  const fs=folderList.scrollTop,ms=measureList.scrollTop
  measureList.replaceChildren();pathRows('measure',folderList)
- $('#activePath').textContent='Recording in  /  '+folder
+ $('#activePath').textContent='/  '+folder
  const rows=inFolder()
  $('#measureEmpty').hidden=!!rows.length
  rows.forEach((m,i)=>{
@@ -654,11 +787,11 @@ function displayMeasureItems(){
   value.textContent=m.box?'↗ '+caption.split('↗ ').pop():caption
   row.title=title.textContent+' · '+caption+' · '+m.mode+' × '+m.thickness
   check.type='checkbox';check.setAttribute('aria-label','Include '+title.textContent)
-  check.onclick=e=>{e.stopPropagation();markMeasure(m,e);check.blur()}
+  check.onclick=e=>{e.stopPropagation();setChecks('measure',m,check.checked);check.blur()}
   row.onclick=e=>{
    if(labelClick(e,m))return
-   if(e.ctrlKey||e.metaKey||e.shiftKey)markMeasure(m,e)
-   else{anchor=m;recallMeasure(m)}
+   highlight('measure',m,e)
+   if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey)recallMeasure(m)
   }
   row.onkeydown=e=>{if(e.target===row)rowKey(e)}
   row.append(title,value,check);draggableItem(row,'measure',m);measureList.append(row)
@@ -682,6 +815,21 @@ function recallMeasure(m){
  const row=measureList.children[inFolder().indexOf(m)]
  if(row)row.scrollIntoView({block:'nearest'})
 }
+function deleteRows(k){
+ const group=new Set(selectedRows(k))
+ if(!group.size)return false
+ const list=records(k),stamp=++sequence
+ rowSelection[k].clear()
+ for(let i=list.length-1;i>=0;i--)if(group.has(list[i])){
+  const [m]=list.splice(i,1)
+  if(k==='roi')removed.push({item:m,index:i,stamp})
+  else measureUndo.push({m,i,deleted:true,stamp})
+ }
+ if(k==='roi'){roiAnchor=null;resetROIView();measuring=false}
+ else{anchor=null;ruler=null;measuring=true}
+ refreshLists()
+ return true
+}
 function deleteMeasure(){
  const i=measures.indexOf(ruler)
  if(i!==-1){
@@ -694,7 +842,12 @@ function undoMeasure(){
  const action=measureUndo.pop()
  if(!action)return
  const {m,i,before,deleted}=action
- if(deleted)measures.splice(i,0,m)
+ if(deleted){
+  measures.splice(i,0,m)
+  while(action.stamp&&measureUndo.at(-1)?.stamp===action.stamp){
+   const t=measureUndo.pop();measures.splice(t.i,0,t.m)
+  }
+ }
  else if(before)Object.assign(m,before)
  else {measures.splice(measures.indexOf(m),1);ruler=null;listSignature='';render();return}
  listSignature='';recallMeasure(m)
@@ -857,6 +1010,7 @@ c.onmousedown=e=>{if(e.button===1&&measuring)e.preventDefault()}
 c.onwheel=e=>{if(!a)return;e.preventDefault();if(drag)return;selectView(i);let k=a[2],B=crop?R:full;P[k]=clamp(P[k]+Math.sign(e.deltaY)*(e.shiftKey?10:1),B[0][k],B[1][k]-1);render()}
 return v})
 function slice(v,w,h){
+detailView(v,w,h)
 let {g,a:[i,j,k]}=v,[l,u]=crop?R:full,dx=u[i]-l[i],dy=u[j]-l[j],fit=v.fit=Math.min((w-24)/dx,(h-20)/dy),s=v.zoom??fit,x=n=>v.pan[0]+(w-dx*s)/2+(n-l[i])*s,y=n=>v.pan[1]+(h+dy*s)/2-(n-l[j])*s
 v.transform={x,y,s,l,u};v.readout=null
 v.pos=(a,b)=>[draw?Math.round((a-x(0))/s):Math.floor((a-x(0))/s),draw?Math.round((y(0)-b)/s):Math.floor((y(0)-b)/s)]
@@ -898,11 +1052,58 @@ for(let d=0;d<3;d++)for(let t=0;t<2;t++){let p=D.map((_,j)=>(R[0][j]+R[1][j])/2)
 const center=proj(D.map((_,i)=>(R[0][i]+R[1][i])/2))
 g.fillStyle='#16202b';g.strokeStyle='#ffc478';g.lineWidth=1.5;g.beginPath();g.arc(...center,4,0,7);g.fill();g.stroke()
 v.s.textContent='Move · Shift for Z'}
+const layout3={model:true,roi:true,navigate:false}
+const layoutMode=()=>modOn?'model':enabled?'roi':'navigate'
+const layoutButton=document.createElement('button')
+layoutButton.id='triSwitch'
+layoutButton.ondblclick=e=>e.stopPropagation()
+layoutButton.onclick=()=>{
+ const mode=layoutMode()
+ layout3[mode]=!layout3[mode]
+ if(layout3[mode]&&primary===2)promote(0)
+ else render()
+}
+// Auto-magnify only the two orthogonal checks. Explicit zoom and Fit take priority.
+function detailView(v,w,h){
+ const inspect=modOn&&obj?.shown&&!obj.type&&obj.items[instance]&&
+  $('section.tri:not(.max)')&&views[primary]!==v
+ if(!inspect){
+  if(v.detail){v.zoom=null;v.pan=[0,0];v.detail=false}
+  return
+ }
+ if(v.manualDetail||(v.zoom!=null&&!v.detail))return
+ const [i,j]=v.a,[lo,hi]=crop?R:full
+ const fit=Math.min((w-24)/(hi[i]-lo[i]),(h-20)/(hi[j]-lo[j]))
+ const s=Math.max(fit,Math.min(w,h)/(obj.size*9))
+ v.zoom=s;v.detail=true
+ v.pan=[((lo[i]+hi[i])/2-P[i]-.5)*s,(P[j]+.5-(lo[j]+hi[j])/2)*s]
+}
+function syncPlanes(){
+ const grid=$('section'),mode=layoutMode()
+ if(grid.dataset.mode!==mode){
+  grid.dataset.mode=mode
+  if(layout3[mode]&&grid.classList.contains('max')){
+   grid.classList.remove('max')
+   $('article.big button').textContent='⛶'
+   $('article.big').classList.remove('big')
+  }
+  if(layout3[mode]&&primary===2){arrangePlanes(0);selectView(0)}
+ }
+ const tri=layout3[mode]&&primary!==2
+ grid.classList.toggle('tri',tri)
+ if(tri&&selected===2)selectView(primary)
+ const bar=views[primary].c.parentElement.firstChild
+ if(layoutButton.parentNode!==bar)bar.append(layoutButton)
+ layoutButton.hidden=grid.classList.contains('max')
+ layoutButton.textContent=tri?'+ 3D':'3 planes'
+ layoutButton.title=tri?'Include the 3D view':'Show only XY, XZ and YZ'
+}
 function render(){
 if(oblique.on){finishSlice();return}
+syncPlanes()
 if(crop)P=P.map((n,i)=>clamp(n,R[0][i],R[1][i]-1))
 views.forEach(v=>{let {c}=v;if(!c.clientWidth)return;c.width=c.clientWidth;c.height=c.clientHeight;(v.a?slice:scene)(v,c.width,c.height);drawMeasure(v)
- if(v.a)barOnScreen(v)
+ if(v.a){modelOverlay(v);barOnScreen(v)}
 })
 syncZoom();refreshImagePanel()
 document.querySelectorAll('#grid input').forEach((e,n)=>e.value=R[n%2][n>>1])
@@ -954,6 +1155,13 @@ function resize(v,target,x,y){
 }
 function start(e,v){
 if(drag)return
+if(!modOn){
+ listSelectionActive=false
+ lastPanel=measuring?'measure':'roi'
+ rowSelection[lastPanel].clear()
+ if(measuring)listSignature=''
+ else updateROISelection()
+}
 if(e.button===1&&!measuring){
  e.preventDefault();v.c.setPointerCapture(e.pointerId)
  drag={pan:v.pan.slice(),x:e.offsetX,y:e.offsetY,id:e.pointerId}
@@ -1058,10 +1266,14 @@ function selectView(i){
  if(views[i].a){imageView=views[i];if(imageView.raw)refreshImagePanel()}
  views.forEach((v,j)=>v.c.parentElement.classList.toggle('selected',j===i))
 }
-function promote(i){
+function arrangePlanes(i){
  primary=i
+ views.forEach((v,n)=>v.c.parentElement.classList.toggle("primaryPlane",n===i))
  const order=[i,...cycle.filter(n=>n!==i)]
  order.forEach((j,k)=>views[j].c.parentElement.style.gridArea=k?k+' / 2 / '+(k+1)+' / 3':'1 / 1 / 4 / 2')
+}
+function promote(i){
+ arrangePlanes(i)
  selectView(i);toggle(null)
 }
 function centerROI(){P=D.map((_,i)=>Math.floor((R[0][i]+R[1][i])/2))}
@@ -1073,6 +1285,7 @@ function activate(i){
 }
 function beginROI(){
  $('#roiPanel').open=true
+ listSelectionActive=false
  lastPanel='roi'
  measuring=false;ruler=null
  pending=false;picked=false;enabled=true;draw=true;crop=false
@@ -1116,7 +1329,7 @@ function updatePanel(){
  $('#measure').className=measuring?'on':''
  $('#measure').setAttribute('aria-pressed',measuring)
  $('#roiPanel').hidden=!items.length&&!draw&&!pending&&roiFolders.length===1
- $('#measureHint').hidden=!measuring
+
  
  $('#create').textContent=draw||pending?'Exit picking · Esc':'+ Create ROI'
  $('#commit').hidden=!pending
@@ -1125,10 +1338,10 @@ function updatePanel(){
  $('#batch').disabled=$('#open').disabled||exporting||!volume||!items.length||pending
  $('#batch').title=pending?'Save the draft with Enter first':!volume?'Open a real MRC volume':!items.length?'Save at least one ROI':'Export all saved regions and one coordinate file'
  $('#exportMRC').title=!volume?'Open a real MRC volume':pending?'Press Enter to save, then select an item':'Select a saved ROI'
- $('#state').textContent=measuring?'MEASURE · M':pending?'DRAFT · ENTER TO SAVE':draw?'DRAW '+roiName(items.length):crop?'VIRTUAL CROP':'PARENT VOLUME'
+ $('#state').textContent=measuring?'MEASURE · M':pending?'DRAFT':draw?'DRAW '+roiName(items.length):crop?'VIRTUAL CROP':'PARENT VOLUME'
  $('#create').className=draw||pending?'on':''
  $('#empty').hidden=roiRows().length>0&&!draw&&!pending
- $('#empty').textContent=pending?'Adjust '+roiName(items.length)+' · Enter saves & starts next · Esc discards':draw?'Draw '+roiName(items.length)+' · Esc exits':'No regions yet.'
+ $('#empty').textContent=pending?roiName(items.length):draw?'New ROI':'No regions'
  $('#details').hidden=!on&&!crop
  for(const id of ['#browse','#defaultPath'])$(id).disabled=exporting||writing||capturing
  $('#png').disabled=capturing||writing||exporting||!!(mainView().a&&barSpec(mainView()).error)
@@ -1137,7 +1350,7 @@ function updatePanel(){
  $('#undo').disabled=draw||(pending?!historyROI.length:(!removed.length&&(!on||!historyROI.length)))
  $('#undo').textContent=undoDeleteFirst()?'↶ Restore ROI':'↶ Undo'
  $('#nav').className=draw||measuring?'':'on'
- $('#help').textContent=draw?(items.length?'XY inherits Z from ROI 001.':'Draw a new region. The third axis starts at full depth.'):'Ctrl + ← / → cycles main views. Select an ROI and press Del to delete.'
+
  const [nm,vox]=sizeText([0,1,2])
  $('output').textContent=nm+'\n'+vox
  for(const b of $('#items').children){
@@ -1171,8 +1384,12 @@ $('#focus').onclick=()=>{crop=!crop;if(crop)centerROI();render()}
 $('#undo').onclick=()=>{
  if(measuring){undoMeasure();return}
  if(undoDeleteFirst()){
-  const {index,item}=removed.pop()
-  items.splice(index,0,item);listItems();activate(index);return
+  const {index,item,stamp}=removed.pop()
+  items.splice(index,0,item)
+  while(removed.at(-1)?.stamp===stamp){
+   const t=removed.pop();items.splice(t.index,0,t.item)
+  }
+  listItems();activate(index);return
  }
  if(historyROI.length){const prev=historyROI.pop();R=prev.box;if(prev.point)P=prev.point;if(!pending&&items[current])items[current].bounds=R}
  render()
@@ -1257,6 +1474,7 @@ window.onkeydown=e=>{
    return
   }
  }
+ if(e.key==='Delete'&&!e.repeat&&!pending&&!draw&&!e.target.matches('input,select,textarea')&&listSelectionActive){e.preventDefault();deleteRows(lastPanel);return}
  if(measuring&&e.key==='Escape'){e.preventDefault();measureMode(false);return}
  if(measuring&&['Delete','Enter'].includes(e.key)&&!e.target.matches('input,select,textarea')){
   e.preventDefault();if(e.key==='Delete'&&!e.repeat)deleteMeasure();return
@@ -1275,7 +1493,8 @@ window.onkeydown=e=>{
   e.preventDefault();removeROI();return
  }
  if(e.ctrlKey&&['ArrowLeft','ArrowRight'].includes(e.key)){
-  e.preventDefault();promote(cycle[(cycle.indexOf(primary)+(e.key==='ArrowRight'?1:3))%4])
+  const order=$('section').classList.contains('tri')?cycle.slice(0,3):cycle
+  e.preventDefault();promote(order[(order.indexOf(primary)+(e.key==='ArrowRight'?1:order.length-1))%order.length])
  }
 }
 const chunk=2**23
@@ -1476,8 +1695,8 @@ function sliceBasis(angles){
   [sx*sz-cx*sy*cz,sx*cz+cx*sy*sz,cx*cy]]
   .map(row=>row.map(n=>Math.abs(n)<1e-14?0:n))
 }
-function sliceFrame(){
- const v=oblique,[lo,hi]=crop?R:full
+function sliceFrame(v=oblique){
+ const [lo,hi]=crop?R:full
  const [right,up,normal]=sliceBasis(v.angles)
  let min=0,max=0
  for(let i=0;i<3;i++){
@@ -1561,6 +1780,32 @@ function stackContrast(raw,W,H,reference){
  const gain=Math.sqrt(bb/aa)
  return {gain,bias:b-a*gain}
 }
+// Single-step mean projection. Traverse each row once, sharing every
+// overlapping plane. With large stacks, resample only the outgoing edge.
+function* slideMean(v,previous,stack,raw,sample,W,H,rows,shift,half,fill,x0,y0,dx,dy){
+ const {center:C,right:A,up:B,normal:N}=v
+ const edge=shift*half,count=2*half+1
+ const incoming=stack.planes?.[edge+half],outgoing=previous.planes?.[half-edge]
+ const {sum,valid}=stack,oldSum=previous.sum,oldValid=previous.valid
+ const ox=(edge+shift)*N[0],oy=(edge+shift)*N[1],oz=(edge+shift)*N[2]
+ const ex=edge*N[0],ey=edge*N[1],ez=edge*N[2]
+ for(let j=0,p=0;j<H;j++){
+  if(j&&j%rows===0)yield j/H
+  const y=y0-j*dy
+  const a=C[0]+y*B[0],b=C[1]+y*B[1],c=C[2]+y*B[2]
+  for(let i=0;i<W;i++,p++){
+   const x=x0+i*dx,X=a+x*A[0],Y=b+x*A[1],Z=c+x*A[2]
+   const old=outgoing?outgoing[p]:sample(X-ox,Y-oy,Z-oz)
+   let value=sample(X+ex,Y+ey,Z+ez)
+   if(incoming){value=Math.fround(value);incoming[p]=value}
+   let n=oldValid[p],total=oldSum[p]
+   if(Number.isFinite(old)){total-=old;n--}
+   if(Number.isFinite(value)){total+=value;n++}
+   sum[p]=total;valid[p]=n
+   raw[p]=n?(total+(count-n)*fill)/count:NaN
+  }
+ }
+}
 function* sampleSlice(v,preview,native=false){
  const {center:C,right:A,up:B,normal:N,w,h}=v
  const requested=clamp(Math.round(+$('#slImg').value)||1,1,1000),mode=$('#slMode').value
@@ -1593,7 +1838,9 @@ function* sampleSlice(v,preview,native=false){
  if(stack)stack.planes=planes
  const enter=shift>0?half-shift+1:-half,leave=shift>0?-half-shift:half+1
  const first=roll?enter:-half,end=roll?enter+Math.abs(shift):half+1
- for(let j=0,p=0;j<H;j++){
+ if(roll&&Math.abs(shift)===1){
+  yield* slideMean(v,previous,stack,raw,sample,W,H,rows,shift,half,fill,x0,y0,dx,dy)
+ }else for(let j=0,p=0;j<H;j++){
   if(!preview&&j&&j%rows===0)yield j/H
   const y=y0-j*dy
   const a=C[0]+y*B[0],b=C[1]+y*B[1],c=C[2]+y*B[2]
@@ -1697,10 +1944,12 @@ function paintSlicer(panning=false){
  const fit=v.fit=Math.min((width-24)/w,(height-20)/h),s=v.zoom??fit,x=(width-w*s)/2+v.pan[0],y=(height-h*s)/2+v.pan[1]
  const g=c.getContext('2d')
  g.clearRect(0,0,width,height)
+ g.imageSmoothingEnabled=s<2||v.interactive
  g.drawImage(img,x,y,w*s,h*s)
- scaleBar(v,g,0,height,s);syncZoom()
+ syncZoom()
  const cx=x+(Math.floor(w/2)+.5)*s,cy=y+(h-Math.floor(h/2)-.5)*s
  v.screen={cx,cy,s}
+ modelOverlay(v);scaleBar(v,g,0,height,s)
  if(!$('#sliceOverview').hidden)sliceOverview(v)
  g.fillStyle='#64dec8'
  const mx=cx+v.cursor[0]*s,my=cy-v.cursor[1]*s
@@ -1713,7 +1962,8 @@ function paintSlicer(panning=false){
 }
 let sliceFrameId=0,sliceTimer=0,sliceJob=null,sliceTask=0
 function cancelRefinement(){
- clearTimeout(sliceTask)
+ ahead=null
+ clearTimeout(sliceTask);pendingChunk=null
  scrolling=queuedPosition=false
  sliceJob=null
 }
@@ -1725,9 +1975,10 @@ function refineSlice(){
  if(step.done){
   sliceJob=null
   paintSlicer()
+  prepareNext(1)
  }else{
   $('#local').textContent='Refining · '+Math.round(step.value*100)+'%'
-  sliceTask=setTimeout(refineSlice,0)
+  scheduleChunk(refineSlice)
  }
 }
 function previewSlice(){
@@ -1737,13 +1988,48 @@ function previewSlice(){
 // Coalesce position input without restarting a partly computed stack on each tick.
 // Capture the sampling geometry and publish completed frames only.
 let scrolling=false,queuedPosition=false
-function queuePosition(){
+// Yield to input between chunks without the nested timer minimum delay.
+let pendingChunk=null
+const sliceChannel=new MessageChannel()
+sliceChannel.port1.onmessage=()=>{
+ const resume=pendingChunk
+ pendingChunk=null
+ if(resume)resume()
+}
+function scheduleChunk(resume){
+ if(!pendingChunk)sliceChannel.port2.postMessage(0)
+ pendingChunk=resume
+}
+// Prepare one adjacent mean projection in the last scroll direction.
+// Keep the generator so a wheel event can resume even a partial computation.
+let ahead=null
+function prepareNext(direction){
+ const v=oblique
+ if(!direction||!v.stack||v.interactive||v.W*v.H>1100000)return
+ const frame={...v,offset:v.offset+direction}
+ sliceFrame(frame)
+ if(frame.offset!==v.offset+direction)return
+ const job=sampleSlice(frame,false)
+ ahead={job,frame}
+ function warm(){
+  const start=performance.now()
+  do{
+   if(job.next().done)return
+  }while(performance.now()-start<4)
+  scheduleChunk(warm)
+ }
+ scheduleChunk(warm)
+}
+function queuePosition(candidate=null){
  queuedPosition=true
- if(scrolling||sliceFrameId)return
- sliceFrameId=requestAnimationFrame(()=>{
-  sliceFrameId=0;queuedPosition=false;scrolling=true
-  const frame={...oblique}
-  const job=sampleSlice(frame,false)
+ if(scrolling)return
+ scrolling=true
+ scheduleChunk(()=>{
+  queuedPosition=false
+  const hit=candidate&&candidate.frame.offset===oblique.offset
+  const frame=hit?candidate.frame:{...oblique}
+  const direction=Math.sign(frame.offset-oblique.stack?.offset)
+  const job=hit?candidate.job:sampleSlice(frame,false)
   sliceJob=job
   function advance(){
    const start=performance.now()
@@ -1752,33 +2038,52 @@ function queuePosition(){
      sliceJob=null;scrolling=false
      for(const key of ['raw','planeKey','realKey','histogram','W','H','contrast','interactive','count','stack'])
       oblique[key]=frame[key]
-     paintSlicer()
-     if(queuedPosition)queuePosition()
+     // Paint using the coordinates of the completed image, even if the
+     // slider has already advanced to the next requested position.
+     if(queuedPosition){
+      const {offset,center}=oblique
+      oblique.offset=frame.offset;oblique.center=frame.center
+      try{paintSlicer(true)}finally{Object.assign(oblique,{offset,center})}
+      queuePosition()
+     }else{
+      paintSlicer()
+      prepareNext(direction)
+     }
      return
     }
    }while(performance.now()-start<10)
-   sliceTask=setTimeout(advance,0)
+   scheduleChunk(advance)
   }
   advance()
  })
 }
 function requestSlice(position=false){
- if(position&&oblique.raw&&!oblique.interactive&&(!sliceJob||scrolling)&&!sliceTimer){
-  queuePosition();return
+ if(position&&oblique.raw){
+  const candidate=ahead&&+$('#slImg').value===oblique.count&&$('#slMode').value==='Mean'?ahead:null
+  if(!scrolling){
+   cancelAnimationFrame(sliceFrameId);sliceFrameId=0
+   clearTimeout(sliceTimer);sliceTimer=0
+   cancelRefinement()
+  }
+  queuePosition(candidate);return
  }
  cancelRefinement()
  if(!sliceFrameId)sliceFrameId=requestAnimationFrame(()=>{sliceFrameId=0;previewSlice()})
  clearTimeout(sliceTimer)
  sliceTimer=setTimeout(finishSlice,95)
 }
-function finishSlice(){
+function finishPosition(){
+ if(!scrolling)finishSlice()
+}
+function finishSlice(keepImage=false){
  cancelAnimationFrame(sliceFrameId);sliceFrameId=0;clearTimeout(sliceTimer);sliceTimer=0
  cancelRefinement()
  if(!oblique.on)return
  syncSlice()
  const job=sampleSlice(oblique,false)
  if(job.next().done){paintSlicer();return}
- previewSlice()
+ if(keepImage!==true||!oblique.raw)previewSlice()
+ else paintSlicer()
  sliceJob=job
  sliceTask=setTimeout(refineSlice,0)
 }
@@ -1804,11 +2109,11 @@ sliceAxes.forEach((name,i)=>{
  moveSlider(range,i)
  range.onfocus=()=>setAxis(i)
  range.oninput=()=>{setAxis(i);setSliceValue(i,range.valueAsNumber)}
- range.onchange=finishSlice
+ range.onchange=i===3?finishPosition:finishSlice
  field.onfocus=()=>{setAxis(i);field.select()}
  field.onblur=()=>{
   if(Number.isFinite(field.valueAsNumber))setSliceValue(i,field.valueAsNumber)
-  finishSlice()
+  finishSlice(i===3)
  }
  field.onkeydown=e=>{
   if(e.key==='Enter'||e.key==='Escape'){e.stopPropagation();e.preventDefault();if(e.key==='Escape')field.value=field.title;field.blur()}
@@ -1928,7 +2233,7 @@ $('#slPin').onclick=()=>{
 $('#slRotate').onclick=()=>{
  const v=oblique
  v.rotate=!v.rotate;toggleSliceTool($('#slRotate'),v.rotate)
- $('#slHint').innerHTML=v.rotate?'Drag to turn · Right drag to roll<br>Middle drag to pan · Shift for fine control':'Click to mark · Drag to pan<br>Tab cycles axes · Hold Shift to fine-tune'
+
  v.c.style.cursor=v.rotate?'grab':'crosshair'
 }
 $('#slHigh').onclick=()=>{
@@ -1976,7 +2281,7 @@ function moveSlider(el,i){
   change(el.valueAsNumber+(e.clientX-hold.x)*step)
   hold.x=e.clientX
  }
- el.onlostpointercapture=()=>{if(hold&&i!==null)finishSlice();hold=null}
+ el.onlostpointercapture=()=>{if(hold&&i!==null)(i===3?finishPosition:finishSlice)();hold=null}
  el.addEventListener('wheel',e=>{
   if(e.ctrlKey||!e.deltaY)return
   e.preventDefault()
@@ -2196,6 +2501,7 @@ function paintPlane(g,v,left,top,zoom){
  const [i,j,k]=v.a,[l,u]=crop?R:full,w=u[i]-l[i],h=u[j]-l[j]
  g.save()
  g.translate(left,top);g.scale(zoom,zoom)
+ g.imageSmoothingEnabled=zoom<2
  if(v===oblique)g.drawImage(v.real,0,0,w,h)
  else g.drawImage(imageFor(v,i,j,k),l[i],D[j]-u[j],w,h,0,0,w,h)
  g.restore()
@@ -2385,7 +2691,11 @@ async function loadVolume(f,handle){
 $('#open').disabled=true
  try{
   const loaded=await readMRC(f)
+  if(dirtyModel){await flushModel();if(dirtyModel)throw Error('Model not saved')}
+  resetAutosave()
   slicerMode(false);oblique.demo=null
+  if(modOn)modelMode(false)
+  modSource=undefined;objects=[];modHistory=[];obj=null;instance=-1;singleInstance();endClassify()
   volume=loaded;volume.handle=handle;showVoxel()
   D.splice(0,3,...volume.shape)
   for(const v of views){v.realKey=null;v.real=null;v.raw=null;v.histogram=null}
@@ -2395,6 +2705,7 @@ $('#open').disabled=true
   $('#status').textContent='Mode '+volume.mode+' · File header'
   $('#depth').value=$('#slImg').value=1;$('#slMode').value='Mean';resetLevels();imageView=views[0]
   roiFolders=['Common'];roiFolder='Common';roiAnchor=null;$('#roiScope').value='folder'
+  rowSelection.measure.clear();rowSelection.roi.clear()
   resetFolders();measures=[];measureUndo=[];listSignature='';$('#measureStatus').replaceChildren()
   items=[];current=-1;enabled=false;removed=[];pending=false;picked=false;$('#report').replaceChildren();listItems();$('#reset').click();toggle(null)
  }catch(err){$('#status').textContent='Open failed · '+err.message}
@@ -2624,7 +2935,7 @@ async function exportAll(zipOnly=false){
 $('#batch').onclick=()=>exportAll()
 
 $('#browse').onclick=browse
-$('#defaultPath').onclick=()=>{chosen=null;offline=false;setDestination();$('#outputSettings').open=false;$('#pathNote').replaceChildren()}
+$('#defaultPath').onclick=()=>{chosen=null;offline=false;setDestination();if(modSource===volume)changedModel();$('#outputSettings').open=false;$('#pathNote').replaceChildren()}
 setDestination()
 // Explicit zoom is CSS pixels per source pixel. Null keeps the view fitted.
 function zoomTarget(){
@@ -2641,12 +2952,14 @@ function syncZoom(){
  $('#zoomFit').classList.toggle('on',v.zoom==null)
 }
 function resetZoom(){
- for(const v of [...views,oblique]){v.zoom=null;v.pan=[0,0]}
+ for(const v of [...views,oblique]){v.zoom=null;v.pan=[0,0];v.detail=v.manualDetail=false}
 }
 function changeZoom(next){
  const v=zoomTarget()
  if(next!==null&&(!Number.isFinite(next)||next<=0)){syncZoom();return}
  const before=currentScale(v)
+ if(modOn&&v!==oblique&&v!==views[primary])v.manualDetail=true
+ v.detail=false
  v.zoom=next==null?null:clamp(next,.001,512)
  const after=currentScale(v)
  if(next==null)v.pan=[0,0]
@@ -2668,8 +2981,7 @@ function changeZoom(next){
  }
  syncZoom()
  if(v===oblique){
-  if(v.raw)paintSlicer()
-  finishSlice()
+  finishSlice(true)
  }else render()
 }
 function stepZoom(sign){
@@ -2696,7 +3008,7 @@ zoomField.onkeydown=e=>{
  }
 }
 function zoomKey(e){
- if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input:not([type=range]),textarea,select')||e.target.isContentEditable)return false
+ if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input:not([type=range]):not([type=checkbox]),textarea,select')||e.target.isContentEditable)return false
  const sign=['+','='].includes(e.key)||e.code==='NumpadAdd'?1:e.key==='-'||e.code==='NumpadSubtract'?-1:0
  if(!sign)return false
  e.preventDefault();stepZoom(sign);return true
@@ -2706,7 +3018,749 @@ function barOnScreen(v){
 }
 
 
+// Native files use zero-based voxel centers on every axis.
+const modelStatus=$('#modelStatus'),modelAuto=$('#modelAuto')
+function modelStem(){return source().replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,110)||'Volume'}
+function nativeModel(){
+ return JSON.stringify({format:'TomoSpace.Model',version:1,source:source(),dimensions:D,spacing:metric(),offset:volume?.offsetXYZ??null,
+  coordinates:'XYZ voxel centers',active:objects.indexOf(obj),instance,objects})
+}
+function validateModel(data){
+ if(data?.format!=='TomoSpace.Model'||data.version!==1||!Array.isArray(data.objects))throw Error('Invalid model format')
+ if(JSON.stringify(data.dimensions)!==JSON.stringify(D))throw Error('Volume dimensions differ')
+ for(const o of data.objects){
+  if(!o||![0,1,2].includes(o.type)||!['name','base','color'].every(k=>typeof o[k]==='string')||
+   !/^#[\da-f]{6}$/i.test(o.color)||![o.size,o.width].every(n=>Number.isFinite(n)&&n>0)||
+   !['shown','locked','expanded'].every(k=>typeof o[k]==='boolean')||!Number.isSafeInteger(o.next)||o.next<1||o.next>1e12||
+   !Array.isArray(o.items)||!Array.isArray(o.names)||o.names.length!==o.items.length||o.names.some(n=>typeof n!=='string'))throw Error('Invalid object')
+  for(const a of o.items)if(!Array.isArray(a)||!a.length||(!o.type&&a.length!==1)||a.some(p=>!Array.isArray(p)||p.length!==3||!p.every(Number.isFinite)))throw Error('Invalid geometry')
+ }
+ return data
+}
+// IMOD V1.2 big endian. X/Y pixel centers are half-integers in IMOD.
+function encodeMod(){
+ const enc=new TextEncoder(),parts=[]
+ function block(n){
+  const bytes=new Uint8Array(n),dv=new DataView(bytes.buffer)
+  parts.push(bytes)
+  return {str:(i,len,t)=>enc.encodeInto(t,bytes.subarray(i,i+len)),int:(i,v)=>dv.setInt32(i,v),flt:(i,v)=>dv.setFloat32(i,v),bytes}
+ }
+ const h=block(240),[sx,,sz]=metric()
+ h.str(0,8,'IMODV1.2');h.str(8,127,source())
+ D.forEach((n,i)=>h.int(136+i*4,n))
+ h.int(148,objects.length);h.int(152,0x3e00);h.int(156,1);h.int(160,1);h.int(168,255)
+ h.flt(184,1);h.flt(188,1);h.flt(192,sx>0&&sz>0?sz/sx:1)
+ h.int(196,objects.length?0:-1);h.int(200,-1);h.int(204,-1);h.int(208,3);h.int(212,128)
+ h.flt(216,sx>0?sx:1);h.int(220,sx>0?-10:0)
+ for(const o of objects){
+  const b=block(180)
+  b.str(0,4,'OBJT');b.str(4,63,o.name);b.int(132,o.items.length)
+  b.int(136,([536,24,0][o.type])|(o.shown?0:2))
+  for(let j=0;j<3;j++)b.flt(148+4*j,parseInt(o.color.slice(1+2*j,3+2*j),16)/255)
+  b.int(160,o.type?0:Math.round(o.size));b.bytes[164]=1;b.bytes[165]=3
+  b.bytes[166]=b.bytes[167]=clamp(Math.round(o.width),1,255)
+  o.items.forEach((pts,i)=>{
+   const c=block(20+12*pts.length)
+   c.str(0,4,'CONT');c.int(4,pts.length)
+   if(pts.some(p=>p[2]!==pts[0][2]))c.int(8,16)
+   pts.forEach((p,j)=>p.forEach((n,k)=>c.flt(20+j*12+k*4,n+(k===2?0:.5))))
+   const label=enc.encode(o.names[i]),len=Math.ceil((label.length+1)/4)*4,l=block(16+len)
+   l.str(0,4,'LABL');l.int(4,len+8);l.int(12,len);l.bytes.set(label,16)
+  })
+ }
+ block(4).str(0,4,'IEOF')
+ return new Blob(parts,{type:'application/octet-stream'})
+}
+function decodeMod(buffer){
+ const d=new DataView(buffer),dec=new TextDecoder(),list=[],notes=new Set()
+ let pos=0,o,remaining=0,last=[],ended=false
+ function take(n){
+  if(n<0||pos+n>d.byteLength)throw Error('Truncated IMOD file')
+  pos+=n;return pos-n
+ }
+ const int=()=>d.getInt32(take(4)),flt=()=>d.getFloat32(take(4))
+ const str=n=>dec.decode(new Uint8Array(buffer,take(n),n)).split('\0')[0]
+ if(!/^IMODV1\.[12]$/.test(str(8)))throw Error('Unsupported IMOD version')
+ take(128)
+ const dimensions=[int(),int(),int()],count=int(),flags=int()
+ if(!(flags&1024))notes.add('Legacy Z')
+ take(84)
+ while(pos<buffer.byteLength){
+  const tag=str(4)
+  if(tag==='IEOF'){ended=true;break}
+  if(tag==='OBJT'){
+   if(remaining)throw Error('Missing contours')
+   const name=str(64);take(64);remaining=int()
+   const f=int(),type=f&512?0:f&8?1:2
+   take(8)
+   const color='#'+[flt(),flt(),flt()].map(n=>clamp(Math.round(n*255),0,255).toString(16).padStart(2,'0')).join('')
+   const radius=int();take(2);const width=d.getUint8(take(1));take(13)
+   o=demoObject(name||'Object '+(list.length+1),type,color,clamp(radius||5,1,100))
+   o.width=clamp(width||1,1,12);o.shown=!(f&2)
+   list.push(o);last=[]
+  }else if(tag==='CONT'){
+   if(!o||remaining--<=0)throw Error('Unexpected contour')
+   const n=int(),cf=int();take(8)
+   if(n<0||12*n>buffer.byteLength-pos)throw Error('Invalid point count')
+   if((cf&8)&&o.type===2)notes.add('Open contour in closed object')
+   if(!n)notes.add('Empty contours')
+   last=[]
+   for(let i=0;i<n;i++){
+    if(!i||!o.type)last.push(appendInstance(o,true))
+    const p=[flt()-.5,flt()-.5,flt()-(flags&1024?0:.5)]
+    o.items[last.at(-1)].push(p)
+   }
+  }else if(tag==='MESH'){
+   const verts=int(),indices=int()
+   if(verts<0||indices<0)throw Error('Invalid mesh')
+   take(8+12*verts+4*indices);notes.add('Mesh skipped')
+  }else{
+   const len=int(),end=pos+len
+   if(len<0||end>buffer.byteLength)throw Error('Invalid '+tag)
+   if(tag==='LABL'&&last.length){
+    const n=int(),text=str(int())
+    if(text&&last.length===1)o.names[last[0]]=text
+    for(let j=0;j<n;j++){
+     const i=int(),label=str(int())
+     if(!o.type&&label&&last[i]!=null)o.names[last[i]]=label
+    }
+    if(pos>end)throw Error('Invalid label')
+   }
+   if(tag==='SIZE')notes.add('Object radius only')
+   pos=end
+  }
+ }
+ if(!ended||remaining||count!==list.length)throw Error('Incomplete IMOD model')
+ if(notes.has('Mesh skipped')&&!list.some(x=>x.items.length))throw Error('Mesh-only model')
+ return {format:'TomoSpace.Model',version:1,dimensions,objects:list,notes:[...notes],active:0,instance:-1}
+}
+
+
+let saveTimer=0,autoQueue=Promise.resolve(),modelRevision=0,dirtyModel=false,autoName=''
+const recoveryKey=()=>JSON.stringify([source(),D,volume?.offsetXYZ])
+function recoveryStore(key,text){
+ return new Promise((resolve,reject)=>{
+  const open=indexedDB.open('TomoSpaceRecovery',1)
+  open.onupgradeneeded=()=>open.result.createObjectStore('models')
+  open.onerror=()=>reject(open.error)
+  open.onsuccess=()=>{
+   const db=open.result,tx=db.transaction('models',text===undefined?'readonly':'readwrite'),store=tx.objectStore('models')
+   const req=text===undefined?store.get(key):store.put(text,key)
+   tx.oncomplete=()=>{db.close();resolve(req.result)}
+   tx.onabort=()=>{db.close();reject(tx.error)}
+  }
+ })
+}
+function changedModel(){
+ if(modSource!==volume)return
+ dirtyModel=true;modelRevision++
+ modelAuto.textContent='Pending'
+ if(!saveTimer)saveTimer=setTimeout(flushModel,600)
+}
+function flushModel(){
+ clearTimeout(saveTimer);saveTimer=0
+ if(!dirtyModel||modSource!==volume)return autoQueue
+ const key=recoveryKey(),text=nativeModel(),rev=modelRevision,dir=chosen,server=serverActive()
+ if(!autoName)autoName=modelStem()+'.'+crypto.randomUUID().slice(0,12)+'.autosave.json'
+ const name=autoName
+ autoQueue=autoQueue.then(async()=>{
+  let disk=false,browser=false
+  try{
+   if(dir){
+    const folder=await dir.getDirectoryHandle('Model',{create:true})
+    const file=await folder.getFileHandle(name,{create:true})
+    const out=await file.createWritable()
+    try{await out.write(text);await out.close()}catch(err){await out.abort().catch(()=>{});throw err}
+    disk=true
+   }else if(server){
+    await postLocal('/autosave/Model/'+encodeURIComponent(name),new Blob([text]));disk=true
+   }
+  }catch(err){if(rev===modelRevision)modelStatus.textContent='Autosave · '+err.message}
+  if(!disk&&!dir&&!server)try{await recoveryStore(key,text);browser=true}catch{}
+  if(rev!==modelRevision)return
+  dirtyModel=!(disk||browser)
+  modelAuto.textContent=disk?'Autosaved':browser?'Browser copy':'Save failed'
+  modelAuto.title=disk?'Model/'+name:''
+ })
+ return autoQueue
+}
+function resetAutosave(){
+ modelRevision++;dirtyModel=false;autoName='';clearTimeout(saveTimer);saveTimer=0
+ modelAuto.textContent='Auto';modelAuto.title='';modelStatus.textContent=''
+}
+window.addEventListener('beforeunload',e=>{
+ if(dirtyModel){flushModel();e.preventDefault();e.returnValue=''}
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirtyModel)flushModel()})
+async function saveModel(imod){
+ const name=modelStem()+(imod?'.mod':'.model.json'),rev=modelRevision
+ try{
+  const blob=imod?encodeMod():new Blob([nativeModel()],{type:'application/json'})
+  if(!chosen&&!serverActive()){downloadBlob(name,blob);modelStatus.textContent=name;return}
+  const file=await saveLocal(name,blob,'Model')
+  modelStatus.textContent='Model/'+file
+  if(!imod&&rev===modelRevision&&dirtyModel)await flushModel()
+ }catch(err){modelStatus.textContent='Save failed · '+err.message}
+}
+async function openModel(file){
+ const sourceVolume=volume
+ try{
+  const data=validateModel(file?(/\.mod$/i.test(file.name)?decodeMod(await file.arrayBuffer()):JSON.parse(await file.text())):
+    JSON.parse(await recoveryStore(recoveryKey())||'null'))
+  if(volume!==sourceVolume||!modOn)return
+  const apply=async()=>{
+   await flushModel()
+   if(dirtyModel||sourceVolume!==volume||!modOn)return
+   modRemember();resetAutosave()
+   objects=data.objects;folded.clear();$('#modSearch').value=''
+   const o=objects[data.active]||objects[0]||null
+   modChoose(o,o?.items[data.instance]?data.instance:-1,false)
+   modelStatus.textContent=[file?.name||'Recovered',...(Array.isArray(data.notes)?data.notes:[])].join(' · ')
+   changedModel()
+  }
+  const mismatch=data.source&&(data.source!==source()||JSON.stringify(data.offset)!==JSON.stringify(volume?.offsetXYZ??null)||JSON.stringify(data.spacing)!==JSON.stringify(metric()))
+  if(mismatch||objects.length)ask((mismatch?'Volume reference differs. Keep voxel coordinates? ':'')+'Replace '+objects.length+' objects with '+data.objects.length+'?','Open',apply)
+  else await apply()
+ }catch(err){modelStatus.textContent=file?'Open failed · '+err.message:'No browser copy'}
+}
+$('#modelOpen').onclick=()=>$('#modelFile').click()
+$('#modelFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openModel(f)}
+$('#modelSave').onclick=()=>saveModel(false)
+$('#modelExport').onclick=()=>saveModel(true)
+$('#modelRecover').onclick=()=>openModel(null)
+
+
+// Geometry stays in XYZ voxel coordinates.
+const modKinds=['Particle','Filament','Membrane']
+function demoObject(name,type,color,size,items=[]){
+ const o={name,type,color,size:type?12:size,width:type?size:2,items,shown:true,locked:false,expanded:false}
+ resetNames(o)
+ return o
+}
+function demoModels(){
+ if(volume)return [demoObject('Particles',0,'#56eed0',10)]
+ const dots=cells.slice(3).filter(p=>Math.abs(p[2]-256)<p[3]&&p[0]>60&&p[0]<960).slice(0,9).map(([x,y])=>[[x,y,256]])
+ const rings=cells.slice(0,3).map(([x,y,z,r])=>Array.from({length:48},(_,k)=>{
+  const t=k*Math.PI/24,d=Math.sqrt(r*r-(z-256.5)**2)
+  return [x+d*Math.cos(t),y+d*Math.sin(t),256]
+ }))
+ return [demoObject('Ribosome',0,'#58f5cc',17,dots),demoObject('Landmarks',0,'#ffbd66',13,[[[373,768,256]],[[721,355,256]]]),
+ demoObject('Microtubule',1,'#f7849a',3,[[[90,625,256],[185,665,256],[289,721,256],[398,779,256],[518,808,256]],[[601,112,256],[690,160,256],[758,230,256],[812,306,256]]]),
+ demoObject('Vesicles',2,'#77bcff',2,rings)]
+}
+let modOn=false,modSource,objects=[],obj,instance=-1,adding=false,drawingModel=false,oldMax,modHistory=[],oldPanels
+const modId=(o,i)=>o.names[i]
+const numbered=(base,n)=>base+'_'+String(n).padStart(3,'0')
+function resetNames(o,base=['PT','FL','MB'][o.type]){
+ o.base=base;o.next=1
+ o.names=o.items.map(()=>numbered(base,o.next++))
+}
+function appendInstance(o,importing=false){
+ let name
+ do{name=numbered(o.base,o.next++)}while(!importing&&o.names.includes(name))
+ o.names.push(name)
+ return o.items.push([])-1
+}
+// Only a deliberate tree selection makes Delete target an entire object.
+let objectSelected=false,modSelection=new Set(),modAnchor=null,modTransfer=null
+function singleInstance(){
+ modAnchor=obj?.items[instance]??null
+ modSelection=new Set(modAnchor?[modAnchor]:[])
+}
+function selectedEntries(){
+ return objects.flatMap(o=>o.items.flatMap((a,i)=>modSelection.has(a)?[{o,a,i}]:[]))
+}
+function removeEntries(entries){
+ for(const {o,i} of entries.reverse()){
+  o.items.splice(i,1);o.names.splice(i,1)
+ }
+}
+function selectRows(e,row,o,i){
+ const a=o.items[i],toggle=e.ctrlKey||e.metaKey
+ const rows=Array.from(document.querySelectorAll('#modTree .instance')).filter(b=>b.getClientRects().length)
+ const start=rows.findIndex(b=>b.points===modAnchor),end=rows.indexOf(row)
+ if(e.shiftKey&&start>=0){
+  if(!toggle)modSelection.clear()
+  for(const b of rows.slice(Math.min(start,end),Math.max(start,end)+1))modSelection.add(b.points)
+ }else{
+  if(!toggle)modSelection.clear()
+  if(toggle&&modSelection.has(a))modSelection.delete(a)
+  else modSelection.add(a)
+  modAnchor=a
+ }
+ const active=modSelection.has(a)?row:rows.find(b=>modSelection.has(b.points))
+ if(!active){modChoose(o);return}
+ modChoose(active.owner,active.index,true,active,true)
+}
+function canClassify(target){
+ return modTransfer&&target.shown&&!target.locked&&modTransfer.every(({o})=>o.type===target.type&&!o.locked&&o.shown)&&modTransfer.some(({o})=>o!==target)
+}
+function endClassify(){
+ modTransfer=null
+ document.querySelectorAll('.dropHere,.dropBlocked').forEach(r=>r.classList.remove('dropHere','dropBlocked'))
+}
+function classify(target){
+ if(!canClassify(target))return
+ const moving=modTransfer.filter(({o})=>o!==target)
+ modRemember()
+ const names=new Set(target.names)
+ for(const {o,a,i} of moving){
+  let name=o.names[i]
+  while(names.has(name))name=numbered(target.base,target.next++)
+  target.items.push(a);target.names.push(name);names.add(name)
+ }
+ removeEntries(moving)
+ endClassify()
+ target.expanded=true
+ $('#modSearch').value=''
+ folded.delete(['Particles','Filaments','Membranes'][target.type])
+ modAnchor=target.items.at(-1)
+ modChoose(target,target.items.length-1,false,null,true)
+ $('#modTree .instance.chosen')?.scrollIntoView({block:'nearest'})
+}
+function bindTarget(row,o){
+ row.ondragover=e=>{
+  if(!modTransfer)return
+  const ok=canClassify(o)
+  row.classList.add(ok?'dropHere':'dropBlocked')
+  if(ok){e.preventDefault();e.dataTransfer.dropEffect='move'}
+ }
+ row.ondragleave=e=>{if(!row.contains(e.relatedTarget))row.classList.remove('dropHere','dropBlocked')}
+ row.ondrop=e=>{e.preventDefault();classify(o)}
+}
+function bindInstance(b,o,i){
+ b.owner=o;b.index=i;b.points=o.items[i];b.draggable=!o.locked&&o.shown
+ b.ondragstart=e=>{
+  if(!modSelection.has(b.points))modChoose(o,i,false,b)
+  modTransfer=selectedEntries()
+  if(modTransfer.some(({o})=>o.locked||!o.shown)){endClassify();e.preventDefault();return}
+  e.dataTransfer.effectAllowed='move'
+  e.dataTransfer.setData('application/x-tomospace-instances',String(modTransfer.length))
+ }
+ b.ondragend=endClassify
+}
+function deleteObject(){
+ if(!obj||obj.locked)return
+ const i=objects.indexOf(obj)
+ if(i<0)return
+ modRemember()
+ objects.splice(i,1)
+ modChoose(objects[Math.min(i,objects.length-1)]??null)
+}
+function deleteInstance(){
+ const entries=selectedEntries()
+ if(!entries.length||entries.some(({o})=>o.locked||!o.shown))return
+ modRemember()
+ removeEntries(entries)
+ modChoose(obj)
+}
+function renameInstance(value){
+ const name=value.trim()
+ if(!obj.locked&&obj.items[instance]&&name&&name!==modId(obj,instance)){
+  modRemember();obj.names[instance]=name
+ }
+ modUpdate()
+}
+function renameObject(value){
+ const name=value.trim()
+ if(obj&&!obj.locked&&name&&name!==obj.name){
+  modRemember();obj.name=name
+ }
+ modUpdate()
+}
+function inlineRename(button,isObject=false){
+ if(!obj||obj.locked||(!isObject&&!obj.items[instance]))return
+ const field=document.createElement('input')
+ field.className='modRename';field.maxLength=isObject?40:60;field.value=isObject?obj.name:modId(obj,instance)
+ field.setAttribute('aria-label',isObject?'Rename object':'Rename instance')
+ button.replaceWith(field);field.focus();field.select()
+ field.onkeydown=e=>{
+  if(e.isComposing)return
+  if(e.key==='Escape')field.value=''
+  if(['Enter','Escape'].includes(e.key)){e.preventDefault();field.blur()}
+ }
+ field.onblur=()=>isObject?renameObject(field.value):renameInstance(field.value)
+}
+function modelMode(on){
+ if(on===modOn||drag)return
+ if(!on&&dirtyModel)flushModel()
+ if(on&&(pending||draw||measuring)){
+  $('#local').textContent='Finish ROI or measurement before opening Model'
+  return
+ }
+ modOn=on
+ for(const v of views)v.manualDetail=false
+ document.body.classList.toggle('modDemo',on)
+ document.body.classList.remove('compact')
+ $('#modFocus').textContent='Focus'
+ $('#modToggle').classList.toggle('on',on)
+ $('#modToggle').setAttribute('aria-pressed',on)
+ if(on){
+  if(modSource!==volume){
+   modSource=volume;objects=demoModels();obj=objects[0];obj.expanded=true
+   instance=-1;modHistory=[];objectSelected=false;singleInstance()
+  }
+  oldPanels=[$('#outputSettings').open,$('#adjust').open]
+  $('#outputSettings').open=false;$('#adjust').open=true
+  oldMax=$('article.big')
+  adding=drawingModel=false
+  $('#modSearch').value=''
+  modelUI()
+  if(oldMax){toggle(null);return}
+ }else{
+  $('#outputSettings').open=oldPanels[0];$('#adjust').open=oldPanels[1]
+  if(oldMax!==$('article.big')){toggle(oldMax);return}
+ }
+ render()
+}
+function modRemember(){
+ changedModel()
+ modHistory.push(copy({objects,index:objects.indexOf(obj),instance,modAnchor,modSelection}))
+ if(modHistory.length>30)modHistory.shift()
+}
+function modUpdate(){
+ modelUI();modPaint()
+}
+function modChoose(o,n=-1,locate=true,row=null,keep=false){
+ objectSelected=!!row&&n<0
+ obj=o;instance=n;modVertex=null;adding=drawingModel=false
+ if(!keep)singleInstance()
+ if(locate&&n>=0&&!oblique.on){
+  const a=o.items[n]
+  P=D.map((d,k)=>clamp(Math.round(a.reduce((sum,p)=>sum+p[k],0)/a.length),0,d-1))
+ }
+ if(!row){modUpdate();return}
+ // Keep the clicked node alive for the browser's native double-click event.
+ for(const el of document.querySelectorAll('#modTree .chosen'))el.classList.remove('chosen')
+ for(const b of document.querySelectorAll('#modTree .instance'))b.classList.toggle('chosen',modSelection.has(b.points))
+ row.classList.add('chosen')
+ row.objectRow?.classList.add('chosen')
+ modProperties();modPaint()
+}
+const modelIcons={
+ eye:'<path d="M1 12Q12 -3 23 12Q12 27 1 12Z"/><circle cx="12" cy="12" r="3"/>',
+ lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+ unlock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0"/>'
+}
+const folded=new Set()
+function modColorDot(o){
+  const d=document.createElement('i');d.style.background=o.color;return d
+ }
+function modelUI(){
+ const tree=$('#modTree'),query=$('#modSearch').value.trim().toLowerCase(),top=tree.scrollTop
+ tree.replaceChildren()
+ function button(parent,text,title,fn,cls=''){
+  const el=document.createElement('button')
+  el.textContent=text;el.title=title;el.className=cls;el.onclick=fn;parent.append(el)
+  return el
+ }
+ for(const [type,group] of ['Particles','Filaments','Membranes'].entries()){
+  const box=document.createElement('details'),title=document.createElement('summary')
+  title.textContent=group;box.open=!!query||!folded.has(group)
+  title.onclick=()=>{if(box.open)folded.add(group);else folded.delete(group)}
+  box.append(title)
+  for(const o of objects.filter(o=>o.type===type)){
+   const match=o.name.toLowerCase().includes(query)||group.toLowerCase().includes(query)
+   if(!match&&!o.items.some((a,i)=>modId(o,i).toLowerCase().includes(query)))continue
+   const row=document.createElement('div')
+   row.className='modRow'+(o===obj?' chosen':'')+(o.shown?'':' muted')
+   box.append(row);bindTarget(row,o)
+   const arrow=button(row,o.expanded?'▾':'▸','Show instances',()=>{o.expanded=!o.expanded;changedModel();modelUI()})
+   const name=button(row,o.name,o.name,()=>{
+    if(!o.expanded)changedModel()
+    if(!o.expanded&&!query)showInstances()
+    o.expanded=true;arrow.textContent='▾'
+    modChoose(o,-1,false,row)
+   },'objName')
+   name.prepend(modColorDot(o))
+   name.ondblclick=()=>inlineRename(name,true)
+   const count=document.createElement('span');count.textContent=o.items.length;row.append(count)
+   for(const [key,icon,label] of [['shown','eye',o.shown?'Hide':'Show'],['locked',o.locked?'lock':'unlock',o.locked?'Unlock':'Lock']]){
+    const b=button(row,'',label+' '+o.name,()=>{modRemember();o[key]=!o[key];if(obj===o)adding=drawingModel=false;modUpdate()})
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">'+modelIcons[icon]+'</svg>'
+    if(o.locked&&key==='locked')b.style.color='#f9bf79'
+   }
+   if(o.expanded||query)showInstances()
+   function showInstances(){
+    const fragment=document.createDocumentFragment()
+    o.items.forEach((a,i)=>{
+    if(!match&&!modId(o,i).toLowerCase().includes(query))return
+    const b=button(fragment,'','Double-click to rename',e=>selectRows(e,b,o,i),'instance'+(modSelection.has(a)?' chosen':''))
+    b.objectRow=row;bindInstance(b,o,i)
+    b.ondblclick=()=>inlineRename(b)
+    const label=document.createElement('span');label.textContent=modId(o,i);b.append(label)
+    const info=document.createElement('span');info.textContent=type?a.length+' pts':'Z '+Math.round(a[0][2]);b.append(info)
+    })
+    row.after(fragment)
+   }
+  }
+  if(box.children.length>1)tree.append(box)
+ }
+ if(!tree.children.length)tree.textContent=objects.length?'No matches':'No objects'
+ tree.scrollTop=top
+ modProperties()
+}
+function previewNames(){
+ const base=$('#modBase').value.trim().replace(/_+$/,'')||'PT'
+ $('#modPreview').textContent=numbered(base,1)+' · Rename all ('+obj.items.length+')'
+ return base
+}
+function modProperties(){
+ $('#modelRecover').hidden=!!(chosen||serverActive())
+ $('#modInspector').hidden=!obj
+ $('#modDel').disabled=!obj||obj.locked
+ $('#modDel').title=obj?'Delete '+obj.name+' and all '+obj.items.length+' instances':'No object selected'
+ $('#modBack').disabled=!modHistory.length
+ $('#modSelect').disabled=!obj
+ if(!obj){
+  $('#modActive').textContent='No object'
+  $('#modAdd').disabled=true;$('#modFinish').hidden=true
+
+  return
+ }
+ const a=obj.items[instance],blocked=obj.locked||!obj.shown,multi=modSelection.size>1
+ $('#modActive').textContent=multi?modSelection.size+' selected':obj.name+(a?'  /  '+modId(obj,instance):'')
+ $('#modActive').prepend(modColorDot(obj))
+ $('#modActive').title=$('#modActive').textContent
+ $('#modSelect').classList.toggle('on',!adding)
+ $('#modAdd').classList.toggle('on',adding)
+ $('#modAdd').textContent=['＋ Pick','＋ Trace','＋ Outline'][obj.type]
+ $('#modAdd').disabled=blocked
+ $('#modFinish').hidden=!obj.type
+ $('#modFinish').disabled=!drawingModel
+ $('#modBaseRow').hidden=!!obj.type
+ $('#modBase').value=obj.base;previewNames()
+ $('#modApply').disabled=obj.locked
+ $('#modInstanceRow').hidden=multi||!a
+ $('#modDel').disabled=multi||obj.locked
+ $('#modInstance').value=a?modId(obj,instance):''
+ $('#modName').value=obj.name;$('#modType').selectedIndex=obj.type
+ $('#modColor').value=obj.color;$('#modSize').value=obj.size
+ $('#modRadiusRow').hidden=!!obj.type
+ $('#modSizeBar').value=obj.size
+ $('#modWidthBar').value=$('#modWidth').value=obj.width
+ for(const el of $('#modInspector').querySelectorAll('input,select'))el.disabled=obj.locked
+ $('#modType').disabled=obj.locked||!!obj.items.length
+ $('#modInfo').textContent=a?modId(obj,instance)+' · '+(obj.type?a.length+' points':'XYZ '+a[0].map(n=>n.toFixed(1)).join(' ')):obj.items.length+' instances'
+ if(multi){
+  $('#modInfo').textContent=modSelection.size+' instances selected'
+
+  return
+ }
+
+}
+function modProject(v,p){
+ if(v===oblique){
+  const {cx,cy,s}=v.screen,d=p.map((n,i)=>n-v.center[i])
+  const dot=a=>a.reduce((sum,n,i)=>sum+n*d[i],0)
+  return [cx+s*dot(v.right),cy-s*dot(v.up),dot(v.normal)]
+ }
+ const [i,j,k]=v.a,{x,y}=v.transform
+ return [x(p[i]+.5),y(p[j]+.5),p[k]-P[k]]
+}
+function modelOverlay(v){
+ if(!modOn||modSource!==volume)return
+ const g=v.c.getContext('2d'),scale=v===oblique?v.screen.s:v.transform.s
+ g.save();g.lineJoin='round'
+ for(const o of objects)if(o.shown)o.items.forEach((a,i)=>{
+  const selected=modSelection.has(a),pts=a.map(p=>modProject(v,p))
+  const [x,y,z]=pts[0]
+  g.strokeStyle=o.color;g.fillStyle=o.color;g.lineWidth=o.width
+  g.beginPath()
+  if(!o.type){
+   if(Math.abs(z)>o.size)return
+   const r=Math.max(4,Math.sqrt(o.size**2-z*z)*scale)
+   g.arc(x,y,r,0,7);g.stroke()
+   if(selected){
+    g.beginPath();g.strokeStyle='#fff';g.lineWidth=1;g.arc(x,y,r+3+o.width/2,0,7);g.stroke()
+    if(o!==obj||i!==instance)return
+    g.font='bold 12px Consolas';g.fillStyle='#101b24';const w=Math.min(g.measureText(modId(o,i)).width+9,v.c.width)
+    const left=clamp(x+r+6+w>v.c.width?x-r-w-6:x+r+6,0,v.c.width-w)
+    g.fillRect(left,y-10,w,19);g.fillStyle=o.color;g.fillText(modId(o,i),left+4,y+4,w-8)
+   }
+  }else{
+   const visible=p=>Math.abs(p[2])<=.55
+   pts.forEach((p,j)=>{
+    if(visible(p)&&j&&visible(pts[j-1]))g.lineTo(p[0],p[1])
+    else g.moveTo(p[0],p[1])
+   })
+   if(o.type===2&&pts.every(visible)&&!(selected&&drawingModel))g.closePath()
+   g.stroke()
+   if(selected)pts.forEach((p,j)=>{
+    if(!visible(p))return
+    g.fillRect(p[0]-3,p[1]-3,6,6)
+    if(a[j]===modVertex){
+     g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(p[0],p[1],7,0,7);g.stroke()
+    }
+   })
+  }
+ })
+ g.restore()
+}
+let modVertex=null
+function modHit(v,x,y){
+ let hit=null,best=Infinity
+ for(const o of objects)if(o.shown)o.items.forEach((points,n)=>{
+  for(const point of points){
+   const [u,t,z]=modProject(v,point)
+   if(Math.abs(z)>(o.type ? .55 : o.size))continue
+   const r=o.type?0:Math.max(4,Math.sqrt(o.size**2-z*z)*currentScale(v))
+   const dist=Math.hypot(u-x,t-y)
+   if(dist<=Math.max(8,r+o.width/2+3)&&dist<best){
+    best=dist;hit={o,n,point}
+   }
+  }
+ })
+ return hit
+}
+function modDelta(v,dx,dy){
+ if(v===oblique)return v.right.map((r,k)=>(dx*r-dy*v.up[k])/v.screen.s)
+ const [i,j]=v.a,d=[0,0,0]
+ d[i]=dx/v.transform.s;d[j]=-dy/v.transform.s
+ return d
+}
+function modReveal(){
+ singleInstance()
+ if(!oblique.on&&!obj.type&&obj.items[instance]){
+  P=obj.items[instance][0].map((x,k)=>clamp(Math.round(x),0,D[k]-1))
+ }
+ $('#modSearch').value=''
+ obj.expanded=true
+ folded.delete(['Particles','Filaments','Membranes'][obj.type])
+ modelUI();modPaint()
+ $('#modTree .instance.chosen')?.scrollIntoView({block:'nearest'})
+}
+function modClick(e,v){
+ if(!modOn||!obj||modSource!==volume||drag||viewDrag)return
+ objectSelected=false
+ if(v===oblique){
+  if(v.rotate)return
+  if(!v.screen||scrolling||sliceJob||sliceFrameId||v.interactive){
+   e.preventDefault();e.stopImmediatePropagation();return
+  }
+ }
+ const x=e.offsetX,y=e.offsetY
+ if(![0,1,2].includes(e.button))return
+ const hit=e.button===0?modHit(v,x,y):null
+ if(!hit&&e.button===0&&!adding&&v.detail){
+  // Commit the current transform before the navigation handler maps this click.
+  v.detail=false;v.manualDetail=true
+ }
+ if(!hit&&e.button===0&&!adding){
+  if(!drawingModel){instance=-1;modVertex=null;singleInstance();modelUI();modPaint()}
+  return
+ }
+ e.preventDefault();e.stopImmediatePropagation()
+ if(document.activeElement?.matches('input,select'))document.activeElement.blur()
+ if(hit){
+  const {o,n,point}=hit
+  if(o!==obj||n!==instance)drawingModel=false
+  obj=o;instance=n;modVertex=point
+  modReveal();return
+ }
+ if(obj.locked||!obj.shown)return
+ const base=v===oblique?v.center:P
+ const [cx,cy]=modProject(v,base),d=modDelta(v,x-cx,y-cy)
+ const p=base.map((n,k)=>n+d[k])
+ const [lo,hi]=crop?R:full
+ if(p.some((n,k)=>n<lo[k]||n>hi[k]-1))return
+ if(e.button===2){
+  if(modSelection.size>1)return
+  const points=obj.items[instance]
+  const point=obj.type?modVertex:points?.[0]
+  if(!point||!points?.includes(point))return
+  modRemember();point.splice(0,3,...p);modVertex=point
+  modReveal();return
+ }
+ modRemember()
+ if(!drawingModel)instance=appendInstance(obj)
+ obj.items[instance].push(p);modVertex=p;drawingModel=!!obj.type
+ modReveal()
+}
+for(const v of [...views.filter(v=>v.a),oblique]){
+ const c=v.c
+ c.addEventListener('pointerdown',e=>modClick(e,v),true)
+ c.addEventListener('contextmenu',e=>{if(modOn)e.preventDefault()})
+ c.addEventListener('auxclick',e=>{if(modOn)e.preventDefault()})
+}
+$('#modToggle').onclick=()=>modelMode(!modOn)
+$('#modSearch').oninput=()=>{objectSelected=false;instance=-1;modVertex=null;drawingModel=false;singleInstance();modUpdate()}
+$('#modDel').onclick=deleteObject
+$('#modInstance').onchange=e=>renameInstance(e.target.value)
+$('#modBase').oninput=previewNames
+$('#modApply').onclick=()=>{
+ if(obj.locked||obj.type)return
+ const base=previewNames()
+ modRemember();resetNames(obj,base);$('#modSearch').value='';modUpdate()
+}
+for(const field of [$('#modInstance'),$('#modBase')])field.onkeydown=e=>{
+ if(e.isComposing)return
+ if(e.key==='Escape'){modProperties();field.blur()}
+ if(e.key==='Enter'){e.preventDefault();if(field.id==='modBase')$('#modApply').click();field.blur()}
+}
+$('#modManager').onkeydown=e=>e.stopPropagation()
+$('#modInspector').onkeydown=e=>e.stopPropagation()
+$('#modNew').onclick=()=>{
+ modRemember()
+ obj=demoObject('Object '+(objects.length+1),0,'#d59bff',12);objects.push(obj)
+ $('#modSearch').value='';folded.clear();$('#modInspector').open=true
+ modChoose(obj);$('#modName').select()
+}
+$('#modName').onchange=e=>renameObject(e.target.value)
+$('#modType').onchange=e=>{modRemember();obj.type=e.target.selectedIndex;resetNames(obj);folded.clear();modChoose(obj)}
+function modPaint(){
+ if(oblique.on){if(oblique.raw)paintSlicer(true)}
+ else render()
+}
+for(const [id,key] of [['modSize','size'],['modWidth','width']]){
+ const field=$('#'+id),bar=$('#'+id+'Bar')
+ let editing=false
+ bar.oninput=()=>{
+  if(!editing)modRemember()
+  editing=true;changedModel();obj[key]=bar.valueAsNumber;field.value=bar.value
+  $('#modBack').disabled=false;modPaint()
+ }
+ bar.onchange=bar.onblur=()=>{editing=false}
+ field.onchange=()=>{
+  if(!Number.isFinite(field.valueAsNumber)){field.value=obj[key];return}
+  bar.value=field.value
+  modRemember();obj[key]=bar.valueAsNumber;modUpdate()
+ }
+ field.onkeydown=e=>{if(e.key==='Enter')field.blur()}
+}
+$('#modColor').onchange=e=>{modRemember();obj.color=e.target.value;modUpdate()}
+$('#modSelect').onclick=()=>{adding=drawingModel=false;modUpdate()}
+$('#modAdd').onclick=()=>{objectSelected=false;adding=true;modelUI()}
+$('#modFinish').onclick=()=>{drawingModel=false;modUpdate()}
+$('#modBack').onclick=()=>{
+ const prior=modHistory.pop()
+ if(!prior)return
+ changedModel();objects=prior.objects;modSelection=prior.modSelection;modAnchor=prior.modAnchor;modChoose(objects[prior.index]??null,prior.instance,false,null,true)
+}
+$('#modFocus').onclick=()=>{
+ const compact=document.body.classList.toggle('compact')
+ $('#modFocus').textContent=compact?'Panels':'Focus';render()
+}
+for(const id of ['nav','measure','box','open'])$('#'+id).addEventListener('click',()=>{if(modOn)modelMode(false)},true)
+window.addEventListener('keydown',e=>{
+ if(!modOn||e.target.closest('dialog,textarea,select,input:not([type=range]),[contenteditable=true]'))return
+ if(e.key==='Delete'){
+  e.preventDefault();e.stopImmediatePropagation()
+  if(!e.repeat){if(objectSelected)deleteObject();else deleteInstance()}
+  return
+ }
+ if(e.target.matches('input'))return
+ if(['m','r'].includes(e.key.toLowerCase()))modelMode(false)
+ else if(e.key==='Escape'&&(adding||drawingModel)){e.stopImmediatePropagation();$('#modSelect').click()}
+ else if(e.key==='Enter'&&drawingModel){e.stopImmediatePropagation();e.preventDefault();$('#modFinish').click()}
+ else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.stopImmediatePropagation();$('#modBack').click()}
+},true)
+
+
 resetZoom();resetLevels();window.onresize=render;listItems();promote(0)
+function modelFromHash(){if(location.hash==='#model')modelMode(true)}
+window.addEventListener('hashchange',modelFromHash)
+modelFromHash()
 </script>
 
 

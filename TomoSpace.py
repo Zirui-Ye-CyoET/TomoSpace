@@ -4,7 +4,7 @@ from urllib.parse import unquote
 import json, secrets, webbrowser, os, threading, re
 ROOT=Path(__file__).resolve().parent
 TOKEN=secrets.token_urlsafe(32)
-FEATURES={'Image','Measure','ROI','Volume'}
+FEATURES={'Image','Measure','ROI','Volume','Model'}
 folders={}
 def feature_folder(feature):
     if feature not in FEATURES:
@@ -63,12 +63,29 @@ class Handler(BaseHTTPRequestHandler):
             base=feature_folder(directory) if directory in FEATURES else folders[directory]
             name=unquote(raw)
             size=int(self.headers['Content-Length'])
-            if (action!='save' or Path(name).name!=name or (os.path.isreserved(name) if hasattr(os.path,'isreserved') else
+            if (action not in ('save','autosave') or Path(name).name!=name or (os.path.isreserved(name) if hasattr(os.path,'isreserved') else
                    (Path(name).is_reserved() or ':' in name or name.endswith((' ','.'))))
-                or Path(name).suffix.lower() not in {'.mrc','.map','.rec','.st','.json','.zip','.png'}
+                or Path(name).suffix.lower() not in {'.mrc','.map','.rec','.st','.json','.zip','.png','.mod'}
                 or base.resolve()!=base or not 0<size<2**34):
                 return self.send_error(400)
             target=base/name
+            if action=='autosave':
+                if directory!='Model' or not re.fullmatch(r'.+\.[a-f0-9-]{12}\.autosave\.json',name) or size>2**30:
+                    return self.send_error(400)
+                tmp=base/(secrets.token_hex(16)+'.tmp')
+                try:
+                    with tmp.open('xb') as out:
+                        while size:
+                            block=self.rfile.read(min(size,2**20))
+                            if not block: raise IOError('Incomplete model')
+                            out.write(block)
+                            size-=len(block)
+                        out.flush()
+                        os.fsync(out.fileno())
+                    tmp.replace(target)
+                finally:
+                    tmp.unlink(missing_ok=True)
+                return self.reply(name)
             i=1
             while True:
                 try:

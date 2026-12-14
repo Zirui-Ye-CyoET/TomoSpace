@@ -69,7 +69,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await p.locator('article .bar').nth(3).click()
   assert.equal(await p.textContent('#png'),'Snapshot')
   assert.match(await p.getAttribute('#png','title'),/XY/)
-  await p.locator('.bar button').nth(3).click()
+  await p.locator('article button[title^="Maximize"]').nth(3).click()
   assert.match(await p.getAttribute('#png','title'),/YZ/)
   await p.uncheck('#barText');await p.selectOption('#barStyle','plain')
   await p.evaluate(()=>{R=[[1,2,0],[65,42,4]];crop=true;render()})

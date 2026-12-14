@@ -16,7 +16,7 @@ Open that checkout as a Codex project. Read [AGENTS.md](AGENTS.md) and [HANDOFF.
 
 ## Browser checks
 
-From the repository root, with Node.js 24 and desktop Edge installed, install the test dependency once and run the five synthetic checks.
+From the repository root, with Node.js 24 and desktop Edge installed, install the test dependency once and run the ten synthetic checks (model_io also needs Python on PATH).
 
     npm install --no-save --package-lock=false playwright@1.62.1
     node tests/mrc.cjs
@@ -24,5 +24,10 @@ From the repository root, with Node.js 24 and desktop Edge installed, install th
     node tests/regions.cjs
     node tests/display.cjs
     node tests/slicer.cjs
+    node tests/zoom.cjs
+    node tests/scroll.cjs
+    node tests/model.cjs
+    node tests/classify.cjs
+    node tests/model_io.cjs
 
 See [architecture](docs/ARCHITECTURE.md), [coordinate conventions](docs/COORDINATES.md), [limitations](docs/KNOWN_ISSUES.md), [history](CHANGELOG.md) and [roadmap](ROADMAP.md).
