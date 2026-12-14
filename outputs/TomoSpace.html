@@ -277,6 +277,7 @@ section.tri article:not(.primaryPlane) .bar{font-size:11px}
 #galleryView canvas{cursor:default;margin:auto}
 #galleryView .paging{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:52px;background:#101923dc;font-size:23px}
 #galleryPrev{left:0}#galleryNext{right:0}
+#linkStatus{color:#ffcd87;font-size:12px;max-width:260px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #galleryBottom{border-top:1px solid #283644}
 #galleryIndex{color:var(--accent);white-space:nowrap}
 #galleryPlane{margin-left:auto;white-space:nowrap}
@@ -322,8 +323,8 @@ section.tri article:not(.primaryPlane) .bar{font-size:11px}
 @media(max-width:1180px){#galleryTop{gap:6px;padding:0 10px}#galleryTop nav button{width:auto}#galleryTop:has(#viewTools:not([hidden])) #galleryTotal{display:none}}
 #gallery:has(#startPage:not([hidden])) #galleryBottom>:not(#startFooter){display:none}
 #startPage{min-height:0;display:flex;flex-direction:column;padding:18px 24px;gap:16px}
-#startPathRow,.startLine,#startFooter,#gallerySelect{display:flex;align-items:center;gap:10px}
-#startPathRow label{min-width:max-content;font-weight:600;color:#c0d0df}
+#mdocRow,#startPathRow,.startLine,#startFooter,#gallerySelect{display:flex;align-items:center;gap:10px}
+#mdocRow label,#startPathRow label{min-width:126px;font-weight:600;color:#c0d0df}
 #startPage input{cursor:text;padding:7px;background:#0c131c;font-size:13px}
 #startPage input[type=checkbox]{width:auto;vertical-align:middle}
 #startBody{display:grid;grid-template-columns:minmax(0,1fr) 282px;min-height:0;flex:1;gap:16px}
@@ -359,7 +360,7 @@ section.tri article:not(.primaryPlane) .bar{font-size:11px}
 #galleryGrid button:disabled.picked{opacity:1}
 #gallery #galleryTop nav button{width:auto;padding:7px 12px}
 </style>
-<header><strong><b>◈</b> TomoSpace</strong><button class="on" id="open">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small> / &nbsp; TS_001 &nbsp; / &nbsp; Synthetic volume · bin 4</small><div id="zoomTools"><b id="zoomTarget"></b><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (M)" aria-pressed="false">↗ Measure · M</button><button id="modToggle" aria-pressed="false" title="Model workspace">◇ Model</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header>
+<header><strong><b>◈</b> TomoSpace</strong><button class="on" id="open" title="Shift-click for browser file access and header editing">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small> / &nbsp; TS_001 &nbsp; / &nbsp; Synthetic volume · bin 4</small><div id="zoomTools"><b id="zoomTarget"></b><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (M)" aria-pressed="false">↗ Measure · M</button><button id="modToggle" aria-pressed="false" title="Model workspace">◇ Model</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header>
 <main>
 <div id="modTools"><b id="modActive"></b><button id="modPin" aria-pressed="false" title="Center selected particle in all planes"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h8l-1 6 3 3v1H4v-1l3-3zM10 12v6"/></svg>Pin</button><button id="modSelect">Select</button><button id="modAdd">＋ Pick</button><button id="modFinish">Finish</button><button id="modBack" title="Undo last demo edit">↶ Undo</button><button id="modFocus">Focus</button></div>
 <div id="modManager">
@@ -409,7 +410,7 @@ section.tri article:not(.primaryPlane) .bar{font-size:11px}
 <label>Name<input id="modName" maxlength="40"></label>
 <label>Type<select id="modType"><option>Particle</option><option>Filament</option><option>Membrane</option></select></label>
 <label>Color<input type="color" id="modColor"></label>
-<label>Highlight<input type="color" id="modHighlight" value="#ffc857"></label>
+<label>Highlight<input type="color" id="modHighlight" value="#ff0000"></label>
 <div id="modRadiusRow"><div id="radiusUnits"><label for="modSize">Radius (vox)<input type="number" min="1" max="100" step="any" id="modSize"></label>
 <label for="modNm"><span id="nmLabel">Radius (nm)</span><input type="number" step="any" id="modNm" placeholder="—"></label></div>
 <input type="range" min="1" max="100" id="modSizeBar" aria-label="Particle radius"></div>
@@ -476,6 +477,7 @@ section.tri article:not(.primaryPlane) .bar{font-size:11px}
 <span id="galleryTotal"></span><div id="viewTools" hidden><button>XY</button><button>XZ</button><button>YZ</button><button title="Maximum intensity projection">3D</button><input type="range" id="viewDepth" min="0" step="1" aria-label="Slice"></div><button id="galleryAdd">＋ Add</button><button id="galleryClose" aria-label="Close gallery">✕</button></div>
 <div id="startPage" hidden>
 <div id="startPathRow"><label for="startPath">Working Directory</label><input id="startPath" spellcheck="false"><button id="startBrowse">Browse…</button></div>
+<div id="mdocRow"><label for="mdocPath">MDOC · Optional</label><input id="mdocPath" placeholder="Folder or .mdoc file" spellcheck="false"><button id="mdocBrowse">Browse…</button><button id="mdocMatch">Match</button><button id="mdocClear">Clear</button></div>
 <div id="startBody"><div id="startCenter">
 <div class="startLine"><strong>Tomograms</strong><span id="startCount"></span><button id="startAll">Select all</button><button id="startNone">Deselect all</button></div>
 <div id="startTable"><div class="startCols" id="startHead"><span>#</span><span>Name</span><span>XYZ · vox</span><span>Voxel · Å</span><span>Bin</span></div><div id="startRows"></div></div>
@@ -485,6 +487,11 @@ section.tri article:not(.primaryPlane) .bar{font-size:11px}
 <div class="startLine"><label><input type="checkbox" id="setupLink" checked> Link XYZ</label><button id="setVoxel">Set voxel size</button></div></details>
 <details open><summary>RENAME</summary><div class="startLine"><label>Basename<input id="setupBase" placeholder="Tomo" maxlength="84"></label><label style="max-width:65px">From<input id="setupFrom" type="number" min="0" value="1"></label></div>
 <div class="startLine"><span id="setupPreview"></span><button id="setNames">Rename</button></div></details>
+<details><summary>EDIT NAMES</summary>
+<div class="startLine"><button id="singleEdit">Edit name</button><button id="originalNames">Original names</button></div>
+<div class="startLine"><select id="nameMode"><option>Replace</option><option>Remove</option><option>Insert before</option><option>Insert after</option><option>Insert at index</option></select><button id="editNames">Apply</button></div>
+<div class="startLine"><input id="nameFind" placeholder="Find" maxlength="110"><input id="nameText" placeholder="Text" maxlength="110"></div>
+</details>
 <details open><summary>BINNING</summary>
 <div class="startLine"><label>Input ×<input type="number" min="1" id="setupInput" placeholder="Auto"></label><label>Target ×<input type="number" min="1" id="setupTarget" placeholder="Keep"></label></div>
 <div class="startLine"><span id="binPreview"></span><button id="setBin">Set binning</button></div><button id="priorBin" hidden>Use previous volume</button></details>
@@ -514,7 +521,7 @@ section.tri article:not(.primaryPlane) .bar{font-size:11px}
 <div id="summaryDesk"><div id="sumPage"><h2 id="sumHeading"></h2><div id="sumSubtitle"></div><div id="sumCards"></div></div></div>
 </div>
 <div id="galleryBottom"><div id="startFooter" hidden><span id="startMessage" role="status"></span><button id="startReset">Reset</button><button id="startConfirm">Confirm → Gallery</button></div>
-<div id="gallerySelect"><button id="galleryAll">Select all</button><button id="galleryNone">Deselect all</button><span id="gallerySelected"></span></div><div id="summaryFooter" hidden><button id="sumPrev">‹</button><span id="sumPageNumber"></span><button id="sumNext">›</button><span id="sumCount"></span><span id="sumStatus" role="status"></span><button id="sumExport">Export .docx</button></div><span id="galleryIndex"></span><div class="galleryName" id="viewName"></div><span id="galleryPlane"></span><button id="goNavigate" class="on" title="Enter × 2">Navigate ↵↵</button></div>
+<div id="gallerySelect"><button id="galleryAll">Select all</button><button id="galleryNone">Deselect all</button><span id="gallerySelected"></span><span id="linkStatus" role="status"></span></div><div id="summaryFooter" hidden><button id="sumPrev">‹</button><span id="sumPageNumber"></span><button id="sumNext">›</button><span id="sumCount"></span><span id="sumStatus" role="status"></span><button id="sumExport">Export .docx</button></div><span id="galleryIndex"></span><div class="galleryName" id="viewName"></div><span id="galleryPlane"></span><button id="goNavigate" class="on" title="Enter × 2">Navigate ↵↵</button></div>
 </dialog>
 <dialog id="itemDialog"><form id="itemForm"><h2>Rename item</h2><input id="itemName" maxlength="60"><div class="row"><button type="button" id="itemCancel">Cancel</button><button type="submit" class="on">Rename</button></div></form></dialog>
 <dialog id="question"><h2>Confirm action</h2><p id="questionText"></p><div class="row"><button id="decline">Cancel</button><button class="on" id="proceed">Confirm</button></div></dialog>
@@ -546,8 +553,8 @@ let capturing=false,chosen=null,offline=false,writing=false
 function setDestination(){
  document.querySelector('#modelRecover').hidden=!!(chosen||local&&!offline)
  const label=document.querySelector('#destination')
- document.querySelector('#browse').classList.toggle('on',!!chosen)
- document.querySelector('#browse').textContent=chosen?'✓ Browse…':'Browse…'
+ document.querySelector('#browse').classList.toggle('on',!!(chosen||directoryKey))
+ document.querySelector('#browse').textContent=chosen||directoryKey?'✓ Browse…':'Browse…'
  label.textContent=chosen?chosen.name:local&&!offline?local.path:offline?'Service offline · Choose a folder':'Browser downloads'
  document.querySelector('#defaultPath').hidden=!chosen&&!offline&&!directoryKey
  document.querySelector('#defaultPath').textContent=local?'Use default path':'Use downloads'
@@ -596,9 +603,18 @@ async function localCopy(name,blob,area,feature){
   area.append(retry)
  }finally{writing=false;updatePanel()}
 }
-async function browse(){
+async function browse(event){
  if(exporting||writing||capturing)return
  const report=document.querySelector('#pathNote')
+ if(local&&!offline&&!event?.shiftKey){
+  try{
+   const path=await postLocal('/pick/output','')
+   if(!path)return
+   $('#startPath').value=path;await applyDirectory()
+   report.textContent='Ready · '+local.path
+   return
+  }catch(err){report.textContent=err.message}
+ }
  if(!window.showDirectoryPicker){
   report.textContent='Folder selection requires desktop Chrome or Edge. Use browser downloads instead.'
   return
@@ -1225,7 +1241,7 @@ c.onwheel=e=>{if(!a)return;e.preventDefault();if(drag)return;selectView(i);let k
 return v})
 function slice(v,w,h){
 detailView(v,w,h)
-let {g,a:[i,j,k]}=v,[l,u]=crop?R:full,dx=u[i]-l[i],dy=u[j]-l[j],fit=v.fit=Math.min((w-24)/dx,(h-20)/dy),s=v.zoom??fit,x=n=>v.pan[0]+(w-dx*s)/2+(n-l[i])*s,y=n=>v.pan[1]+(h+dy*s)/2-(n-l[j])*s
+let {g,a:[i,j,k]}=v,[l,u]=crop?R:full,dx=u[i]-l[i],dy=u[j]-l[j],fit=v.fit=Math.min(w/dx,h/dy),s=v.zoom??fit,x=n=>v.pan[0]+(w-dx*s)/2+(n-l[i])*s,y=n=>v.pan[1]+(h+dy*s)/2-(n-l[j])*s
 if(modOn&&(modPinned||v.followParticle&&obj?.shown&&!obj.type&&obj.items[instance])){
  const t=pinTarget()
  v.pan=[((l[i]+u[i])/2-t[i]-.5)*s,(t[j]+.5-(l[j]+u[j])/2)*s]
@@ -1291,7 +1307,7 @@ function detailView(v,w,h){
  }
  if(v.manualDetail||(v.zoom!=null&&!v.detail))return
  const [i,j]=v.a,[lo,hi]=crop?R:full
- const fit=Math.min((w-24)/(hi[i]-lo[i]),(h-20)/(hi[j]-lo[j]))
+ const fit=Math.min(w/(hi[i]-lo[i]),h/(hi[j]-lo[j]))
  const s=Math.min(8,Math.max(fit,Math.min(w,h)/(obj.size*9)))
  v.zoom=s;v.detail=true
  v.pan=[((lo[i]+hi[i])/2-P[i]-.5)*s,(P[j]+.5-(lo[j]+hi[j])/2)*s]
@@ -2289,11 +2305,22 @@ function* slideMean(v,previous,stack,raw,sample,W,H,rows,shift,half,fill,x0,y0,d
 function* sampleSlice(v,preview,native=false){
  const {center:C,right:A,up:B,normal:N,w,h}=v
  const requested=clamp(Math.round(+$('#slImg').value)||1,1,1000),mode=$('#slMode').value
- const fit=Math.min(1,v.zoom??Math.min((v.c.clientWidth-24)/w,(v.c.clientHeight-20)/h))
+ // Unrotated slices use the same native XY grid and display mapping as Navigate.
+ const axial=v.angles.every(a=>a===0)&&C[0]===v.lo[0]+Math.floor(w/2)&&C[1]===v.lo[1]+Math.floor(h/2)
+ const xy=views[0]
+ if(axial&&!crop&&C[2]===P[2]&&requested===+$('#depth').value&&mode===$('#mode').value){
+  imageFor(xy,0,1,2)
+  if(v.raw!==xy.raw||v.planeKey!=='navigate'){
+   Object.assign(v,{raw:xy.raw,planeKey:'navigate',realKey:null,histogram:null,W:w,H:h,
+    contrast:null,interactive:false,count:requested,stack:null})
+  }
+  return
+ }
+ const fit=Math.min(1,v.zoom??Math.min(v.c.clientWidth/w,v.c.clientHeight/h))
  const interactive=preview&&w*h*requested>160000
  const count=interactive?Math.min(requested,requested%2?3:4):requested
  const half=(count-1)/2,hq=v.high&&!interactive
- const ratio=native?1:interactive?Math.min(fit,Math.sqrt(620000/(w*h*count))):fit
+ const ratio=native||axial&&requested===1?1:interactive?Math.min(fit,Math.sqrt(620000/(w*h*count))):fit
  const W=Math.max(1,Math.round(w*ratio)),H=Math.max(1,Math.round(h*ratio))
  const key=[...C,...v.angles,W,H,mode,count,hq,interactive].join()
  if(v.planeKey===key)return
@@ -2421,14 +2448,14 @@ function paintSlicer(panning=false){
  const width=c.clientWidth,height=c.clientHeight
  if(c.width!==width)c.width=width
  if(c.height!==height)c.height=height
- const fit=v.fit=Math.min((width-24)/w,(height-20)/h),s=v.zoom??fit,x=(width-w*s)/2+v.pan[0],y=(height-h*s)/2+v.pan[1]
+ const fit=v.fit=Math.min(width/w,height/h),s=v.zoom??fit,x=(width-w*s)/2+v.pan[0],y=(height-h*s)/2+v.pan[1]
  const g=c.getContext('2d')
  g.clearRect(0,0,width,height)
  g.imageSmoothingEnabled=v.high||s<2||v.interactive
  g.drawImage(img,x,y,w*s,h*s)
  syncZoom()
  const cx=x+(Math.floor(w/2)+.5)*s,cy=y+(h-Math.floor(h/2)-.5)*s
- v.screen={cx,cy,s}
+ v.screen={cx,cy,s,x,y}
  modelOverlay(v);scaleBar(v,g,0,height,s)
  if(!$('#sliceOverview').hidden)sliceOverview(v)
  g.fillStyle='#64dec8'
@@ -2605,9 +2632,14 @@ sliceAxes.forEach((name,i)=>{
   setSliceValue(i,range.valueAsNumber+(['ArrowLeft','ArrowDown'].includes(e.key)?-1:1)*(e.shiftKey ? .01:.1))
  }
 })
-function resetSlicer(){
- const v=oblique
- v.cursor=[0,0];v.pan=[0,0]
+function resetSlicer(entering=false){
+ const v=oblique,[lo,hi]=crop?R:full
+ // Keep P as the rotation pivot. The sampled origin is the volume/ROI midpoint,
+ // including the upper middle voxel for even dimensions (see sampleSlice).
+ v.cursor=[0,1].map(i=>P[i]-Math.floor((lo[i]+hi[i])/2))
+ const xy=views[0]
+ v.zoom=entering===true?xy.zoom:null
+ v.pan=entering===true?xy.pan.slice():[0,0]
  v.angles=[0,0,0];v.offset=0;v.pivot=P.slice();finishSlice()
 }
 function slicerMode(on){
@@ -2624,14 +2656,16 @@ function slicerMode(on){
   setAxis(0)
   $('#slicePanel').open=true;$('#nav').classList.remove('on')
   $('aside').scrollTop=0
-  resetSlicer()
+  $('#slImg').value=$('#depth').value
+  $('#slMode').value=$('#mode').value
+  resetSlicer(true)
  }else{
   viewDrag=null;imageView=v.previous
   v.stack=v.raw=v.real=v.histogram=v.planeKey=null;v.interactive=false;finishSlice();render()
  }
 }
 $('#slicer').onclick=()=>slicerMode(!oblique.on)
-$('#sliceReset').onclick=resetSlicer
+$('#sliceReset').onclick=()=>resetSlicer()
 $('#sliceClose').onclick=()=>slicerMode(false)
 oblique.c.onwheel=e=>{
  if(!e.deltaY||e.ctrlKey)return
@@ -2929,7 +2963,26 @@ function barSpec(v){
 function scaleBar(v,g,left,bottom,zoom){
  let {pixels,label}=barSpec(v)
  if(!pixels)return
- const screen=g.canvas===v.c,w=g.canvas.width,h=g.canvas.height
+ const screen=g.canvas===v.c
+ let w=g.canvas.width,h=g.canvas.height
+ if(screen&&v===oblique&&v.screen){
+  const {x,y,s}=v.screen
+  left=Math.max(0,x);bottom=Math.min(h,y+v.h*s)
+  w=Math.min(w,x+v.w*s)-left
+  h=bottom-Math.max(0,y)
+ }else if(screen&&v.transform){
+  const {x,y,l,u}=v.transform,[i,j]=v.a
+  left=Math.max(0,x(l[i]));bottom=Math.min(h,y(l[j]))
+  w=Math.min(w,x(u[i]))-left
+  h=bottom-Math.max(0,y(u[j]))
+ }
+ if(screen){
+  // Snap visible image edges to canvas pixels for a stable bar during pan.
+  w=Math.round(left+w)-Math.round(left)
+  h=Math.round(bottom)-Math.round(bottom-h)
+  left=Math.round(left);bottom=Math.round(bottom)
+  if(w<8||h<8)return
+ }
  if(!w||!h)return
  const margin=Math.min(12,w*.04,h*.06)
  // Keep a true, labelled length even if the requested bar exceeds the viewport.
@@ -3470,22 +3523,85 @@ async function decodeGalleryStack(file,budget,signal,progress){
 }
 let warmTask,applyingStart=false,startAnchor=null
 const startSelection=new Set(),changes=new Map(),startMessage=$('#startMessage')
+const mdocStem=name=>name.split(/[\\/]/).at(-1).replace(/(?:\.(?:mrc|rec|map|st|mdoc))+$/i,'').toLowerCase()
+let mdocs=[],mdocPath='',mdocBusy=false
+function matchMdoc(t){
+ if(!t.cover||t.previous)return
+ const name=mdocStem(t.originalName)
+ const hits=mdocs.map(record=>{
+  const keys=[record.name,record.imagefile||''].map(mdocStem)
+  const parts=keys.filter(k=>k&&name.split(k).some((_,i,a)=>i<a.length-1&&!/[a-z0-9]$/.test(a[i])&&!/^[a-z0-9]/.test(a[i+1])))
+  return {record,score:Math.max(0,...parts.map(k=>k===name?1e6:k.length))}
+ }).filter(h=>h.score).sort((a,b)=>b.score-a.score)
+ if(!hits.length)return
+ if(hits[1]?.score===hits[0].score)return {note:'Ambiguous MDOC'}
+ const r=hits[0].record,p=Number(r.pixelspacing),camera=Number(r.binning||1)
+ const [w,h]=(r.imagesize||'').split(/\s+/).map(Number),[x,y]=t.cover.shape
+ const near=n=>Number.isFinite(n)&&n>=.99&&Math.abs(n-Math.round(n))<=.01*n?Math.round(n):0
+ const spacing=startDraft(t).spacing||startSpacing(t)
+ const [vx,vy]=spacing,placeholder=!(vx>0&&vy>0)||vx===1&&vy===1&&p!==1&&!startDraft(t).spacing&&!t.calibration
+ const viaVoxel=near(vx/p),viaSize=near(w/x)
+ const factor=placeholder?(viaSize===near(h/y)?viaSize:0):(viaVoxel===near(vy/p)?viaVoxel:0)
+ if(!factor||!(p>0&&Number.isFinite(p))||!(camera>0&&Number.isFinite(camera)))return {note:r.name+' · Check voxel size'}
+ const input=near(factor*camera)
+ if(!input)return {note:r.name+' · Check binning'}
+ return {input,spacing:placeholder?Array(3).fill(p*factor):undefined,note:r.name+' · '+(placeholder?'ImageSize':'Voxel')+' · '+p+' Å · camera '+camera+'×'}
+}
+function inferredSpacing(t,d){
+ return t.mdoc?.input&&(d.input||binInfo(t))===t.mdoc.input?t.mdoc.spacing:undefined
+}
+function applyMdocs(){
+ let count=0
+ for(const t of tomos){
+  t.mdoc=matchMdoc(t)
+  if(t.mdoc?.input)count++
+ }
+ refreshStart()
+ startMessage.textContent=mdocs.length?'MDOC · '+count+' / '+tomos.length+' matched':''
+}
+async function loadMdocs(){
+ if(mdocBusy)return false
+ const path=$('#mdocPath').value.trim()
+ mdocBusy=true
+ try{
+  const factors=binEdited?[binIn.value,binOut.value]:null
+  mdocs=path?JSON.parse(await postLocal('/mdocs',path)):[]
+  mdocPath=path
+  applyMdocs()
+  if(factors){if(factors[0])binIn.value=factors[0];binOut.value=factors[1];updateStartTools()}
+  return true
+ }catch(err){startMessage.textContent=err.message;return false}
+ finally{mdocBusy=false}
+}
+$('#mdocMatch').onclick=loadMdocs
+$('#mdocPath').onkeydown=e=>{if(e.key==='Enter')loadMdocs()}
+$('#mdocClear').onclick=()=>{$('#mdocPath').value='';loadMdocs()}
+$('#mdocBrowse').onclick=async()=>{
+ try{
+  const path=await postLocal('/pick/mdoc','')
+  if(path){$('#mdocPath').value=path;await loadMdocs()}
+ }catch(err){startMessage.textContent=err.message}
+}
 const startSpacing=t=>t===currentTomo?volume.spacing:t.state?.spacing||t.calibration||t.cover?.spacing
 const setupAxes=['#setupX','#setupY','#setupZ'].map($)
 const binIn=$('#setupInput'),binOut=$('#setupTarget')
 function binInfo(t){
  const hint=t.originalName.match(/(?:^|[_. -])bin(?:ning)?[_ -]?(\d+)(?=[_. -]|$)/i)
- return t.factor||t.cover?.binTag||Number(hint?.[1])||0
+ return t.factor||t.cover?.binTag||t.mdoc?.input||Number(hint?.[1])||0
 }
 function startDraft(t){return changes.get(t)||{}}
 function drawStartRow(t,i){
  const row=$('#startRows').children[i]
  if(!row||row.querySelector('input'))return
- const d=startDraft(t),voxel=d.spacing||startSpacing(t),factor=d.input||binInfo(t)
- const bin=d.restore?'↩ '+t.previous.name:factor?factor+'×'+(!d.input&&!t.factor&&!t.cover?.binTag?'?':''):'Unknown'
+ const d=startDraft(t),voxel=d.spacing||inferredSpacing(t,d)||startSpacing(t),factor=d.input||binInfo(t)
+ const bin=d.restore?'↩ '+t.previous.name:factor?factor+'×'+(!d.input&&!t.factor&&!t.cover?.binTag&&!t.mdoc?.input?'?':''):'Unknown'
  const values=[String(i+1).padStart(3,'0'),d.name||t.name,t.cover?.shape.join(' × ')||'—',
   voxel?.map(x=>Number.isFinite(x)&&x>0?Number(x.toPrecision(6)):'?').join(' × ')||'—',d.target?bin+' → '+d.target:bin]
  row.replaceChildren(...values.map(text=>{const span=document.createElement('span');span.textContent=text;span.title=text;return span}))
+ if(t.mdoc){
+  row.lastChild.title=t.mdoc.note
+  row.lastChild.textContent+=t.mdoc.input?' · MDOC':' · Check'
+ }
  row.title=t.label||t.originalName
  row.classList.toggle('chosen',startSelection.has(t))
  row.setAttribute('aria-selected',String(startSelection.has(t)))
@@ -3496,10 +3612,11 @@ function syncStart(){
  if(!startSelection.size)binIn.value=binOut.value=''
  $('#priorBin').hidden=![...startSelection].some(t=>t.previous)
  $('#startCount').textContent=startSelection.size+' / '+tomos.length
- for(const id of ['setNames','setBin','setVoxel'])$('#'+id).disabled=!startSelection.size
+ $('#singleEdit').disabled=startSelection.size!==1
+ for(const id of ['setNames','setBin','setVoxel','editNames','originalNames'])$('#'+id).disabled=!startSelection.size
  const first=tomos.find(t=>startSelection.has(t))
  if(first){
-  const d=startDraft(first),sp=d.spacing||startSpacing(first)
+  const d=startDraft(first),sp=d.spacing||inferredSpacing(first,d)||startSpacing(first)
   setupAxes.forEach((el,i)=>el.value=sp?.[i]>0?+sp[i].toPrecision(7):'')
   $('#setupLink').checked=!sp||sp.every(n=>n===sp[0])
   const factors=new Set([...startSelection].map(t=>startDraft(t).input||binInfo(t)))
@@ -3557,6 +3674,7 @@ function openStart(){
  $('#galleryTab').classList.remove('on');$('#startTab').classList.add('on')
  $('#startPage').hidden=$('#startFooter').hidden=false
  $('#startPath').value=startDirectory();$('#startPath').readOnly=!local
+ $('#mdocRow').hidden=!local
  for(const t of changes.keys())if(!tomos.includes(t))changes.delete(t)
  startMessage.textContent=changes.size?changes.size+' pending':''
  binEdited=false;startSelection.clear();startAnchor=null
@@ -3575,7 +3693,7 @@ $('#startBrowse').onclick=async()=>{
 }
 $('#startAll').onclick=()=>{if(!flushBin())return;tomos.forEach(t=>startSelection.add(t));refreshStart()}
 $('#startNone').onclick=()=>{if(!flushBin())return;startSelection.clear();startAnchor=null;refreshStart()}
-$('#startReset').onclick=()=>{changes.clear();openStart()}
+$('#startReset').onclick=()=>{changes.clear();openStart();if(mdocs.length)applyMdocs()}
 $('#startTools').oninput=e=>{
  if(e.target===binIn||e.target===binOut)binEdited=true
  updateStartTools()
@@ -3583,7 +3701,10 @@ $('#startTools').oninput=e=>{
 function stageStart(fn){
  try{
   const updates=tomos.filter(t=>startSelection.has(t)).map((t,i)=>[t,{...startDraft(t),restore:false,...(binEdited&&fn!==binDraft?binDraft(t):{}),...fn(t,i)}])
-  for(const [t,d] of updates)changes.set(t,d)
+  for(const [t,d] of updates){
+   changes.set(t,d)
+   if(mdocs.length&&d.spacing)t.mdoc=matchMdoc(t)
+  }
   binEdited=false
   refreshStart();startMessage.textContent=changes.size+' pending'
   return true
@@ -3593,6 +3714,29 @@ $('#setVoxel').onclick=()=>stageStart(()=>{
  const spacing=setupAxes.map(el=>($('#setupLink').checked?setupAxes[0]:el).valueAsNumber)
  if(!spacing.every(x=>Number.isFinite(x)&&x>0&&x<1e9))throw Error('Enter positive voxel sizes')
  return {spacing}
+})
+$('#singleEdit').onclick=()=>{
+ const t=[...startSelection][0]
+ editStartName(t,tomos.indexOf(t))
+}
+$('#originalNames').onclick=()=>stageStart(t=>({name:t.originalName}))
+$('#nameMode').onchange=e=>{
+ $('#nameFind').placeholder=e.target.selectedIndex===4?'Index · 0 first':'Find'
+ $('#nameText').hidden=e.target.selectedIndex===1
+}
+$('#editNames').onclick=()=>stageStart(t=>{
+ const current=startDraft(t).name||t.name,ext=current.match(/\.(mrc|map|rec|st)$/i)?.[0]||''
+ const stem=current.slice(0,current.length-ext.length),mode=$('#nameMode').selectedIndex
+ const find=$('#nameFind').value,text=$('#nameText').value
+ if(!find)throw Error('Enter a match or index')
+ let next
+ if(mode===4){
+  const i=Number(find),chars=Array.from(stem)
+  if(!/^\d+$/.test(find)||i>chars.length)throw Error('Index outside '+stem)
+  chars.splice(i,0,text);next=chars.join('')
+ }else next=stem.split(find).join([text,'',text+find,find+text][mode])
+ if(!validTomoName(next))throw Error('Invalid result · '+current)
+ return {name:next+ext}
 })
 $('#setNames').onclick=()=>stageStart((t,i)=>{
  const base=$('#setupBase').value.trim().replace(/_+$/,''),n=$('#setupFrom').valueAsNumber+i
@@ -3629,27 +3773,56 @@ async function applyDirectory(){
  $('#startPath').value=local.path;$('#outputSettings').open=false
  if(modSource===volume)changedModel()
 }
+const linkStatus=$('#linkStatus')
+const volumeStem=name=>name.replace(/(?:\.(?:mrc|map|rec|st))+$/i,'').replace(/[_ -]bin\d+$/i,'')
+async function linkVolume(t,stem,factor){
+ try{
+  if(!serverActive()||t.index==null&&!t.saved)throw Error('Open via desktop launcher to link volumes')
+  const ref=t.index!=null?{index:t.index}:t.saved
+  const kind=await postLocal('/volume-link',JSON.stringify({...ref,stem,factor}))
+  if(kind==='hardlink'&&!linkStatus.title)linkStatus.textContent='Hard links · shared data'
+ }catch(err){
+  linkStatus.title+=t.name+' · '+err.message+'\n'
+  linkStatus.textContent='Link skipped · '+err.message
+ }
+}
 async function createBinned(t,d){
  const factor=d.target/d.input
  if(!chosen&&!serverActive())throw Error('Select a working directory')
  const v=t===currentTomo?volume:t.stack?.full||await readMRC(await entryFile(t),()=>{})
  const sourceVolume={...v,spacing:d.spacing||startSpacing(t)||v.spacing}
  const blob=await binMRC(sourceVolume,factor,n=>startMessage.textContent=t.name+' · '+n+'%',d.target)
- const stem=(d.name||t.name).replace(/\.(mrc|map|rec|st)$/i,'').replace(/[_ -]bin\d+$/i,'')
+ const stem=volumeStem(d.name||t.name)
  const name=await saveLocal(stem+'_bin'+d.target+'.mrc',blob,'Volume')
  const file=new File([blob],name)
  const next={file,name,originalName:name,factor:d.target,selected:t.selected,include:t.include,previous:t}
+ if(serverActive())next.saved={key:directoryKey,saved:name}
+ await linkVolume(t,stem,d.input)
+ await linkVolume(next,stem,d.target)
+ t.factor=d.input
  const plate=document.createElement('div')
  await prepareMiddle(next,plate)
  return next
 }
 $('#startConfirm').onclick=confirmStart
 async function confirmStart(){
- if(applyingStart||!flushBin())return false
+ if(applyingStart||mdocBusy)return false
+ if($('#mdocPath').value.trim()!==mdocPath){
+  if(!await loadMdocs())return false
+ }
+ if(!flushBin())return false
+ for(const t of tomos){
+  const d=startDraft(t)
+  if(t.mdoc?.input&&!d.restore){
+   const input=d.input||binInfo(t)
+   changes.set(t,{...d,input,spacing:d.spacing||inferredSpacing(t,d)})
+  }
+ }
  applyingStart=true
  $('#galleryTop').inert=$('#startPage').inert=$('#startFooter').inert=true
  try{
   await applyDirectory()
+  linkStatus.title=linkStatus.textContent=''
   if([...changes.values()].some(d=>d.target||d.restore)){
    startMessage.textContent='Preparing volumes…'
    await warmTask
@@ -3667,10 +3840,19 @@ async function confirmStart(){
    if(d.target||d.restore){
     const next=d.restore?t.previous:await createBinned(t,d)
     if(t===currentTomo&&!(await switchTomo(next)))throw Error(tomoNote.textContent)
+    if(d.spacing){
+     t.calibration=d.spacing.slice()
+     if(t.state)t.state.spacing=d.spacing.slice()
+    }
     next.selected=t.selected;next.include=t.include
     t.stack=null;tomos[tomos.indexOf(t)]=next
    }else{
     if(d.name)t.name=d.name
+    if((d.name||d.input)&&t.cover&&(d.input||binInfo(t))){
+     const stem=volumeStem(t.name)
+     await linkVolume(t,stem,d.input||binInfo(t))
+     for(let prior=t.previous;prior;prior=prior.previous)await linkVolume(prior,stem,prior.factor)
+    }
     if(d.input)t.factor=d.input
     if(d.spacing){
      t.calibration=d.spacing.slice()
@@ -3716,6 +3898,7 @@ async function warmGallery(){
    try{
     await prepareMiddle(entry,plate,signal)
     tile.done=true
+    if(mdocs.length)entry.mdoc=matchMdoc(entry)
     if(!$('#startPage').hidden)drawStartRow(entry,i)
    }catch(err){
     if(signal.aborted)return
@@ -4127,7 +4310,13 @@ async function addTomos(entries){
  if(entries.length>1||gallery.open){showGallery();openStart()}
  else await switchTomo(entries[0])
 }
-$('#open').onclick=async()=>{
+$('#open').onclick=async e=>{
+ if(local&&!e.shiftKey){
+  try{
+   const entries=JSON.parse(await postLocal('/pick/volumes',''))
+   await addTomos(entries);return
+  }catch(err){tomoNote.textContent=err.message}
+ }
  if(!window.showOpenFilePicker)return $('#file').click()
  try{
   const handles=await window.showOpenFilePicker({multiple:true,types:[{description:'MRC volume',accept:{'application/octet-stream':['.mrc','.rec','.map','.st']}}]})
@@ -4916,14 +5105,15 @@ $('#modelRecover').onclick=()=>openModel(null)
 // Geometry stays in XYZ voxel coordinates.
 const modKinds=['Particle','Filament','Membrane']
 // Amber against mint, glacier cyan against coral, soft apricot against blue.
-const highlightFor=o=>o.highlight||['#ffc857','#72e5ed','#ffad82'][o.type]
+const typeColors=['#56eed0','#ffbd66','#77bcff']
+const highlightFor=o=>o.highlight||'#ff0000'
 function demoObject(name,type,color,size,items=[]){
  const o={name,type,color,size:type?12:size,width:type?size:2,items,shown:true,locked:false,expanded:false}
  resetNames(o)
  return o
 }
 function demoModels(){
- if(volume)return [demoObject('Particles',0,'#56eed0',10)]
+ if(volume)return [demoObject('Particles',0,typeColors[0],10)]
  const dots=cells.slice(3).filter(p=>Math.abs(p[2]-256)<p[3]&&p[0]>60&&p[0]<960).slice(0,9).map(([x,y])=>[[x,y,256]])
  const rings=cells.slice(0,3).map(([x,y,z,r])=>Array.from({length:48},(_,k)=>{
   const t=k*Math.PI/24,d=Math.sqrt(r*r-(z-256.5)**2)
@@ -5407,12 +5597,18 @@ $('#modManager').onkeydown=e=>e.stopPropagation()
 $('#modInspector').onkeydown=e=>e.stopPropagation()
 $('#modNew').onclick=()=>{
  modRemember()
- obj=demoObject('Object '+(objects.length+1),0,'#d59bff',12);objects.push(obj)
+ obj=demoObject('Object '+(objects.length+1),0,typeColors[0],12);objects.push(obj)
  $('#modSearch').value='';folded.clear();$('#modInspector').open=true
  modChoose(obj);$('#modName').select()
 }
 $('#modName').onchange=e=>renameObject(e.target.value)
-$('#modType').onchange=e=>{modRemember();obj.type=e.target.selectedIndex;resetNames(obj);folded.clear();modChoose(obj)}
+$('#modType').onchange=e=>{
+ modRemember()
+ const useDefault=obj.color===typeColors[obj.type]
+ obj.type=e.target.selectedIndex
+ if(useDefault)obj.color=typeColors[obj.type]
+ resetNames(obj);folded.clear();modChoose(obj)
+}
 function modPaint(){
  if(oblique.on){if(oblique.raw)paintSlicer(true)}
  else render()

@@ -194,11 +194,32 @@ with zipfile.ZipFile(sys.argv[1]) as z:
  await p.click('#tomoGallery');await p.click('#startTab')
  await p.waitForFunction(()=>!warming)
  const rows=p.locator('#startRows button')
+ const meta=path.join(root,'mdoc');fs.mkdirSync(meta)
+ fs.writeFileSync(path.join(meta,'same.mrc.mdoc'),'PixelSpacing = 0.5\nImageFile = same.mrc\nImageSize = 512 512\n[ZValue = 0]\nBinning = 1\n')
+ await p.fill('#mdocPath',meta);await p.click('#mdocMatch')
+ await p.waitForFunction(()=>!mdocBusy&&tomos[0].mdoc?.input===4)
+ assert.match(await rows.first().textContent(),/4× · MDOC/)
+ assert.equal(await p.evaluate(()=>tomos[1].mdoc),undefined)
+ assert.deepEqual(await p.evaluate(()=>{
+  const t={originalName:'prefix_same_half2.mrc',cover:{spacing:[1,1,1],shape:[128,128,32]}}
+  return [matchMdoc(t).spacing,matchMdoc({...t,originalName:'prefix_same2.mrc'})?.input||0]
+ }),[[2,2,2],0])
+ await rows.first().click()
+ await p.fill('#setupX','4');await p.click('#setVoxel')
+ assert.equal(await p.inputValue('#setupInput'),'8')
+ await p.click('#startReset')
+ await p.click('#mdocClear')
  await p.click('#startAll');assert.equal(await p.locator('#startRows .chosen').count(),3)
  await p.click('#startNone')
  await rows.nth(0).click();await rows.nth(2).click({modifiers:['Control']})
  assert.equal(await p.locator('#startRows .chosen').count(),2)
  await rows.nth(0).click();await rows.nth(1).click({modifiers:['Shift']})
+ await p.locator('summary').filter({hasText:'EDIT NAMES'}).click()
+ await p.selectOption('#nameMode',{index:4})
+ await p.fill('#nameFind','1');await p.fill('#nameText','__');await p.click('#editNames')
+ assert.equal(await p.evaluate(()=>startDraft(tomos[0]).name),'s__ame.mrc')
+ await p.selectOption('#nameMode',{index:1});await p.fill('#nameFind','__');await p.click('#editNames')
+ assert.equal(await p.evaluate(()=>startDraft(tomos[1]).name),'c.mrc')
  await p.fill('#setupX','3.5');await p.click('#setVoxel')
  await p.fill('#setupBase','组 A');await p.click('#setNames')
  await rows.nth(1).dblclick()
@@ -212,6 +233,11 @@ with zipfile.ZipFile(sys.argv[1]) as z:
  await p.waitForFunction(()=>!applyingStart&&!warming&&document.querySelector('#startPage').hidden)
  assert.deepEqual(await p.evaluate(()=>tomos[0].stack.shape),[64,64,16])
  const saved=fs.readFileSync(path.join(out,'Volume','组 A_001_bin8.mrc'))
+ for(const [bin,source] of [[4,path.join(root,'a','same.mrc')],[8,path.join(out,'Volume','组 A_001_bin8.mrc')]]){
+  const link=path.join(out,'Volume','bin'+bin,'组 A_001_bin'+bin+'.mrc')
+  assert(fs.existsSync(link),await p.evaluate(()=>linkStatus.title))
+  assert.equal(fs.statSync(link,{bigint:true}).ino,fs.statSync(source,{bigint:true}).ino)
+ }
  assert.equal(saved.readInt32LE(0),64)
  assert.equal(saved.readFloatLE(40)/64,7)
  assert.equal(await p.evaluate(()=>tomos[1].name),'Solo.mrc')
@@ -227,11 +253,24 @@ with zipfile.ZipFile(sys.argv[1]) as z:
  assert.equal(await p.evaluate(()=>window.viewTransitions),0)
  assert(await p.isHidden('#gallery'))
  assert.deepEqual(await p.evaluate(()=>[D,metric(),volume.name]),[[64,64,16],[7,7,7],'组 A_001_bin8.mrc'])
+ assert(await p.evaluate(()=>{
+  const v=views[0],g=v.g,old=g.fillRect,box=[]
+  $('#barOn').checked=true;$('#barSize').value=10;$('#barUnit').selectedIndex=0
+  g.fillRect=function(x,y,w,h){if(h===4)box.push([x,y,w]);old.call(this,x,y,w,h)}
+  for(const zoom of [null,2,8]){
+   v.zoom=zoom;v.pan=zoom?[12,-17]:[0,0];render()
+   const {x,y}=v.transform,[left,top,w]=box.at(-1)
+   if(left<x(0)||top+4>y(0)||left+w>x(64)||top<y(64))return false
+  }
+  g.fillRect=old;$('#barOn').checked=false;resetZoom();return box.length>=3
+ }))
  await p.click('#tomoGallery');await p.click('#startTab')
  await rows.first().click();await p.click('#priorBin');await p.click('#startConfirm')
  await p.waitForFunction(()=>!applyingStart&&!warming&&document.querySelector('#startPage').hidden)
  assert.deepEqual(await p.evaluate(()=>[D,volume.name]),[[128,128,32],'same.mrc'])
  await p.click('#startTab');await rows.first().click()
+ await p.click('#singleEdit')
+ await p.fill('#startRows input','same.mrc');await p.press('#startRows input','Enter')
  await p.fill('#setupInput','4');await p.fill('#setupTarget','7')
  await p.click('#galleryTab')
  assert(await p.isVisible('#startPage'))

@@ -28,7 +28,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
     fill.call(this,x,y,w,h)
    }
    $('#barOn').checked=true;$('#barSize').value=50
+   $('#barOn').dispatchEvent(new Event('change'))
   })
+  assert.equal(await p.evaluate(()=>oblique.zoom),1)
   await set(1)
   await p.waitForFunction(()=>!sliceJob)
   const bar=await p.evaluate(()=>window.lastBar)

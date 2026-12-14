@@ -9,6 +9,34 @@ try{
  m.write('MAP ',208);m[212]=68
  await p.setInputFiles('#file',{name:'synth.mrc',mimeType:'application/octet-stream',buffer:m})
  await p.waitForFunction(()=>volume?.name==='synth.mrc')
+ // A non-central selection must move the crosshair, never the sampled XY bounds.
+ await p.evaluate(()=>{P=[318,307,48];render()})
+ await p.click('#slicer')
+ await p.waitForFunction(()=>!sliceJob)
+ const compareXY=()=>p.evaluate(()=>{
+  const v=oblique,xy=views[0]
+  const pixels=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data
+  const a=pixels(v.real),b=pixels(xy.real)
+  return [cursorXYZ(v),v.raw.filter(x=>!Number.isFinite(x)).length,
+   v.raw.length===xy.raw.length&&v.raw.every((x,i)=>x===xy.raw[i]),
+   a.length===b.length&&a.every((x,i)=>x===b[i])]
+ })
+ assert.deepEqual(await compareXY(),[[318,307,48],0,true,true])
+ await p.evaluate(()=>{oblique.offset=1;finishSlice()})
+ await p.waitForFunction(()=>!sliceJob)
+ assert(await p.evaluate(()=>{
+  const expected=projectPlane(0,1,2,49,50,'Mean')
+  return oblique.raw.every((n,i)=>n===expected[i])
+ }))
+ await p.click('#sliceReset')
+ assert.deepEqual(await compareXY(),[[318,307,48],0,true,true])
+ await p.click('#sliceClose')
+ await p.evaluate(()=>{views[0].zoom=.5;views[0].pan=[11,-9];render()})
+ await p.click('#slicer')
+ assert.deepEqual(await compareXY(),[[318,307,48],0,true,true])
+ assert.deepEqual(await p.evaluate(()=>[oblique.screen.s,...oblique.pan]),[.5,11,-9])
+ await p.click('#sliceClose')
+ await p.evaluate(()=>{P=[256,256,48];resetZoom();render()})
  await p.click('#slicer')
  await p.evaluate(()=>{
   $('#slImg').value=31;oblique.angles=[7,12,3];finishSlice()

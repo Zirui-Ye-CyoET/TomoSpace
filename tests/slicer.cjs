@@ -171,6 +171,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await p.evaluate(()=>{R=[[1,1,1],[6,5,4]];crop=true;render()})
   await p.keyboard.press('Backslash');assert(await p.isVisible('#sliceViewport'))
   assert.deepEqual(await p.evaluate(()=>[oblique.W,oblique.H,oblique.min,oblique.max]),[5,4,-1,1])
+  assert(await p.evaluate(()=>oblique.raw.every((n,i)=>n===1+i%5+10*(4-Math.floor(i/5))+200)))
   await p.click('#nav')
   assert.deepEqual(errors,[])
   console.log('Slicer: axes, fractional position, ZYX order, anisotropy, snapshot, fine controls, projection, ROI passed')
