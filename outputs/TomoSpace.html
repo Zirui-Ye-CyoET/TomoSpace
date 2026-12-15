@@ -16,52 +16,29 @@ dialog h2{margin:0;font-size:18px}dialog input[type=checkbox]{width:auto}
 #write{background:#ffbf7c;color:#251a11}button:disabled{opacity:.45;cursor:default}#message{color:#ffc47f}
 article.selected::after{content:"";position:absolute;inset:0;border:1px solid #6ee4d2;pointer-events:none}
 section.max article.big{grid-area:1/1/4/3!important}
-#items{max-height:102px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}
-#items button{margin:0;padding:5px}output{white-space:pre-line;line-height:1.6;font-size:12px;margin:6px 0}
+output{white-space:pre-line;line-height:1.6;font-size:12px;margin:6px 0}
 output::first-line{color:#8ef5dd;font-weight:bold}#json{display:none}
 #empty{margin:6px 0}#details[hidden]{display:none}#create{margin-top:0}
 #report{font-size:12px;overflow-wrap:anywhere;color:#b2c6d8;margin-top:6px}#report a{color:#75e5cf}#empty{color:#fabc71}#commit{margin-bottom:4px}#outputSettings{margin:10px 0 2px;border-top:1px solid #384552;padding-top:10px}#destination{overflow-wrap:anywhere;color:#92e1d6;font-size:12px}#browse{border-color:#58837d}#report button{color:#ffbf7c}#measure.on{background:#42203e;border-color:#fa83ed;color:#ffb0f4}
 #measureHint{color:#ffb0f4;font-size:12px;line-height:1.5;margin-bottom:12px}
 header{gap:8px}header small{min-width:0}
-#measureFolders,#measureItems{overflow:auto;user-select:none;scrollbar-width:thin;border-block:1px solid #35404c}
-#measureFolders{max-height:100px}
-#measureItems{max-height:210px}
-#measureFolders>div,.measureRow{display:flex;align-items:center;gap:4px;cursor:pointer;padding:0 5px;height:25px;border-left:2px solid transparent}
-#measureFolders span,.measureRow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#measureFolders span{flex:1}
-#measureFolders small{margin:0;font:11px Consolas,monospace;color:#aab9c8}
-#measureFolders>div:hover,.measureRow:hover{background:#2c3543}
-#measureFolders [aria-current=true]{background:#42203e;border-left-color:#fa83ed}
-.measureRow{font:11px Consolas,monospace;padding-right:2px}
-.measureRow.checked{color:#ffb0f4}
-.measureRow span:nth-child(2){margin-left:auto;color:#efb4e3}
-.measureRow input{width:14px;height:14px;margin:0 2px 0 1px;accent-color:#f394dd;flex:none}
-#measurePanel #activePath,#measureEmpty{font-size:11px;color:#d3abc9;overflow-wrap:anywhere;margin:5px 0}
-#measurePanel #folderCreate,#measurePanel #measureNew,#measurePanel #selectMeasures,#measurePanel #clearMeasures{width:auto;background:transparent;border:none;color:#ffb0f4;font-size:12px;margin:0;padding:4px 2px}
-#measurePanel #folderCreate:hover,#measurePanel button:hover{text-decoration:underline}
+
+#measurePanel #activePath{font-size:11px;color:#d3abc9;overflow-wrap:anywhere;margin:5px 0}
+#measurePanel #selectMeasures,#measurePanel #clearMeasures{width:auto;background:transparent;border:none;color:#ffb0f4;font-size:12px;margin:0;padding:4px 2px}
+#measurePanel button:hover{text-decoration:underline}
 #measurePanel .tools{display:flex;align-items:center;justify-content:space-between;gap:4px}
 #measureScope{font-size:11px;max-width:118px}#measureSelection{font-size:11px;color:#bfcddd}
-#folderParent,#folderName{display:block;width:100%;margin:6px 0 12px}#folderError{color:#ffb078}
+
 #measurePanel b{color:#ffb0f4}#measurePanel h3{margin:0 0 5px}
 #measureStatus{overflow-wrap:anywhere;color:#edb0de;font-size:12px}
 #measurePanel .row{margin:0;gap:4px}#measurePanel .row button{padding:6px 2px;font-size:12px}
-#items,#roiFolders{display:block;max-height:160px;overflow:auto;scrollbar-width:thin;user-select:none;border-block:1px solid #35404c}
-#roiFolders{max-height:100px}
-#roiFolders>div{display:flex;align-items:center;gap:4px;height:25px;cursor:pointer;padding:0 5px;border-left:2px solid transparent}
-#roiFolders span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#roiFolders small{margin:0;font:11px Consolas,monospace}
-#roiFolders>div:hover,#items .measureRow:hover{background:#303a47}
-#roiFolders [aria-current=true]{border-color:#58d6bf;background:#184039}
-#items .measureRow.checked,#items .measureRow span:nth-child(2){color:#99e3d6}
-#items .measureRow input{accent-color:#70daca}
+
 #roiPanel .tools{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:5px 0}
-#roiPanel .tools button{margin:0;width:auto;color:#94e1d4;background:transparent;border:none;font-size:12px;padding:3px}
+#roiPanel .tools button{margin:0;width:auto;color:#ffb360;background:transparent;border:none;font-size:12px;padding:3px}
 #roiPanel .tools button:hover{text-decoration:underline}
 #roiActive,#roiSelection,#roiScope{font-size:11px;overflow-wrap:anywhere}
-#roiActive{color:#99e3d6}
-aside .removePath{width:18px;margin:0;padding:0;background:none;border:none;color:#a4acbb;font-size:16px;order:3}
-aside .removePath:hover{background:#793c4b;color:white}
-#roiFolders .dropHere,#measureFolders .dropHere{outline:2px solid #ffc672;outline-offset:-2px;background:#4a3925}
+
+
 #questionText{white-space:pre-wrap;overflow-wrap:anywhere}
 #adjust{margin:12px 0;border-block:1px solid #35404d;padding:10px 0}
 #adjust summary{cursor:pointer;color:#b4c5d8;font:bold 11px "Segoe UI";letter-spacing:1.3px}
@@ -247,7 +224,7 @@ section.tri article:not(.primaryPlane) .bar{font-size:11px}
 #helpPanel table{width:100%;font-size:12px;border-collapse:collapse}
 #helpPanel td{padding:5px 2px;border-bottom:1px solid #2c3946}
 #helpPanel td:first-child{color:#7de5d4;font-family:Consolas}
-#items .measureRow.pickedRow,#measureItems .measureRow.pickedRow{background:#264b50;box-shadow:inset 3px 0 #65dec8}
+
 #gallery{--accent:#70e0ca;position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;padding:0;margin:0;border:0;border-radius:0;background:#0c1118;color:#e3edf6}
 #gallery[open]{display:grid;grid-template-rows:62px minmax(0,1fr) 52px}
 #gallery [hidden]{display:none}
@@ -359,6 +336,66 @@ section.tri article:not(.primaryPlane) .bar{font-size:11px}
 #galleryGrid button:disabled{cursor:default}
 #galleryGrid button:disabled.picked{opacity:1}
 #gallery #galleryTop nav button{width:auto;padding:7px 12px}
+#instanceManager{display:none}
+body:not(.modDemo):not(.slicing) main{grid-template-columns:250px minmax(0,1fr) clamp(246px,20vw,320px);grid-template-rows:minmax(0,1fr)}
+body:not(.modDemo):not(.slicing) main>aside{grid-area:1/1/2/2}
+body:not(.modDemo):not(.slicing) main>section{grid-area:1/2/2/3;min-width:0}
+body:not(.modDemo):not(.slicing) #instanceManager{grid-area:1/3/2/4;display:flex;flex-direction:column;min-height:0;background:#191f27}
+#instanceManager button{padding:5px 8px;font-size:12px}
+#instanceTree details{--ink:#ffb360}
+#roiPanel .tools button,#roiActive,#roiPanel b,#box,#roiCreateFolder,#roiPanel output{color:#ffb360}
+#box.on,#roiPanel .on{background:#402d1e;border-color:#ffb360;color:#ffb360}
+#instanceActions #create,#instanceActions #focus{color:#ffb360;background:#362b21;border-color:#805739}
+#instanceActions #measureNew{color:#fa83ed;background:#352339;border-color:#754875}
+#instanceActions #focus{grid-column:1/-1;background:transparent}
+#instanceActions #focus.on,#instanceActions #create.on{background:#ffb360;color:#241807}
+#instanceActions #measureNew:hover{border-color:#fa83ed}
+#instanceActions #create:hover,#instanceActions #focus:hover{border-color:#ffb360}
+#instanceActions button{width:100%;margin:0}
+#instanceActions #focus:before{content:'☐ ';font-size:14px}
+#instanceActions #focus.on:before{content:'☑ '}
+#instanceTree #roiGroup .branch[aria-current=true],#roiGroup .instance.chosen{background:#392b21}
+#box:hover,#roiCreateFolder:hover,#roiPanel button:hover{border-color:#ffb360}
+#roiGroup .dropHere{background:#513622}
+#roiGroup .instance.chosen{color:#ffb360;box-shadow:inset 2px 0 #ffb360}
+#instanceTree .editName{flex:1;min-width:0;width:100%;height:26px;padding:3px 6px;cursor:text;border:1px solid var(--ink);background:#10161d;outline:none}
+#instanceTree .editName[aria-invalid=true]{border-color:#ff7167}
+#instanceTree .instance.moving{background:#323745;box-shadow:inset 3px 0 var(--ink);color:var(--ink)}
+#instanceTree .moving button{padding:2px 4px;display:grid;place-items:center}
+#instanceTree .moving button:hover{background:#121820}
+#instanceTree .moveAccept{color:#57e69a}
+#instanceTree .moveRevert{color:#ffda60}
+#instanceTree .branch button{font-size:15px;padding:2px 4px}
+#instanceTree .branch button:hover{color:var(--ink);background:#10161d}
+#instanceTree #measureGroup{--ink:#fa83ed}
+#instanceTree summary{padding:12px 6px 7px;cursor:pointer;color:var(--ink);font-size:11px;letter-spacing:1.1px;font-weight:600}
+#instanceTree summary small{float:right;letter-spacing:0}
+#instanceTree .branch[aria-current=true]{background:#263740}
+#instanceTree .branch>span:before{content:'';display:inline-block;background:var(--ink);width:8px;height:8px;border-radius:50%;margin-right:7px}
+#instanceTree .branch small{margin:0;font:11px Consolas,monospace}
+#instanceTree .instance span:first-child{min-width:0}
+#instanceActions{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 10px 12px}
+#instanceActions button{padding:7px 2px}
+
+#folderCreate{color:#f5a7e7}
+#instanceManager .modHead button{background:transparent;color:#aabaca;border:none}
+#instanceManager .modHead button:hover{color:white}
+#instanceSearch{width:auto;margin:0 12px 10px;background:#10161d;cursor:text;min-width:0}
+#instanceTree{flex:1;overflow:auto;border-block:1px solid #35404d;padding:6px;user-select:none}
+#instanceTree .branch,#instanceTree .instance{display:flex;align-items:center;gap:4px;padding:4px;cursor:pointer;border-radius:4px}
+#instanceTree button{border:none;background:transparent;padding:4px}
+#instanceTree .branch>span,#instanceTree .instance>span:first-child{flex:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#instanceTree .instance{cursor:grab;font:12px Consolas,monospace;color:#bacad9;border-left:1px solid #435263;border-radius:0;padding:6px}
+#instanceTree .instance span+span{font-size:11px;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#instanceTree .measureType{width:15px;height:15px;vertical-align:middle;margin-right:5px;color:var(--ink)}
+#instanceTree .instance input[type=checkbox]{flex:none;width:14px;height:14px;margin:0;accent-color:var(--ink)}
+#instanceTree .branch:hover,#instanceTree .instance:hover{background:#303c49}
+#instanceTree .chosen{background:#253842;color:var(--ink);box-shadow:inset 2px 0 var(--ink)}
+#instanceTree [aria-current=true]{color:var(--ink)}
+#instanceTree .dropHere{outline:1px solid var(--ink)}
+#instanceTree .removePath:hover{color:#ff8585}
+#instanceStats{padding:10px 12px;color:#aabaca;font-size:12px}
+#details output[hidden]{display:none}
 </style>
 <header><strong><b>◈</b> TomoSpace</strong><button class="on" id="open" title="Shift-click for browser file access and header editing">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small> / &nbsp; TS_001 &nbsp; / &nbsp; Synthetic volume · bin 4</small><div id="zoomTools"><b id="zoomTarget"></b><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (M)" aria-pressed="false">↗ Measure · M</button><button id="modToggle" aria-pressed="false" title="Model workspace">◇ Model</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header>
 <main>
@@ -445,21 +482,18 @@ section.tri article:not(.primaryPlane) .bar{font-size:11px}
 <p id="barNote" role="status"></p>
 </details>
 <details open hidden id="measurePanel"><summary>MEASURE ITEMS · <b id="measureCount">0</b></summary>
-<div class="tools"><button id="folderCreate">+ Folder</button><button id="measureNew">+ New measure</button></div>
-<div id="measureFolders"></div><div id="activePath"></div>
-<div id="measureItems"></div><div id="measureEmpty">No measurements yet.</div>
+<div id="activePath"></div>
 <div class="tools" style="margin-top:7px"><select id="measureScope" aria-label="Selection and export scope"><option value="folder">This folder</option><option value="all">All folders</option></select><span id="measureSelection"></span></div>
 <div class="tools"><button id="selectMeasures">Select all</button><button id="clearMeasures">Deselect all</button></div>
 <div class="row"><button id="measureExport">Export JSON</button><button id="measureImport">Import JSON</button></div>
 <input type="file" id="measureFile" accept=".json" hidden><div id="measureStatus"></div></details>
 <details open hidden id="roiPanel"><summary>ROI ITEMS · <b id="count">0</b></summary>
-<div class="tools"><button id="roiCreateFolder">+ Folder</button><button id="create">+ Create ROI</button></div>
-<div id="roiFolders"></div><div id="roiActive"></div><p id="empty"></p><div id="items"></div>
+<div id="roiActive"></div><p id="empty"></p>
 <div class="tools"><select id="roiScope"><option value="folder">This folder</option><option value="all">All folders</option></select><span id="roiSelection"></span></div>
 <div class="tools"><button id="roiSelect">Select all</button><button id="roiClear">Deselect all</button></div>
 <div id="details" hidden><output></output>
 <div id="grid"><i></i><label>Start</label><label>End excl.</label></div>
-<button id="commit" class="on" hidden>Save &amp; next ↵</button><button id="focus">Open virtual crop</button></div><button id="exportMRC" class="on">Export MRC</button><button id="batch" class="on">Export All MRC</button><div id="report" role="status"></div><button id="save">Export checked · JSON</button>
+<button id="commit" class="on" hidden>Save &amp; next ↵</button></div><button id="exportMRC" class="on">Export MRC</button><button id="batch" class="on">Export All MRC</button><div id="report" role="status"></div><button id="save">Export checked · JSON</button>
 <button id="restore">Import ROIs</button><input id="json" type="file" accept=".json"></details>
 <details id="helpPanel"><summary>CONTROLS</summary><table>
 <tr><td>Wheel</td><td>Slice</td></tr><tr><td>+ / −</td><td>Zoom</td></tr>
@@ -468,8 +502,22 @@ section.tri article:not(.primaryPlane) .bar{font-size:11px}
 <tr><td>Tab / 0</td><td>Next axis / Zero</td></tr><tr><td>Shift</td><td>Fine control</td></tr>
 <tr><td>Left click</td><td>Select point</td></tr><tr><td>Middle click</td><td>Add point</td></tr>
 <tr><td>Right click</td><td>Move point</td></tr><tr><td>Ctrl / Shift</td><td>Multi / Range</td></tr>
-<tr><td>Del</td><td>Delete</td></tr><tr><td>Ctrl + Z</td><td>Model undo</td></tr>
-</table></details></aside></main>
+<tr><td>Del</td><td>Delete</td></tr><tr><td>Ctrl + Z</td><td>Undo</td></tr>
+</table></details></aside>
+<div id="instanceManager" aria-label="ROI and Measure Manager">
+ <div class="modHead"><strong>ROI &amp; Measure</strong><button id="instanceFold">Collapse all</button></div>
+ <input id="instanceSearch" type="search" placeholder="Search folders or instances" aria-label="Search folders or instances">
+ <div id="instanceActions">
+  <button id="roiCreateFolder">+ ROI folder</button><button id="folderCreate">+ Measure folder</button>
+  <button id="create">+ Create ROI</button><button id="measureNew">+ New Measure</button>
+  <button id="focus" aria-pressed="false">Virtual Crop</button>
+ </div>
+ <div id="instanceTree">
+  <details open id="roiGroup"><summary>ROI <small id="roiTotal"></small></summary><div id="roiFolders"></div></details>
+  <details open id="measureGroup"><summary>MEASURE <small id="measureTotal"></small></summary><div id="measureFolders"></div></details>
+ </div>
+ <div id="instanceStats">Folder counts · Checked / Total</div>
+</div></main>
 <footer><span id="world"></span><span id="local"></span><b id="state"></b></footer>
 <dialog id="gallery" aria-label="Tomogram gallery">
 <div id="galleryTop"><strong><b>◈</b> TomoSpace</strong>
@@ -523,14 +571,7 @@ section.tri article:not(.primaryPlane) .bar{font-size:11px}
 <div id="galleryBottom"><div id="startFooter" hidden><span id="startMessage" role="status"></span><button id="startReset">Reset</button><button id="startConfirm">Confirm → Gallery</button></div>
 <div id="gallerySelect"><button id="galleryAll">Select all</button><button id="galleryNone">Deselect all</button><span id="gallerySelected"></span><span id="linkStatus" role="status"></span></div><div id="summaryFooter" hidden><button id="sumPrev">‹</button><span id="sumPageNumber"></span><button id="sumNext">›</button><span id="sumCount"></span><span id="sumStatus" role="status"></span><button id="sumExport">Export .docx</button></div><span id="galleryIndex"></span><div class="galleryName" id="viewName"></div><span id="galleryPlane"></span><button id="goNavigate" class="on" title="Enter × 2">Navigate ↵↵</button></div>
 </dialog>
-<dialog id="itemDialog"><form id="itemForm"><h2>Rename item</h2><input id="itemName" maxlength="60"><div class="row"><button type="button" id="itemCancel">Cancel</button><button type="submit" class="on">Rename</button></div></form></dialog>
 <dialog id="question"><h2>Confirm action</h2><p id="questionText"></p><div class="row"><button id="decline">Cancel</button><button class="on" id="proceed">Confirm</button></div></dialog>
-<dialog id="folderDialog"><form id="folderForm">
-<h2>New measurement folder</h2>
-<label>Parent folder<select id="folderParent"></select></label>
-<label>Folder name<input id="folderName" maxlength="60" required autocomplete="off"></label><p id="folderError"></p>
-<div class="row"><button type="button" id="folderCancel">Cancel</button><button type="submit" class="on">Create folder</button></div>
-</form></dialog>
 <dialog id="editor">
 <h2>Edit voxel size · Å / voxel</h2>
 <p id="filename"></p>
@@ -674,7 +715,7 @@ function measureText(m){
  return m.box?axes[i]+' '+length(dx,0)+'  '+axes[j]+' '+length(0,dy)+'  ↗ '+diagonal:diagonal
 }
 let folders=['Common'],folder='Common',anchor=null
-const folderList=$('#measureFolders'),measureList=$('#measureItems')
+
 const inFolder=()=>measures.filter(m=>m.folder===folder)
 const allScope=()=>$('#measureScope').value==='all'
 function inScope(){return allScope()?measures:inFolder()}
@@ -706,11 +747,12 @@ function folderOrder(all=folders){
 function chooseFolder(path){
  if(drag)return
  folder=path;anchor=null;measuring=true;ruler=null;listSignature=''
- measureList.scrollTop=0
+
  render()
- folderList.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'})
+
 }
-let roiFolders=['Common'],roiFolder='Common',roiAnchor=null,editFolder=null,transfer=null,lastPanel='roi'
+let cropMode=false
+let roiFolders=['Common'],roiFolder='Common',roiAnchor=null,transfer=null,lastPanel='roi'
 const roiRows=()=>items.filter(m=>m.folder===roiFolder)
 const roiScope=()=>$('#roiScope').value==='all'?items:roiRows()
 const roiSelected=()=>roiScope().filter(m=>m.checked)
@@ -719,6 +761,7 @@ const paths=k=>k==='roi'?roiFolders:folders
 const records=k=>k==='roi'?items:measures
 const activePath=k=>k==='roi'?roiFolder:folder
 function resetROIView(){
+ if(crop)resetZoom()
  picked=false;enabled=false;crop=false;current=-1;cancelROI()
 }
 function choosePath(k,path){
@@ -726,9 +769,9 @@ function choosePath(k,path){
  if(k==='measure'){chooseFolder(path);return}
  if(pending&&path!==roiFolder){$('#report').textContent='Save or cancel the ROI draft first.';return}
  roiAnchor=null;roiFolder=path
- if(!draw&&!pending)resetROIView()
+ if(!draw&&!pending&&!crop)resetROIView()
  listItems();render()
- $('#roiFolders [aria-current=true]')?.scrollIntoView({block:'nearest'})
+
 }
 function refreshLists(){
  listSignature='';listItems();render()
@@ -741,50 +784,119 @@ function ask(text,action,fn){
  $('#decline').focus()
 }
 $('#decline').onclick=()=>$('#question').close()
-function openFolder(k,path=null){
- const parent=$('#folderParent')
- editFolder={k,path}
- $('#folderDialog h2').textContent=path?'Rename folder':'New '+(k==='roi'?'ROI':'measurement')+' folder'
-
- $('#folderDialog button[type=submit]').textContent=path?'Rename':'Create folder'
- parent.replaceChildren(new Option('Top level',''))
- for(const f of folderOrder(paths(k)))parent.add(new Option(f,f))
- parent.disabled=!!path
- parent.value=path?path.split('/').slice(0,-1).join('/'):''
- $('#folderName').value=path?path.split('/').at(-1):''
- $('#folderError').textContent=''
- $('#folderDialog').showModal();$('#folderName').select()
+let managerUndo=[],movePreview=null,editingName=null
+function rememberManager(k,undo){
+ managerUndo.push({k,stamp:++sequence,undo})
+ if(managerUndo.length>100)managerUndo.shift()
 }
-$('#folderCreate').onclick=()=>openFolder('measure')
-$('#roiCreateFolder').onclick=()=>openFolder('roi')
-$('#folderCancel').onclick=()=>$('#folderDialog').close()
-$('#folderForm').onsubmit=e=>{
- e.preventDefault()
- const {k,path}=editFolder,parent=$('#folderParent').value,part=$('#folderName').value.trim()
- const next=(parent?parent+'/':'')+part,all=paths(k)
- const rename=p=>path&&below(p,path)?next+p.slice(path.length):p
- if(part.includes('/')||!validFolder(next)||all.some(p=>p!==path&&p.toLowerCase()===next.toLowerCase())||all.some(p=>!validFolder(rename(p)))){
-  $('#folderError').textContent='Use a unique name without path separators or special file characters.';return
- }
- if(path){
-  for(const m of records(k))m.folder=rename(m.folder)
-  if(k==='roi'){
-   roiFolders=all.map(rename);roiFolder=rename(roiFolder)
-   for(const {item} of removed)item.folder=rename(item.folder)
-  }else{
-   folders=all.map(rename);folder=rename(folder)
-   for(const {m} of measureUndo)m.folder=rename(m.folder)
-   if(ruler?.waiting)ruler.folder=rename(ruler.folder)
+function inlineName(target,id,value,save){
+ const field=document.createElement('input')
+ field.className='editName';field.id=id;field.maxLength=60;field.autocomplete='off'
+ field.value=value;field.setAttribute('aria-label',id==='folderName'?'Folder name':'Instance name')
+ target.replaceWith(field);editingName=field
+ function finish(commit){
+  if(editingName!==field)return
+  editingName=null
+  if(commit&&!save(field.value.trim())){
+   if(document.activeElement===field){
+    editingName=field;field.setAttribute('aria-invalid','true');field.select();return
+   }
   }
- }else addPath(next,all)
- $('#folderDialog').close()
- if(!path)choosePath(k,next)
- refreshLists()
+  queueInstances()
+ }
+ field.oninput=()=>field.removeAttribute('aria-invalid')
+ field.onclick=e=>e.stopPropagation()
+ field.onkeydown=e=>{
+  e.stopPropagation()
+  if(e.isComposing)return
+  if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();finish(e.key==='Enter')}
+ }
+ field.onblur=()=>finish(true)
+ field.focus({preventScroll:true});field.select();field.scrollIntoView({block:'nearest'})
 }
+function renamePath(k,path,next){
+ const rename=p=>below(p,path)?next+p.slice(path.length):p
+ for(const m of records(k))m.folder=rename(m.folder)
+ collapsedPaths[k]=new Set([...collapsedPaths[k]].map(rename))
+ if(k==='roi'){
+  roiFolders=roiFolders.map(rename);roiFolder=rename(roiFolder)
+  for(const {item} of removed)item.folder=rename(item.folder)
+ }else{
+  folders=folders.map(rename);folder=rename(folder)
+  for(const {m} of measureUndo)m.folder=rename(m.folder)
+  if(ruler?.waiting)ruler.folder=rename(ruler.folder)
+ }
+}
+function setActiveFolder(k,path){
+ lastPanel=k
+ if(k==='roi'){roiFolder=path;roiAnchor=null}
+ else{folder=path;anchor=null}
+}
+function editPath(k,target,parent,path=null){
+ if(movePreview)finishMove(false)
+ const prefix=parent?parent+'/':'',all=paths(k),previous=activePath(k)
+ let i=1,initial=path?path.split('/').at(-1):'Folder 001'
+ while(!path&&all.some(f=>f.toLowerCase()===(prefix+initial).toLowerCase()))initial='Folder '+String(++i).padStart(3,'0')
+ inlineName(target,'folderName',initial,part=>{
+  const next=prefix+part
+  if(part.includes('/')||!validFolder(next)||all.some(f=>f!==path&&f.toLowerCase()===next.toLowerCase()))return false
+  if(path){
+   if(next===path)return true
+   if(all.some(f=>below(f,path)&&!validFolder(next+f.slice(path.length))))return false
+   renamePath(k,path,next)
+   rememberManager(k,()=>renamePath(k,next,path))
+  }else{
+   addPath(next,all)
+   rememberManager(k,()=>{
+    if(paths(k).some(f=>f!==next&&below(f,next))||records(k).some(m=>m.folder===next))return
+    const a=paths(k),index=a.indexOf(next)
+    if(index>=0)a.splice(index,1)
+    if(activePath(k)===next)setActiveFolder(k,previous)
+   })
+   choosePath(k,next)
+  }
+  refreshLists();return true
+ })
+}
+function newFolder(k,parent=''){
+ if(movePreview)finishMove(false)
+ instanceSearch.value=''
+ $('#'+k+'Group').open=true
+ for(const f of collapsedPaths[k])if(below(parent,f))collapsedPaths[k].delete(f)
+ const root=$('#'+k+'Folders')
+ paintFolders(k,'')
+ const row=document.createElement('div'),label=document.createElement('span')
+ row.className='branch';row.style.marginLeft=(parent?Math.min(6,parent.split('/').length)*10:0)+'px'
+ row.append(label)
+ const order=folderOrder(paths(k))
+ const following=parent&&order.slice(order.indexOf(parent)+1).find(f=>!below(f,parent))
+ root.insertBefore(row,Array.from(root.children).find(b=>following&&b.dataset.path===following)||null)
+ editPath(k,label,parent)
+}
+$('#folderCreate').onclick=()=>newFolder('measure')
+$('#roiCreateFolder').onclick=()=>newFolder('roi')
 function eraseFolder(k,path){
  const all=paths(k),sub=all.filter(p=>below(p,path)).length-1
  const count=records(k).filter(m=>below(m.folder,path)).length
  function erase(){
+  if(movePreview)finishMove(false)
+  const previous=activePath(k),saved=records(k),history=k==='roi'?removed:measureUndo
+  const chosen=Array.from(rowSelection[k])
+  rememberManager(k,()=>{
+   // Preserve any records imported since deletion.
+   const original=new Set(saved),restored=saved.concat(records(k).filter(m=>!original.has(m)))
+   const tree=all.slice()
+   for(const m of restored)addPath(m.folder,tree)
+   if(k==='roi'){
+    const selectedItem=items[current]
+    items=restored;roiFolders=tree;removed=history;current=items.indexOf(selectedItem)
+   }else{
+    measures=restored;folders=tree;measureUndo=history
+   }
+   setActiveFolder(k,previous)
+   rowSelection[k]=new Set(chosen)
+  })
+  rowSelection[k].clear()
   const keep=all.filter(p=>!below(p,path))
   if(!keep.length)keep.push('Common')
   const parent=path.split('/').slice(0,-1).join('/')
@@ -803,76 +915,83 @@ function eraseFolder(k,path){
   }
   refreshLists()
  }
- if(count||sub)ask('Delete “'+path+'” and its '+sub+' subfolder(s) and '+count+' item(s)? This cannot be undone. Exported files are unaffected.','Delete',erase)
+ if(count||sub)ask('Delete “'+path+'” and its '+sub+' subfolder(s) and '+count+' item(s)? Exported files are unaffected.','Delete',erase)
  else erase()
 }
-let nameTarget=null,lastLabel=null
-function labelClick(e,m){
+let lastLabel=null
+function labelClick(k,e,m){
  if(e.ctrlKey||e.metaKey||e.shiftKey){lastLabel=null;return false}
  const now=performance.now()
  if(lastLabel?.m===m&&now-lastLabel.time<470){
-  lastLabel=null;nameTarget=m
-  $('#itemName').value=m.label||''
-  $('#itemDialog').showModal();$('#itemName').select()
+  lastLabel=null
+  const old=m.label
+  e.currentTarget.draggable=false
+  inlineName(e.currentTarget.firstElementChild,'itemName',old||'',value=>{
+   if(value!==(old||'')){
+    rememberManager(k,()=>{m.label=old})
+    m.label=value;refreshLists()
+   }
+   return true
+  })
   return true
  }
  lastLabel={m,time:now};return false
 }
-$('#itemCancel').onclick=()=>$('#itemDialog').close()
-$('#itemForm').onsubmit=e=>{
- e.preventDefault()
- nameTarget.label=$('#itemName').value.trim()
- $('#itemDialog').close();refreshLists()
+function selectMoved(k,group,path){
+ setActiveFolder(k,path)
+ rowSelection[k]=new Set(group);listSelectionActive=true
+ revealInstance(k,group[0]);refreshLists()
+}
+function finishMove(commit){
+ if(!movePreview)return
+ const {k,group,origins,path,previous}=movePreview
+ movePreview=null
+ if(commit){
+  for(const m of group)m.folder=path
+  rememberManager(k,()=>{
+   for(const [m,from] of origins)m.folder=from
+   selectMoved(k,group,previous)
+  })
+ }
+ selectMoved(k,group,commit?path:previous)
+}
+function moveActions(row){
+ for(const [confirm,label,icon] of [[true,'Confirm move','M4 12l5 5L20 6'],[false,'Undo move','M9 4L3 10l6 6M4 10h10a6 6 0 010 12h-3']]){
+  const b=document.createElement('button')
+  b.className=confirm?'moveAccept':'moveRevert';b.setAttribute('aria-label',label)
+  b.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+icon+'"/></svg>'
+  b.onclick=e=>{e.stopPropagation();finishMove(confirm)}
+  row.append(b)
+ }
 }
 function draggableItem(row,k,m){
  row.draggable=true
  row.ondragstart=e=>{
-  if(e.target.matches('input')||drag){e.preventDefault();return}
-  const group=rowSelection[k].has(m)?selectedRows(k):[m]
-  transfer={k,group,from:m.folder};e.dataTransfer.effectAllowed='move'
+  if(e.target.matches('input')||drag||movePreview){e.preventDefault();return}
+  const selection=records(k).filter(item=>rowSelection[k].has(item)),group=selection.includes(m)?selection:[m]
+  transfer={k,group};e.dataTransfer.effectAllowed='move'
   e.dataTransfer.setData('text/plain',group.length+' items')
  }
  row.ondragend=()=>{transfer=null;document.querySelectorAll('.dropHere').forEach(el=>el.classList.remove('dropHere'))}
 }
-function pathRows(k,root){
- const all=paths(k),active=activePath(k),signature=JSON.stringify(all)
- if(root.dataset.tree!==signature){
-  root.dataset.tree=signature;root.replaceChildren()
-  for(const path of folderOrder(all)){
-   const row=document.createElement('div'),title=document.createElement('span'),count=document.createElement('small'),del=document.createElement('button')
-   row.dataset.path=path;row.tabIndex=0;title.title=path+' · Double-click to rename'
-   row.style.paddingLeft=(4+Math.min(6,path.split('/').length-1)*9)+'px'
-   title.textContent='▸ '+path.split('/').at(-1)
-   del.textContent='×';del.className='removePath';del.title='Delete folder '+path
-   del.onclick=e=>{e.stopPropagation();eraseFolder(k,path)}
-   row.append(title,del,count)
-   row.onclick=e=>{if(e.detail<2)choosePath(k,path)}
-   row.ondblclick=e=>{if(e.target!==del)openFolder(k,path)}
-   row.onkeydown=e=>{if(e.target===row)rowKey(e)}
-   row.ondragover=e=>{
-    if(transfer?.k!==k||transfer.from===path)return
-    e.preventDefault();e.dataTransfer.dropEffect='move';row.classList.add('dropHere')
-   }
-   row.ondragleave=e=>{if(!row.contains(e.relatedTarget))row.classList.remove('dropHere')}
-   row.ondrop=e=>{
-    e.preventDefault();row.classList.remove('dropHere')
-    if(transfer?.k!==k||transfer.from===path)return
-    const {group,from}=transfer;transfer=null
-    ask('Move '+group.length+' item(s) from “'+from+'” to “'+path+'”?','Move',()=>{
-     for(const m of group)m.folder=path
-     rowSelection[k].clear()
-     if(k==='roi'){
-      roiAnchor=null
-      if(group.includes(items[current])&&!draw&&!pending)resetROIView()
-     }else{anchor=null;if(group.includes(ruler))ruler=null}
-     refreshLists()
-    })
-   }
-   root.append(row)
-  }
+function bindFolderDrop(row,k,path){
+ row.ondragover=e=>{
+  if(transfer?.k!==k||transfer.group.every(m=>m.folder===path))return
+  e.preventDefault();e.dataTransfer.dropEffect='move';row.classList.add('dropHere')
  }
- for(const row of root.children)row.setAttribute('aria-current',row.dataset.path===active)
+ row.ondragleave=e=>{if(!row.contains(e.relatedTarget))row.classList.remove('dropHere')}
+ row.ondrop=e=>{
+  e.preventDefault();row.classList.remove('dropHere')
+  if(transfer?.k!==k||transfer.group.every(m=>m.folder===path))return
+  const {group}=transfer;transfer=null
+  const origins=new Map(group.map(m=>[m,m.folder]))
+  movePreview={k,group,origins,path,previous:activePath(k)}
+  lastPanel=k;rowSelection[k]=new Set(group);listSelectionActive=true
+  collapsedPaths[k].delete(path)
+  revealInstance(k,group[0]);refreshLists()
+ }
 }
+
 let listSelectionActive=false
 const rowSelection={measure:new Set(),roi:new Set()}
 const rowScope=k=>k==='roi'?roiScope():inScope()
@@ -896,7 +1015,7 @@ function highlight(k,m,e){
 }
 function setChecks(k,m,state){
  lastPanel=k;listSelectionActive=true
- const group=rowSelection[k].has(m)?selectedRows(k):[m]
+ const selection=selectedRows(k),group=selection.includes(m)?selection:[m]
  for(const item of group)item.checked=state
  if(k==='roi')updateROISelection()
  else updateChecks()
@@ -908,6 +1027,7 @@ function markAll(k,state){
  for(const m of rowScope(k)){m.checked=state;if(state)set.add(m)}
 }
 function updateROISelection(){
+ queueInstances()
  const scope=roiScope(),n=scope.filter(m=>m.checked).length
  const count=selectedRows('roi').length
  $('#roiSelection').textContent=count+' sel · '+n+' ✓'
@@ -915,14 +1035,7 @@ function updateROISelection(){
  $('#save').disabled=!n||exporting||writing
  $('#batch').disabled=!volume||$('#open').disabled||exporting||writing||!n||pending
  $('#batch').title=n?'Export '+n+' checked ROIs':'Check ROI rows to export'
- const totals=new Map(roiFolders.map(f=>[f,[0,0]]))
- for(const m of items){let t=totals.get(m.folder);t[1]++;if(m.checked)t[0]++}
- for(const row of $('#roiFolders').children)row.lastChild.textContent=totals.get(row.dataset.path).join('/')
- roiRows().forEach((m,i)=>{
-  const row=$('#items').children[i]
-  row.classList.toggle('pickedRow',rowSelection.roi.has(m))
-  row.querySelector('input').checked=!!m.checked;row.classList.toggle('checked',!!m.checked)
- })
+
 }
 function selectROIs(state){
  markAll('roi',state)
@@ -932,31 +1045,171 @@ $('#roiSelect').onclick=()=>selectROIs(true)
 $('#roiClear').onclick=()=>selectROIs(false)
 $('#roiScope').onchange=e=>{updateROISelection();e.target.blur()}
 for(const k of ['roi','measure'])$('#'+k+'Panel').addEventListener('pointerdown',()=>lastPanel=k,true)
-function listItems(){
- const list=$('#items'),scroll=list.scrollTop
- pathRows('roi',$('#roiFolders'))
- $('#roiActive').textContent='/ '+roiFolder
- list.replaceChildren()
- items.forEach((item,i)=>{
-  item.name=roiName(i)
-  if(item.folder!==roiFolder)return
-  const row=document.createElement('div'),title=document.createElement('span'),size=document.createElement('span'),check=document.createElement('input')
-  row.className='measureRow';row.tabIndex=0;row.dataset.index=i
-  title.textContent=item.label?String(i+1).padStart(3,'0')+' '+item.label:item.name;check.type='checkbox';check.setAttribute('aria-label','Include '+item.name)
-  check.onclick=e=>{e.stopPropagation();setChecks('roi',item,check.checked);check.blur()}
+// Navigate uses the same three-column layout as Model. Each tool has its own folder hierarchy.
+let lastBranch=null,instanceQueued=false,instanceSource=null,instanceScale=null,revealRecord=null
+const instanceTree=$('#instanceTree'),instanceSearch=$('#instanceSearch')
+const displayedInstance={roi:null,measure:null}
+const kinds=['roi','measure'],collapsedPaths={roi:new Set(),measure:new Set()}
+const activeInstance=k=>k==='measure'?ruler:picked&&!draw&&!pending?items[current]:null
+const collapsedAll=()=>kinds.every(k=>paths(k).every(f=>collapsedPaths[k].has(f)))
+function queueInstances(){
+ if(instanceQueued)return
+ instanceQueued=true
+ queueMicrotask(paintInstances)
+}
+function revealInstance(k,m){
+ if(!m)return
+ $('#'+k+'Group').open=true
+ for(const f of collapsedPaths[k])if(below(m.folder,f))collapsedPaths[k].delete(f)
+ instanceSearch.value=''
+ revealRecord=m
+ queueInstances()
+}
+$('#instanceFold').onclick=()=>{
+ const expand=collapsedAll()
+ for(const k of kinds){
+  collapsedPaths[k].clear()
+  $('#'+k+'Group').open=true
+  if(!expand)for(const f of paths(k))collapsedPaths[k].add(f)
+ }
+ queueInstances()
+}
+instanceSearch.oninput=()=>{
+ for(const k of kinds)$('#'+k+'Group').open=true
+ instanceTree.scrollTop=0;queueInstances()
+}
+instanceSearch.onkeydown=e=>e.stopPropagation()
+function pickInstance(k,m,e){
+ if(labelClick(k,e,m))return
+ if(pending&&k==='roi'){$('#report').textContent='Save or cancel the ROI draft first.';return}
+ if(activePath(k)!==m.folder)choosePath(k,m.folder)
+ highlight(k,m,e)
+ if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+  if(k==='roi')activate(items.indexOf(m))
+  else recallMeasure(m)
+ }
+}
+function paintInstances(){
+ instanceQueued=false
+ if(editingName)return
+ if(instanceSource!==volume){
+  instanceSource=volume;instanceSearch.value=''
+  for(const set of Object.values(collapsedPaths))set.clear()
+  instanceTree.scrollTop=0
+ }
+ const query=instanceSearch.value.trim().toLowerCase(),top=instanceTree.scrollTop
+ instanceScale=metric().join()
+ for(const k of kinds)paintFolders(k,query)
+ instanceTree.scrollTop=top
+ if(revealRecord){
+  instanceTree.querySelector('[data-reveal]')?.scrollIntoView({block:'nearest'})
+  revealRecord=null
+ }
+ $('#instanceFold').disabled=!!query
+ $('#instanceFold').textContent=collapsedAll()?'Expand all':'Collapse all'
+}
+function measureIcon(box){
+ const icon=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ icon.setAttribute('class','measureType')
+ icon.setAttribute('viewBox','0 0 18 18')
+ icon.setAttribute('role','img')
+ icon.setAttribute('aria-label',box?'Box diagonal':'Line length')
+ icon.innerHTML=box
+  ?'<rect x="2" y="3" width="14" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 14L15 4" stroke="currentColor" stroke-width="1.4"/>'
+  :'<path d="M3 14L15 4" stroke="currentColor" stroke-width="1.8"/><g fill="currentColor"><circle cx="3" cy="14" r="2.3"/><circle cx="15" cy="4" r="2.3"/></g>'
+ return icon
+}
+function paintFolders(k,query){
+ const all=paths(k),folds=collapsedPaths[k],grouped=new Map(all.map(f=>[f,[]]))
+ const preview=movePreview?.k===k?movePreview:null
+ const instanceCurrent=activeInstance(k)
+ displayedInstance[k]=instanceCurrent
+ const frag=document.createDocumentFragment(),visiblePaths=new Set()
+ let shown=0
+
+ records(k).forEach((m,i)=>{
+  const destination=preview?.origins.has(m)?preview.path:m.folder
+  const group=grouped.get(destination),id=k==='roi'?roiName(i):'Measure '+String(group.length+1).padStart(3,'0')
+  const label=m.label||id,match=(destination+' '+id+' '+label).toLowerCase().includes(query)
+  if(match)visiblePaths.add(destination)
+  group.push({m,label,match,id})
+ })
+ const order=folderOrder(all)
+ for(const f of order.slice().reverse()){
+  if(f.toLowerCase().includes(query))visiblePaths.add(f)
+  if(visiblePaths.has(f)&&f.includes('/'))visiblePaths.add(f.slice(0,f.lastIndexOf('/')))
+ }
+ const hidden=new Set()
+ for(const path of order){
+  const parent=path.slice(0,Math.max(0,path.lastIndexOf('/')))
+  if(hidden.has(parent)){hidden.add(path);continue}
+  if(!visiblePaths.has(path))continue
+  const group=grouped.get(path),indent=Math.min(6,path.split('/').length-1)*10
+  const row=document.createElement('div'),arrow=document.createElement('button'),name=document.createElement('span')
+  const total=document.createElement('small'),del=document.createElement('button')
+  const expanded=!!query||!folds.has(path)
+  row.className='branch';row.dataset.path=path;row.style.marginLeft=indent+'px'
+  row.setAttribute('aria-current',path===activePath(k));row.tabIndex=0
+  arrow.textContent=expanded?'▾':'▸';arrow.setAttribute('aria-expanded',expanded)
+  arrow.title=(expanded?'Collapse ':'Expand ')+path;arrow.disabled=!!query
+  arrow.onclick=e=>{e.stopPropagation();if(expanded)folds.add(path);else folds.delete(path);queueInstances()}
+  name.textContent=path.split('/').at(-1);name.title=path+' · Double-click to rename'
+  total.textContent=group.filter(({m})=>m.checked).length+'/'+group.length
+  total.title='Checked / total'
+  del.textContent='×';del.className='removePath';del.title='Delete folder '+path
+  del.onclick=e=>{e.stopPropagation();eraseFolder(k,path)}
   row.onclick=e=>{
-   if(labelClick(e,item))return
-   highlight('roi',item,e)
-   if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey)activate(i)
+   const now=performance.now()
+   if(e.target===name&&lastBranch?.k===k&&lastBranch.path===path&&now-lastBranch.time<470){
+    lastBranch=null;editPath(k,name,parent,path);return
+   }
+   lastBranch=e.target===name?{k,path,time:now}:null
+   folds.delete(path);choosePath(k,path);queueInstances()
   }
   row.onkeydown=e=>{if(e.target===row)rowKey(e)}
-  row.append(title,size,check);draggableItem(row,'roi',item);list.append(row)
- })
- list.scrollTop=scroll;$('#count').textContent=items.length
+  const add=document.createElement('button')
+  add.textContent='+';add.setAttribute('aria-label','Add subfolder to '+path)
+  add.onclick=e=>{e.stopPropagation();newFolder(k,path)}
+  bindFolderDrop(row,k,path);row.append(arrow,name,total,add,del);frag.append(row)
+  if(!expanded){hidden.add(path);continue}
+  for(const {m,label,match,id} of group){
+   if(!match)continue
+   shown++
+   const b=document.createElement('div'),title=document.createElement('span'),detail=document.createElement('span'),check=document.createElement('input')
+   b.className='instance'+(rowSelection[k].has(m)?' chosen':'')
+   b.dataset.active=String(m.folder===activePath(k))
+   if(m===revealRecord)b.dataset.reveal=''
+   b.tabIndex=0;b.style.marginLeft=(indent+17)+'px';b.setAttribute('aria-current',m===instanceCurrent)
+   title.textContent=label
+   detail.textContent=k==='roi'?sizeText([0,1,2],m.bounds)[0]:measureText(m).split('↗ ').pop()
+   if(k==='measure')detail.prepend(measureIcon(m.box))
+   b.title=id+' · '+label+' · '+(k==='roi'?sizeText([0,1,2],m.bounds).join(' · '):measureText(m))+' · Double-click to rename'
+   check.type='checkbox';check.checked=!!m.checked;check.setAttribute('aria-label','Include '+label)
+   check.onclick=e=>{e.stopPropagation();setChecks(k,m,check.checked)}
+   b.onclick=e=>pickInstance(k,m,e)
+   b.onkeydown=e=>{if(e.target===b)rowKey(e)}
+   if(preview?.origins.has(m)){
+    b.classList.add('chosen','moving');b.removeAttribute('title');b.onclick=null
+    b.append(title);moveActions(b)
+   }else{
+    draggableItem(b,k,m);b.append(title,detail,check)
+   }
+   frag.append(b)
+  }
+ }
+ if(!frag.childNodes.length)frag.append('No matches')
+ $('#'+k+'Folders').replaceChildren(frag)
+ $('#'+k+'Total').textContent=query?shown+' / '+records(k).length:records(k).length
+}
+function listItems(){
+ items.forEach((item,i)=>item.name=roiName(i))
+ $('#roiActive').textContent='/ '+roiFolder
+ $('#count').textContent=items.length
  updateROISelection()
 }
 
 function updateChecks(){
+ queueInstances()
  const rows=inFolder(),scope=allScope()?measures:rows
  const checked=scope.filter(m=>m.checked).length
  $('#measureCount').textContent=measures.length
@@ -965,19 +1218,7 @@ function updateChecks(){
  $('#measureExport').disabled=!checked||exporting||writing
  $('#selectMeasures').disabled=checked===scope.length&&count===checked
  $('#clearMeasures').disabled=!checked&&!count
- const totals=new Map(folders.map(f=>[f,[0,0]]))
- for(const m of measures){
-  const count=totals.get(m.folder)
-  count[1]++
-  if(m.checked)count[0]++
- }
- for(const entry of folderList.children)entry.lastChild.textContent=totals.get(entry.dataset.path).join('/')
- rows.forEach((m,i)=>{
-  const row=measureList.children[i]
-  row.classList.toggle('pickedRow',rowSelection.measure.has(m))
-  row.querySelector('input').checked=!!m.checked
-  row.classList.toggle('checked',!!m.checked)
- })
+
 }
 function markScope(state){
  markAll('measure',state)
@@ -992,41 +1233,14 @@ function rowKey(e){
 function displayMeasureItems(){
  const active=measures.indexOf(ruler)
  $('#measurePanel').hidden=!measuring&&!measures.length&&folders.length===1&&folders[0]==='Common'
- $('#measureNew').disabled=!measuring||!ruler
- if(measuring){
-  $('#undo').disabled=!measureUndo.length
-  $('#undo').textContent=measureUndo.at(-1)?.deleted?'↶ Restore measure':'↶ Undo'
- }
+ $('#measureNew').disabled=draw||pending
  const sig=JSON.stringify([active,folder,measures.length,...metric()])
  if(listSignature===sig){
   $('#measureExport').disabled=writing||exporting||!inScope().some(m=>m.checked)
   return
  }
  listSignature=sig
- const fs=folderList.scrollTop,ms=measureList.scrollTop
- measureList.replaceChildren();pathRows('measure',folderList)
- $('#activePath').textContent='/  '+folder
- const rows=inFolder()
- $('#measureEmpty').hidden=!!rows.length
- rows.forEach((m,i)=>{
-  const row=document.createElement('div'),title=document.createElement('span'),value=document.createElement('span'),check=document.createElement('input')
-  row.className='measureRow';row.tabIndex=0;row.setAttribute('aria-current',m===ruler)
-  title.textContent=String(i+1).padStart(3,'0')+' '+(m.box?'□':'╱')+' '+measurePlane(m)+' '+axes[m.v.a[2]]+m.depth
-  if(m.label)title.textContent=String(i+1).padStart(3,'0')+' '+m.label
-  const caption=measureText(m)
-  value.textContent=m.box?'↗ '+caption.split('↗ ').pop():caption
-  row.title=title.textContent+' · '+caption+' · '+m.mode+' × '+m.thickness
-  check.type='checkbox';check.setAttribute('aria-label','Include '+title.textContent)
-  check.onclick=e=>{e.stopPropagation();setChecks('measure',m,check.checked);check.blur()}
-  row.onclick=e=>{
-   if(labelClick(e,m))return
-   highlight('measure',m,e)
-   if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey)recallMeasure(m)
-  }
-  row.onkeydown=e=>{if(e.target===row)rowKey(e)}
-  row.append(title,value,check);draggableItem(row,'measure',m);measureList.append(row)
- })
- folderList.scrollTop=fs;measureList.scrollTop=ms
+ $('#activePath').textContent='/ '+folder
  updateChecks()
 }
 
@@ -1037,13 +1251,13 @@ function recallMeasure(m){
  if(!draw&&!pending){
   if(region>=0){roiFolder=items[region].folder;listItems();current=region;R=items[region].bounds;historyROI=items[region].history;crop=true}
   else crop=false
+  if(crop){cropMode=true;resetZoom()}
  }
  measuring=true;ruler=m
  P=m.location.slice()
  $('#depth').value=m.thickness;$('#mode').value=m.mode
  promote(views.indexOf(m.v))
- const row=measureList.children[inFolder().indexOf(m)]
- if(row)row.scrollIntoView({block:'nearest'})
+
 }
 function deleteRows(k){
  const group=new Set(selectedRows(k))
@@ -1063,7 +1277,7 @@ function deleteRows(k){
 function deleteMeasure(){
  const i=measures.indexOf(ruler)
  if(i!==-1){
-  measureUndo.push({deleted:true,m:ruler,i})
+  measureUndo.push({deleted:true,m:ruler,i,stamp:++sequence})
   measures.splice(i,1)
  }
  ruler=null;listSignature='';render()
@@ -1131,12 +1345,12 @@ function commitMeasure(before){
   if(before)Object.assign(ruler,before)
   else ruler=null
  }else if(before){
-  if(JSON.stringify(before)!==JSON.stringify(geometry(ruler)))measureUndo.push({m:ruler,before})
+  if(JSON.stringify(before)!==JSON.stringify(geometry(ruler)))measureUndo.push({m:ruler,before,stamp:++sequence})
  }else{
-  measures.push(ruler);measureUndo.push({m:ruler})
+  measures.push(ruler);measureUndo.push({m:ruler,stamp:++sequence})
  }
  listSignature='';render()
- if(!before)$('#measureItems').scrollTop=$('#measureItems').scrollHeight
+ if(!before&&valid)revealInstance('measure',ruler)
 }
 function beginMeasure(e,v){
  if(e.button!==0&&e.button!==1)return
@@ -1155,7 +1369,7 @@ function beginMeasure(e,v){
  }
  render()
 }
-$('#measureNew').onclick=()=>{ruler=null;render()}
+$('#measureNew').onclick=()=>{ruler=null;measureMode(true)}
 $('#measureExport').onclick=()=>{
  const selected=inScope().filter(m=>m.checked)
  if(!selected.length)return
@@ -1249,11 +1463,13 @@ if(modOn&&(modPinned||v.followParticle&&obj?.shown&&!obj.type&&obj.items[instanc
 v.transform={x,y,s,l,u};v.readout=null
 v.pos=(a,b)=>[draw?Math.round((a-x(0))/s):Math.floor((a-x(0))/s),draw?Math.round((y(0)-b)/s):Math.floor((y(0)-b)/s)]
 v.s.textContent=axes[k]+'  '+P[k]+' / '+(D[k]-1)
-realSlice(v,i,j,k,x,y,dx,dy,s,l,u)
-g.save();g.beginPath();g.rect(x(l[i]),y(u[j]),dx*s,dy*s);g.clip();g.drawImage(v.img,0,0)
-g.strokeStyle='#71ffe7';g.lineWidth=1;g.beginPath();g.moveTo(x(P[i]+.5),0);g.lineTo(x(P[i]+.5),h);g.moveTo(0,y(P[j]+.5));g.lineTo(w,y(P[j]+.5));g.stroke()
+g.save();g.beginPath();g.rect(x(l[i]),y(u[j]),dx*s,dy*s);g.clip()
+paintPlane(g,v,x(l[i]),y(u[j]),s)
+const cx=Math.floor(x(P[i]+.5))+.5,cy=Math.floor(y(P[j]+.5))+.5
+g.strokeStyle='#71ffe7';g.lineWidth=1;g.beginPath()
+g.moveTo(cx,0);g.lineTo(cx,h);g.moveTo(0,cy);g.lineTo(w,cy);g.stroke()
 v.rect=null
-if(!visible()||P[k]<R[0][k]||P[k]>=R[1][k]){g.restore();return}
+if(crop||!visible()||P[k]<R[0][k]||P[k]>=R[1][k]){g.restore();return}
 g.strokeStyle=picked?'#ffb360':'#b8c6d2';g.lineWidth=picked?2:1;let rect=[x(R[0][i]),y(R[1][j]),(R[1][i]-R[0][i])*s,(R[1][j]-R[0][j])*s];g.strokeRect(...rect);g.fillStyle='#ffaf5618';g.fillRect(...rect);g.restore()
 v.rect=rect;v.scale=s
 g.font='11px Consolas, monospace'
@@ -1261,10 +1477,9 @@ let [nm,vox]=sizeText([i,j]),label=nm+'  ·  '+vox
 if(g.measureText(label).width>w-20)label=nm
 const tw=g.measureText(label).width+12,tx=clamp(rect[0],2,w-tw-2),ty=rect[1]>=24?rect[1]-23:rect[1]+5
 g.fillStyle='#10151ce8';g.fillRect(tx,ty,tw,17);g.fillStyle='#ffcc8b';g.fillText(label,tx+6,ty+12)
-if(!crop){
  g.fillStyle='#ffbe79'
  for(let a of [0,1])for(let b of [0,1])g.fillRect(rect[0]+a*rect[2]-3,rect[1]+b*rect[3]-3,6,6)
-}}
+}
 function scene(v,w,h){
 let g=v.g,c=Math.cos(angle),s=Math.sin(angle),fit=v.fit=Math.min((w-54)/Math.hypot(...D.slice(0,2)),(h-36)/(.48*Math.hypot(...D.slice(0,2))+.877*D[2])),m=v.zoom??fit
 let proj=([x,y,z])=>[v.pan[0]+w/2+m*((x-D[0]/2)*c-(y-D[1]/2)*s),v.pan[1]+h/2+m*(.48*((x-D[0]/2)*s+(y-D[1]/2)*c)-.877*(z-D[2]/2))]
@@ -1280,7 +1495,7 @@ if(volume){
 let img=imageFor(views[0],0,1,2),[a,b]=proj([0,D[1],P[2]+.5])
 g.save();g.imageSmoothingEnabled=oblique.high||m<2;g.globalAlpha=.78;g.setTransform(c*m,.48*s*m,s*m,-.48*c*m,a,b);g.drawImage(img,0,0);g.restore()
 }else for(let p of cells){g.beginPath();g.arc(...proj(p),p[3]*m,0,7);g.strokeStyle='#b4c9d94a';g.stroke()}
-v.handles=[];if(!visible()){v.s.textContent='Parent volume';return}
+v.handles=[];if(!visible()||crop){v.s.textContent='Parent volume';return}
 wire(R,picked?'#ffb465':'#b8c6d2')
 for(let d=0;d<3;d++)for(let t=0;t<2;t++){let p=D.map((_,j)=>(R[0][j]+R[1][j])/2);p[d]=R[t][d];let [x,y]=proj(p);p[d]+=1;let [a,b]=proj(p);v.handles.push({x,y,d,t,a:a-x,b:b-y});g.fillStyle='#ffb465';g.beginPath();g.arc(x,y,5,0,7);g.fill();g.fillText(axes[d]+(t?'+':'−'),x+7,y-3)}
 const center=proj(D.map((_,i)=>(R[0][i]+R[1][i])/2))
@@ -1373,12 +1588,29 @@ function syncPlanes(){
  layoutButton.textContent=tri?'+ 3D':'3 planes'
  layoutButton.title=tri?'Include the 3D view':'Show only XY, XZ and YZ'
 }
+// Render the newest linked position once per animation frame.
+let crossFrame=0
+function updateCrosshair(v,x,y){
+ const q=v.pos(x,y),[lo,hi]=crop?R:full
+ for(let n=0;n<2;n++){
+  const d=v.a[n]
+  P[d]=clamp(q[n],lo[d],hi[d]-1)
+ }
+}
 function render(){
+if(crossFrame){cancelAnimationFrame(crossFrame);crossFrame=0}
 if(oblique.on){finishSlice();return}
 syncPlanes()
 if(crop)P=P.map((n,i)=>clamp(n,R[0][i],R[1][i]-1))
-views.forEach(v=>{let {c}=v;if(!c.clientWidth)return;c.width=c.clientWidth;c.height=c.clientHeight;(v.a?slice:scene)(v,c.width,c.height);drawMeasure(v)
+views.forEach(v=>{
+ const {c,g}=v,w=c.clientWidth,h=c.clientHeight
+ if(!w||!h)return
+ if(c.width!==w)c.width=w
+ if(c.height!==h)c.height=h
+ g.clearRect(0,0,w,h);g.beginPath();g.save()
+ ;(v.a?slice:scene)(v,w,h);drawMeasure(v)
  if(v.a){modelOverlay(v);barOnScreen(v)}
+ g.restore()
 })
 syncZoom();refreshImagePanel()
 document.querySelectorAll('#grid input').forEach((e,n)=>e.value=R[n%2][n>>1])
@@ -1386,12 +1618,13 @@ $('output').textContent=R[1].map((x,i)=>x-R[0][i]).join(' × ')+' vox'
 $('#world').textContent=volume?.offsetXYZ?'Crop XYZ '+P.join(' ')+'   ·   Parent XYZ '+P.map((x,i)=>x+volume.offsetXYZ[i]).join(' '):'Parent voxel   '+P.join('   ')
 $('#local').textContent='ROI voxel   '+(P.every((n,i)=>n>=R[0][i]&&n<R[1][i])?P.map((n,i)=>n-R[0][i]).join('   '):'outside')
 $('#state').textContent=crop?'VIRTUAL CROP':'PARENT VOLUME'
-$('#focus').textContent=crop?'Return to parent':'Open virtual crop'
+$('#focus').classList.toggle('on',cropMode)
+$('#focus').setAttribute('aria-pressed',cropMode)
 updatePanel()}
 function remember(){historyROI.push({box:copy(R),stamp:++sequence,point:drag?.target?.translate?P.slice():null})}
 function face(t,d,n){R[t][d]=t?clamp(n,R[0][d]+1,D[d]):clamp(n,0,R[1][d]-1)}
 function hit(v,x,y){
- if(!visible()||draw||(v.a&&!v.rect))return
+ if(crop||!visible()||draw||(v.a&&!v.rect))return
  if(v.a){
   if(crop)return
   const [l,t,w,h]=v.rect
@@ -1458,7 +1691,7 @@ if(draw&&v.a?.[2]===2&&items.length){
  R[0][2]=template[0][2];R[1][2]=template[1][2]
  if(P[2]<R[0][2]||P[2]>=R[1][2])P[2]=Math.floor((R[0][2]+R[1][2])/2)
 }else if(draw&&v.a)R=copy(full)
-picked=!!drag.target||insideROI(v,x,y)
+picked=crop||!!drag.target||insideROI(v,x,y)
 if(drag.target||!v.a)render()
 if(drag.target)return
 if(v.a){drag.p=v.pos(x,y);if(!draw)move(e,v)}
@@ -1494,24 +1727,43 @@ if(target){
  render();return
 }
 if(v.a){
- if(draw){if(!drag.made&&Math.hypot(x-drag.x,y-drag.y)<3)return;drag.made=true}
- let q=v.pos(x,y);v.a.slice(0,2).forEach((d,n)=>{if(draw){R[0][d]=clamp(Math.min(q[n],p[n]),0,D[d]-1);R[1][d]=clamp(Math.max(q[n],p[n]),R[0][d]+1,D[d])}else P[d]=clamp(q[n],0,D[d]-1)})}
-
+ if(!draw){
+  drag.crosshair=true
+  updateCrosshair(v,x,y)
+  if(!crossFrame)crossFrame=requestAnimationFrame(()=>{crossFrame=0;render()})
+  return
+ }
+ if(!drag.made&&Math.hypot(x-drag.x,y-drag.y)<3)return
+ drag.made=true
+ const q=v.pos(x,y)
+ v.a.slice(0,2).forEach((d,n)=>{
+  R[0][d]=clamp(Math.min(q[n],p[n]),0,D[d]-1)
+  R[1][d]=clamp(Math.max(q[n],p[n]),R[0][d]+1,D[d])
+ })
+}
 else angle=drag.angle+(x-drag.x)/120
 render()}
 for(let d=0;d<3;d++){$('#grid').insertAdjacentHTML('beforeend','<b>'+axes[d]+'</b>');for(let t=0;t<2;t++){let e=document.createElement('input');e.type='number';e.onchange=()=>{remember();face(t,d,Math.round(+e.value));render()};$('#grid').append(e)}}
 const cycle=[0,1,3,2]
 let pending=false,exporting=false,picked=false,removed=[],sequence=0
 function roiName(i){return 'ROI '+String(i+1).padStart(3,'0')}
+function storeDraft(){
+ if(!pending)return
+ items.push({folder:roiFolder,checked:false,bounds:R,history:historyROI,created:++sequence})
+ current=items.length-1
+ listItems()
+ revealInstance('roi',items[current])
+}
 function saveNext(){
  if(!pending)return
- items.push({folder:roiFolder,checked:false,bounds:R,history:historyROI})
- current=items.length-1
- listItems();beginROI()
- $('#items').scrollTop=$('#items').scrollHeight
+ storeDraft();beginROI()
 }
 function exitPicking(){
- cancelROI();enabled=false;picked=false;render()
+ if(pending&&document.activeElement.closest('#grid'))document.activeElement.blur()
+ storeDraft()
+ cancelROI();enabled=false;picked=false
+ if(cropMode&&current>=0){activate(current);return}
+ render()
 }
 function insideROI(v,x,y){
  if(!visible()||draw)return false
@@ -1535,7 +1787,24 @@ function removeROI(){
  picked=false;crop=false;enabled=current>=0
  cancelROI();listItems();render()
 }
-function undoDeleteFirst(){return !pending&&removed.length&&(removed.at(-1).stamp>(historyROI.at(-1)?.stamp??0)||!visible())}
+// Compare edit stamps across the active tomogram, even after a tool or folder switch.
+function latestUndo(){
+ if(movePreview)return {type:'preview'}
+ if(measuring&&ruler?.waiting)return {type:'point'}
+ if(pending)return {type:historyROI.length?'draftEdit':'draft'}
+ let latest={stamp:0}
+ function consider(type,stamp,item){
+  if(stamp>latest.stamp)latest={type,stamp,item}
+ }
+ consider('manager',managerUndo.at(-1)?.stamp)
+ consider('measure',measureUndo.at(-1)?.stamp)
+ consider('deleted',removed.at(-1)?.stamp)
+ for(const m of items){
+  consider('create',m.created,m)
+  consider('geometry',m.history.at(-1)?.stamp,m)
+ }
+ return latest
+}
 let items=[],current=-1,enabled=false,primary=0,selected=0
 const visible=()=>enabled&&(!draw?pending||current>=0:!!drag?.made)
 const metric=()=>volume?volume.spacing:[10,10,10]
@@ -1567,14 +1836,17 @@ function centerROI(){P=D.map((_,i)=>Math.floor((R[0][i]+R[1][i])/2))}
 function activate(i){
  measuring=false;ruler=null
  pending=false;picked=true;const item=items[i];if(roiFolder!==item.folder){roiFolder=item.folder;roiAnchor=null;listItems()}current=i;R=item.bounds;historyROI=item.history
- draw=false;enabled=true;crop=false;centerROI();render()
- $('#items').children[roiRows().indexOf(item)]?.scrollIntoView({block:'nearest'})
+ draw=false;enabled=true;crop=cropMode
+ if(crop)resetZoom()
+ centerROI();render()
+
 }
 function beginROI(){
  $('#roiPanel').open=true
  listSelectionActive=false
  lastPanel='roi'
  measuring=false;ruler=null
+ if(crop)resetZoom()
  pending=false;picked=false;enabled=true;draw=true;crop=false
  R=copy(full);historyROI=[]
  if($('section.max article.big')===views[2].c.parentElement)toggle(null)
@@ -1585,6 +1857,10 @@ function cancelROI(){
 }
 function finish(e,v){
  if(!drag||drag.id!==e.pointerId)return
+ if(drag.crosshair){
+  if(e.type==='pointerup')updateCrosshair(v,e.offsetX,e.offsetY)
+  drag=null;render();return
+ }
  if(drag.pan){
   const d=drag;drag=null
   if(d.model){
@@ -1635,7 +1911,7 @@ function updatePanel(){
  
  $('#create').textContent=draw||pending?'Exit picking · Esc':'+ Create ROI'
  $('#commit').hidden=!pending
- $('#focus').hidden=pending
+ $('#focus').disabled=draw||pending
  $('#exportMRC').disabled=$('#open').disabled||exporting||!volume||!picked||pending||draw||!on
  $('#batch').disabled=$('#open').disabled||exporting||!volume||!items.length||pending
  $('#batch').title=pending?'Save the draft with Enter first':!volume?'Open a real MRC volume':!items.length?'Save at least one ROI':'Export all saved regions and one coordinate file'
@@ -1644,29 +1920,37 @@ function updatePanel(){
  $('#create').className=draw||pending?'on':''
  $('#empty').hidden=roiRows().length>0&&!draw&&!pending
  $('#empty').textContent=pending?roiName(items.length):draw?'New ROI':'No regions'
- $('#details').hidden=!on&&!crop
+ $('#details').hidden=!on||crop
+ $('#details output').hidden=crop
  for(const id of ['#browse','#defaultPath'])$(id).disabled=exporting||writing||capturing
  $('#png').disabled=capturing||writing||exporting||!!(mainView().a&&barSpec(mainView()).error)
  $('#save').disabled=!items.length||exporting||writing
  if(writing||capturing){$('#exportMRC').disabled=true;$('#batch').disabled=true}
- $('#undo').disabled=draw||(pending?!historyROI.length:(!removed.length&&(!on||!historyROI.length)))
- $('#undo').textContent=undoDeleteFirst()?'↶ Restore ROI':'↶ Undo'
+ const action=latestUndo()
+ $('#undo').disabled=!action.type
+ $('#undo').textContent=action.type==='deleted'?'↶ Restore ROI':action.type==='measure'&&measureUndo.at(-1).deleted?'↶ Restore measure':'↶ Undo'
  $('#nav').className=draw||measuring?'':'on'
 
  const [nm,vox]=sizeText([0,1,2])
  $('output').textContent=nm+'\n'+vox
- for(const b of $('#items').children){
-  const i=+b.dataset.index
-  b.setAttribute('aria-current',String(i===current&&picked&&!draw&&!pending))
-  const size=sizeText([0,1,2],items[i].bounds)
-  b.title=(items[i].label?items[i].label+' · ':'')+size.join(' · ')
-  if(b.children[1].textContent!==size[0])b.children[1].textContent=size[0]
- }
+
  const nChecked=roiSelected().length
  $('#batch').disabled=$('#open').disabled||exporting||writing||!volume||!nChecked||pending
  $('#batch').title=nChecked?'Export '+nChecked+' checked ROIs':'Check ROI rows to export'
  $('#save').disabled=!nChecked||writing||exporting
  displayMeasureItems()
+ if(instanceScale!==metric().join()||instanceSource!==volume)queueInstances()
+ if(!instanceQueued){
+  for(const k of kinds){
+   const m=activeInstance(k),row=$('#'+k+'Folders .instance[aria-current=true]')
+   if(m!==displayedInstance[k]){queueInstances();break}
+   if(row&&m&&!row.classList.contains("moving")&&!editingName){
+    const value=k==='roi'?sizeText([0,1,2],m.bounds)[0]:measureText(m).split('↗ ').pop()
+    const text=row.children[1].lastChild
+    if(text.data!==value)text.data=value
+   }
+  }
+ }
  if(capturing){for(const id of ['save','measureExport','batch'])$('#'+id).disabled=true}
  if(!on)$('#local').textContent=''
 }
@@ -1678,14 +1962,36 @@ $('#box').onclick=()=>{
  $('#roiPanel').open=true
  measuring=false;ruler=null
  if(draw||pending)cancelROI()
+ if(crop){crop=cropMode=false;resetZoom()}
  picked=false;enabled=!enabled
  if(enabled&&current<0)beginROI()
  else render()
 }
-$('#focus').onclick=()=>{crop=!crop;if(crop)centerROI();render()}
+$('#focus').onclick=()=>{
+ cropMode=!cropMode
+ if(cropMode&&items.length){
+  const i=current>=0&&items[current].folder===roiFolder?current:items.findIndex(m=>m.folder===roiFolder)
+  if(i>=0){activate(i);return}
+ }
+ if(crop)resetZoom()
+ crop=false;render()
+}
 $('#undo').onclick=()=>{
- if(measuring){undoMeasure();return}
- if(undoDeleteFirst()){
+ const {type,item:target}=latestUndo()
+ if(!type)return
+ if(type==='preview'){finishMove(false);return}
+ if(type==='point'){ruler=null;render();return}
+ if(type==='draft'){beginROI();return}
+ if(type==='manager'){managerUndo.pop().undo();refreshLists();return}
+ if(type==='measure'){measuring=true;undoMeasure();return}
+ if(type==='create'){
+  const active=items[current]
+  items.splice(items.indexOf(target),1);rowSelection.roi.delete(target)
+  current=items.indexOf(active)
+  if(current<0&&!draw)resetROIView()
+  refreshLists();return
+ }
+ if(type==='deleted'){
   const {index,item,stamp}=removed.pop()
   items.splice(index,0,item)
   while(removed.at(-1)?.stamp===stamp){
@@ -1693,10 +1999,17 @@ $('#undo').onclick=()=>{
   }
   listItems();activate(index);return
  }
- if(historyROI.length){const prev=historyROI.pop();R=prev.box;if(prev.point)P=prev.point;if(!pending&&items[current])items[current].bounds=R}
+ if(type==='geometry'){
+  if(items[current]!==target||!picked||measuring||draw)activate(items.indexOf(target))
+  historyROI=target.history
+ }
+ const prev=historyROI.pop()
+ R=prev.box
+ if(prev.point)P=prev.point
+ if(target)target.bounds=R
  render()
 }
-$('#reset').onclick=()=>{resetZoom();measuring=false;ruler=null;cancelROI();P=D.map(n=>n>>1);crop=false;angle=.61;render()}
+$('#reset').onclick=()=>{resetZoom();measuring=false;ruler=null;cancelROI();P=D.map(n=>n>>1);if(crop)centerROI();angle=.61;render()}
 
 function source(){return volume?.name??'synthetic_TS_001'}
 $('#save').onclick=()=>{
@@ -1735,7 +2048,7 @@ function toggle(t){
 }
 // Keep Tab within the current set of continuous controls, including reverse order.
 window.addEventListener('keydown',e=>{
- if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('dialog'))return
+ if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('dialog,.editName'))return
  e.preventDefault()
  const group=e.target.closest('#sliceRows,#adjust')
  if(!group||!e.target.matches('input[type=range],.level .number,#sliceRows input'))return
@@ -1748,7 +2061,14 @@ window.addEventListener('keydown',e=>{
  next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})
 },true)
 window.onkeydown=e=>{
- if(editor.open||$('#itemDialog').open||$('#folderDialog').open||$('#question').open||drag)return
+ if(editor.open||$('#question').open||drag)return
+ if(!modOn&&!oblique.on&&!gallery.open&&!e.target.closest('dialog,textarea,input:not([type=range]):not([type=checkbox]),[contenteditable=true]')){
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='z'){
+   e.preventDefault();if(!e.repeat)$('#undo').click();return
+  }
+  if(movePreview&&e.key==='Escape'){e.preventDefault();finishMove(false);return}
+  if(movePreview&&e.key==='Delete'){e.preventDefault();return}
+ }
  if(zoomKey(e))return
  if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.code==='Backslash'||e.key===String.fromCharCode(92))&&!e.target.matches('textarea')){
   e.preventDefault();slicerMode(!oblique.on);return
@@ -3044,11 +3364,6 @@ function paintPlane(g,v,left,top,zoom){
  else g.drawImage(imageFor(v,i,j,k),l[i],D[j]-u[j],w,h,0,0,w,h)
  g.restore()
 }
-function realSlice(v,i,j,k,x,y,dx,dy,s,l,u){
- const m=document.createElement('canvas');m.width=v.c.width;m.height=v.c.height
- paintPlane(m.getContext('2d'),v,x(l[i]),y(u[j]),s)
- v.img=m
-}
 // Server-backed sessions share a counter across tabs. Standalone HTML uses the tab session.
 let lastSlice=0
 function rememberSlice(n){
@@ -3239,8 +3554,8 @@ function rememberTomo(){
  if(!currentTomo)return
  if(currentTomo.handle)currentTomo.stamp=[volume.file.size,volume.file.lastModified].join()
  currentTomo.state={
-  primary,selected,P,R,historyROI,crop,angle,roiFolders,roiFolder,items,current,enabled,picked,removed,
-  folders,folder,measures,measureUndo,black,white,gamma,brightness,inverted,activeFilter,
+  primary,selected,P,R,historyROI,crop,cropMode,angle,roiFolders,roiFolder,items,current,enabled,picked,removed,
+  folders,folder,measures,measureUndo,managerUndo,black,white,gamma,brightness,inverted,activeFilter,
   spacing:volume.spacing.slice(),depth:$('#depth').value,mode:$('#mode').value,
   star:$('#starTomo').value,filter:filterMode.value,params:Array.from(document.querySelectorAll('#filterParams input'),el=>el.value),
   filterText:$('#filterState').textContent,
@@ -3251,8 +3566,8 @@ function rememberTomo(){
 }
 function restoreTomo(state){
  if(!state)return
- ;({P,R,historyROI,crop,angle,roiFolders,roiFolder,items,current,enabled,picked,removed,
-   folders,folder,measures,measureUndo,black,white,gamma,brightness,inverted,activeFilter}=state)
+ ;({P,R,historyROI,crop,cropMode,angle,roiFolders,roiFolder,items,current,enabled,picked,removed,
+   folders,folder,measures,measureUndo,managerUndo,black,white,gamma,brightness,inverted,activeFilter}=state)
  $('#depth').value=state.depth;$('#mode').value=state.mode
  $('#invert').checked=inverted;syncSliders()
  $('#starTomo').value=state.star
@@ -3957,34 +4272,27 @@ $('#galleryAll').onclick=()=>selectGallery(true)
 $('#galleryNone').onclick=()=>selectGallery(false)
 function bindGalleryTile(tile,i){
  const mark=document.createElement('i');mark.className='pickMark';tile.append(mark)
+ tile.title='Click to toggle selection · Double-click to navigate'
  let before
  tile.onclick=e=>{
   if(e.detail>1)return
-  before=tomos.filter(t=>t.selected)
+  before=new Set(tomos.filter(t=>t.selected))
   const anchor=tomos.indexOf(galleryAnchor),add=e.ctrlKey||e.metaKey
   if(e.shiftKey&&anchor>=0){
    if(!add)for(const t of before)t.selected=false
    for(let j=Math.min(i,anchor);j<=Math.max(i,anchor);j++)tomos[j].selected=!!tomos[j].cover
   }else{
-   const toggle=add||e.target===mark
-   if(!toggle)for(const t of before)t.selected=false
-   tile.entry.selected=toggle?!before.includes(tile.entry):true
+   tile.entry.selected=!tile.entry.selected
    galleryAnchor=tile.entry
   }
   syncGallerySelection()
  }
  tile.ondblclick=()=>{
   if(!tile.entry.stack||warming)return
-  if(before?.length>1){
-   for(const t of tomos)t.selected=before.includes(t)
-   syncGallerySelection()
-   const list=chosenViews()
-   showXY(list.includes(i)?i:list[0])
-  }else{
-   for(const t of tomos)t.selected=t===tile.entry
-   syncGallerySelection()
-   navigateXY(i)
-  }
+  // The first click toggled the card. Restore the selection and include the target.
+  for(const t of tomos)t.selected=t===tile.entry||!!before?.has(t)
+  syncGallerySelection()
+  navigateXY(i)
  }
 }
 function galleryMode(i){
@@ -4070,7 +4378,7 @@ async function navigateXY(i=browsing){
   if(measuring)measureMode(false)
   if(draw||pending){message.textContent='Finish ROI first';return}
   P=entry.stack.position.slice()
-  enabled=false;crop=false;picked=false;promote(0)
+  enabled=false;crop=cropMode=false;picked=false;promote(0)
   opening=false;closeGallery()
  }finally{opening=false}
 }
@@ -4293,8 +4601,7 @@ $('#viewTab').onclick=async()=>{
   if(!gallery.open||!$('#startPage').hidden||browsing>=0)return
  }
  const list=chosenViews()
- if(list.length===1)navigateXY(list[0])
- else if(list.length)showXY(list[0])
+ if(list.length)showXY(list[0])
 }
 $('#galleryNext').onclick=()=>stepGallery(1)
 $('#galleryPrev').onclick=()=>stepGallery(-1)
@@ -4354,6 +4661,7 @@ async function switchTomo(entry,navigate=false){
   const loaded=cached||await readMRC(f)
   if(dirtyModel){await flushModel();if(dirtyModel)throw Error('Model not saved')}
   slicerMode(false);oblique.demo=null
+  movePreview=null;transfer=null
   rememberTomo()
   resetAutosave()
   if(modOn)modelMode(false)
@@ -4376,8 +4684,8 @@ async function switchTomo(entry,navigate=false){
   $('#depth').value=$('#slImg').value=1;$('#slMode').value='Mean';resetLevels();imageView=views[0]
   roiFolders=['Common'];roiFolder='Common';roiAnchor=null;$('#roiScope').value='folder'
   rowSelection.measure.clear();rowSelection.roi.clear()
-  resetFolders();measures=[];measureUndo=[];listSignature='';$('#measureStatus').replaceChildren()
-  items=[];current=-1;enabled=false;removed=[];pending=false;picked=false;$('#report').replaceChildren();listItems();$('#reset').click();toggle(null)
+  resetFolders();measures=[];measureUndo=[];managerUndo=[];listSignature='';$('#measureStatus').replaceChildren()
+  crop=cropMode=false;items=[];current=-1;enabled=false;removed=[];pending=false;picked=false;$('#report').replaceChildren();listItems();$('#reset').click();toggle(null)
   const state=entry.state
   if(!state){arrangePlanes(0);selectView(0)}
   restoreTomo(state);entry.state=null;entry.failed=false
@@ -4784,8 +5092,33 @@ function barOnScreen(v){
 // Native files use zero-based voxel centers on every axis.
 const modelStatus=$('#modelStatus'),modelAuto=$('#modelAuto')
 function modelStem(){return source().replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,110)||'Volume'}
-function nativeModel(){
- return JSON.stringify({format:'TomoSpace.Model',version:1,source:source(),dimensions:D,spacing:metric(),offset:volume?.offsetXYZ??null,
+function particleCoordinates(){
+ const offset=volume?.offsetXYZ??[0,0,0]
+ const regions=items.map((roi,index)=>{
+  const [start,endExclusive]=roi.bounds
+  return {name:roiName(index),label:roi.label||'',folder:roi.folder,start,endExclusive,
+   parentStartXYZ:start.map((n,i)=>n+offset[i]),shapeXYZ:lengths(roi.bounds),particles:[]}
+ })
+ let row=0
+ objects.forEach((o,objectIndex)=>{
+  if(o.type)return
+  o.items.forEach(([xyz],instanceIndex)=>{
+   row++
+   const parentXYZ=xyz.map((n,i)=>n+offset[i])
+   items.forEach(({bounds},j)=>{
+    if(!inBounds(xyz,bounds))return
+    const roi=regions[j]
+    roi.particles.push({particleRow:row,objectIndex,instanceIndex,object:o.name,instance:modId(o,instanceIndex),
+     parentXYZ,volumeXYZ:xyz,localXYZ:xyz.map((n,i)=>n-roi.start[i])})
+   })
+  })
+ })
+ return {source:source(),units:'zero-based XYZ voxel centers; start inclusive, end exclusive',
+  formula:'parentXYZ = localXYZ + parentStartXYZ',volumeOffsetXYZ:offset,voxelSizeAngstrom:metric(),
+  activeROI:crop?regions[current]?.name:null,regions}
+}
+function nativeModel(includeCoordinates=true){
+ return JSON.stringify({...(includeCoordinates&&items.length?{roiCoordinates:particleCoordinates()}:{}),format:'TomoSpace.Model',version:1,source:source(),dimensions:D,spacing:metric(),offset:volume?.offsetXYZ??null,
   coordinates:'XYZ voxel centers',active:objects.indexOf(obj),instance,objects})
 }
 function validateModel(data){
@@ -4923,7 +5256,7 @@ function changedModel(){
 function flushModel(){
  clearTimeout(saveTimer);saveTimer=0
  if(!dirtyModel||modSource!==volume)return autoQueue
- const key=recoveryKey(),text=nativeModel(),rev=modelRevision,dir=chosen,server=serverActive()
+ const key=recoveryKey(),text=nativeModel(false),rev=modelRevision,dir=chosen,server=serverActive()
  if(!autoName)autoName=modelStem()+'.'+crypto.randomUUID().slice(0,12)+'.autosave.json'
  const name=autoName
  autoQueue=autoQueue.then(async()=>{
@@ -5046,9 +5379,24 @@ async function saveModel(format){
  const name=modelStem()+({mod:'.mod',r3:'.relion3.star',r5:'.relion5.star',native:'.model.json'})[format],rev=modelRevision
  try{
   const blob=format==='mod'?encodeMod():format==='native'?new Blob([nativeModel()],{type:'application/json'}):encodeStar(format==='r5'?5:3)
-  if(!chosen&&!serverActive()){downloadBlob(name,blob);modelStatus.textContent=name;return}
+  const coords=format!=='native'&&items.length?particleCoordinates():null
+  const companion=file=>new Blob([JSON.stringify({...coords,modelFile:file})],{type:'application/json'})
+  if(!chosen&&!serverActive()){
+   if(coords){
+    const zip=roiArchive('Model/')
+    await zip.add(name,blob)
+    await zip.add(name+'.roi.json',companion(name))
+    downloadBlob(name+'.zip',zip.finish())
+   }else downloadBlob(name,blob)
+   modelStatus.textContent=name+(coords?'.zip':'');return
+  }
   const file=await saveLocal(name,blob,'Model')
-  modelStatus.textContent='Model/'+file
+  if(coords){
+   try{
+    const extra=await saveLocal(file+'.roi.json',companion(file),'Model')
+    modelStatus.textContent='Model/'+extra+' · '+file
+   }catch(err){modelStatus.textContent='Saved '+file+' · ROI export failed · '+err.message;return}
+  }else modelStatus.textContent='Model/'+file
   if(format==='native'&&rev===modelRevision&&dirtyModel)await flushModel()
  }catch(err){modelStatus.textContent='Save failed · '+err.message}
 }
@@ -5275,6 +5623,7 @@ function modelMode(on){
    modSource=volume;objects=demoModels();obj=objects[0];obj.expanded=true
    instance=-1;modHistory=[];objectSelected=false;singleInstance()
   }
+  if(crop){instance=-1;modVertex=null;objectSelected=false;singleInstance()}
   oldPanels=[$('#outputSettings').open,$('#adjust').open]
   $('#outputSettings').open=false;$('#adjust').open=true
   oldMax=$('article.big')
@@ -5297,12 +5646,13 @@ function modUpdate(){
  modelUI();modPaint()
 }
 function modChoose(o,n=-1,locate=true,row=null,keep=false){
+ if(crop&&n>=0&&!visibleGeometry(o.items[n])){n=-1;keep=false}
  objectSelected=!!row&&n<0
  obj=o;instance=n;modVertex=null;adding=drawingModel=false
  if(!keep)singleInstance()
  if(locate&&n>=0&&!oblique.on){
   followParticle()
-  const a=o.items[n]
+  const a=o.items[n].filter(inCrop)
   P=D.map((d,k)=>clamp(Math.round(a.reduce((sum,p)=>sum+p[k],0)/a.length),0,d-1))
  }
  if(!row){modUpdate();return}
@@ -5323,6 +5673,10 @@ function modColorDot(o){
   const d=document.createElement('i');d.style.background=o.color;return d
  }
 function modelUI(){
+ if(crop){
+  for(const a of modSelection)if(!visibleGeometry(a))modSelection.delete(a)
+  if(obj?.items[instance]&&!visibleGeometry(obj.items[instance])){instance=-1;modVertex=null;drawingModel=false}
+ }
  const tree=$('#modTree'),query=$('#modSearch').value.trim().toLowerCase(),top=tree.scrollTop
  tree.replaceChildren()
  function button(parent,text,title,fn,cls=''){
@@ -5337,7 +5691,7 @@ function modelUI(){
   box.append(title)
   for(const o of objects.filter(o=>o.type===type)){
    const match=o.name.toLowerCase().includes(query)||group.toLowerCase().includes(query)
-   if(!match&&!o.items.some((a,i)=>modId(o,i).toLowerCase().includes(query)))continue
+   if(!match&&!o.items.some((a,i)=>visibleGeometry(a)&&modId(o,i).toLowerCase().includes(query)))continue
    const row=document.createElement('div')
    row.className='modRow'+(o===obj?' chosen':'')+(o.shown?'':' muted')
    box.append(row);bindTarget(row,o)
@@ -5350,7 +5704,7 @@ function modelUI(){
    },'objName')
    name.prepend(modColorDot(o))
    name.ondblclick=()=>inlineRename(name,true)
-   const count=document.createElement('span');count.textContent=o.items.length;row.append(count)
+   const count=document.createElement('span');count.textContent=crop?o.items.filter(visibleGeometry).length:o.items.length;row.append(count)
    for(const [key,icon,label] of [['shown','eye',o.shown?'Hide':'Show'],['locked',o.locked?'lock':'unlock',o.locked?'Unlock':'Lock']]){
     const b=button(row,'',label+' '+o.name,()=>{modRemember();o[key]=!o[key];if(obj===o)adding=drawingModel=false;modUpdate()})
     b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">'+modelIcons[icon]+'</svg>'
@@ -5360,7 +5714,7 @@ function modelUI(){
    function showInstances(){
     const fragment=document.createDocumentFragment()
     o.items.forEach((a,i)=>{
-    if(!match&&!modId(o,i).toLowerCase().includes(query))return
+    if(!visibleGeometry(a)||(!match&&!modId(o,i).toLowerCase().includes(query)))return
     const b=button(fragment,'','Double-click to rename',e=>selectRows(e,b,o,i),'instance'+(modSelection.has(a)?' chosen':''))
     b.objectRow=row;bindInstance(b,o,i)
     b.ondblclick=()=>inlineRename(b)
@@ -5383,6 +5737,8 @@ function previewNames(){
 }
 function modProperties(){
  $('#modelRecover').hidden=!!(chosen||serverActive())
+ $('#modManager .modHead strong').textContent=crop?'Model · '+roiName(current):'Model Manager'
+ for(const id of ['modelSave','modelExport'])$('#'+id).title=crop?'Full model with ROI coordinates':''
  $('#modInspector').hidden=!obj
  $('#modDel').disabled=!obj||obj.locked
  $('#modDel').title=obj?'Delete '+obj.name+' and all '+obj.items.length+' instances':'No object selected'
@@ -5426,6 +5782,38 @@ function modProperties(){
  }
 
 }
+// All model geometry stays in the loaded volume's zero-based XYZ frame.
+function inBounds(p,[lo,hi]){
+ return p.every((n,k)=>n>=lo[k]&&n<hi[k])
+}
+const inCrop=p=>!crop||inBounds(p,R)
+const visibleGeometry=a=>!crop||a.some(inCrop)
+function clipCrop(g,v){
+ const [lo,hi]=R
+ g.beginPath()
+ if(v!==oblique){
+  const [i,j]=v.a,{x,y,s}=v.transform
+  g.rect(x(lo[i]),y(hi[j]),(hi[i]-lo[i])*s,(hi[j]-lo[j])*s)
+ }else{
+  // Clip the oblique image rectangle against the six faces in voxel-center space.
+  const {s,x,y}=v.screen
+  let polygon=[[x,y],[x+v.w*s,y],[x+v.w*s,y+v.h*s],[x,y+v.h*s]]
+  for(let k=0;k<3;k++)for(const side of [1,-1]){
+   const edge=(side===1?lo:hi)[k]-.5
+   const distance=([u,t])=>side*(v.center[k]+((u-v.screen.cx)*v.right[k]-(t-v.screen.cy)*v.up[k])/s-edge)
+   const next=[]
+   polygon.forEach((a,i)=>{
+    const b=polygon[(i+1)%polygon.length],da=distance(a),db=distance(b)
+    if(da>=0)next.push(a)
+    if((da>=0)!==(db>=0))next.push(a.map((n,k)=>n+(b[k]-n)*da/(da-db)))
+   })
+   polygon=next
+  }
+  for(const p of polygon)g.lineTo(...p)
+  g.closePath()
+ }
+ g.clip()
+}
 function modProject(v,p){
  if(v===oblique){
   const {cx,cy,s}=v.screen,d=p.map((n,i)=>n-v.center[i])
@@ -5439,7 +5827,9 @@ function modelOverlay(v){
  if(!modOn||modSource!==volume)return
  const g=v.c.getContext('2d'),scale=v===oblique?v.screen.s:v.transform.s
  g.save();g.lineJoin='round'
+ if(crop)clipCrop(g,v)
  for(const o of objects)if(o.shown)o.items.forEach((a,i)=>{
+  if(!visibleGeometry(a))return
   const selected=modSelection.has(a),pts=a.map(p=>modProject(v,p)),highlight=highlightFor(o)
   const [x,y,z]=pts[0]
   g.strokeStyle=o.color;g.fillStyle=o.color;g.lineWidth=o.width
@@ -5456,16 +5846,16 @@ function modelOverlay(v){
     g.fillRect(left,y-10,w,19);g.fillStyle=o.color;g.fillText(modId(o,i),left+4,y+4,w-8)
    }
   }else{
-   const visible=p=>Math.abs(p[2])<=.55
+   const visible=(p,j)=>inCrop(a[j])&&Math.abs(p[2])<=.55
    pts.forEach((p,j)=>{
-    if(visible(p)&&j&&visible(pts[j-1]))g.lineTo(p[0],p[1])
+    if(visible(p,j)&&j&&visible(pts[j-1],j-1))g.lineTo(p[0],p[1])
     else g.moveTo(p[0],p[1])
    })
    if(o.type===2&&pts.every(visible)&&!(selected&&drawingModel))g.closePath()
    g.stroke()
    if(selected)g.fillStyle=highlight
    if(selected)pts.forEach((p,j)=>{
-    if(!visible(p))return
+    if(!visible(p,j))return
     g.fillRect(p[0]-3,p[1]-3,6,6)
     if(a[j]===modVertex){
      g.strokeStyle=highlight;g.lineWidth=2;g.beginPath();g.arc(p[0],p[1],7,0,7);g.stroke()
@@ -5478,8 +5868,16 @@ function modelOverlay(v){
 let modVertex=null
 function modHit(v,x,y){
  let hit=null,best=Infinity
+ if(crop){
+  const g=v.c.getContext('2d')
+  g.save();clipCrop(g,v)
+  const inside=g.isPointInPath(x,y)
+  g.restore()
+  if(!inside)return null
+ }
  for(const o of objects)if(o.shown)o.items.forEach((points,n)=>{
   for(const point of points){
+   if(!inCrop(point))continue
    const [u,t,z]=modProject(v,point)
    if(Math.abs(z)>(o.type ? .55 : o.size))continue
    const r=o.type?0:Math.max(4,Math.sqrt(o.size**2-z*z)*currentScale(v))
@@ -5548,12 +5946,12 @@ function modClick(e,v){
  const [cx,cy]=modProject(v,base),d=modDelta(v,x-cx,y-cy)
  const p=base.map((n,k)=>n+d[k])
  const [lo,hi]=crop?R:full
- if(p.some((n,k)=>n<lo[k]||n>hi[k]-1))return
+ if(!inBounds(p,[lo,hi])||p.some((n,k)=>n>D[k]-1))return
  if(e.button===2){
   if(modSelection.size>1)return
   const points=obj.items[instance]
   const point=obj.type?modVertex:points?.[0]
-  if(!point||!points?.includes(point))return
+  if(!point||!points?.includes(point)||!inCrop(point))return
   modRemember();point.splice(0,3,...p);modVertex=point
   modReveal();return
  }

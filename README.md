@@ -6,6 +6,8 @@ Cryo-ET volume viewer for Windows. The v0.1.10 baseline includes linked orthogon
 
 Install Python 3.14 and Edge or Chrome. Double-click Start_TomoSpace.cmd in the checkout and keep its console open. The launcher uses only the Python standard library and serves the UI on loopback. Use Browse at the top of the sidebar to select a working directory. Snapshot writes to Image/, measurements to Measure/, ROI files to ROI/ and edited volume copies to Volume/. Read [the Chinese manual](outputs/Manual.zh-CN.md).
 
+Navigate uses a left control sidebar, central views and a persistent right manager. Both ROI and Measure have searchable folder trees with nested instances, drag-and-drop, inline rename and export checks. Use the folder row + for subfolders. Dragged rows preview in the destination until the green check or yellow rollback arrow is clicked. Ctrl/Cmd+Z undoes annotation edits and folder changes.
+
 ## Multiple tomograms
 
 Select multiple files in Open MRC or pass file paths and patterns to the launcher. Relative paths use the caller's directory. Quoted glob patterns are expanded by Python. Gallery reads middle XY sections first and enables Summary as soon as the contact sheet is ready. Full volumes decode in a worker before View is enabled. Summary creates searchable A4 Word contact sheets in Summary/ with selectable entries and per-image scale bars. Oversized volumes use an 8-bit preview stack that preserves every Z slice and may reduce XY resolution. Navigate loads the active volume at full resolution.
@@ -17,7 +19,7 @@ Multi-file batches open Start. Enter an existing writable working directory or u
 
 Confirm or switch from Start to Gallery, View or Summary to apply binning. Start optionally matches a SerialEM MDOC file or folder to original names. Verify estimates for cropped or anisotropic volumes. Edit Names supports literal field edits and indexed insertion. Desktop Open MRC and Browse retain paths for linking. Hold Shift while opening for browser-based header editing. Start saves the derived MRC in Volume/ and links sources and results under Volume/binN/. Windows privilege error 1314 falls back to same-volume hard links, which share file content. Link failures are reported without copying sources.
 
-Click a thumbnail to select it, Ctrl/Cmd-click to toggle and Shift-click to select a range. Checkboxes toggle individual volumes. View and double-click go straight to Navigate for a single volume. Multiple selections open View with endpoint markers only in View. Use the wheel to scroll XY/XZ/YZ, drag in 3D to rotate the maximum intensity projection, use 1 and 2 for previous and next, double Enter for Navigate, and Esc to return. Use Tomograms to reopen Gallery or revisit annotations during the session. Save models and export ROI and measurement records before closing the tab.
+Click anywhere on a Gallery card to toggle it independently. Shift-click selects a range. View always previews selected volumes, including a single selection. Double-click a card to navigate directly without clearing other checks. Use the wheel to scroll XY/XZ/YZ, drag in 3D to rotate the maximum intensity projection, use 1 and 2 for previous and next, double Enter for Navigate, and Esc to return. Use Tomograms to reopen Gallery or revisit annotations during the session. Save models and export ROI and measurement records before closing the tab.
 
 ## Two Windows workstations
 
@@ -35,6 +37,8 @@ From the repository root, with Node.js 24 and desktop Edge installed, install th
     node tests/mrc.cjs
     node tests/measurements.cjs
     node tests/regions.cjs
+    node tests/crosshair.cjs
+    node tests/virtual_crop.cjs
     node tests/display.cjs
     node tests/slicer.cjs
     node tests/zoom.cjs
