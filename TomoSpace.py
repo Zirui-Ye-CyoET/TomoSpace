@@ -5,7 +5,7 @@ import argparse, glob
 import json, secrets, webbrowser, os, threading, re
 ROOT=Path(__file__).resolve().parent
 TOKEN=secrets.token_urlsafe(32)
-FEATURES={'Image','Measure','ROI','Volume','Model','Summary'}
+FEATURES={'Image','Measure','ROI','Volume','Model','Summary','Selection'}
 folders={}
 def feature_folder(feature,root=None):
     if feature not in FEATURES:
@@ -221,9 +221,18 @@ class Handler(BaseHTTPRequestHandler):
             size=int(self.headers['Content-Length'])
             if (action not in ('save','autosave') or Path(name).name!=name or (os.path.isreserved(name) if hasattr(os.path,'isreserved') else
                    (Path(name).is_reserved() or ':' in name or name.endswith((' ','.'))))
-                or Path(name).suffix.lower() not in {'.mrc','.map','.rec','.st','.json','.zip','.png','.mod','.star','.docx'}
+                or Path(name).suffix.lower() not in {'.mrc','.map','.rec','.st','.json','.zip','.png','.jpeg','.tiff','.webp','.mod','.star','.docx'}
                 or base.resolve()!=base or not 0<size<2**34):
                 return self.send_error(400)
+            if directory=='Image':
+                suffix=Path(name).suffix.lower()
+                fmt={'.png':'PNG','.tiff':'TIFF','.jpeg':'JPEG','.webp':'WebP'}.get(suffix)
+                if not fmt:
+                    return self.send_error(400)
+                base=base/fmt
+                base.mkdir(exist_ok=True)
+                if base.resolve()!=base:
+                    return self.send_error(400)
             target=base/name
             if action=='autosave':
                 if directory!='Model' or not re.fullmatch(r'.+\.[a-f0-9-]{12}\.autosave\.json',name) or size>2**30:
@@ -248,8 +257,8 @@ class Handler(BaseHTTPRequestHandler):
                     out=target.open('xb')
                     break
                 except FileExistsError:
-                    if directory=='Image' and re.fullmatch(r'Slice_\d+[.]png',name):
-                        target=base/f'Slice_{next_slice(self.server):03}.png'
+                    if directory=='Image' and re.fullmatch(r'Slice_\d+[.](?:png|jpeg|tiff|webp)',name):
+                        target=base/f'Slice_{next_slice(self.server):03}{suffix}'
                         continue
                     if directory not in FEATURES: raise
                     i+=1
@@ -294,3 +303,4 @@ if __name__=='__main__':
         webbrowser.open(url)
         try: server.serve_forever()
         except KeyboardInterrupt: pass
+

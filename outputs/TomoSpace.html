@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>TomoSpace · v0.1.11-dev</title>
+<!doctype html><meta charset="utf-8"><title>TomoSpace · v0.2.0-alpha.4</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0a0d11;color:#dce2ea;font:13px "Segoe UI",sans-serif;min-width:970px;display:grid;grid-template-rows:54px 1fr 36px;height:100vh;min-height:660px}header,footer,.bar{display:flex;align-items:center;gap:12px;background:#191f27;padding:0 16px}strong{font-size:18px;letter-spacing:-.6px}b,em{color:#64dec8;font-style:normal}small,label{color:#99a9bb;font-size:12px}small{margin-right:auto}button,input{font:inherit;color:inherit;background:#262f3a;border:1px solid #394452;border-radius:5px;padding:7px;cursor:pointer}button:hover{border-color:#64dec8}.on{color:#64dec8;background:#173939;border-color:#31766c}main{display:grid;grid-template-columns:1fr 252px;gap:4px;min-height:0}section{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:1fr 1fr;gap:4px;min-height:0}article{position:relative;background:#10151c;overflow:hidden}canvas{position:absolute;top:33px;left:0;width:100%;height:calc(100% - 33px);cursor:crosshair;touch-action:none}.bar{height:33px;padding:0 12px;font:12px Consolas,monospace;justify-content:space-between}.bar span{color:#a6b6c8}aside{padding:16px;background:#191f27;overflow:auto}h3{font-size:11px;color:#a7b7ca;letter-spacing:1.5px;margin:0 0 12px}hr{border:none;border-top:1px solid #303844;margin:18px 0}p{line-height:1.55;color:#adbaca;font-size:12px}aside button{width:100%;margin-top:8px}#focus{background:#63dcc5;color:#102823;font-weight:600}#grid{display:grid;grid-template-columns:20px 1fr 1fr;align-items:center;gap:6px}input{width:100%;min-width:0;accent-color:#64dec8}output,footer{font:12px Consolas,monospace}output{display:block;margin-top:12px;color:#ffbd76}footer{justify-content:space-between}#note{color:#ffbd76}
 section{grid-template-columns:3fr 2fr;grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -350,9 +350,10 @@ body:not(.modDemo):not(.slicing) #instanceManager{grid-area:1/3/2/4;display:flex
 #instanceActions #focus{grid-column:1/-1;background:transparent}
 #instanceActions #focus.on,#instanceActions #create.on{background:#ffb360;color:#241807}
 #instanceActions #measureNew:hover{border-color:#fa83ed}
-#instanceActions #create:hover,#instanceActions #focus:hover{border-color:#ffb360}
+#instanceActions #create:hover,#instanceActions #focus:enabled:hover{border-color:#ffb360}
 #instanceActions button{width:100%;margin:0}
 #instanceActions #focus:before{content:'☐ ';font-size:14px}
+#instanceActions #focus:disabled{color:#78828f;background:#161c24;border-color:#313a46;opacity:.65;cursor:not-allowed}
 #instanceActions #focus.on:before{content:'☑ '}
 #instanceTree #roiGroup .branch[aria-current=true],#roiGroup .instance.chosen{background:#392b21}
 #box:hover,#roiCreateFolder:hover,#roiPanel button:hover{border-color:#ffb360}
@@ -396,6 +397,54 @@ body:not(.modDemo):not(.slicing) #instanceManager{grid-area:1/3/2/4;display:flex
 #instanceTree .removePath:hover{color:#ff8585}
 #instanceStats{padding:10px 12px;color:#aabaca;font-size:12px}
 #details output[hidden]{display:none}
+#instanceTree .branch:focus{outline:1px solid var(--ink);outline-offset:-1px}
+#scenePanel .sceneRow{display:flex;gap:5px;margin:7px 0}
+#scenePanel button{margin:0;flex:1;min-width:0;padding:6px 3px;font-size:12px}
+#scenePanel button[aria-pressed=true]{color:var(--tone);border-color:var(--tone);background:#15242c}
+#scenePanel p{color:#99a9bb;margin:8px 0 0;line-height:1.5}
+#scenePanel small{display:block;margin:0;font:11px Consolas;color:#91a6ba}
+#scenePanel [hidden]{display:none!important}
+#scenePanel select{width:100%;margin:5px 0}
+#densityHist{position:static;display:block;height:63px;background:#0d141c;cursor:ew-resize;border-radius:4px}
+.densityLabel{display:flex;justify-content:space-between;margin:6px 0;color:#9eb6c9;font:11px Consolas}
+#densityTools .pair label{display:block;min-width:0;flex:1}
+#densityTools input[type=number]{display:block;font:12px Consolas;padding:5px;margin-top:4px}
+#scenePanel #copyWindow{flex:1.55}
+#scenePanel #maskError{color:#ffc477;white-space:normal}
+#scenePanel #maskInfo{margin:6px 0;white-space:normal;overflow-wrap:anywhere}
+.slicing #scenePanel{display:none}
+
+#spatialPanel select{width:100%;margin-block:6px}
+#spatialPanel label{display:block;margin:6px 0}
+#spatialPanel small{display:block;white-space:normal;line-height:1.45}
+.selRow,.layerRow{display:flex;align-items:center;gap:5px}
+.selRow>*{flex:1;min-width:0}
+#instanceTree #layerGroup{--ink:#56dfcf}
+.layerRow{padding:4px}
+.layerRow input{width:0;flex:1;padding:4px;border:none;background:transparent}
+.layerRow input[type=color]{flex:0 0 23px;padding:0}
+.layerRow input[type=checkbox]{flex:0 0 14px}
+#endpoints[hidden]{display:none}
+#paintStatus{overflow-wrap:anywhere}
+#adjust #png{margin:0}
+#adjust #snapRow select{flex:0 0 76px}
+#slabPanel[hidden],#spatialPanel[hidden]{display:none}
+#zPlot{display:block;position:static;width:100%;height:82px;cursor:ew-resize}
+#zLegend{display:flex;justify-content:space-between;color:#71e7d5;font:11px Consolas;margin:10px 0 5px}
+#zLegend span{color:#ffbc76}
+#zRows button{margin-block:2px;text-align:left;font:12px Consolas}
+#imageManager{border-top:1px solid #364353;padding:8px;max-height:32%;display:flex;flex-direction:column}
+#imageManager>div:first-child{display:flex;align-items:center;gap:8px;padding:0 4px 6px;color:#b0c4d5;font:bold 11px Segoe UI;letter-spacing:1px}
+#imageManager #copyImage{margin-left:auto;background:transparent;border:none;color:#75e5d0}
+#imageRows{overflow:auto;min-height:30px}
+.imageRow{display:flex;align-items:center;padding-right:6px;border-left:2px solid transparent}
+.imageRow.current{background:#203a40;color:#7be8d6;border-color:#73e2cf}
+#imageRows button{background:transparent;border:none;text-align:left}
+#imageRows button:first-child{flex:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.imageRow small{font:10px Consolas;color:#97acbf}
+.imageRow:hover{background:#2a3846}
+#imageRows button+button:hover{color:#ff8585}
+
 </style>
 <header><strong><b>◈</b> TomoSpace</strong><button class="on" id="open" title="Shift-click for browser file access and header editing">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small> / &nbsp; TS_001 &nbsp; / &nbsp; Synthetic volume · bin 4</small><div id="zoomTools"><b id="zoomTarget"></b><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (M)" aria-pressed="false">↗ Measure · M</button><button id="modToggle" aria-pressed="false" title="Model workspace">◇ Model</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header>
 <main>
@@ -417,7 +466,7 @@ body:not(.modDemo):not(.slicing) #instanceManager{grid-area:1/3/2/4;display:flex
 </div>
 <section></section><div id="sliceViewport" hidden>
 <div class="bar"><b>SLICER</b><span id="sliceTitle"></span><button id="sliceMap" class="on" aria-pressed="true" title="Toggle slice overview">Map</button><button id="sliceClose">Exit · Esc</button></div>
-<canvas tabindex="-1" id="sliceCanvas"></canvas></div><aside><details id="outputSettings" open><summary>WORKING DIRECTORY</summary>
+<canvas tabindex="-1" id="sliceCanvas"></canvas></div><aside><details id="outputSettings"><summary>WORKING DIRECTORY</summary>
 <div id="destination"></div><button id="browse">Browse…</button><button id="defaultPath" hidden>Use default path</button><div id="pathNote" role="status"></div></details>
 <details id="tomoPanel" hidden><summary>TOMOGRAMS <span id="tomoCount"></span></summary>
 <button id="tomoGallery">Gallery</button><select id="tomoList" size="4" aria-label="Tomograms"></select>
@@ -432,7 +481,7 @@ body:not(.modDemo):not(.slicing) #instanceManager{grid-area:1/3/2/4;display:flex
 <input id="depth" type="number" min="1" max="101" step="2" value="1"> slices
 </div>
 </details>
-<details id="slicePanel" hidden open><summary>SLICER</summary>
+<details id="slicePanel" hidden><summary>SLICER</summary>
 <div class="sliceTools">
 <button id="slPin" aria-pressed="false" title="Keep cursor centered"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h8l-1 6 3 3v1H4v-1l3-3zM10 12v6"/></svg>Pin</button>
 <button id="slRotate" aria-pressed="false" title="Left drag to turn · Right drag to roll · Middle drag to pan">↻ Rotate</button>
@@ -443,7 +492,7 @@ body:not(.modDemo):not(.slicing) #instanceManager{grid-area:1/3/2/4;display:flex
 <button id="slHigh" aria-pressed="true" class="on" title="Quadratic interpolation on the original grid. Turn off for nearest-neighbor sampling.">Pseudo HR</button>
 <button id="sliceReset">Reset orientation &amp; center</button>
 </details>
-<details id="modInspector" open><summary>OBJECT PROPERTIES</summary>
+<details id="modInspector"><summary>OBJECT PROPERTIES</summary>
 <label>Name<input id="modName" maxlength="40"></label>
 <label>Type<select id="modType"><option>Particle</option><option>Filament</option><option>Membrane</option></select></label>
 <label>Color<input type="color" id="modColor"></label>
@@ -465,13 +514,66 @@ body:not(.modDemo):not(.slicing) #instanceManager{grid-area:1/3/2/4;display:flex
 <div class="pair"><label><input type="checkbox" id="invert"> Invert</label>
 <button id="autoLevels" title="Use slice percentiles (0.5–99.5%)">Auto</button><button id="resetLevels" title="Restore initial volume display">Reset</button></div>
 <div class="pair"><button id="pseudoHR" aria-pressed="true" class="on">Pseudo HR</button></div>
+<div class="pair" id="snapRow"><button id="png">Snapshot</button><select id="snapFormat" aria-label="Snapshot format"><option>PNG</option><option>TIFF</option><option>JPEG</option><option>WebP</option></select></div>
+<p id="pngNote" role="status"></p>
 <details id="filters"><summary>FILTERS <span id="filterState"></span></summary>
 <select id="filterMode" aria-label="Filter mode"><option value="low">Low-pass</option><option value="high">High-pass</option><option value="band">Band-pass</option><option value="gaussian">Gaussian blur</option><option value="wiener">Wiener</option></select>
 <div id="filterParams"></div>
 <div class="pair"><button id="autoFilter">Auto</button><button id="runFilter" class="on">Run</button><button id="clearFilter">Original</button></div>
 <p id="filterError" role="status"></p></details>
 <p id="levelNote" role="status"></p>
-<button id="png">Snapshot</button><p id="pngNote" role="status"></p>
+
+<details id="spatialPanel" hidden><summary>SPATIAL SELECTION</summary>
+<div class="selRow"><button id="paintOn">Paint</button><button id="addLayer">+ Selection</button></div>
+<select id="paintShape" aria-label="Selection tool"><option>Brush</option><option>Lasso</option><option>Polygon</option><option>Sphere</option></select>
+<div class="selRow"><label>Radius · vox<input type="number" id="paintRadius" min="1" max="512" value="8"></label>
+<label>Depth · vox<input type="number" id="paintDepth" min="1" max="16384" value="9"></label></div>
+<small id="paintUnits"></small>
+<label><input id="paintIntersect" type="checkbox"> Intersect through volume</label>
+<div class="selRow"><button id="eraseOn">Erase · Alt</button><button id="undoPaint">Undo</button></div>
+<select id="paintMode" aria-label="Selection display"><option>Highlight</option><option>Isolate</option><option>Exclude</option><option>Off</option></select>
+<label>Background <input id="paintFade" type="range" min="0" max="100" value="8"></label>
+<label><input id="paintGate" type="checkbox" checked> Apply density band</label>
+<label><input id="paintTint" type="checkbox" checked> Highlight in 2D</label>
+<label>Outside brightness <input id="dimOutside" type="range" min="0" max="100" value="28"></label>
+<label><input id="paintHist" type="checkbox"> Selection histogram</label>
+<button id="paintExport">Export selection · MRC</button>
+<p id="paintStatus" role="status"></p>
+<small id="paintTip"></small>
+</details>
+<details id="slabPanel" hidden><summary>Z SLABS</summary>
+<div id="zLegend">Mean density <span>Std. deviation</span></div>
+<canvas width="440" height="164" id="zPlot" title="Drag either divider along Z"></canvas>
+<div class="pair" id="zCuts"><label>Start Z · 2<input type="number" id="cut0"></label><label>Start Z · 3<input type="number" id="cut1"></label></div>
+<p id="zNote"></p>
+<div id="zRows"><button></button><button></button><button></button></div>
+<div class="pair"><button id="zAuto">Estimate</button><button id="zFull">Full depth</button></div>
+</details>
+<details id="scenePanel"><summary>3D · DENSITY</summary>
+<div class="sceneRow"><button id="sceneShow">Main 3D</button><button id="sceneHome">Reset 3D</button></div>
+<select id="renderStyle" aria-label="3D style"><option value="volume">Volume</option><option value="planes">Orthoslices</option></select>
+<div id="densityTools" hidden>
+<div class="densityLabel"><b id="densitySource"></b><span>Raw density</span></div>
+<canvas id="densityHist" width="448" height="126" title="Drag either limit to select raw voxels" aria-label="Raw slice density interval"></canvas>
+<div class="densityLabel"><span id="densityMin"></span><span id="densityMax"></span></div>
+<div class="pair"><label>Low<input id="densityLow" type="number" step="any"></label><label>High<input id="densityHigh" type="number" step="any"></label></div>
+<div class="sceneRow"><button id="copyWindow" title="Copy Image black and white values once">Use black / white</button><button id="resetBand">Reset band</button></div>
+<label><input type="checkbox" id="previewBand"> Highlight in 2D</label>
+<div class="densityLabel"><label for="rayOpacity">Opacity</label><span id="alphaRead"></span></div>
+<input id="rayOpacity" type="range" min="1" max="100" value="32">
+<select id="rayPolarity" aria-label="Density weighting"><option value="0">Equal weight</option><option value="1">Emphasize high</option><option value="-1">Emphasize low</option></select>
+<div class="sceneRow"><button id="loadMask">Open mask</button><button id="clearMask" disabled>Remove</button></div>
+<input type="file" id="maskFile" accept=".mrc,.map,.rec,.mrcs" hidden>
+<label><input type="checkbox" id="applyMask" disabled> Inside mask (&gt; 0)</label>
+<small id="maskInfo" role="status"></small>
+<small id="maskError" role="alert"></small>
+<p>Single raw slice · filters and projection depth do not change the band.</p>
+</div>
+
+<div class="sceneRow" id="planeToggles"><button id="planeXY" style="--tone:#7ae6d0" aria-pressed="true">XY</button><button id="planeXZ" style="--tone:#ffc477" aria-pressed="true">XZ</button><button id="planeYZ" style="--tone:#a7b9ff" aria-pressed="true">YZ</button></div>
+
+<small id="sceneEngine"></small><p id="sceneHint">Click a plane to locate. Drag to orbit, middle drag to pan, wheel to zoom. Alt + drag inside an ROI to orbit.</p>
+</details>
 <details id="scalePanel"><summary>SCALE BAR</summary>
 <div class="pair"><label><input id="barOn" type="checkbox"> Show</label>
 <select id="barUnit" aria-label="Scale bar units"><option value="px">Pixels</option><option value="nm">Distance · nm</option><option value="um">Distance · µm</option><option value="A">Distance · Å</option></select></div>
@@ -481,13 +583,15 @@ body:not(.modDemo):not(.slicing) #instanceManager{grid-area:1/3/2/4;display:flex
 </details>
 <p id="barNote" role="status"></p>
 </details>
-<details open hidden id="measurePanel"><summary>MEASURE ITEMS · <b id="measureCount">0</b></summary>
+<details hidden id="measurePanel"><summary>MEASURE ITEMS · <b id="measureCount">0</b></summary>
+<div class="selRow" id="endpoints" hidden><button id="endA">Go to A</button><button id="endB">Go to B</button></div>
+<small style="white-space:normal">3D · Middle-click two points. Volume picks the first visible sample. Shift + middle drag pans.</small>
 <div id="activePath"></div>
 <div class="tools" style="margin-top:7px"><select id="measureScope" aria-label="Selection and export scope"><option value="folder">This folder</option><option value="all">All folders</option></select><span id="measureSelection"></span></div>
 <div class="tools"><button id="selectMeasures">Select all</button><button id="clearMeasures">Deselect all</button></div>
 <div class="row"><button id="measureExport">Export JSON</button><button id="measureImport">Import JSON</button></div>
 <input type="file" id="measureFile" accept=".json" hidden><div id="measureStatus"></div></details>
-<details open hidden id="roiPanel"><summary>ROI ITEMS · <b id="count">0</b></summary>
+<details hidden id="roiPanel"><summary>ROI ITEMS · <b id="count">0</b></summary>
 <div id="roiActive"></div><p id="empty"></p>
 <div class="tools"><select id="roiScope"><option value="folder">This folder</option><option value="all">All folders</option></select><span id="roiSelection"></span></div>
 <div class="tools"><button id="roiSelect">Select all</button><button id="roiClear">Deselect all</button></div>
@@ -510,13 +614,17 @@ body:not(.modDemo):not(.slicing) #instanceManager{grid-area:1/3/2/4;display:flex
  <div id="instanceActions">
   <button id="roiCreateFolder">+ ROI folder</button><button id="folderCreate">+ Measure folder</button>
   <button id="create">+ Create ROI</button><button id="measureNew">+ New Measure</button>
-  <button id="focus" aria-pressed="false">Virtual Crop</button>
+  <button id="focus" disabled aria-pressed="false">Virtual Crop</button>
  </div>
  <div id="instanceTree">
+  <details id="layerGroup" open hidden><summary>SELECTIONS</summary>
+   <div class="layerRow"><input id="layerFolder" list="layerNames" maxlength="48" aria-label="Selection group" placeholder="Group"><button id="rightAdd" title="Add selection">＋</button></div>
+   <datalist id="layerNames"></datalist><div id="layerRows"></div></details>
   <details open id="roiGroup"><summary>ROI <small id="roiTotal"></small></summary><div id="roiFolders"></div></details>
   <details open id="measureGroup"><summary>MEASURE <small id="measureTotal"></small></summary><div id="measureFolders"></div></details>
  </div>
  <div id="instanceStats">Folder counts · Checked / Total</div>
+ <div id="imageManager"><div>IMAGE LAYERS <b id="imageCount"></b><button id="copyImage" title="Duplicate current image layer">+ Copy</button></div><div id="imageRows"></div><small id="imageMessage" role="status"></small></div>
 </div></main>
 <footer><span id="world"></span><span id="local"></span><b id="state"></b></footer>
 <dialog id="gallery" aria-label="Tomogram gallery">
@@ -578,9 +686,8 @@ body:not(.modDemo):not(.slicing) #instanceManager{grid-area:1/3/2/4;display:flex
 <div class="row"><label>X<input type="number" step="any" id="vx"></label><label>Y<input type="number" step="any" id="vy"></label><label>Z<input type="number" step="any" id="vz"></label></div>
 <label><input type="checkbox" id="link"> Use X for all axes</label>
 <hr><p id="review"></p>
-<label><input type="checkbox" id="agree"> I confirm updating the original MRC header.</label>
 <p id="message"></p>
-<div class="row"><button id="cancel">Cancel</button><button id="apply">Session only</button><button id="write" disabled>Write original</button></div>
+<div class="row"><button id="cancel">Cancel</button><button id="apply">Session only</button></div>
 <button id="download" hidden>Download edited copy</button>
 </dialog>
 <script>
@@ -672,7 +779,7 @@ const $=s=>document.querySelector(s), D=[1024,1024,512], axes='XYZ',full=[[0,0,0
 let volume=null,R=copy(full),P=[512,512,256],crop=false,draw=false,angle=.61,historyROI=[],drag=null,seed=86
 let measuring=false, ruler=null
 function measureMode(on){
- if(on)$('#measurePanel').open=true
+ if(on){showTool('measurePanel');layout3[layoutMode()]=false}else $('#measurePanel').open=false
  listSelectionActive=false
  lastPanel=on?'measure':'roi'
  measuring=on
@@ -687,9 +794,10 @@ function moveBox(v,target,dx,dy){
   P[d]=clamp(drag.point[d]+delta,R[0][d],R[1][d]-1)
  }
  if(v.a){shift(v.a[0],dx/target.scale);shift(v.a[1],-dy/target.scale)}
- else if(drag.vertical)shift(2,dy/target.basis[2][1])
+ else if(drag.vertical){if(Math.abs(target.basis[2][1])>1e-8)shift(2,dy/target.basis[2][1])}
  else{
   const [[a,b],[c,d]]=target.basis,det=a*d-b*c
+  if(Math.abs(det)<1e-8)return
   shift(0,(d*dx-c*dy)/det);shift(1,(a*dy-b*dx)/det)
  }
 }
@@ -700,12 +808,17 @@ function measurePoint(e,v,limit){
  return [clamp(a,l[i],u[i]),clamp(b,l[j],u[j])]
 }
 function samePlane(v){
- return ruler&&ruler.v===v&&ruler.depth===P[v.a[2]]
+ return ruler&&!ruler.space&&ruler.v===v&&ruler.depth===P[v.a[2]]
 }
 let measures=[],measureUndo=[],listSignature=''
-const measurePlane=m=>m.v.a.slice(0,2).map(n=>axes[n]).join('')
+const measurePlane=m=>m.space?"3D":m.v.a.slice(0,2).map(n=>axes[n]).join('')
 const geometry=m=>({start:m.start.slice(),end:m.end.slice()})
 function measureText(m){
+ if(m.space){
+  const delta=m.start.map((x,i)=>m.end[i]-x),s=metric()
+  if(delta.some((d,i)=>d&&!(Number.isFinite(s[i])&&s[i]>0)))return Math.hypot(...delta).toFixed(2)+' vox'
+  return (Math.hypot(...delta.map((d,i)=>d?d*s[i]:0))/10).toFixed(2)+' nm'
+ }
  const [i,j]=m.v.a,dx=Math.abs(m.end[0]-m.start[0]),dy=Math.abs(m.end[1]-m.start[1]),spacing=metric()
  function length(w,h){
   if((w&&!(Number.isFinite(spacing[i])&&spacing[i]>0))||(h&&!(Number.isFinite(spacing[j])&&spacing[j]>0)))return Math.hypot(w,h).toFixed(2)+' vox'
@@ -751,7 +864,6 @@ function chooseFolder(path){
  render()
 
 }
-let cropMode=false
 let roiFolders=['Common'],roiFolder='Common',roiAnchor=null,transfer=null,lastPanel='roi'
 const roiRows=()=>items.filter(m=>m.folder===roiFolder)
 const roiScope=()=>$('#roiScope').value==='all'?items:roiRows()
@@ -764,12 +876,13 @@ function resetROIView(){
  if(crop)resetZoom()
  picked=false;enabled=false;crop=false;current=-1;cancelROI()
 }
-function choosePath(k,path){
+function choosePath(k,path,keepCrop=false){
+ showTool(k+'Panel')
  lastPanel=k;listSelectionActive=true
  if(k==='measure'){chooseFolder(path);return}
  if(pending&&path!==roiFolder){$('#report').textContent='Save or cancel the ROI draft first.';return}
  roiAnchor=null;roiFolder=path
- if(!draw&&!pending&&!crop)resetROIView()
+ if(!draw&&!pending&&!keepCrop)resetROIView()
  listItems();render()
 
 }
@@ -1010,8 +1123,12 @@ function highlight(k,m,e){
   if(k==='roi')roiAnchor=m
   else anchor=m
  }
- if(k==='roi')updateROISelection()
- else updateChecks()
+ if(k==='roi'){
+  if((ctrl||e.shiftKey)&&picked&&!pending&&!chosen.has(items[current])){
+   resetROIView();render()
+  }
+  updateROISelection()
+ }else updateChecks()
 }
 function setChecks(k,m,state){
  lastPanel=k;listSelectionActive=true
@@ -1039,6 +1156,7 @@ function updateROISelection(){
 }
 function selectROIs(state){
  markAll('roi',state)
+ if(!state&&picked&&!pending&&!draw){resetROIView();render()}
  roiAnchor=null;updateROISelection()
 }
 $('#roiSelect').onclick=()=>selectROIs(true)
@@ -1082,7 +1200,7 @@ instanceSearch.onkeydown=e=>e.stopPropagation()
 function pickInstance(k,m,e){
  if(labelClick(k,e,m))return
  if(pending&&k==='roi'){$('#report').textContent='Save or cancel the ROI draft first.';return}
- if(activePath(k)!==m.folder)choosePath(k,m.folder)
+ if(activePath(k)!==m.folder)choosePath(k,m.folder,crop)
  highlight(k,m,e)
  if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
   if(k==='roi')activate(items.indexOf(m))
@@ -1165,8 +1283,18 @@ function paintFolders(k,query){
    }
    lastBranch=e.target===name?{k,path,time:now}:null
    folds.delete(path);choosePath(k,path);queueInstances()
+   if(activePath(k)===path)queueMicrotask(()=>{
+    const branch=Array.from($('#'+k+'Folders').children).find(el=>el.dataset.path===path)
+    branch?.focus({preventScroll:true})
+   })
   }
-  row.onkeydown=e=>{if(e.target===row)rowKey(e)}
+  row.onkeydown=e=>{
+   if(e.target!==row)return
+   if(e.key==='Escape'&&!e.repeat&&!movePreview&&!editingName&&!drag&&!draw&&!pending){
+    e.preventDefault();e.stopPropagation();lastBranch=null;row.blur();eraseFolder(k,path);return
+   }
+   rowKey(e)
+  }
   const add=document.createElement('button')
   add.textContent='+';add.setAttribute('aria-label','Add subfolder to '+path)
   add.onclick=e=>{e.stopPropagation();newFolder(k,path)}
@@ -1231,6 +1359,8 @@ function rowKey(e){
  if(e.key==='Enter'||e.key===' '){e.preventDefault();e.currentTarget.dispatchEvent(new MouseEvent('click',{ctrlKey:e.ctrlKey,metaKey:e.metaKey,shiftKey:e.shiftKey}))}
 }
 function displayMeasureItems(){
+ $('#endpoints').hidden=!measuring||!ruler?.space
+ $('#endB').disabled=!!ruler?.waiting
  const active=measures.indexOf(ruler)
  $('#measurePanel').hidden=!measuring&&!measures.length&&folders.length===1&&folders[0]==='Common'
  $('#measureNew').disabled=draw||pending
@@ -1246,12 +1376,13 @@ function displayMeasureItems(){
 
 function recallMeasure(m){
  if(!m)return
+ showTool('measurePanel')
  if(folder!==m.folder){folder=m.folder;anchor=null}
  const region=items.findIndex(item=>JSON.stringify(item.bounds)===JSON.stringify(m.region))
  if(!draw&&!pending){
   if(region>=0){roiFolder=items[region].folder;listItems();current=region;R=items[region].bounds;historyROI=items[region].history;crop=true}
   else crop=false
-  if(crop){cropMode=true;resetZoom()}
+  if(crop){enabled=true;picked=true;resetZoom()}
  }
  measuring=true;ruler=m
  P=m.location.slice()
@@ -1340,7 +1471,7 @@ function changeMeasure(e,v){
 }
 function commitMeasure(before){
  const dx=Math.abs(ruler.end[0]-ruler.start[0]),dy=Math.abs(ruler.end[1]-ruler.start[1])
- const valid=(ruler.box?Math.min(dx,dy):Math.hypot(dx,dy))>1e-6
+ const valid=(ruler.box?Math.min(dx,dy):Math.hypot(dx,dy,ruler.space?ruler.end[2]-ruler.start[2]:0))>1e-6
  if(!valid){
   if(before)Object.assign(ruler,before)
   else ruler=null
@@ -1389,14 +1520,14 @@ $('#measureFile').onchange=async e=>{
   const data=JSON.parse(await file.text())
   if(data.source!==source()||JSON.stringify(data.shapeXYZ)!==JSON.stringify(D)||!data.measurements?.length)throw Error()
   const added=data.measurements.map(m=>{
-   const v=views.find(v=>v.a&&measurePlane({v})===m.plane)
-   const validPoint=p=>Array.isArray(p)&&p.length===2&&p.every((x,i)=>Number.isFinite(x)&&x>=0&&x<=D[v.a[i]])
+   const space=m.plane==='3D',v=space?views[2]:views.find(v=>v.a&&measurePlane({v})===m.plane)
+   const validPoint=p=>Array.isArray(p)&&p.length===(space?3:2)&&p.every((x,i)=>Number.isFinite(x)&&(space?x>=.5&&x<=D[i]-.5:x>=0&&x<=D[v.a[i]]))
    if(!v||!validPoint(m.start)||!validPoint(m.end)||typeof m.box!=='boolean'||!Array.isArray(m.location)||m.location.length!==3||
-     m.location.some((x,i)=>!Number.isInteger(x)||x<0||x>=D[i])||m.location[v.a[2]]!==m.depth||
+     m.location.some((x,i)=>!Number.isInteger(x)||x<0||x>=D[i])||(space?m.box:m.location[v.a[2]]!==m.depth)||
      !['Mean','Min','Max'].includes(m.mode)||!Number.isInteger(m.thickness)||m.thickness<1||m.thickness>101)throw Error()
    const path=m.folder??'Common'
    if(!validFolder(path))throw Error()
-   return {label:typeof m.label==="string"?m.label.slice(0,60):"",folder:path,checked:false,v,box:m.box,depth:m.depth,start:m.start,end:m.end,location:m.location,mode:m.mode,thickness:m.thickness,region:m.region,waiting:false}
+   return {label:typeof m.label==="string"?m.label.slice(0,60):"",folder:path,checked:false,v,space,box:m.box,depth:m.depth,start:m.start,end:m.end,location:m.location,mode:m.mode,thickness:m.thickness,region:m.region,waiting:false}
   })
   for(const m of added)addPath(m.folder)
   measures=measures.concat(added);listSignature='';anchor=null;recallMeasure(added[0])
@@ -1412,6 +1543,7 @@ function paintMeasure(v){
  drawMeasure(v);barOnScreen(v)
 }
 function drawMeasure(v){
+ if(measuring&&ruler&&(!v.a||ruler.space)){projectMeasure(v);return}
  if(!measuring||!v.a||!samePlane(v))return
  const {g,c,transform:{x,y,l,u},a:[i,j]}=v
  const {start:[a,b],end:[d,e],box,waiting}=ruler
@@ -1447,15 +1579,25 @@ btn.textContent='⛶';btn.title='Maximize / restore (double-click title bar)'
 t.firstChild.append(btn)
 btn.onclick=()=>toggle(t);t.firstChild.ondblclick=e=>{if(e.target!==btn)toggle(t)}
 let c=t.querySelector('canvas'),v={a,c,g:c.getContext('2d'),s:t.querySelector('span')}
-c.onpointerdown=e=>start(e,v);c.onpointermove=e=>move(e,v);c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>finish(e,v)
+c.onpointerdown=e=>start(e,v);c.ondblclick=e=>{if(polygonDraft?.view===v){e.preventDefault();acceptPolygon()}};c.onpointermove=e=>move(e,v);c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>finish(e,v)
 t.addEventListener('pointerdown',()=>selectView(i),true)
 c.onauxclick=e=>{if(e.button===1&&measuring)e.preventDefault()}
 c.onmousedown=e=>{if(e.button===1&&measuring)e.preventDefault()}
-c.onwheel=e=>{if(!a)return;e.preventDefault();if(drag)return;selectView(i);let k=a[2],B=crop?R:full;P[k]=clamp(P[k]+Math.sign(e.deltaY)*(e.shiftKey?10:1),B[0][k],B[1][k]-1);render()}
+c.onwheel=e=>{e.preventDefault();if(drag)return;selectView(i)
+ if(painting&&a&&e.shiftKey){
+  $('#paintRadius').value=clamp(paintSize('paintRadius',512)-Math.sign(e.deltaY),1,512)
+  syncPaint();return
+ }
+ if(!a){
+  const before=currentScale(v),after=clamp(before*Math.exp(-clamp(e.deltaY,-180,180)*.0016),.001,512)
+  v.pan=[e.offsetX-c.width/2,e.offsetY-c.height/2].map((d,j)=>d-(d-v.pan[j])*after/before)
+  v.zoom=after;render();return
+ }
+ let k=a[2],B=viewBox();P[k]=clamp(P[k]+Math.sign(e.deltaY)*(e.shiftKey?10:1),B[0][k],B[1][k]-1);render()}
 return v})
 function slice(v,w,h){
 detailView(v,w,h)
-let {g,a:[i,j,k]}=v,[l,u]=crop?R:full,dx=u[i]-l[i],dy=u[j]-l[j],fit=v.fit=Math.min(w/dx,h/dy),s=v.zoom??fit,x=n=>v.pan[0]+(w-dx*s)/2+(n-l[i])*s,y=n=>v.pan[1]+(h+dy*s)/2-(n-l[j])*s
+let {g,a:[i,j,k]}=v,[l,u]=viewBox(),dx=u[i]-l[i],dy=u[j]-l[j],fit=v.fit=Math.min(w/dx,h/dy),s=v.zoom??fit,x=n=>v.pan[0]+(w-dx*s)/2+(n-l[i])*s,y=n=>v.pan[1]+(h+dy*s)/2-(n-l[j])*s
 if(modOn&&(modPinned||v.followParticle&&obj?.shown&&!obj.type&&obj.items[instance])){
  const t=pinTarget()
  v.pan=[((l[i]+u[i])/2-t[i]-.5)*s,(t[j]+.5-(l[j]+u[j])/2)*s]
@@ -1480,26 +1622,898 @@ g.fillStyle='#10151ce8';g.fillRect(tx,ty,tw,17);g.fillStyle='#ffcc8b';g.fillText
  g.fillStyle='#ffbe79'
  for(let a of [0,1])for(let b of [0,1])g.fillRect(rect[0]+a*rect[2]-3,rect[1]+b*rect[3]-3,6,6)
 }
+// Orthographic camera. Points use XYZ grid edges, with slices through voxel centers.
+let elevation=.51,planeRenderer
+const planeColors=['#7ae6d0','#ffc477','#a7b9ff']
+const planeNames=['XY','XZ','YZ']
+function makePlaneRenderer(){
+ const canvas=document.createElement('canvas')
+ const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,depth:true})
+ if(!gl)return null
+ canvas.onwebglcontextlost=e=>{e.preventDefault();planeRenderer=null;render()}
+ canvas.onwebglcontextrestored=()=>{planeRenderer=undefined;render()}
+ const program=gl.createProgram()
+ function compile(kind,source){
+  const shader=gl.createShader(kind)
+  gl.shaderSource(shader,source);gl.compileShader(shader)
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
+  gl.attachShader(program,shader);gl.deleteShader(shader)
+ }
+ compile(gl.VERTEX_SHADER,`#version 300 es
+ layout(location=0) in vec3 screen;
+ layout(location=1) in vec2 uv;
+ out vec2 sampleUV;
+ void main(){gl_Position=vec4(screen,1.0);sampleUV=uv;}`)
+ compile(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ in vec2 sampleUV;
+ uniform sampler2D plane;
+ out vec4 color;
+ void main(){color=vec4(texture(plane,sampleUV).rgb,1.0);}`)
+ gl.linkProgram(program)
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+ gl.useProgram(program)
+ const textures=new Map(),limit=gl.getParameter(gl.MAX_TEXTURE_SIZE)
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+ gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(0)
+ gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);gl.enableVertexAttribArray(1)
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL)
+ return (g,w,h,faces)=>{
+  if(gl.isContextLost()||faces.some(f=>Math.max(f.img.width,f.img.height)>limit))return false
+  if(canvas.width!==w)canvas.width=w
+  if(canvas.height!==h)canvas.height=h
+  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+  for(const f of faces){
+   let slot=textures.get(f.k)
+   if(!slot){
+    slot={texture:gl.createTexture()};textures.set(f.k,slot)
+    gl.bindTexture(gl.TEXTURE_2D,slot.texture)
+    for(const t of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,t,gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+   }
+   gl.bindTexture(gl.TEXTURE_2D,slot.texture)
+   if(slot.revision!==f.revision){
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,f.img)
+    if(gl.getError()!==gl.NO_ERROR)return false
+    slot.revision=f.revision
+   }
+   const vertices=[]
+   for(const p of f.corners){
+    const [x,y,z]=f.project(p)
+    vertices.push(x*2/w-1,1-y*2/h,-z,p[f.i]/D[f.i],1-p[f.j]/D[f.j])
+   }
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STREAM_DRAW)
+   gl.drawArrays(gl.TRIANGLE_FAN,0,4)
+  }
+  g.drawImage(canvas,0,0)
+  return true
+ }
+}
+// Split at the other two planes so Canvas can paint far halves before near halves.
+function paintPlaneFallback(g,faces,basis,toward){
+ const parts=[]
+ for(const {i,j,center,lo,hi,img,project} of faces){
+  for(const left of [0,1])for(const lower of [0,1]){
+   const x=left?lo[i]:center[i],y=lower?center[j]:hi[j]
+   const w=(left?center[i]:hi[i])-x,h=y-(lower?lo[j]:center[j])
+   const p=center.slice();p[i]=x;p[j]=y
+   const [tx,ty]=project(p),[a,b]=basis[i],[c,d]=basis[j]
+   const order=Number((left?-1:1)*toward[i]>0)+Number((lower?-1:1)*toward[j]>0)
+   parts.push({order,paint(){
+    g.save();g.setTransform(a,b,-c,-d,tx,ty)
+    g.drawImage(img,x,D[j]-y,w,h,0,0,w,h);g.restore()
+   }})
+  }
+ }
+ parts.sort((a,b)=>a.order-b.order).forEach(part=>part.paint())
+}
+function pickPlane(v,x,y){
+ let nearest=-Infinity,hit=null
+ for(const f of v.faces||[]){
+  const {i,j,center,lo,hi,project}=f,[cx,cy]=project(center)
+  const [[a,b],[c,d]]=[v.basis[i],v.basis[j]],det=a*d-b*c
+  if(Math.abs(det)<1e-9)continue
+  const p=center.slice()
+  p[i]+=((x-cx)*d-(y-cy)*c)/det
+  p[j]+=((y-cy)*a-(x-cx)*b)/det
+  const z=project(p)[2]
+  if(z>=nearest&&inBounds(p,[lo,hi])){nearest=z;hit=p.map(Math.floor)}
+ }
+ return hit
+}
+// The density band is independent of contrast, projection depth and image filters.
+const bandHist=$('#densityHist')
+let band=[0,1],bandDomain,bandGrip,maskData,maskRequest=0,rayRenderer,textureRevision=0
+function initialBand(){
+ const a=volume.sampleMin??0,b=volume.sampleMax??1
+ return [a,Math.max(a,Math.min(b,volume.center-volume.width*.3))]
+}
+function setBand(a,b){
+ if(!Number.isFinite(a)||!Number.isFinite(b)||a>b)return false
+ band=[a,b]
+ $('#densityLow').value=a;$('#densityHigh').value=b
+ return true
+}
+function usingMask(){return !!maskData&&$('#applyMask').checked}
+function resetMask(){
+ maskRequest++;maskData=null;textureRevision++
+ $('#applyMask').checked=false
+ $('#applyMask').disabled=$('#clearMask').disabled=true
+ $('#maskInfo').textContent='Optional · aligned MRC / MAP'
+ $('#maskError').textContent=''
+}
+function resetDensity(){
+ resetPaint()
+ resetMask();setBand(...initialBand())
+ $('#previewBand').checked=false
+ for(const v of views)v.densitySlice=null
+}
+function densityActive(){return !!volume&&$('#renderStyle').value==='volume'}
+function densityControls(){
+ const active=densityActive()
+ $('#renderStyle').disabled=!volume
+ if(!volume)$('#renderStyle').value='planes'
+ $('#densityTools').hidden=!active
+ $('#planeToggles').hidden=active
+ $('#sceneHint').textContent=(!volume?'Open an MRC for Volume. ':'')+(active?'':'Click a plane to locate. ')+'Drag to orbit, middle drag to pan, wheel to zoom. Alt + drag inside an ROI to orbit.'
+}
+function rawSection(v){
+ const [i,j,k]=v.a
+ if(v.densitySlice?.at!==P[k]){
+  const raw=v.planeKey?.startsWith(P[k]+','+(P[k]+1)+',')&&v.raw?v.raw:projectPlane(i,j,k,P[k],P[k]+1,'Mean')
+  v.densitySlice={a:v.a,at:P[k],raw}
+ }
+ return v.densitySlice
+}
+function drawBand(v){
+ const section=rawSection(v),limited=$('#paintHist').checked&&!!displaySelection()
+ const {bins,min,max,count}=limited?selectionHistogram(v,section):sliceStats(section)
+ if(!bandGrip){
+  const a=Math.min(min,band[0]),b=Math.max(max,band[1])
+  bandDomain=a===b?[a-.5,b+.5]:[a,b]
+ }
+ const [a,b]=bandDomain,x=n=>12+424*(n-a)/(b-a)
+ $('#densitySource').textContent=planeName(v)+' · '+axes[v.a[2]]+' '+section.at+(limited?' · '+count+' selected':'')
+ $('#densityMin').textContent=+a.toPrecision(5)
+ $('#densityMax').textContent=+b.toPrecision(5)
+ $('#alphaRead').textContent=$('#rayOpacity').value+'%'
+ const g=bandHist.getContext('2d'),peak=Math.sqrt(Math.max(1,...bins))
+ g.clearRect(0,0,448,126)
+ for(let n=0;n<256;n++){
+  const value=min+n*(max-min)/255,h=98*Math.sqrt(bins[n])/peak
+  g.fillStyle=value>=band[0]&&value<=band[1]?'#7de7dc':'#52657a'
+  g.fillRect(x(value),108-h,2,h)
+ }
+ g.fillStyle='#60dec827';g.fillRect(x(band[0]),0,x(band[1])-x(band[0]),112)
+ for(const value of band){
+  const p=x(value)
+  g.fillStyle='#8dffec';g.fillRect(p-1,0,2,115)
+  g.beginPath();g.moveTo(p,105);g.lineTo(p-10,124);g.lineTo(p+10,124);g.fill()
+ }
+}
+function moveBand(e){
+ if(!bandGrip)return
+ const r=bandHist.getBoundingClientRect(),[a,b]=bandDomain
+ const f=clamp(((e.clientX-r.left)*448/r.width-12)/424,0,1)
+ const value=f===0?a:f===1?b:+(a+f*(b-a)).toPrecision(8)
+ if(bandGrip==='choose')bandGrip=value<(band[0]+band[1])/2?'low':'high'
+ if(bandGrip==='low')setBand(Math.min(value,band[1]),band[1])
+ else setBand(band[0],Math.max(value,band[0]))
+ render()
+}
+bandHist.onpointerdown=e=>{bandGrip='choose';bandHist.setPointerCapture(e.pointerId);moveBand(e)}
+bandHist.onpointermove=moveBand
+$('#densityTools').onkeydown=e=>{
+ if(e.target.type!=='number')return
+ e.stopPropagation()
+ if(e.key==='Enter'&&e.target.type==='number')e.target.blur()
+}
+bandHist.onlostpointercapture=()=>{bandGrip=null;if(densityActive()&&!oblique.on)drawBand(imageView)}
+for(const id of ['densityLow','densityHigh'])$('#'+id).onchange=()=>{
+ const a=$('#densityLow').valueAsNumber,b=$('#densityHigh').valueAsNumber
+ if(Number.isFinite(a)&&Number.isFinite(b))setBand(Math.min(a,b),Math.max(a,b))
+ else setBand(...band)
+ render()
+}
+$('#copyWindow').onclick=()=>{setBand(black,white);render()}
+$('#resetBand').onclick=()=>{setBand(...initialBand());render()}
+$('#renderStyle').onchange=$('#previewBand').onchange=$('#rayOpacity').oninput=$('#rayPolarity').onchange=render
+$('#scenePanel').ontoggle=()=>{if(!oblique.on)refreshImagePanel()}
+$('#applyMask').onchange=()=>{textureRevision++;render()}
+$('#clearMask').onclick=()=>{resetMask();render()}
+$('#loadMask').onclick=()=>$('#maskFile').click()
+$('#maskFile').onchange=async e=>{
+ const file=e.target.files[0],source=volume,id=++maskRequest
+ e.target.value=''
+ if(!file)return
+ $('#maskError').textContent=''
+ try{
+  const result=await readMRC(file,f=>{
+   if(id===maskRequest)$('#maskError').textContent='Reading '+Math.floor(f*100)+'%'
+   else throw Error('Canceled')
+  },false,source)
+  if(id!==maskRequest||volume!==source)return
+  maskData=result;textureRevision++
+  $('#applyMask').disabled=$('#clearMask').disabled=false
+  $('#applyMask').checked=true
+  $('#maskInfo').textContent=file.name+' · '+result.inside.toLocaleString()+' vox'+(result.uncalibrated?' · spacing unknown, indexed by XYZ':'')
+  $('#maskError').textContent=''
+  render()
+ }catch(err){if(id===maskRequest)$('#maskError').textContent=err.message}
+}
+function maskAt(x,y,z){
+ const s=maskData.stride,n=x*s[0]+y*s[1]+z*s[2]
+ return maskData.bits[n>>>3]&(1<<(n&7))
+}
+function paintBand(g,v,l,u){
+ const [i,j,k]=v.a,w=u[i]-l[i],h=u[j]-l[j],section=rawSection(v)
+ const key=[...band,...l,...u,textureRevision].join()
+ if(section.key!==key){
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h
+  const ctx=canvas.getContext('2d'),im=ctx.createImageData(w,h),pixels=new Uint8Array(im.data.buffer)
+  const p=P.slice(),masked=usingMask()
+  for(let y=0,n=0;y<h;y++){
+   p[j]=u[j]-1-y
+   for(let x=0;x<w;x++,n+=4){
+    p[i]=l[i]+x
+    const value=section.raw[(D[j]-1-p[j])*D[i]+p[i]]
+    if(value>=band[0]&&value<=band[1]&&(!masked||maskAt(...p))){
+     pixels[n]=36;pixels[n+1]=255;pixels[n+2]=217;pixels[n+3]=136
+    }
+   }
+  }
+  ctx.putImageData(im,0,0);section.canvas=canvas;section.key=key
+ }
+ g.imageSmoothingEnabled=false;g.drawImage(section.canvas,0,0)
+}
+
+// Density textures hold raw values. Sample the active box afresh on crop changes.
+// Selections are ordered, reversible strokes in parent voxel coordinates.
+// Rasterize only the target grid (a slice, a sampled texture or an export chunk).
+let layers=[],activeLayer=null,painting=false,paintRevision=0,paintUndo=[],polygonDraft=null
+const paintColors=['#31edd0','#ffbb59','#b399ff','#ff708e','#7fc9ff']
+function paintChange(undo){
+ imageStack=imageStack.filter(row=>row.kind!=='Selection'||layers.includes(row.state.selection))
+ if(activeLayer&&(currentImage?.state.selection!==activeLayer||currentImage?.kind!=='Selection'))rememberImage('Selection')
+ if(!activeLayer&&currentImage?.state.selection)useImage(imageStack[0])
+ drawStack()
+ if(undo)paintUndo.push({stamp:++sequence,undo})
+ paintRevision++
+ paintList()
+ render()
+}
+function resetPaint(){
+ layers=[];activeLayer=null;painting=false;polygonDraft=null;paintUndo=[];paintRevision++
+ $('#paintMode').value='Highlight';$('#paintHist').checked=false;$('#eraseOn').classList.remove('on')
+ $('#paintStatus').textContent=''
+ paintList()
+}
+function paintList(){
+ const panel=$('#layerRows')
+ panel.replaceChildren()
+ $('#layerGroup').hidden=!layers.length
+ $('#layerNames').replaceChildren(...[...new Set(layers.map(l=>l.group))].map(g=>new Option(g,g)))
+ const groups=new Map()
+ for(const layer of layers){
+  if(!groups.has(layer.group)){
+   const details=document.createElement('details'),title=document.createElement('summary')
+   details.open=true;title.textContent=layer.group
+   details.append(title);panel.append(details);groups.set(layer.group,details)
+  }
+  const row=document.createElement('div')
+  row.className='layerRow'+(layer===activeLayer?' chosen':'')
+  const input=document.createElement('input'),name=document.createElement('input'),remove=document.createElement('button')
+  input.type='color';input.value=layer.color;input.title='Selection color'
+  input.onchange=()=>{const old=layer.color;layer.color=input.value;paintChange(()=>layer.color=old)}
+  name.value=layer.name;name.maxLength=48;name.readOnly=true;name.title='Click to select · double-click to rename'
+  name.onclick=()=>{activeLayer=layer;listSelectionActive=false;paintRevision++
+   $('#paintTint').checked=true
+   if($('#paintMode').value==='Off')$('#paintMode').value='Highlight'
+   rememberImage('Selection')
+   for(const r of panel.querySelectorAll(".layerRow"))r.classList.toggle('chosen',r===row)
+   render()}
+  name.ondblclick=()=>{name.readOnly=false;name.select()}
+  name.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')name.value=layer.name
+   if(['Enter','Escape'].includes(e.key))name.blur()}
+  name.onblur=()=>{name.readOnly=true;name.value=layer.name=name.value.trim()||layer.name;drawStack()}
+  remove.textContent='×';remove.title='Delete selection'
+  remove.onclick=()=>{
+   const prev=activeLayer,i=layers.indexOf(layer)
+   layers.splice(i,1);if(activeLayer===layer)activeLayer=layers[0]||null
+   if(!layers.length)painting=false
+   paintChange(()=>{layers.splice(i,0,layer);activeLayer=prev})
+  }
+  row.append(input,name,remove);groups.get(layer.group).append(row)
+ }
+}
+function addLayer(){
+ if(layers.length>=32)return
+ const prev=activeLayer,layer={name:'Selection '+String(layers.reduce((n,l)=>Math.max(l.serial||0,n),0)+1).padStart(3,'0'),color:paintColors[layers.length%5],strokes:[]}
+ layer.serial=Number(layer.name.split(' ')[1])
+ layer.group=prev?.group||'Common'
+ layers.push(layer);activeLayer=layer
+ $('#paintTint').checked=true
+ $('#layerGroup').open=true
+ paintChange(()=>{layers.splice(layers.indexOf(layer),1);activeLayer=prev;if(!layers.length)painting=false})
+}
+function paintMode(on){
+ if(on&&(pending||draw||modOn||oblique.on||!volume))return
+ painting=on
+ if(on){
+  measuring=false;ruler=null;listSelectionActive=false
+  layout3[layoutMode()]=false
+  $('#renderStyle').value='volume'
+  if($('#paintMode').value==='Off')$('#paintMode').value='Highlight'
+  if(!activeLayer)addLayer()
+  if(currentImage?.kind!=='Selection')rememberImage('Selection')
+  
+ }
+ render()
+}
+function paintSize(id,max){
+ return clamp(Math.round(+$('#'+id).value)||1,1,max)
+}
+function syncPaint(){
+ if(measuring||modOn||draw||pending||oblique.on)painting=false
+ $('#spatialPanel').hidden=!volume||modOn||oblique.on
+ $('#paintOn').classList.toggle('on',painting)
+ $('#paintOn').textContent=painting?'Done · Esc':'Paint'
+ $('#paintOn').disabled=$('#addLayer').disabled=draw||pending
+ $('#addLayer').disabled||=layers.length>=32
+ $('#rightAdd').disabled=$('#addLayer').disabled
+ if(document.activeElement!==$('#layerFolder'))$('#layerFolder').value=activeLayer?.group||''
+ $('#paintExport').disabled=exporting||writing||!displaySelection()?.strokes.length
+ $('#undoPaint').disabled=!paintUndo.length
+ $('#paintFade').disabled=$('#paintMode').value!=='Highlight'
+ $('#paintRadius').disabled=['Lasso','Polygon'].includes($('#paintShape').value)
+ $('#paintDepth').disabled=$('#paintIntersect').checked
+ if(!painting)polygonDraft=null
+ const k=imageView.a[2],d=paintSize('paintDepth',D[k])
+ $('#paintUnits').textContent=planeName(imageView)+' · '+axes[k]+($('#paintIntersect').checked?' · through crop':' depth '+d+' vox · '+distance(d,k)+' nm')
+ $('#paintTip').textContent=$('#paintShape').value==='Polygon'?'Click vertices. Enter or double-click closes. Esc cancels.':'Drag to paint. Shift + wheel adjusts radius. Esc finishes.'
+}
+function revertPaint(){
+ const action=paintUndo.pop()
+ if(action){action.undo();paintChange()}
+}
+$('#paintOn').onclick=()=>paintMode(!painting)
+$('#addLayer').onclick=()=>{addLayer();paintMode(true)}
+$('#rightAdd').onclick=()=>$('#addLayer').click()
+$('#layerFolder').onchange=e=>{
+ if(!activeLayer)return
+ const layer=activeLayer,old=layer.group
+ layer.group=e.target.value.trim()||'Common'
+ paintChange(()=>layer.group=old)
+}
+$('#layerFolder').onkeydown=e=>{
+ e.stopPropagation()
+ if(e.key==='Escape')e.target.value=activeLayer?.group||''
+ if(e.key==='Enter'||e.key==='Escape')e.target.blur()
+}
+$('#undoPaint').onclick=revertPaint
+$('#eraseOn').onclick=e=>{e.currentTarget.classList.toggle('on');if(!painting)paintMode(true)}
+for(const id of ['paintTint','paintHist','paintGate','paintMode','paintShape','paintRadius','paintDepth'])$('#'+id).onchange=render
+$('#paintFade').oninput=render
+$('#dimOutside').oninput=render
+$('#paintIntersect').onchange=()=>{polygonDraft=null;render()}
+$('#paintShape').onchange=()=>{polygonDraft=null;render()}
+function drawPolygon(v){
+ const draft=polygonDraft
+ if(!draft||draft.view!==v||draft.center!==P[v.a[2]])return
+ const {g,transform:{x,y}}=v
+ g.save();g.lineWidth=2;g.strokeStyle=draft.erase?'#fd6584':draft.layer.color;g.fillStyle=g.strokeStyle
+ g.beginPath()
+ for(const [a,b] of draft.points)g.lineTo(x(a),y(b))
+ g.stroke()
+ for(const [a,b] of draft.points)g.fillRect(x(a)-3,y(b)-3,6,6)
+ g.restore()
+}
+function acceptPolygon(){
+ const draft=polygonDraft
+ if(!draft||draft.points.length<3)return
+ polygonDraft=null;drag=draft
+ finishPaint({type:'pointerup'},draft.view)
+}
+function startPaint(e,v){
+ const p=measurePoint(e,v,false)
+ if(!p||!activeLayer)return
+ 
+ e.preventDefault()
+ const [i,j,k]=v.a,[l,u]=viewBox(),d=paintSize('paintDepth',D[k])
+ const low=P[k]-Math.floor(d/2)
+ drag={id:e.pointerId,paint:true,points:[p],a:v.a,kind:$('#paintShape').value,
+  erase:e.altKey||$('#eraseOn').classList.contains('on'),radius:paintSize('paintRadius',512),
+  low:Math.max(l[k],low),high:Math.min(u[k],low+d),center:P[k],depth:d,layer:activeLayer,
+  intersect:$('#paintIntersect').checked,clip:copy([l,u])}
+ if(drag.intersect){drag.low=l[k];drag.high=u[k]}
+ if(drag.kind==='Polygon'){
+  if(!polygonDraft||polygonDraft.view!==v||polygonDraft.center!==P[k]||polygonDraft.layer!==activeLayer||
+    JSON.stringify(polygonDraft.clip)!==JSON.stringify([l,u])){
+   polygonDraft=drag;polygonDraft.view=v
+  }else polygonDraft.points.push(p)
+  drag=null;v.c.focus();render()
+  return
+ }
+ v.c.setPointerCapture(e.pointerId);previewStroke(e,v)
+}
+function strokePath(g,s){
+ g.beginPath()
+ if(s.kind==='Sphere'||s.points.length===1){
+  g.arc(...s.points[0],s.radius,0,2*Math.PI);g.fill()
+ }else{
+  for(const p of s.points)g.lineTo(...p)
+  if(s.kind==='Lasso'||s.kind==='Polygon'){g.closePath();g.fill('evenodd')}
+  else{g.lineCap=g.lineJoin='round';g.lineWidth=2*s.radius;g.stroke()}
+ }
+}
+function previewStroke(e,v){
+ const p=measurePoint(e,v,true),s=drag
+ if(Math.hypot(...p.map((n,i)=>n-s.points.at(-1)[i]))>.15){
+  if(s.kind==='Sphere')s.radius=Math.max(1,Math.hypot(...p.map((n,i)=>n-s.points[0][i])))
+  else s.points.push(p)
+ }
+ const {g,c,transform:{x,y,s:zoom}}=v
+ g.clearRect(0,0,c.width,c.height);g.save();slice(v,c.width,c.height);modelOverlay(v);barOnScreen(v)
+ g.translate(x(0),y(0));g.scale(zoom,-zoom)
+ g.fillStyle=g.strokeStyle=s.erase?'#fd6584':s.layer.color;g.globalAlpha=.62
+ strokePath(g,s);g.restore()
+}
+function finishPaint(e,v){
+ const s=drag
+ if(e.type==='pointerup'&&s.kind!=='Polygon')previewStroke(e,v)
+ drag=null
+ if(e.type!=='pointerup'||(s.kind==='Lasso'&&s.points.length<3)){render();return}
+ const [l,u]=s.clip,[i,j,k]=s.a,lo=l.slice(),hi=u.slice()
+ lo[k]=s.low;hi[k]=s.high
+ for(const [n,axis] of [i,j].entries()){
+  let a=Infinity,b=-Infinity
+  for(const p of s.points){a=Math.min(p[n],a);b=Math.max(p[n],b)}
+  const r=['Lasso','Polygon'].includes(s.kind)?0:s.radius
+  lo[axis]=Math.max(l[axis],Math.floor(a-r));hi[axis]=Math.min(u[axis],Math.ceil(b+r))
+ }
+ const canvas=document.createElement('canvas'),w=canvas.width=hi[i]-lo[i],h=canvas.height=hi[j]-lo[j]
+ if(!w||!h){render();return}
+ const g=canvas.getContext('2d');g.translate(-lo[i],-lo[j]);strokePath(g,s)
+ const data=g.getImageData(0,0,w,h).data,bits=new Uint8Array(Math.ceil(w*h/8))
+ for(let n=0;n<w*h;n++)if(data[n*4+3]>=128)bits[n>>3]|=1<<(n&7)
+ const layer=s.layer
+ layer.strokes.push({a:s.a,lo,hi,bits,w,erase:s.erase,center:s.center,depth:s.depth,intersect:s.intersect,clip:s.clip,
+  sphere:s.kind==='Sphere'&&!s.intersect?s.points[0]:null,radius:s.radius})
+ paintChange(()=>layer.strokes.pop())
+}
+function selectionGrid(lo,hi,size){
+ const [w,h,d]=size,N=w*h*d,stride=[1,w,w*h],out=new Uint8Array(N)
+ const coord=size.map((n,i)=>Int32Array.from({length:n},(_,j)=>lo[i]+Math.floor((j+.5)*(hi[i]-lo[i])/n)))
+ const edge=(axis,x)=>clamp(Math.ceil((x-lo[axis])*size[axis]/(hi[axis]-lo[axis])-.5),0,size[axis])
+ const tmp=out,layer=displaySelection()
+ if(layer?.strokes.length){
+  for(const s of layer.strokes){
+   const [i,j,k]=s.a,a=s.lo.map((x,t)=>edge(t,x)),b=s.hi.map((x,t)=>edge(t,x))
+   // Intersection only trims inside the current crop and leaves other regions intact.
+   if(s.intersect&&!s.erase){
+    const start=s.clip[0].map((x,t)=>edge(t,x)),end=s.clip[1].map((x,t)=>edge(t,x))
+    for(let y=start[j];y<end[j];y++)for(let x=start[i];x<end[i];x++){
+     const n=(coord[j][y]-s.lo[j])*s.w+coord[i][x]-s.lo[i]
+     if(x>=a[i]&&x<b[i]&&y>=a[j]&&y<b[j]&&(s.bits[n>>3]&(1<<(n&7))))continue
+     const offset=x*stride[i]+y*stride[j]
+     for(let z=start[k];z<end[k];z++)tmp[offset+z*stride[k]]=0
+    }
+    continue
+   }
+   if(a.some((x,t)=>x>=b[t]))continue
+   for(let y=a[j];y<b[j];y++)for(let x=a[i];x<b[i];x++){
+    const X=coord[i][x],Y=coord[j][y],n=(Y-s.lo[j])*s.w+X-s.lo[i]
+    if(!(s.bits[n>>3]&(1<<(n&7))))continue
+    const offset=x*stride[i]+y*stride[j]
+    const r2=s.sphere?((X+.5-s.sphere[0])**2+(Y+.5-s.sphere[1])**2)/s.radius**2:0
+    for(let z=a[k];z<b[k];z++){
+     if(s.sphere&&r2+((coord[k][z]-s.center)/(s.depth/2))**2>1)continue
+     tmp[offset+z*stride[k]]=s.erase?0:1
+    }
+   }
+  }
+
+ }
+ return out
+}
+function selectionSlice(v){
+ const [i,j,k]=v.a,[l,u]=viewBox(),lo=l.slice(),hi=u.slice()
+ lo[k]=P[k];hi[k]=P[k]+1
+ const key=[paintRevision,$('#dimOutside').value,...lo,...hi].join()
+ if(v.paintCache?.key===key)return v.paintCache
+ const size=hi.map((n,t)=>n-lo[t]),labels=selectionGrid(lo,hi,size)
+ const canvas=document.createElement('canvas'),w=canvas.width=size[i],h=canvas.height=size[j]
+ const g=canvas.getContext('2d'),im=g.createImageData(w,h),colors=[parseInt(displaySelection().color.slice(1),16)]
+ const darkness=Math.round(255*(1-$('#dimOutside').value/100))
+ for(let n=0;n<labels.length;n++){
+  const p=4*((h-1-Math.floor(n/w))*w+n%w)
+  if(!labels[n]){im.data[p+3]=darkness;continue}
+  const c=colors[labels[n]-1]
+  im.data[p]=c>>16;im.data[p+1]=(c>>8)&255;im.data[p+2]=c&255;im.data[p+3]=60
+ }
+ g.putImageData(im,0,0)
+ return v.paintCache={key,canvas,labels}
+}
+function selectionHistogram(v,section){
+ const cache=selectionSlice(v)
+ if(cache.stats)return cache.stats
+ const [i,j]=v.a,[l,u]=viewBox(),w=u[i]-l[i],h=u[j]-l[j]
+ const raw=new Float32Array(section.raw.length).fill(NaN)
+ for(let n=0;n<cache.labels.length;n++)if(cache.labels[n]){
+  const index=(D[j]-1-l[j]-Math.floor(n/w))*D[i]+l[i]+n%w
+  raw[index]=section.raw[index]
+ }
+ return cache.stats=sliceStats({a:v.a,raw})
+}
+
+async function exportPaint(){
+ if(!volume||exporting||writing)return
+ const status=$('#paintStatus'),src=volume,[w,h,d]=D,plane=w*h
+ const version=paintRevision
+ exporting=true;updatePanel()
+ try{
+  const info=cropInfo(src,full,'selection')
+  const hdr=new DataView(new ArrayBuffer(1024)),bytes=new Uint8Array(hdr.buffer)
+  const int=(k,x)=>hdr.setInt32(4*k,x,true),flt=(k,x)=>hdr.setFloat32(4*k,x,true)
+  for(let i=0;i<3;i++){
+   int(i,D[i]);int(7+i,D[i]);flt(10+i,D[i]*info.voxelSizeAngstrom[i]);flt(13+i,90)
+   int(16+i,i+1);flt(49+i,info.originAngstrom[i])
+  }
+  int(22,1);int(27,20140);bytes.set([77,65,80,32,68,68],208)
+  const step=Math.max(1,Math.floor(4194304/plane)),parts=[]
+  let count=0
+  for(let z=0;z<d;z+=step){
+   status.textContent='Building mask · '+Math.floor(100*z/d)+'%'
+   await new Promise(resolve=>setTimeout(resolve,0))
+   if(version!==paintRevision||volume!==src)throw Error('Selection changed. Export again.')
+   const end=Math.min(d,z+step)
+   const chunk=selectionGrid([0,0,z],[w,h,end],[w,h,end-z])
+   for(let n=0;n<chunk.length;n++)if(chunk[n]){chunk[n]=1;count++}
+   parts.push(new Blob([chunk]))
+  }
+  const mean=count/(plane*d)
+  flt(19,mean===1?1:0);flt(20,count?1:0);flt(21,mean);flt(54,Math.sqrt(mean*(1-mean)))
+  const name=modelStem()+'_selection.mrc',blob=new Blob([hdr.buffer,...parts])
+  if(chosen||serverActive())status.textContent='Saved · Selection/'+await saveLocal(name,blob,'Selection')
+  else{downloadBlob(name,blob);status.textContent=name}
+ }catch(e){status.textContent=e.message}
+ finally{exporting=false;updatePanel();syncPaint()}
+}
+$('#paintExport').onclick=exportPaint
+
+// All 3D endpoints are expressed in parent grid-edge coordinates (+.5 at voxel centers).
+function depthPoint(v,e){
+ const hit=v.sampleAt?v.sampleAt(e.offsetX,e.offsetY):pickPlane(v,e.offsetX,e.offsetY)
+ const [lo,hi]=viewBox()
+ if(!hit||hit.some((a,i)=>a<lo[i]||a>=hi[i]))return null
+ return hit.map(a=>a+.5)
+}
+function measure3D(v,e){
+ e.preventDefault()
+ const p=depthPoint(v,e)
+ if(!p){v.s.textContent='No visible sample';return}
+ P=p.map(Math.floor)
+ if(ruler?.space&&ruler.waiting){
+  ruler.end=p;ruler.location=P.slice();ruler.waiting=false;commitMeasure()
+ }else{
+  ruler={v,folder,checked:false,space:true,start:p,end:p.slice(),location:P.slice(),box:false,
+   waiting:true,region:crop?copy(R):null,thickness:+$('#depth').value,mode:$('#mode').value}
+  render()
+ }
+}
+function projectMeasure(v){
+ const {g,c}=v,m=ruler,[l,u]=viewBox()
+ const point=([a,b])=>{
+  const [i,j,k]=m.v.a,p=[]
+  p[i]=a;p[j]=b;p[k]=m.depth+.5
+  return p
+ }
+ const endpoints=m.space?[m.start,m.end]:[point(m.start),point(m.end)]
+ if(endpoints.some(p=>p.some((x,i)=>x<l[i]||x>u[i])))return
+ const project=p=>v.a?[v.transform.x(p[v.a[0]]),v.transform.y(p[v.a[1]])]:v.project(p)
+ const [a,b]=endpoints.map(project),k=v.a?.[2]
+ const on=p=>!v.a||Math.floor(p[k])===P[k]
+ const caption=(m.space?'3D · ':'')+measureText(m)
+ v.readout=caption
+ g.save();g.strokeStyle='#fa83ed';g.lineWidth=2;g.shadowColor='#2e1631';g.shadowBlur=3
+ if(m.box){
+  const [x,y]=m.start,[X,Y]=m.end
+  g.beginPath()
+  for(const q of [[x,y],[x,Y],[X,Y],[X,y]])g.lineTo(...project(point(q)))
+  g.closePath();g.stroke()
+ }
+ if(m.box||m.waiting||!endpoints.every(on))g.setLineDash([5,4])
+ g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.setLineDash([])
+ function dot(p,fill,r){
+  const [x,y]=project(p)
+  g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fillStyle=fill?'#ffaff5':'#27182b';g.fill();g.stroke()
+ }
+ for(const p of endpoints)dot(p,on(p),4)
+ if(v.a&&m.start[k]!==m.end[k]){
+  const t=(P[k]+.5-m.start[k])/(m.end[k]-m.start[k])
+  if(t>0&&t<1)dot(m.start.map((n,i)=>n+t*(m.end[i]-n)),true,3)
+ }
+ g.font='bold 12px Consolas,monospace';g.shadowBlur=0
+ const width=Math.min(c.width-6,g.measureText(caption).width+12)
+ const x=clamp((a[0]+b[0]-width)/2,3,c.width-width-3),y=clamp((a[1]+b[1])/2-27,3,c.height-23)
+ g.fillStyle='#28152cf5';g.fillRect(x,y,width,20);g.fillStyle='#ffb0f4';g.fillText(caption,x+6,y+14,width-12)
+ g.restore()
+}
+function focusEndpoint(p){
+ if(!p)return
+ P=p.map(Math.floor);render()
+}
+$('#endA').onclick=()=>focusEndpoint(ruler?.start)
+$('#endB').onclick=()=>focusEndpoint(ruler?.end)
+
+function packDensity(lo,hi,size){
+ const data=new Float32Array(size[0]*size[1]*size[2]),masked=usingMask()
+ const coord=size.map((n,i)=>Int32Array.from({length:n},(_,j)=>lo[i]+Math.floor((j+.5)*(hi[i]-lo[i])/n)))
+ const [sx,sy,sz]=volume.stride
+ let n=0
+ for(const z of coord[2])for(const y of coord[1]){
+  const base=z*sz+y*sy
+  for(let i=0;i<size[0];i++){
+   const x=coord[0][i]
+   data[n++]=masked&&!maskAt(x,y,z)?NaN:voxel(volume,base+x*sx)
+  }
+ }
+ return data
+}
+function makeRayRenderer(){
+ const canvas=document.createElement('canvas')
+ const gl=canvas.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false,premultipliedAlpha:true})
+ if(!gl)return null
+ canvas.onwebglcontextlost=e=>{e.preventDefault();rayRenderer=null;render()}
+ canvas.onwebglcontextrestored=()=>{rayRenderer=undefined;render()}
+ const program=gl.createProgram()
+ function compile(type,src){
+  const sh=gl.createShader(type)
+  gl.shaderSource(sh,src);gl.compileShader(sh)
+  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh))
+  gl.attachShader(program,sh);gl.deleteShader(sh)
+ }
+ compile(gl.VERTEX_SHADER,`#version 300 es
+ void main(){
+  vec2 v=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
+  gl_Position=vec4(v,0.,1.);
+ }`)
+ compile(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ uniform highp usampler3D density;
+ uniform highp usampler3D labels;
+ uniform vec3 palette[32];
+ uniform int style;
+ uniform bool gate,picking;
+ uniform float fade;
+ uniform vec3 dx,dy,ray;
+ uniform vec2 center,limits;
+ uniform float opacity,polarity;
+ out vec4 color;
+ void main(){
+  vec2 offset=gl_FragCoord.xy-center;
+  vec3 o=vec3(.5)+dx*offset.x-dy*offset.y;
+  vec3 d=mix(ray,vec3(1e-10),lessThan(abs(ray),vec3(1e-10)));
+  vec3 a=-o/d,b=(1.-o)/d,nearV=min(a,b),farV=max(a,b);
+  float start=max(max(nearV.x,nearV.y),nearV.z);
+  float end=min(min(farV.x,farV.y),farV.z);
+  if(end<=start)discard;
+  vec3 speed=abs(ray)*vec3(textureSize(density,0));
+  float steps=ceil((end-start)*max(speed.x,max(speed.y,speed.z)));
+  vec3 stepV=ray*((end-start)/steps);
+  vec3 first=o+start*ray+.5*stepV;
+  vec4 acc=vec4(0.);
+  for(int i=0;i<514;i++){
+   if(float(i)>=steps)break;
+   // Keep invalid and masked samples exact across GPU NaN optimizations.
+   highp uint bits=texture(density,first+float(i)*stepV).r;
+   if((bits & 0x7f800000u)==0x7f800000u)continue;
+   float value=uintBitsToFloat(bits);
+   vec3 pos=first+float(i)*stepV;
+   int id=style==0?0:int(texture(labels,pos).r);
+   if((style==2&&id==0)||(style==3&&id!=0))continue;
+   if((id==0||gate)&&(value<limits.x||value>limits.y))continue;
+   if(style==1&&id==0&&fade==0.)continue;
+   if(picking){
+    highp ivec3 dims=textureSize(density,0);
+    highp ivec3 ijk=clamp(ivec3(pos*vec3(dims)),ivec3(0),dims-1);
+    highp int n=ijk.x+dims.x*(ijk.y+dims.y*ijk.z);
+    color=vec4(n&255,(n>>8)&255,(n>>16)&255,128+(n>>24))/255.;
+    return;
+   }
+   float t=limits.x==limits.y?.5:(value-limits.x)/(limits.y-limits.x);
+   float weight=polarity==0.?1.:mix(.08,1.,polarity>0.?t:1.-t);
+   float alpha=opacity*weight*(1.-acc.a);
+   vec3 tint=vec3(.84,.94,1.);
+   if(id!=0){
+    tint=palette[id-1];
+    alpha=min(1.,opacity*3.)*(gate?weight:1.)*(1.-acc.a);
+   }else if(style==1)alpha*=fade;
+   float shade=1.-.62*(float(i)/steps);
+   acc+=vec4(tint*shade,1.)*alpha;
+   if(acc.a>.995)break;
+  }
+  color=acc;
+ }`)
+ gl.linkProgram(program)
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+ gl.useProgram(program)
+ const loc=k=>gl.getUniformLocation(program,k)
+ const target=gl.TEXTURE_3D
+ gl.bindTexture(target,gl.createTexture())
+ for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(target,k,gl.NEAREST)
+ for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R])gl.texParameteri(target,k,gl.CLAMP_TO_EDGE)
+ gl.disable(gl.DITHER)
+ gl.uniform1i(loc('labels'),1)
+ gl.activeTexture(gl.TEXTURE1)
+ gl.bindTexture(target,gl.createTexture())
+ for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(target,k,gl.NEAREST)
+ for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R])gl.texParameteri(target,k,gl.CLAMP_TO_EDGE)
+ gl.texImage3D(target,0,gl.R8UI,1,1,1,0,gl.RED_INTEGER,gl.UNSIGNED_BYTE,new Uint8Array(1))
+ gl.activeTexture(gl.TEXTURE0)
+ let uploadKey,frameKey,size,lastLabels
+ return (v,w,h,lo,hi,units,m,right,down,toward)=>{
+  const shape=hi.map((n,i)=>n-lo[i]),key=[textureRevision,...lo,...hi].join()
+  if(uploadKey!==key){
+   const limit=Math.min(512,gl.getParameter(gl.MAX_3D_TEXTURE_SIZE))
+   const factor=Math.max(1,Math.cbrt(shape[0]*shape[1]*shape[2]/16777216))
+   size=shape.map(n=>Math.min(limit,Math.max(1,Math.floor(n/factor))))
+   gl.texImage3D(target,0,gl.R32UI,...size,0,gl.RED_INTEGER,gl.UNSIGNED_INT,new Uint32Array(packDensity(lo,hi,size).buffer))
+   if(gl.getError()!==gl.NO_ERROR)throw Error('Density texture unavailable')
+   uploadKey=key
+  }
+  const opacity=+$('#rayOpacity').value/100,polarity=+$('#rayPolarity').value
+  const style=displaySelection()?.strokes.length?['Off','Highlight','Isolate','Exclude'].indexOf($('#paintMode').value):0
+  const labelKey=[paintRevision,...lo,...hi,...size].join()
+  if(style&&labelKey!==lastLabels){
+   gl.activeTexture(gl.TEXTURE1)
+   gl.pixelStorei(gl.UNPACK_ALIGNMENT,1)
+   gl.texImage3D(target,0,gl.R8UI,...size,0,gl.RED_INTEGER,gl.UNSIGNED_BYTE,selectionGrid(lo,hi,size))
+   gl.activeTexture(gl.TEXTURE0)
+   if(gl.getError()!==gl.NO_ERROR)throw Error('Selection texture unavailable')
+   lastLabels=labelKey
+  }
+  const fade=+$('#paintFade').value/100,gate=$('#paintGate').checked
+  const frame=[key,style,paintRevision,fade,gate,w,h,m,...units,...v.pan,angle,elevation,...band,opacity,polarity].join()
+  const scale=Math.min(1,Math.sqrt(540000/(w*h)))
+  const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale))
+  // Reuse the same fragment program, pixel center and texture for depth picking.
+  // Encode a 27-bit grid index in RGBA8, reserving transparent black for a miss.
+  v.sampleAt=(x,y)=>{
+   const X=Math.floor(x*W/w),Y=H-1-Math.floor(y*H/h)
+   if(X<0||Y<0||X>=W||Y>=H||gl.isContextLost())return null
+   const bytes=new Uint8Array(4)
+   gl.enable(gl.SCISSOR_TEST);gl.scissor(X,Y,1,1)
+   gl.uniform1i(loc('picking'),1)
+   gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3)
+   gl.readPixels(X,Y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,bytes)
+   gl.uniform1i(loc('picking'),0)
+   gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST)
+   if(!bytes[3])return null
+   const n=bytes[0]+256*bytes[1]+65536*bytes[2]+16777216*(bytes[3]-128)
+   return [n%size[0],Math.floor(n/size[0])%size[1],Math.floor(n/(size[0]*size[1]))]
+    .map((a,i)=>lo[i]+Math.floor((a+.5)*shape[i]/size[i]))
+  }
+  if(frame!==frameKey){
+   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+   gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)
+   gl.uniform2f(loc('center'),W*(.5+v.pan[0]/w),H*(.5-v.pan[1]/h))
+   for(const [name,dir,mul] of [['dx',right,w/W/m],['dy',down,h/H/m],['ray',toward,-1]]){
+    gl.uniform3fv(loc(name),dir.map((d,i)=>mul*d/(units[i]*shape[i])))
+   }
+   gl.uniform2f(loc('limits'),...band)
+   gl.uniform1f(loc('opacity'),opacity*opacity)
+   gl.uniform1f(loc('polarity'),polarity)
+   gl.uniform1i(loc('style'),style)
+   gl.uniform1i(loc('gate'),gate?1:0)
+   gl.uniform1f(loc('fade'),fade)
+   if(style)gl.uniform3fv(loc('palette[0]'),displaySelection().color.slice(1).match(/../g).map(v=>parseInt(v,16)/255))
+   gl.drawArrays(gl.TRIANGLES,0,3)
+   if(gl.getError()!==gl.NO_ERROR)throw Error('Volume rendering failed')
+   frameKey=frame
+  }
+  v.g.drawImage(canvas,0,0,w,h)
+  return size
+ }
+}
+
+function resetScene(){
+ const v=views[2]
+ v.pan=[0,0];v.zoom=null;angle=.61;elevation=.51
+ render()
+}
+$('#sceneHome').onclick=resetScene
+for(const button of document.querySelectorAll('#planeToggles button'))button.onclick=()=>{
+ button.setAttribute('aria-pressed',button.getAttribute('aria-pressed')!=='true')
+ render()
+}
+$('#sceneShow').onclick=()=>{if(primary!==2)promote(2);else promote(0)}
 function scene(v,w,h){
-let g=v.g,c=Math.cos(angle),s=Math.sin(angle),fit=v.fit=Math.min((w-54)/Math.hypot(...D.slice(0,2)),(h-36)/(.48*Math.hypot(...D.slice(0,2))+.877*D[2])),m=v.zoom??fit
-let proj=([x,y,z])=>[v.pan[0]+w/2+m*((x-D[0]/2)*c-(y-D[1]/2)*s),v.pan[1]+h/2+m*(.48*((x-D[0]/2)*s+(y-D[1]/2)*c)-.877*(z-D[2]/2))]
-let line=(p,q)=>{g.beginPath();g.moveTo(...proj(p));g.lineTo(...proj(q));g.stroke()}
-v.edges=[]
-v.basis=[[c*m,.48*s*m],[-s*m,.48*c*m],[0,-.877*m]]
+ const g=v.g,[lo,hi]=viewBox(),center=P.map(n=>n+.5)
+ const spacing=metric(),units=spacing.every(n=>n>0&&Number.isFinite(n))?spacing.map(n=>n/spacing[0]):[1,1,1]
+ const span=Math.hypot(...hi.map((n,i)=>(n-lo[i])*units[i]))
+ const m=v.zoom??(Math.max(1,Math.min(w,h)-20)/span)
+ v.fit=Math.max(1,Math.min(w,h)-20)/span
+ const c=Math.cos(angle),s=Math.sin(angle),ce=Math.cos(elevation),se=Math.sin(elevation)
+ const right=[c,-s,0],down=[-s*se,-c*se,-ce],toward=[-s*ce,-c*ce,se]
+ const basis=v.basis=units.map((u,i)=>[m*u*right[i],m*u*down[i]])
+ const proj=p=>{
+  let x=w/2+v.pan[0],y=h/2+v.pan[1],z=0
+  for(let i=0;i<3;i++){
+   const t=p[i]-(lo[i]+hi[i])/2
+   x+=t*basis[i][0];y+=t*basis[i][1];z+=t*units[i]*toward[i]/span
+  }
+  return [x,y,z]
+ }
+ v.project=proj
+ const faces=v.faces=[]
+ v.sampleAt=null
+ let grid=null
+ if(densityActive()){
+  try{
+   if(rayRenderer===undefined)rayRenderer=makeRayRenderer()
+   grid=rayRenderer?.(v,w,h,lo,hi,units,m,right,down,toward)
+  }catch(error){console.warn(error);rayRenderer=null}
+ }
+ if(!grid)for(const [n,view] of views.filter(t=>t.a).entries()){
+  if($('#plane'+planeNames[n]).getAttribute('aria-pressed')!=='true')continue
+  const [i,j,k]=view.a,img=imageFor(view,i,j,k)
+  const corners=[[lo,lo],[hi,lo],[hi,hi],[lo,hi]].map(([a,b])=>{
+   const p=center.slice();p[i]=a[i];p[j]=b[j];return p
+  })
+  faces.push({i,j,k,lo,hi,center,corners,img,project:proj,revision:view.textureRevision,color:planeColors[n]})
+ }
+ const line=(p,q)=>{g.beginPath();g.moveTo(...proj(p));g.lineTo(...proj(q));g.stroke()}
+ v.edges=[]
 function wire(B,color){g.strokeStyle=color;for(let i=0;i<8;i++)for(let d=0;d<3;d++)if(!(i>>d&1)){let p=D.map((_,j)=>B[i>>j&1][j]),q=p.slice();q[d]=B[1][d];line(p,q)
-if(B===R)v.edges.push({p:proj(p),q:proj(q),faces:[0,1,2].filter(j=>j!==d).map(j=>[j,i>>j&1])})
+if(!crop&&B===R)v.edges.push({p:proj(p),q:proj(q),faces:[0,1,2].filter(j=>j!==d).map(j=>[j,i>>j&1])})
 }}
-wire(full,'#526376')
-let plane=[[0,0],[D[0],0],[D[0],D[1]],[0,D[1]]];g.beginPath();plane.forEach(p=>g.lineTo(...proj([...p,P[2]+.5])));g.closePath();g.fillStyle='#54dfc224';g.fill();g.strokeStyle='#57cdb3';g.stroke()
-if(volume){
-let img=imageFor(views[0],0,1,2),[a,b]=proj([0,D[1],P[2]+.5])
-g.save();g.imageSmoothingEnabled=oblique.high||m<2;g.globalAlpha=.78;g.setTransform(c*m,.48*s*m,s*m,-.48*c*m,a,b);g.drawImage(img,0,0);g.restore()
-}else for(let p of cells){g.beginPath();g.arc(...proj(p),p[3]*m,0,7);g.strokeStyle='#b4c9d94a';g.stroke()}
-v.handles=[];if(!visible()||crop){v.s.textContent='Parent volume';return}
+if(grid){
+ v.backend='WebGL2'
+ $('#sceneEngine').textContent=(grid.some((n,i)=>n!==hi[i]-lo[i])?'Sampled · ':'Volume · ')+grid.join('×')+(crop?' · ROI':'')+(usingMask()?' · Mask':'')
+}else{
+wire(viewBox(),'#536779')
+if(planeRenderer===undefined){
+ try{planeRenderer=makePlaneRenderer()}catch(err){console.warn(err);planeRenderer=null}
+}
+let accelerated=false
+try{accelerated=!!planeRenderer?.(g,w,h,faces)}catch(err){console.warn(err);planeRenderer=null}
+if(!accelerated)paintPlaneFallback(g,faces,basis,toward)
+v.backend=accelerated?'WebGL2':'Canvas'
+$('#sceneEngine').textContent=(densityActive()?'Volume unavailable · Orthoslices · ':'')+v.backend+' · '+(crop?'Virtual crop':'Full volume')
+for(const f of faces){
+ g.strokeStyle=f.color;g.lineWidth=1.2
+ g.beginPath();for(const p of f.corners)g.lineTo(...proj(p))
+ g.closePath();g.stroke()
+}
+if(faces.length>1){
+ g.save();g.strokeStyle='#e8f5ff96';g.setLineDash([3,4]);g.lineWidth=1
+ for(let a=0;a<faces.length;a++)for(let b=0;b<a;b++){
+  const axis=3-faces[a].k-faces[b].k,start=center.slice(),end=center.slice()
+  start[axis]=lo[axis];end[axis]=hi[axis]
+  line(start,end)
+ }
+ g.restore()
+}
+const [cx,cy]=proj(center)
+g.lineWidth=1.4;g.strokeStyle='#101820';g.fillStyle='#ffffff'
+g.beginPath();g.arc(cx,cy,3,0,2*Math.PI);g.fill();g.stroke()
+}
+if(w>140&&h>108){
+ for(const i of [0,1,2]){
+  const x=34+right[i]*20,y=h-34+down[i]*20
+  g.strokeStyle=g.fillStyle=['#ff9393','#87e9bb','#94baff'][i]
+  g.beginPath();g.moveTo(34,h-34);g.lineTo(x,y);g.stroke()
+  g.font='bold 11px Consolas';g.fillText(axes[i],x+right[i]*8-3,y+down[i]*8+4)
+ }
+}
+v.handles=[]
+v.s.textContent=crop?'ROI · '+(current+1):'XYZ · '+P.join(' ')
+if(!visible()||crop)return
 wire(R,picked?'#ffb465':'#b8c6d2')
 for(let d=0;d<3;d++)for(let t=0;t<2;t++){let p=D.map((_,j)=>(R[0][j]+R[1][j])/2);p[d]=R[t][d];let [x,y]=proj(p);p[d]+=1;let [a,b]=proj(p);v.handles.push({x,y,d,t,a:a-x,b:b-y});g.fillStyle='#ffb465';g.beginPath();g.arc(x,y,5,0,7);g.fill();g.fillText(axes[d]+(t?'+':'−'),x+7,y-3)}
-const center=proj(D.map((_,i)=>(R[0][i]+R[1][i])/2))
-g.fillStyle='#16202b';g.strokeStyle='#ffc478';g.lineWidth=1.5;g.beginPath();g.arc(...center,4,0,7);g.fill();g.stroke()
+const roiCenter=proj(D.map((_,i)=>(R[0][i]+R[1][i])/2))
+g.fillStyle='#16202b';g.strokeStyle='#ffc478';g.lineWidth=1.5;g.beginPath();g.arc(roiCenter[0],roiCenter[1],4,0,7);g.fill();g.stroke()
 v.s.textContent='Move · Shift for Z'}
 const layout3={model:true,roi:true,navigate:false}
 const layoutMode=()=>modOn?'model':enabled?'roi':'navigate'
@@ -1521,7 +2535,7 @@ function detailView(v,w,h){
   return
  }
  if(v.manualDetail||(v.zoom!=null&&!v.detail))return
- const [i,j]=v.a,[lo,hi]=crop?R:full
+ const [i,j]=v.a,[lo,hi]=viewBox()
  const fit=Math.min(w/(hi[i]-lo[i]),h/(hi[j]-lo[j]))
  const s=Math.min(8,Math.max(fit,Math.min(w,h)/(obj.size*9)))
  v.zoom=s;v.detail=true
@@ -1581,6 +2595,7 @@ function syncPlanes(){
  const tri=layout3[mode]&&primary!==2
  grid.classList.toggle('tri',tri)
  focusGrid(grid,tri)
+ $('#sceneShow').textContent=primary===2?'Main XY':'Main 3D'
  if(tri&&selected===2)selectView(primary)
  const bar=views[primary].c.parentElement.firstChild
  if(layoutButton.parentNode!==bar)bar.append(layoutButton)
@@ -1591,17 +2606,278 @@ function syncPlanes(){
 // Render the newest linked position once per animation frame.
 let crossFrame=0
 function updateCrosshair(v,x,y){
- const q=v.pos(x,y),[lo,hi]=crop?R:full
+ const q=v.pos(x,y),[lo,hi]=viewBox()
  for(let n=0;n<2;n++){
   const d=v.a[n]
   P[d]=clamp(q[n],lo[d],hi[d]-1)
  }
 }
+// Z intervals are half-open and always in parent coordinates. Cropping and
+// slab filtering never rewrite annotation bounds or the MRC voxel buffer.
+let zRange=null,profile=null,slabIndex=-1
+const baseBox=()=>crop?R:full
+function viewBox(){
+ const box=baseBox()
+ if(!zRange||zRange.scope!==box.flat().join())return box
+ const [l,h]=copy(box)
+ l[2]=zRange.start;h[2]=zRange.end
+ return [l,h]
+}
+function zProfile(){
+ const [l,h]=baseBox(),n=h[2]-l[2]
+ if(!volume||n<3)return null
+ const [sx,sy,sz]=volume.stride,mean=[],spread=[]
+ const stepX=Math.max(1,Math.ceil((h[0]-l[0])/56)),stepY=Math.max(1,Math.ceil((h[1]-l[1])/56))
+ for(let z=l[2];z<h[2];z++){
+  let m=0,q=0,count=0
+  for(let y=l[1]+(stepY>>1);y<h[1];y+=stepY)for(let x=l[0]+(stepX>>1);x<h[0];x+=stepX){
+   const val=voxel(volume,x*sx+y*sy+z*sz)
+   if(!Number.isFinite(val))continue
+   const d=val-m;m+=d/++count;q+=d*(val-m)
+  }
+  mean.push(m);spread.push(Math.sqrt(Math.max(0,q/(count||1))))
+ }
+ // Fit three piecewise constant segments to the two profiles. Prefix sums
+ // keep the cost per candidate pair independent of the tomogram thickness.
+ const stats=[mean,spread].map(a=>{
+  const sum=[0],sq=[0]
+  for(const x of a){const d=x-a[0];sum.push(sum.at(-1)+d);sq.push(sq.at(-1)+d*d)}
+  return (i,j)=>Math.max(0,sq[j]-sq[i]-(sum[j]-sum[i])**2/(j-i))
+ })
+ const cost=(i,j)=>stats[0](i,j)+stats[1](i,j)
+ const total=cost(0,n),minLen=Math.max(1,Math.floor(n*.055)),stride=Math.ceil(n/512)
+ let best=total,a=Math.round(n/3),b=Math.round(2*n/3)
+ for(let x=minLen;x<=n-2*minLen;x+=stride)for(let y=x+minLen;y<=n-minLen;y+=stride){
+  const score=cost(0,x)+cost(x,y)+cost(y,n)
+  if(score<best){best=score;a=x;b=y}
+ }
+ const weak=!total||best>total*.82
+ if(weak){a=Math.round(n/3);b=Math.round(2*n/3)}
+ return {scope:baseBox().flat().join(),mean,spread,weak,lo:l[2],hi:h[2],cuts:[l[2]+a,l[2]+b]}
+}
+function drawSlabs(){
+ const c=$('#zPlot'),g=c.getContext('2d')
+ g.clearRect(0,0,c.width,c.height)
+ const unavailable=!profile
+ for(const el of document.querySelectorAll('#zCuts input,#zRows button'))el.disabled=unavailable
+ $('#zNote').textContent=unavailable?'At least three Z slices required.':profile.manual?'Manual boundaries':profile.weak?'Weak contrast · equal thirds':'Estimated from XY samples'
+ if(!profile){for(const b of document.querySelectorAll('#zRows button'))b.textContent='—';return}
+ const {lo,hi,cuts,mean,spread}=profile,edges=[lo,...cuts,hi],X=z=>10+420*(z-lo)/(hi-lo)
+ for(const [i,btn] of [...document.querySelectorAll('#zRows button')].entries()){
+  const on=i===slabIndex
+  btn.classList.toggle('on',on)
+  btn.textContent='Slab '+(i+1)+'   ·   Z '+edges[i]+' – '+(edges[i+1]-1)
+  g.fillStyle=on?'#205348':['#172637','#111923','#172637'][i]
+  g.fillRect(X(edges[i]),0,X(edges[i+1])-X(edges[i]),164)
+ }
+ for(const [i,data] of [mean,spread].entries()){
+  const a=Math.min(...data),b=Math.max(...data)
+  g.beginPath();g.lineWidth=2;g.strokeStyle=i?'#ffbc76':'#71e7d5'
+  data.forEach((v,j)=>g.lineTo(X(lo+j+.5),72+77*i-(b===a?30:60*(v-a)/(b-a))))
+  g.stroke()
+ }
+ cuts.forEach((z,i)=>{
+  const el=$('#cut'+i)
+  el.value=z;el.min=i?cuts[0]+1:lo+1;el.max=i?hi-1:cuts[1]-1
+  g.fillStyle='#f3f6fa';g.fillRect(X(z)-1,0,2,164);g.fillRect(X(z)-6,0,12,8)
+ })
+}
+function syncSlabs(force=false){
+ const scope=baseBox().flat().join()
+ if(profile&&profile.scope!==scope){profile=null;slabIndex=-1}
+ if(zRange&&zRange.scope!==scope){zRange=null;slabIndex=-1}
+ $('#slabPanel').hidden=!volume||oblique.on
+ if($('#slabPanel').open&&volume&&(force||!profile)){
+  profile=zProfile()
+  if(zRange&&profile){profile.cuts=zRange.cuts.slice();profile.manual=zRange.manual;slabIndex=zRange.index}
+  drawSlabs()
+ }
+}
+function selectSlab(index,refit=true){
+ if(index>=0&&!profile)return
+ if(index<0){zRange=null;slabIndex=-1}
+ else{
+  const {scope,lo,hi,cuts,manual}=profile,edges=[lo,...cuts,hi]
+  slabIndex=index;zRange={scope,index,cuts:cuts.slice(),start:edges[index],end:edges[index+1],manual}
+  P[2]=Math.floor((zRange.start+zRange.end)/2)
+ }
+ if(refit)resetZoom()
+ drawSlabs();render()
+}
+function editCut(i,z){
+ if(!profile||!Number.isFinite(z)){drawSlabs();return}
+ const el=$('#cut'+i)
+ profile.cuts[i]=clamp(Math.round(z),+el.min,+el.max);profile.manual=true
+ if(slabIndex>=0&&cutDrag===null)selectSlab(slabIndex,false)
+ else drawSlabs()
+}
+$('#slabPanel').ontoggle=()=>{if($('#slabPanel').open){syncSlabs();drawSlabs()}}
+$('#zAuto').onclick=()=>{profile=zProfile();selectSlab(slabIndex)}
+$('#zFull').onclick=()=>selectSlab(-1)
+for(const [i,button] of [...document.querySelectorAll('#zRows button')].entries())button.onclick=()=>selectSlab(i)
+for(const i of [0,1])$('#cut'+i).onchange=e=>editCut(i,e.target.valueAsNumber)
+let cutDrag=null
+function dragCut(e){
+ if(!profile||cutDrag===null)return
+ const r=e.target.getBoundingClientRect(),z=profile.lo+((e.clientX-r.left)*440/r.width-10)/420*(profile.hi-profile.lo)
+ if(cutDrag===-1)cutDrag=z<(profile.cuts[0]+profile.cuts[1])/2?0:1
+ editCut(cutDrag,z)
+}
+$('#zPlot').onpointerdown=e=>{cutDrag=-1;e.target.setPointerCapture(e.pointerId);dragCut(e)}
+$('#zPlot').onpointermove=dragCut
+$('#zPlot').onlostpointercapture=()=>{cutDrag=null;if(slabIndex>=0)selectSlab(slabIndex,false)}
+
+// One independently restorable display recipe per row. The source arrays
+// are shared and read-only. Slider motion edits one derived recipe.
+let imageStack=[],currentImage=null,nextImage=0,stackBusy=false
+const displayFields=['mode','depth','renderStyle','rayOpacity','rayPolarity','previewBand','paintGate','paintMode','paintFade','paintTint','dimOutside','paintHist']
+function displaySelection(){
+ const saved=currentImage?.state
+ return saved?.frozen&&saved.selection===activeLayer?saved.frozen:activeLayer
+}
+function readDisplay(){
+ const controls={}
+ for(const id of displayFields){
+  const el=$('#'+id)
+  controls[id]=el.type==='checkbox'?el.checked:el.value
+ }
+ return {levels:[black,white,gamma,brightness,inverted],controls,band:band.slice(),filter:activeFilter,
+  mask:maskData,masked:usingMask(),maskName:$('#maskInfo').textContent,selection:activeLayer,slab:zRange,
+  region:crop?items[current]:null,high:oblique.high}
+}
+function drawStack(){
+ const host=$('#imageRows')
+ host.replaceChildren()
+ for(const row of imageStack.slice().reverse()){
+  const wrap=document.createElement('div'),btn=document.createElement('button')
+  wrap.className='imageRow'+(row===currentImage?' current':'')
+  btn.textContent=row.locked?'Original':(row.kind==='Selection'?row.state.selection?.name||row.kind:row.kind)+'  ·  '+row.id
+  btn.title=btn.textContent;btn.setAttribute('aria-pressed',row===currentImage)
+  btn.onclick=()=>useImage(row);wrap.append(btn)
+  if(row.locked){
+   const lock=document.createElement('small');lock.textContent='LOCKED';wrap.append(lock)
+  }else{
+   const del=document.createElement('button')
+   del.textContent='×';del.title='Delete '+btn.textContent;del.onclick=()=>deleteImage(row)
+   wrap.append(del)
+  }
+  host.append(wrap)
+ }
+ $('#imageCount').textContent=imageStack.length
+ host.querySelector('.current')?.scrollIntoView({block:'nearest'})
+}
+function initStack(){
+ nextImage=0;profile=null;slabIndex=-1;zRange=null
+ currentImage={locked:true,state:readDisplay()};imageStack=[currentImage];drawStack()
+}
+function rememberImage(kind,force=false){
+ if(!currentImage||stackBusy)return
+ const state=readDisplay()
+ const selection=displaySelection()
+ if(kind!=='Selection'&&selection)state.frozen={color:selection.color,strokes:selection.strokes.slice()}
+ if(!force&&kind==='Selection'&&state.selection){
+  const own=imageStack.find(r=>r.kind==='Selection'&&r.state.selection===activeLayer)
+  if(own){
+   if(currentImage!==own)paintRevision++
+   currentImage=own;own.state=state;drawStack();return
+  }
+ }
+ if(force||currentImage.locked||currentImage.kind!==kind||kind==='Selection'&&currentImage.state.selection!==activeLayer){
+  currentImage={kind,state,id:++nextImage}
+  imageStack.push(currentImage);drawStack()
+ }else currentImage.state=state
+}
+function trackImage(){
+ if(!currentImage||stackBusy||switching)return
+ const old=currentImage.state,now=readDisplay(),a=old.controls,b=now.controls
+ if(now.selection!==old.selection&&now.selection)rememberImage('Selection')
+ else if(now.slab!==old.slab)rememberImage(now.slab?'Slab '+(now.slab.index+1):'Full depth')
+ else if(old.mask!==maskData||old.masked!==now.masked)rememberImage('Mask',old.mask!==maskData)
+ else if(old.filter!==activeFilter)rememberImage(activeFilter?$('#filterState').textContent||'Filter':'Unfiltered',true)
+ else if(now.levels.join()!==old.levels.join()||now.high!==old.high)rememberImage('Image')
+ else if(a.mode!==b.mode||a.depth!==b.depth)rememberImage('Projection')
+ else if(now.band.join()!==old.band.join()||['previewBand','rayOpacity','rayPolarity','renderStyle'].some(k=>a[k]!==b[k]))rememberImage('Density')
+ else if(now.selection&&displayFields.some(k=>a[k]!==b[k]))rememberImage('Selection')
+}
+function useImage(row,restoreRegion=true){
+ if(!row||drag)return
+ const state=row.state
+ if(restoreRegion&&state.slab&&state.slab.scope!==baseBox().flat().join()&&
+    state.slab.scope!==full.flat().join()&&(!items.includes(state.region)||state.region.bounds.flat().join()!==state.slab.scope)){
+  $('#imageMessage').textContent='ROI changed · re-estimate Z slabs'
+  return
+ }
+ $('#imageMessage').textContent=''
+ stackBusy=true
+ try{
+  currentImage=row
+  if(restoreRegion&&state.slab&&state.slab.scope!==baseBox().flat().join()){
+   const index=items.indexOf(state.region)
+   if(index>=0){crop=true;activate(index)}
+   else crop=false
+  }
+  painting=false;polygonDraft=null
+  activeLayer=layers.includes(state.selection)?state.selection:null
+  if(!activeLayer&&state.frozen)state.selection=null
+  paintRevision++;paintList()
+  for(const [id,value] of Object.entries(state.controls)){
+   const el=$('#'+id)
+   if(el.type==='checkbox')el.checked=value
+   else el.value=value
+  }
+  ;[black,white,gamma,brightness,inverted]=state.levels
+  $('#invert').checked=inverted;syncSliders()
+  oblique.high=state.high
+  for(const id of ['pseudoHR','slHigh']){
+   $('#'+id).classList.toggle('on',state.high);$('#'+id).setAttribute('aria-pressed',state.high)
+  }
+  activeFilter=state.filter
+  if(activeFilter){filterMode.value=activeFilter.mode;filterControls()
+   document.querySelectorAll('#filterParams input').forEach((el,i)=>el.value=[activeFilter.a,activeFilter.b][i])
+  }
+  $('#filterState').textContent=activeFilter?filterMode.selectedOptions[0].text:''
+  for(const v of [...views,oblique]){v.realKey=null;v.processed=null}
+  setBand(...state.band);resetMask()
+  if(state.mask){
+   maskData=state.mask;$('#maskInfo').textContent=state.maskName
+   $('#applyMask').disabled=$('#clearMask').disabled=false;$('#applyMask').checked=state.masked
+  }
+  const old=zRange
+  zRange=state.slab?.scope===baseBox().flat().join()?state.slab:null
+  slabIndex=zRange?.index??-1
+  if(old!==zRange){resetZoom();profile=null;if(zRange&&restoreRegion)P[2]=Math.floor((zRange.start+zRange.end)/2)}
+  drawStack();render()
+ }finally{stackBusy=false}
+}
+function deleteImage(row){
+ if(row.locked)return
+ imageStack=imageStack.filter(r=>r!==row)
+ if(row===currentImage)useImage(imageStack[0])
+ else drawStack()
+}
+$('#copyImage').onclick=()=>rememberImage('Copy',true)
+function showTool(id){
+ for(const el of document.querySelectorAll('aside details:not(#adjust)'))el.open=el.id===id
+ $('#adjust').open=true
+}
+for(const panel of document.querySelectorAll('aside details:not(#adjust)')){
+ panel.querySelector('summary').addEventListener('click',e=>{
+  e.preventDefault();showTool(panel.open?'':panel.id)
+ })
+}
+$('#adjust>summary').onclick=e=>{e.preventDefault();showTool('')}
+
 function render(){
+syncSlabs();trackImage()
+densityControls()
+syncPaint()
 if(crossFrame){cancelAnimationFrame(crossFrame);crossFrame=0}
 if(oblique.on){finishSlice();return}
 syncPlanes()
-if(crop)P=P.map((n,i)=>clamp(n,R[0][i],R[1][i]-1))
+if(crop||zRange){
+ const [l,h]=viewBox()
+ P=P.map((n,i)=>clamp(n,l[i],h[i]-1))
+}
 views.forEach(v=>{
  const {c,g}=v,w=c.clientWidth,h=c.clientHeight
  if(!w||!h)return
@@ -1609,7 +2885,7 @@ views.forEach(v=>{
  if(c.height!==h)c.height=h
  g.clearRect(0,0,w,h);g.beginPath();g.save()
  ;(v.a?slice:scene)(v,w,h);drawMeasure(v)
- if(v.a){modelOverlay(v);barOnScreen(v)}
+ if(v.a){modelOverlay(v);barOnScreen(v);drawPolygon(v)}
  g.restore()
 })
 syncZoom();refreshImagePanel()
@@ -1618,8 +2894,6 @@ $('output').textContent=R[1].map((x,i)=>x-R[0][i]).join(' × ')+' vox'
 $('#world').textContent=volume?.offsetXYZ?'Crop XYZ '+P.join(' ')+'   ·   Parent XYZ '+P.map((x,i)=>x+volume.offsetXYZ[i]).join(' '):'Parent voxel   '+P.join('   ')
 $('#local').textContent='ROI voxel   '+(P.every((n,i)=>n>=R[0][i]&&n<R[1][i])?P.map((n,i)=>n-R[0][i]).join('   '):'outside')
 $('#state').textContent=crop?'VIRTUAL CROP':'PARENT VOLUME'
-$('#focus').classList.toggle('on',cropMode)
-$('#focus').setAttribute('aria-pressed',cropMode)
 updatePanel()}
 function remember(){historyROI.push({box:copy(R),stamp:++sequence,point:drag?.target?.translate?P.slice():null})}
 function face(t,d,n){R[t][d]=t?clamp(n,R[0][d]+1,D[d]):clamp(n,0,R[1][d]-1)}
@@ -1651,7 +2925,7 @@ function hit(v,x,y){
 function resize(v,target,x,y){
  const {faces,basis,scale,dot}=target
  const set=([d,t],delta)=>face(t,d,Math.round(drag.b[t][d]+delta))
- if(dot){const {a,b,d,t}=dot;set([d,t],(x*a+y*b)/(a*a+b*b));return}
+ if(dot){const {a,b,d,t}=dot;if(a*a+b*b<1e-10)return;set([d,t],(x*a+y*b)/(a*a+b*b));return}
  if(v.a){for(const f of faces)set(f,(f[0]===v.a[0]?x:-y)/scale);return}
  const [[a,b],[c,d]]=faces.map(([i])=>basis[i])
  const det=a*d-b*c
@@ -1663,6 +2937,11 @@ function resize(v,target,x,y){
 }
 function start(e,v){
 if(drag)return
+ if(painting&&v.a&&e.button===0){document.activeElement?.blur();startPaint(e,v);return}
+ if(measuring&&!v.a&&e.button===1&&!e.shiftKey){
+  listSelectionActive=false;lastPanel='measure';rowSelection.measure.clear();document.activeElement?.blur()
+  measure3D(v,e);return
+ }
 if(!modOn){
  listSelectionActive=false
  lastPanel=measuring?'measure':'roi'
@@ -1676,7 +2955,7 @@ if(modOn&&v.a&&e.button===0){
  drag={model:true,pan:v.pan.slice(),x:e.offsetX,y:e.offsetY,id:e.pointerId}
  return
 }
-if(e.button===1&&!measuring){
+if(e.button===1&&(!measuring||!v.a)){
  e.preventDefault();v.c.setPointerCapture(e.pointerId)
  drag={pan:v.pan.slice(),x:e.offsetX,y:e.offsetY,id:e.pointerId}
  return
@@ -1685,7 +2964,11 @@ if(measuring&&v.a){if(document.activeElement?.matches('input'))document.activeEl
 if(e.button!==0)return
 let x=e.offsetX,y=e.offsetY;v.c.setPointerCapture(e.pointerId);drag={id:e.pointerId,x,y,angle,b:copy(R)}
 drag.point=P.slice();drag.vertical=e.shiftKey
-drag.target=measuring?null:hit(v,x,y)
+drag.target=measuring||(!v.a&&e.altKey)?null:hit(v,x,y)
+if(!v.a&&!drag.target){
+ drag.orbit=true;drag.elevation=elevation;v.c.style.cursor='grabbing'
+ return
+}
 if(draw&&v.a?.[2]===2&&items.length){
  const template=items[0].bounds
  R[0][2]=template[0][2];R[1][2]=template[1][2]
@@ -1697,6 +2980,14 @@ if(drag.target)return
 if(v.a){drag.p=v.pos(x,y);if(!draw)move(e,v)}
 }
 function move(e,v){
+ if(drag?.paint){if(v.c.hasPointerCapture(e.pointerId))previewStroke(e,v);return}
+ if(painting&&v.a&&!drag){v.c.style.cursor='crosshair';return}
+ if(!drag&&measuring&&!v.a&&ruler?.space&&ruler.waiting){
+  const point=depthPoint(v,e)
+  if(point){if(point.some((x,i)=>x!==ruler.end[i])){ruler.end=point;render()}}
+  else{ruler.end=ruler.start.slice();render();v.s.textContent='No visible sample'}
+  return
+ }
 if(drag?.pan){
  if(v.c.hasPointerCapture(e.pointerId)){
   if(drag.model){
@@ -1714,6 +3005,8 @@ if(measuring&&v.a){
  v.c.style.cursor=measureHit(v,e.offsetX,e.offsetY)?.cursor||'crosshair'
  if(samePlane(v)&&(ruler.waiting||(drag?.ruler&&v.c.hasPointerCapture(e.pointerId)))){
   changeMeasure(e,v);paintMeasure(v)
+  const sceneView=views[2]
+  if(sceneView.c.clientWidth){const {c,g}=sceneView;g.clearRect(0,0,c.width,c.height);g.save();scene(sceneView,c.width,c.height);drawMeasure(sceneView);g.restore()}
  }
  return
 }
@@ -1741,7 +3034,12 @@ if(v.a){
   R[1][d]=clamp(Math.max(q[n],p[n]),R[0][d]+1,D[d])
  })
 }
-else angle=drag.angle+(x-drag.x)/120
+else{
+ if(!drag.moved&&Math.hypot(x-drag.x,y-drag.y)<3)return
+ drag.moved=true
+ angle=drag.angle+(x-drag.x)/145
+ elevation=clamp(drag.elevation+(y-drag.y)/145,-Math.PI/2,Math.PI/2)
+}
 render()}
 for(let d=0;d<3;d++){$('#grid').insertAdjacentHTML('beforeend','<b>'+axes[d]+'</b>');for(let t=0;t<2;t++){let e=document.createElement('input');e.type='number';e.onchange=()=>{remember();face(t,d,Math.round(+e.value));render()};$('#grid').append(e)}}
 const cycle=[0,1,3,2]
@@ -1762,7 +3060,6 @@ function exitPicking(){
  if(pending&&document.activeElement.closest('#grid'))document.activeElement.blur()
  storeDraft()
  cancelROI();enabled=false;picked=false
- if(cropMode&&current>=0){activate(current);return}
  render()
 }
 function insideROI(v,x,y){
@@ -1797,6 +3094,7 @@ function latestUndo(){
   if(stamp>latest.stamp)latest={type,stamp,item}
  }
  consider('manager',managerUndo.at(-1)?.stamp)
+ consider('spatial',paintUndo.at(-1)?.stamp)
  consider('measure',measureUndo.at(-1)?.stamp)
  consider('deleted',removed.at(-1)?.stamp)
  for(const m of items){
@@ -1820,6 +3118,7 @@ function sizeText(indices,box=R){
 function selectView(i){
  selected=i;syncZoom()
  if(views[i].a){imageView=views[i];if(imageView.raw)refreshImagePanel()}
+ if(painting)syncPaint()
  views.forEach((v,j)=>v.c.parentElement.classList.toggle('selected',j===i))
 }
 function arrangePlanes(i){
@@ -1834,15 +3133,17 @@ function promote(i){
 }
 function centerROI(){P=D.map((_,i)=>Math.floor((R[0][i]+R[1][i])/2))}
 function activate(i){
+ if(!stackBusy)showTool('roiPanel')
+ painting=false
  measuring=false;ruler=null
  pending=false;picked=true;const item=items[i];if(roiFolder!==item.folder){roiFolder=item.folder;roiAnchor=null;listItems()}current=i;R=item.bounds;historyROI=item.history
- draw=false;enabled=true;crop=cropMode
+ draw=false;enabled=true
  if(crop)resetZoom()
  centerROI();render()
 
 }
 function beginROI(){
- $('#roiPanel').open=true
+ showTool('roiPanel')
  listSelectionActive=false
  lastPanel='roi'
  measuring=false;ruler=null
@@ -1857,6 +3158,15 @@ function cancelROI(){
 }
 function finish(e,v){
  if(!drag||drag.id!==e.pointerId)return
+ if(drag.paint){finishPaint(e,v);return}
+ if(drag.orbit){
+  const d=drag;drag=null;v.c.style.cursor='grab'
+  if(e.type==='pointerup'&&!d.moved&&Math.hypot(e.offsetX-d.x,e.offsetY-d.y)<3){
+   const point=pickPlane(v,e.offsetX,e.offsetY)
+   if(point){P=point;render()}
+  }
+  return
+ }
  if(drag.crosshair){
   if(e.type==='pointerup')updateCrosshair(v,e.offsetX,e.offsetY)
   drag=null;render();return
@@ -1868,7 +3178,7 @@ function finish(e,v){
    if(!d.moved&&e.type==='pointerup'&&Math.hypot(e.offsetX-d.x,e.offsetY-d.y)<3){
     modClick(e,v)
     if(!e.defaultPrevented){
-     const q=v.pos(e.offsetX,e.offsetY),[lo,hi]=crop?R:full
+     const q=v.pos(e.offsetX,e.offsetY),[lo,hi]=viewBox()
      v.a.slice(0,2).forEach((k,i)=>P[k]=clamp(q[i],lo[k],hi[k]-1))
      render()
     }
@@ -1911,12 +3221,15 @@ function updatePanel(){
  
  $('#create').textContent=draw||pending?'Exit picking · Esc':'+ Create ROI'
  $('#commit').hidden=!pending
- $('#focus').disabled=draw||pending
+ const focus=$('#focus')
+ focus.disabled=!hasActiveROI()
+ focus.classList.toggle('on',crop&&!focus.disabled)
+ focus.setAttribute('aria-pressed',String(crop&&!focus.disabled))
  $('#exportMRC').disabled=$('#open').disabled||exporting||!volume||!picked||pending||draw||!on
  $('#batch').disabled=$('#open').disabled||exporting||!volume||!items.length||pending
  $('#batch').title=pending?'Save the draft with Enter first':!volume?'Open a real MRC volume':!items.length?'Save at least one ROI':'Export all saved regions and one coordinate file'
  $('#exportMRC').title=!volume?'Open a real MRC volume':pending?'Press Enter to save, then select an item':'Select a saved ROI'
- $('#state').textContent=measuring?'MEASURE · M':pending?'DRAFT':draw?'DRAW '+roiName(items.length):crop?'VIRTUAL CROP':'PARENT VOLUME'
+ $('#state').textContent=painting?'SELECTION · ESC':measuring?'MEASURE · M':pending?'DRAFT':draw?'DRAW '+roiName(items.length):crop?'VIRTUAL CROP':'PARENT VOLUME'
  $('#create').className=draw||pending?'on':''
  $('#empty').hidden=roiRows().length>0&&!draw&&!pending
  $('#empty').textContent=pending?roiName(items.length):draw?'New ROI':'No regions'
@@ -1929,7 +3242,7 @@ function updatePanel(){
  const action=latestUndo()
  $('#undo').disabled=!action.type
  $('#undo').textContent=action.type==='deleted'?'↶ Restore ROI':action.type==='measure'&&measureUndo.at(-1).deleted?'↶ Restore measure':'↶ Undo'
- $('#nav').className=draw||measuring?'':'on'
+ $('#nav').className=draw||measuring||painting?'':'on'
 
  const [nm,vox]=sizeText([0,1,2])
  $('output').textContent=nm+'\n'+vox
@@ -1956,29 +3269,33 @@ function updatePanel(){
 }
 $('#commit').onclick=saveNext
 $('#measure').onclick=()=>measureMode(!measuring)
-$('#nav').onclick=()=>{if(oblique.on){slicerMode(false);return}if(measuring){measureMode(false);return}if(draw||pending)exitPicking();else render()}
+$('#nav').onclick=()=>{showTool('');if(painting){paintMode(false);return}if(oblique.on){slicerMode(false);return}if(measuring){measureMode(false);return}if(draw||pending)exitPicking();else render()}
 $('#create').onclick=()=>{if(draw||pending)exitPicking();else beginROI()}
 $('#box').onclick=()=>{
- $('#roiPanel').open=true
+ showTool(enabled?'':'roiPanel')
  measuring=false;ruler=null
  if(draw||pending)cancelROI()
- if(crop){crop=cropMode=false;resetZoom()}
+ if(crop){crop=false;resetZoom()}
  picked=false;enabled=!enabled
  if(enabled&&current<0)beginROI()
  else render()
 }
+function hasActiveROI(){
+ return enabled&&picked&&!draw&&!pending&&!!items[current]&&items[current].bounds===R
+}
 $('#focus').onclick=()=>{
- cropMode=!cropMode
- if(cropMode&&items.length){
-  const i=current>=0&&items[current].folder===roiFolder?current:items.findIndex(m=>m.folder===roiFolder)
-  if(i>=0){activate(i);return}
+ if(!hasActiveROI())return
+ if(!crop){
+  crop=true
+  activate(current)
+ }else{
+  crop=false;resetZoom();render()
  }
- if(crop)resetZoom()
- crop=false;render()
 }
 $('#undo').onclick=()=>{
  const {type,item:target}=latestUndo()
  if(!type)return
+ if(type==='spatial'){revertPaint();return}
  if(type==='preview'){finishMove(false);return}
  if(type==='point'){ruler=null;render();return}
  if(type==='draft'){beginROI();return}
@@ -2009,7 +3326,7 @@ $('#undo').onclick=()=>{
  if(target)target.bounds=R
  render()
 }
-$('#reset').onclick=()=>{resetZoom();measuring=false;ruler=null;cancelROI();P=D.map(n=>n>>1);if(crop)centerROI();angle=.61;render()}
+$('#reset').onclick=()=>{resetZoom();measuring=false;ruler=null;cancelROI();P=D.map(n=>n>>1);if(crop)centerROI();angle=.61;elevation=.51;render()}
 
 function source(){return volume?.name??'synthetic_TS_001'}
 $('#save').onclick=()=>{
@@ -2048,11 +3365,11 @@ function toggle(t){
 }
 // Keep Tab within the current set of continuous controls, including reverse order.
 window.addEventListener('keydown',e=>{
- if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('dialog,.editName'))return
+ if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('dialog,.editName,#densityTools,#spatialPanel,#layerGroup'))return
  e.preventDefault()
  const group=e.target.closest('#sliceRows,#adjust')
  if(!group||!e.target.matches('input[type=range],.level .number,#sliceRows input'))return
- const sliders=Array.from(group.querySelectorAll('input[type=range]:enabled')).filter(x=>x.getClientRects().length)
+ const sliders=Array.from(group.querySelectorAll('input[type=range]:enabled')).filter(x=>x.getClientRects().length&&!x.closest('#densityTools,#spatialPanel'))
  if(!sliders.length)return
  const current=e.target.type==='range'?e.target:e.target.parentElement.querySelector('input[type=range]')
  const i=sliders.indexOf(current)
@@ -2061,6 +3378,18 @@ window.addEventListener('keydown',e=>{
  next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})
 },true)
 window.onkeydown=e=>{
+ if(polygonDraft&&!drag&&!e.target.matches('input,textarea')){
+  if(e.key==='Escape'){e.preventDefault();polygonDraft=null;render();return}
+  if(e.key==='Enter'){e.preventDefault();acceptPolygon();return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
+   e.preventDefault();polygonDraft.points.pop();if(!polygonDraft.points.length)polygonDraft=null
+   render();return
+  }
+ }
+ if(painting&&e.key==='Escape'){
+  e.preventDefault();if(drag?.paint)drag=null
+  paintMode(false);return
+ }
  if(editor.open||$('#question').open||drag)return
  if(!modOn&&!oblique.on&&!gallery.open&&!e.target.closest('dialog,textarea,input:not([type=range]):not([type=checkbox]),[contenteditable=true]')){
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='z'){
@@ -2120,7 +3449,7 @@ window.onkeydown=e=>{
  }
 }
 const chunk=2**23
-async function readMRC(file,progress=null,middle=false){
+async function readMRC(file,progress=null,middle=false,maskSource=null){
  const header=new DataView(await file.slice(0,1024).arrayBuffer())
  if(header.byteLength<1024)throw Error('Incomplete MRC header')
  const le=header.getUint8(212)!==17
@@ -2155,6 +3484,31 @@ async function readMRC(file,progress=null,middle=false){
   }
   return unsigned?new Uint8Array(buf):new Type(buf)
  }
+ if(maskSource){
+  if(shape.some((n,i)=>n!==maskSource.shape[i]))throw Error('Mask must match the full XYZ dimensions.')
+  // Compare physical origins, respecting storage order and the grid-start fallback.
+  function origin(h,l,axes,step){
+   const o=[49,50,51].map(i=>h.getFloat32(4*i,l))
+   return o.some(x=>x!==0)?o:step.map((s,i)=>h.getInt32(4*(4+axes.indexOf(i+1)),l)*(s>0?s:1))
+  }
+  const ref=maskSource.spacing,base=origin(maskSource.header,maskSource.le,maskSource.order,ref)
+  const pos=origin(header,le,order,spacing)
+  if(spacing.some((s,i)=>s>0&&ref[i]>0&&Math.abs(s-ref[i])>ref[i]*1e-4))throw Error('Mask voxel spacing differs.')
+  if(pos.some((p,i)=>!Number.isFinite(p-base[i])||Math.abs(p-base[i])>1e-3*(ref[i]>0?ref[i]:1)))throw Error('Mask origin differs.')
+  if([13,14,15].some(k=>[float(k),maskSource.header.getFloat32(k*4,maskSource.le)].some(a=>a!==0&&Math.abs(a-90)>.001)))throw Error('Non-orthogonal grid.')
+  const bits=new Uint8Array(Math.ceil(count/8))
+  let inside=0
+  for(let n=0;n<count;n+=chunk){
+   progress(n/count)
+   const block=await readBlock(n,Math.min(count,n+chunk))
+   for(let i=0;i<block.length;i++){
+    const value=lut?lut[block[i]]:block[i]
+    if(value>0&&Number.isFinite(value)){bits[(n+i)>>>3]|=1<<(i&7);inside++}
+   }
+  }
+  return {bits,stride,inside,uncalibrated:spacing.some((s,i)=>!(s>0&&ref[i]>0))}
+ }
+
  if(middle){
   // Traverse in storage order, including files with a permuted section axis.
   const [w,h,d]=shape,z=d>>1,raw=new Float32Array(w*h)
@@ -2310,9 +3664,9 @@ function projectPlane(i,j,k,start,end,mode){
  return raw
 }
 function imageFor(v,i,j,k){
- const [l,u]=crop?R:full,half=clamp(Math.floor(+$('#depth').value/2),0,50)
+ const [l,u]=viewBox(),half=clamp(Math.floor(+$('#depth').value/2),0,50)
  const start=Math.max(l[k],P[k]-half),end=Math.min(u[k],P[k]+half+1)
- const mode=$('#mode').value,key=[start,end,mode].join()
+ const mode=$('#mode').value,key=[start,end,mode,zRange?.start,zRange?.end].join()
  if(!v.raw||key!==v.planeKey){
   v.raw=projectPlane(i,j,k,start,end,mode)
   v.planeKey=key;v.histogram=null;v.realKey=null
@@ -2384,9 +3738,9 @@ $('#autoFilter').onclick=()=>{
  const span=quantile(.95)-quantile(.05)||max-min
  if(!count||!(span>0)){$('#filterError').textContent='No intensity variation';return}
  const width=v===oblique?v.W:D[v.a[0]],height=v.raw.length/width
- const [i,j]=v.a,[lo,hi]=v!==oblique&&crop?R:[[0,0],[width,height]]
- const x0=v!==oblique&&crop?lo[i]:0,x1=v!==oblique&&crop?hi[i]:width
- const y0=v!==oblique&&crop?height-hi[j]:0,y1=v!==oblique&&crop?height-lo[j]:height
+ const [i,j]=v.a,[lo,hi]=v!==oblique?viewBox():[[0,0],[width,height]]
+ const x0=v!==oblique&&(crop||zRange)?lo[i]:0,x1=v!==oblique&&(crop||zRange)?hi[i]:width
+ const y0=v!==oblique&&(crop||zRange)?height-hi[j]:0,y1=v!==oblique&&(crop||zRange)?height-lo[j]:height
  const stride=Math.max(1,Math.ceil(Math.sqrt(count/60000))),diff=[]
  for(let y=y0;y<y1;y+=stride)for(let x=x0;x<x1;x+=stride){
   const n=y*width+x,c=v.raw[n]
@@ -2486,7 +3840,13 @@ function mappedPlane(v,width,height){
  const img=v.real??document.createElement('canvas')
  img.width=width;img.height=height
  const ctx=img.getContext('2d'),im=ctx.createImageData(img.width,img.height),data=im.data
- if(activeFilter&&(!v.realKey||!v.processed))v.processed=filterPlane(v.raw,width,height,activeFilter,v)
+ if(activeFilter&&(!v.realKey||!v.processed)){
+  if(zRange&&v!==oblique&&v.a[1]===2){
+   const start=(height-zRange.end)*width,end=(height-zRange.start)*width
+   v.processed=new Float32Array(v.raw.length)
+   v.processed.set(filterPlane(v.raw.subarray(start,end),width,zRange.end-zRange.start,activeFilter,v),start)
+  }else v.processed=filterPlane(v.raw,width,height,activeFilter,v)
+ }
  const pixels=activeFilter?v.processed:v.raw
  const residual=activeFilter?.mode==='high'||activeFilter?.mode==='band'
  const gain=v.contrast?.gain??1,bias=residual?(black+white)/2:(v.contrast?.bias??0)
@@ -2495,7 +3855,7 @@ function mappedPlane(v,width,height){
   const gray=Number.isFinite(value)?grayFor(value*gain+bias):0
   data[p++]=gray;data[p++]=gray;data[p++]=gray;data[p++]=255
  }
- ctx.putImageData(im,0,0);v.real=img;v.realKey=mapping
+ ctx.putImageData(im,0,0);v.real=img;v.realKey=mapping;v.textureRevision=(v.textureRevision||0)+1
  return img
 }
 
@@ -2512,7 +3872,7 @@ function sliceBasis(angles){
   .map(row=>row.map(n=>Math.abs(n)<1e-14?0:n))
 }
 function sliceFrame(v=oblique){
- const [lo,hi]=crop?R:full
+ const [lo,hi]=viewBox()
  const [right,up,normal]=sliceBasis(v.angles)
  let min=0,max=0
  for(let i=0;i<3;i++){
@@ -2628,7 +3988,7 @@ function* sampleSlice(v,preview,native=false){
  // Unrotated slices use the same native XY grid and display mapping as Navigate.
  const axial=v.angles.every(a=>a===0)&&C[0]===v.lo[0]+Math.floor(w/2)&&C[1]===v.lo[1]+Math.floor(h/2)
  const xy=views[0]
- if(axial&&!crop&&C[2]===P[2]&&requested===+$('#depth').value&&mode===$('#mode').value){
+ if(axial&&!crop&&!zRange&&C[2]===P[2]&&requested===+$('#depth').value&&mode===$('#mode').value){
   imageFor(xy,0,1,2)
   if(v.raw!==xy.raw||v.planeKey!=='navigate'){
    Object.assign(v,{raw:xy.raw,planeKey:'navigate',realKey:null,histogram:null,W:w,H:h,
@@ -2953,7 +4313,7 @@ sliceAxes.forEach((name,i)=>{
  }
 })
 function resetSlicer(entering=false){
- const v=oblique,[lo,hi]=crop?R:full
+ const v=oblique,[lo,hi]=viewBox()
  // Keep P as the rotation pivot. The sampled origin is the volume/ROI midpoint,
  // including the upper middle voxel for even dimensions (see sampleSlice).
  v.cursor=[0,1].map(i=>P[i]-Math.floor((lo[i]+hi[i])/2))
@@ -2963,6 +4323,7 @@ function resetSlicer(entering=false){
  v.angles=[0,0,0];v.offset=0;v.pivot=P.slice();finishSlice()
 }
 function slicerMode(on){
+ if(on)painting=false
  const v=oblique
  if(v.on===on)return
  if(on&&(drag||pending||draw||exporting))return
@@ -2974,13 +4335,13 @@ function slicerMode(on){
   measuring=false;ruler=null
   v.previous=imageView;imageView=v
   setAxis(0)
-  $('#slicePanel').open=true;$('#nav').classList.remove('on')
+  showTool('slicePanel');$('#nav').classList.remove('on')
   $('aside').scrollTop=0
   $('#slImg').value=$('#depth').value
   $('#slMode').value=$('#mode').value
   resetSlicer(true)
  }else{
-  viewDrag=null;imageView=v.previous
+  showTool(modOn?'modInspector':'');viewDrag=null;imageView=v.previous
   v.stack=v.raw=v.real=v.histogram=v.planeKey=null;v.interactive=false;finishSlice();render()
  }
 }
@@ -3180,7 +4541,7 @@ oblique.c.onlostpointercapture=()=>{
 
 // Histogram uses projected source values before clipping and overlays.
 function sliceStats(v){
- const [i,j]=v.a,[l,u]=v===oblique?[[0,0],[v.W,v.H]]:crop?R:full,key=[l[i],l[j],u[i],u[j]].join()
+ const [i,j]=v.a,[l,u]=v===oblique?[[0,0],[v.W,v.H]]:viewBox(),key=[l[i],l[j],u[i],u[j]].join()
  const width=v===oblique?v.W:D[i],height=v===oblique?v.H:D[j]
  if(v.histogram?.key===key)return v.histogram
  const bins=new Uint32Array(256)
@@ -3276,7 +4637,7 @@ function barSpec(v){
  if(factor&&!(Number.isFinite(spacing)&&spacing>0))return {error:'Set '+(v===oblique?'XYZ':axes[i])+' voxel size or use pixels.'}
  if(!factor&&!Number.isInteger(size))return {error:'Use a whole number of pixels.'}
  const pixels=factor?size*factor/spacing:size
- const [l,u]=crop?R:full
+ const [l,u]=viewBox()
  if(pixels>u[i]-l[i])return {error:'Bar exceeds image width.'}
  return {pixels,label:size+' '+unit}
 }
@@ -3332,10 +4693,11 @@ function mainView(){
  return views.find(v=>v.c.parentElement.classList.contains('big'))||views[primary]
 }
 function refreshImagePanel(){
- const v=imageView,[i,j,k]=v.a,[l,u]=crop?R:full
+ const v=imageView,[i,j,k]=v.a,[l,u]=viewBox()
  if(v!==oblique)imageFor(v,i,j,k)
  $('#plane').textContent=v===oblique?'SLICER':planeName(v)+' · '+axes[k]+' '+P[k]
  if($('#adjust').open&&!v.interactive)drawHistogram(v)
+ if(densityActive()&&v!==oblique&&$('#scenePanel').open)drawBand(v)
  $('#barOptions').hidden=!$('#barOn').checked
  $('#barLabel').textContent='Length ('+barUnits[$('#barUnit').value][0]+')'
  const warnings=new Map()
@@ -3356,12 +4718,18 @@ $('#barUnit').onchange=()=>{
 }
 // The screen and snapshot share a single projection and orientation path.
 function paintPlane(g,v,left,top,zoom){
- const [i,j,k]=v.a,[l,u]=crop?R:full,w=u[i]-l[i],h=u[j]-l[j]
+ const [i,j,k]=v.a,[l,u]=viewBox(),w=u[i]-l[i],h=u[j]-l[j]
  g.save()
  g.translate(left,top);g.scale(zoom,zoom)
  g.imageSmoothingEnabled=oblique.high||zoom<2
  if(v===oblique)g.drawImage(v.real,0,0,w,h)
- else g.drawImage(imageFor(v,i,j,k),l[i],D[j]-u[j],w,h,0,0,w,h)
+ else{
+  g.drawImage(imageFor(v,i,j,k),l[i],D[j]-u[j],w,h,0,0,w,h)
+  if(densityActive()&&$('#previewBand').checked&&!(displaySelection()?.strokes.length&&$('#paintTint').checked&&$('#paintMode').value!=='Off'))paintBand(g,v,l,u)
+  if(displaySelection()?.strokes.length&&$('#paintTint').checked&&$('#paintMode').value!=='Off'){
+   g.imageSmoothingEnabled=false;g.drawImage(selectionSlice(v).canvas,0,0)
+  }
+ }
  g.restore()
 }
 // Server-backed sessions share a counter across tabs. Standalone HTML uses the tab session.
@@ -3370,16 +4738,33 @@ function rememberSlice(n){
  lastSlice=n
  try{sessionStorage.setItem('TomoSpace.slice',String(n))}catch{}
 }
-async function saveSnapshot(blob,area){
+// Uncompressed RGB TIFF for viewers that need a lossless file outside PNG.
+function snapshotTIFF(canvas){
+ const w=canvas.width,h=canvas.height,header=new DataView(new ArrayBuffer(152))
+ const u16=(p,n)=>header.setUint16(p,n,true),u32=(p,n)=>header.setUint32(p,n,true)
+ u16(0,0x4949);u16(2,42);u32(4,8);u16(8,11)
+ const tags=[[256,4,w],[257,4,h],[258,3,146,3],[259,3,1],[262,3,2],[273,4,152],
+  [274,3,1],[277,3,3],[278,4,h],[279,4,3*w*h],[284,3,1]]
+ tags.forEach(([id,type,value,count=1],i)=>{
+  const p=10+12*i;u16(p,id);u16(p+2,type);u32(p+4,count);u32(p+8,value)
+ })
+ for(const p of [146,148,150])u16(p,8)
+ const pixels=canvas.getContext('2d').getImageData(0,0,w,h).data,rgb=new Uint8Array(w*h*3)
+ for(let i=0,j=0;i<pixels.length;i+=4){rgb[j++]=pixels[i];rgb[j++]=pixels[i+1];rgb[j++]=pixels[i+2]}
+ return new Blob([header.buffer,rgb],{type:'image/tiff'})
+}
+
+async function saveSnapshot(blob,area,format){
+ const ext=format.toLowerCase()
  let folder=null
- if(chosen)folder=await chosen.getDirectoryHandle('Image',{create:true})
+ if(chosen)folder=await (await chosen.getDirectoryHandle('Image',{create:true})).getDirectoryHandle(format,{create:true})
  else if(local&&!serverActive())throw Error('Select a working directory.')
  if(!local||offline){
   try{lastSlice=Math.max(lastSlice,Number(sessionStorage.getItem('TomoSpace.slice'))||0)}catch{}
  }
  if(folder){
   for await(const entry of folder.keys()){
-   const match=/^Slice_(\d+)\.png$/i.exec(entry)
+   const match=/^Slice_(\d+)\.(png|tiff|jpeg|webp)$/i.exec(entry)
    if(match&&Number.isSafeInteger(+match[1]))lastSlice=Math.max(lastSlice,+match[1])
   }
  }
@@ -3391,20 +4776,20 @@ async function saveSnapshot(blob,area){
    catch(err){if(!folder||!offline)throw err}
   }
   rememberSlice(n)
-  const name='Slice_'+String(n).padStart(3,'0')+'.png'
+  const name='Slice_'+String(n).padStart(3,'0')+'.'+ext
   if(folder){
    try{await writeNew(folder,name,blob)}
    catch(err){if(err.message.startsWith('File already exists:'))continue;throw err}
   }else if(local){
    const saved=await saveLocal(name,blob,'Image')
-   rememberSlice(Number(saved.slice(6,-4)))
-   area.textContent='Saved · Image/'+saved
+   rememberSlice(Number(saved.slice(6,saved.lastIndexOf('.'))))
+   area.textContent='Saved · Image/'+format+'/'+saved
    return
   }else{
    downloadBlob(name,blob);area.textContent='Downloaded · '+name
    return
   }
-  area.textContent='Saved · Image/'+name
+  area.textContent='Saved · Image/'+format+'/'+name
   return
  }
 }
@@ -3419,7 +4804,7 @@ $('#png').onclick=async()=>{
  }
  const v=mainView(),img=document.createElement('canvas'),area=$('#pngNote')
  if(v.a){
-  const [i,j,k]=v.a,[l,u]=crop?R:full
+  const [i,j,k]=v.a,[l,u]=viewBox()
   img.width=u[i]-l[i];img.height=u[j]-l[j]
   const g=img.getContext('2d')
   paintPlane(g,v,0,0,1)
@@ -3431,9 +4816,10 @@ $('#png').onclick=async()=>{
  }
  capturing=true;area.textContent='Saving…';updatePanel()
  try{
-  const blob=await new Promise(resolve=>img.toBlob(resolve,'image/png'))
-  if(!blob)throw Error('PNG encoding failed.')
-  await saveSnapshot(blob,area)
+  const format=$('#snapFormat').value,mime='image/'+format.toLowerCase()
+  const blob=format==='TIFF'?snapshotTIFF(img):await new Promise(resolve=>img.toBlob(resolve,mime,.96))
+  if(!blob||blob.type!==mime)throw Error(format+' encoding unavailable.')
+  await saveSnapshot(blob,area,format)
  }catch(e){area.textContent=e.message}
  finally{capturing=false;updatePanel()}
 }
@@ -3459,7 +4845,7 @@ function patch(){
  return new Uint8Array(data.buffer)
 }
 function review(reset=true){
- if(reset)$('#agree').checked=false
+
  const link=$('#link').checked
  for(const f of fields.slice(1)){f.disabled=link;if(link)f.value=fields[0].value}
  const valid=values().every(x=>Number.isFinite(x)&&x>0)
@@ -3468,11 +4854,9 @@ function review(reset=true){
  if(!valid)reason='Enter positive, finite values.'
  $('#apply').disabled=!valid
  $('#review').textContent='File: '+triple(volume.disk)+' → '+triple(values())
- $('#agree').disabled=!!reason||!volume.handle
- $('#write').disabled=$('#agree').disabled||!$('#agree').checked
- $('#download').hidden=!!volume.handle
+ $('#download').hidden=false
  $('#download').disabled=!!reason
- $('#message').textContent=reason||(volume.handle?'Only cell dimensions will change. No resampling. ROI Undo cannot reverse a file write.':'Read-only access. Use desktop Chrome or Edge with file access for direct writes, or save a separate copy.')
+ $('#message').textContent=reason||'Original locked. Apply for this session or save a calibrated copy.'
 }
 $('#voxel').onclick=()=>{
  fields.forEach((f,i)=>f.value=fmt(volume.spacing[i]).replace('?',''))
@@ -3481,7 +4865,7 @@ $('#voxel').onclick=()=>{
 }
 fields.forEach(f=>f.oninput=()=>review())
 $('#link').onchange=()=>review()
-$('#agree').onchange=()=>review(false)
+
 $('#cancel').onclick=()=>editor.close()
 $('#apply').onclick=()=>{
  volume.spacing=values();showVoxel();render();$('#status').textContent='Mode '+volume.mode+' · Session only';editor.close()
@@ -3491,44 +4875,6 @@ $('#download').onclick=()=>{
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([volume.file.slice(0,40),patch(),volume.file.slice(52)]))
  a.download='edited-'+volume.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
-}
-let saving=false
-editor.oncancel=e=>{if(saving)e.preventDefault()}
-async function checkFile(v){
- const f=await v.handle.getFile()
- const bytes=new Uint8Array(await f.slice(0,1024).arrayBuffer())
- if(f.size!==v.file.size||f.lastModified!==v.file.lastModified||!bytes.every((b,i)=>b===v.header.getUint8(i)))throw Error('File changed externally. Reopen before editing.')
-}
-$('#write').onclick=async()=>{
- if(saving||!$('#agree').checked||$('#write').disabled||!volume.handle)return
- const v=volume,bytes=patch()
- saving=true
- const controls=editor.querySelectorAll('button,input')
- controls.forEach(c=>c.disabled=true)
- $('#message').textContent='Writing header… Please keep this tab open.'
- let writer,committed=false
- try{
-  if(await v.handle.requestPermission({mode:'readwrite'})!=='granted')throw Error('Write permission denied.')
-  await checkFile(v)
-  writer=await v.handle.createWritable({keepExistingData:true,mode:'exclusive'})
-  await writer.write({type:'write',position:40,data:bytes})
-  await checkFile(v)
-  await writer.close();committed=true
-  const file=await v.handle.getFile(),head=new DataView(await file.slice(0,1024).arrayBuffer())
-  if(file.size!==v.file.size||!new Uint8Array(head.buffer).every((b,i)=>b===(i>=40&&i<52?bytes[i-40]:v.header.getUint8(i))))throw Error('Unexpected header or file length.')
-  if(currentTomo)currentTomo.stamp=[file.size,file.lastModified].join()
-  v.header=head;v.file=file;v.disk=v.grid.map((n,i)=>head.getFloat32(40+4*i,v.le)/n)
-  v.spacing=v.disk.slice();showVoxel();render()
-  $('#status').textContent='Mode '+v.mode+' · Header saved ✓'
-  editor.close()
- }catch(e){
-  if(writer&&!committed)try{await writer.abort()}catch{}
-  $('#status').textContent=committed?'Write verification failed. Reopen file.':'Save failed.'
-  $('#message').textContent=e.message
- }finally{
-  saving=false;controls.forEach(c=>c.disabled=false)
-  const msg=$('#message').textContent;review();$('#message').textContent=msg
- }
 }
 // Keep file references and annotation state, never the decoded voxel blocks, for inactive volumes.
 const tomos=[],tomoList=$('#tomoList'),tomoNote=$('#tomoNote')
@@ -3554,7 +4900,9 @@ function rememberTomo(){
  if(!currentTomo)return
  if(currentTomo.handle)currentTomo.stamp=[volume.file.size,volume.file.lastModified].join()
  currentTomo.state={
-  primary,selected,P,R,historyROI,crop,cropMode,angle,roiFolders,roiFolder,items,current,enabled,picked,removed,
+  imageStack,currentImage,nextImage,
+  layers,activeLayer,paintUndo,band,
+  primary,selected,P,R,historyROI,crop,angle,elevation,roiFolders,roiFolder,items,current,enabled,picked,removed,
   folders,folder,measures,measureUndo,managerUndo,black,white,gamma,brightness,inverted,activeFilter,
   spacing:volume.spacing.slice(),depth:$('#depth').value,mode:$('#mode').value,
   star:$('#starTomo').value,filter:filterMode.value,params:Array.from(document.querySelectorAll('#filterParams input'),el=>el.value),
@@ -3566,7 +4914,8 @@ function rememberTomo(){
 }
 function restoreTomo(state){
  if(!state)return
- ;({P,R,historyROI,crop,cropMode,angle,roiFolders,roiFolder,items,current,enabled,picked,removed,
+ layers=state.layers||[];activeLayer=state.activeLayer;paintUndo=state.paintUndo||[];paintRevision++;paintList();if(state.band)setBand(...state.band)
+ ;({P,R,historyROI,crop,angle,elevation,roiFolders,roiFolder,items,current,enabled,picked,removed,
    folders,folder,measures,measureUndo,managerUndo,black,white,gamma,brightness,inverted,activeFilter}=state)
  $('#depth').value=state.depth;$('#mode').value=state.mode
  $('#invert').checked=inverted;syncSliders()
@@ -4378,7 +5727,7 @@ async function navigateXY(i=browsing){
   if(measuring)measureMode(false)
   if(draw||pending){message.textContent='Finish ROI first';return}
   P=entry.stack.position.slice()
-  enabled=false;crop=cropMode=false;picked=false;promote(0)
+  enabled=false;crop=false;picked=false;promote(0)
   opening=false;closeGallery()
  }finally{opening=false}
 }
@@ -4612,7 +5961,7 @@ async function addTomos(entries){
  if(!entries.length||switching)return
  for(const t of entries)t.originalName=t.name
  tomos.push(...entries)
- $('#tomoPanel').open=tomos.length>1
+ if(entries.length>1)showTool('')
  listTomos()
  if(entries.length>1||gallery.open){showGallery();openStart()}
  else await switchTomo(entries[0])
@@ -4670,7 +6019,12 @@ async function switchTomo(entry,navigate=false){
   if(entry.state)loaded.spacing=entry.state.spacing.slice()
   if(entry.calibration&&!entry.state)loaded.spacing=entry.calibration.slice()
   loaded.sessionCalibration=!!entry.calibration;loaded.name=entry.name
-  volume=loaded;volume.handle=handle;showVoxel()
+  if(!volume)$('#renderStyle').value='volume'
+  for(const id of ['paintFade','dimOutside','rayOpacity'])$('#'+id).value=$('#'+id).defaultValue
+  $('#paintTint').checked=$('#paintGate').checked=true
+  $('#rayPolarity').selectedIndex=0
+  currentImage=null;imageStack=[];profile=null;zRange=null;slabIndex=-1
+  volume=loaded;volume.handle=handle;resetDensity();showVoxel()
   folded.clear();listSelectionActive=false;lastPanel='roi';objectSelected=false;modVertex=null
   $('#mode').value='Mean'
   $('#binStatus').textContent='';$('#binFactor').max=Math.min(...volume.shape)
@@ -4685,10 +6039,13 @@ async function switchTomo(entry,navigate=false){
   roiFolders=['Common'];roiFolder='Common';roiAnchor=null;$('#roiScope').value='folder'
   rowSelection.measure.clear();rowSelection.roi.clear()
   resetFolders();measures=[];measureUndo=[];managerUndo=[];listSignature='';$('#measureStatus').replaceChildren()
-  crop=cropMode=false;items=[];current=-1;enabled=false;removed=[];pending=false;picked=false;$('#report').replaceChildren();listItems();$('#reset').click();toggle(null)
+  crop=false;items=[];current=-1;enabled=false;removed=[];pending=false;picked=false;$('#report').replaceChildren();listItems();$('#reset').click();toggle(null)
   const state=entry.state
   if(!state){arrangePlanes(0);selectView(0)}
   restoreTomo(state);entry.state=null;entry.failed=false
+  if(state?.imageStack){
+   imageStack=state.imageStack;nextImage=state.nextImage;useImage(state.currentImage,false)
+  }else initStack()
   if(keepModel)modelMode(true)
   if(state)views.forEach((v,i)=>Object.assign(v,state.planes[i]))
   render()
@@ -4696,7 +6053,7 @@ async function switchTomo(entry,navigate=false){
   return true
  }catch(err){
   entry.failed=true
-  $('#tomoPanel').open=true
+  showTool('tomoPanel')
   tomoNote.textContent=$('#status').textContent='Open failed · '+entry.name+' · '+err.message
   if(entry!==currentTomo){
    const drop=document.createElement('button')
@@ -5042,7 +6399,7 @@ function changeZoom(next){
    u=v.cursor[0]+Math.floor(v.w/2)+.5-v.w/2
    t=-(v.cursor[1]+Math.floor(v.h/2)+.5-v.h/2)
   }else if(v.a){
-   const [i,j]=v.a,[lo,hi]=crop?R:full
+   const [i,j]=v.a,[lo,hi]=viewBox()
    u=P[i]+.5-(lo[i]+hi[i])/2;t=(lo[j]+hi[j])/2-P[j]-.5
   }
   v.pan=[u,t].map((d,i)=>{
@@ -5625,14 +6982,14 @@ function modelMode(on){
   }
   if(crop){instance=-1;modVertex=null;objectSelected=false;singleInstance()}
   oldPanels=[$('#outputSettings').open,$('#adjust').open]
-  $('#outputSettings').open=false;$('#adjust').open=true
+  showTool('modInspector')
   oldMax=$('article.big')
   adding=drawingModel=false
   $('#modSearch').value=''
   modelUI()
   if(oldMax){toggle(null);return}
  }else{
-  $('#outputSettings').open=oldPanels[0];$('#adjust').open=oldPanels[1]
+  showTool('')
   if(oldMax!==$('article.big')){toggle(oldMax);return}
  }
  render()
@@ -5786,10 +7143,10 @@ function modProperties(){
 function inBounds(p,[lo,hi]){
  return p.every((n,k)=>n>=lo[k]&&n<hi[k])
 }
-const inCrop=p=>!crop||inBounds(p,R)
-const visibleGeometry=a=>!crop||a.some(inCrop)
+const inCrop=p=>inBounds(p,viewBox())
+const visibleGeometry=a=>(!crop&&!zRange)||a.some(inCrop)
 function clipCrop(g,v){
- const [lo,hi]=R
+ const [lo,hi]=viewBox()
  g.beginPath()
  if(v!==oblique){
   const [i,j]=v.a,{x,y,s}=v.transform
@@ -5827,7 +7184,7 @@ function modelOverlay(v){
  if(!modOn||modSource!==volume)return
  const g=v.c.getContext('2d'),scale=v===oblique?v.screen.s:v.transform.s
  g.save();g.lineJoin='round'
- if(crop)clipCrop(g,v)
+ if(crop||zRange)clipCrop(g,v)
  for(const o of objects)if(o.shown)o.items.forEach((a,i)=>{
   if(!visibleGeometry(a))return
   const selected=modSelection.has(a),pts=a.map(p=>modProject(v,p)),highlight=highlightFor(o)
@@ -5945,7 +7302,7 @@ function modClick(e,v){
  const base=v===oblique?v.center:P
  const [cx,cy]=modProject(v,base),d=modDelta(v,x-cx,y-cy)
  const p=base.map((n,k)=>n+d[k])
- const [lo,hi]=crop?R:full
+ const [lo,hi]=viewBox()
  if(!inBounds(p,[lo,hi])||p.some((n,k)=>n>D[k]-1))return
  if(e.button===2){
   if(modSelection.size>1)return
@@ -5996,7 +7353,7 @@ $('#modInspector').onkeydown=e=>e.stopPropagation()
 $('#modNew').onclick=()=>{
  modRemember()
  obj=demoObject('Object '+(objects.length+1),0,typeColors[0],12);objects.push(obj)
- $('#modSearch').value='';folded.clear();$('#modInspector').open=true
+ $('#modSearch').value='';folded.clear();showTool('modInspector')
  modChoose(obj);$('#modName').select()
 }
 $('#modName').onchange=e=>renameObject(e.target.value)
@@ -6089,11 +7446,12 @@ window.addEventListener('keydown',e=>{
 
 
 resetZoom();resetLevels();window.onresize=render;listItems();promote(0)
+initStack()
 function modelFromHash(){if(location.hash==='#model')modelMode(true)}
 window.addEventListener('hashchange',modelFromHash)
 modelFromHash()
 if(local?.inputCount)postLocal('/inputs','').then(raw=>addTomos(JSON.parse(raw).map((item,index)=>({...item,index}))))
- .catch(err=>{$('#volumePanel').open=true;$('#status').textContent=err.message})
+ .catch(err=>{showTool('volumePanel');$('#status').textContent=err.message})
 </script>
 
 

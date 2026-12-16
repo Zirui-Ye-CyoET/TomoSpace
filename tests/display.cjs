@@ -15,7 +15,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    await p.setInputFiles('#file',{name,mimeType:'application/octet-stream',buffer:buf})
    await p.waitForFunction(n=>document.querySelector('small').textContent===n,name)
   }
-  assert.deepEqual(await p.evaluate(()=>['outputSettings','volumePanel','adjust','scalePanel','helpPanel'].map(id=>$('#'+id).open)),[true,false,true,false,false])
+  assert.deepEqual(await p.evaluate(()=>['outputSettings','volumePanel','adjust','scalePanel','helpPanel'].map(id=>$('#'+id).open)),[false,false,true,false,false])
   assert.equal(await p.locator('#adjust #scalePanel').count(),1)
   await load('ramp.mrc')
   const edge=()=>p.evaluate(()=>{

@@ -66,7 +66,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await p.click('#scalePanel > summary')
   await p.check('#barOn');await p.fill('#barSize','2');await p.selectOption('#barUnit','nm')
   near(await p.evaluate(()=>barSpec(oblique).pixels),1)
-  await p.uncheck('#barOn')
+  await p.uncheck('#barOn');await p.click('#slicePanel summary')
   await set('X',18.25);await set('Y',-27.75);await set('Z',36.5);await set('Position',.25)
   // Independently undo X, Y, Z rotations on the output displacement.
   function rotate(a,b,d){

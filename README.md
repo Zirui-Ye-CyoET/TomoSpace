@@ -1,10 +1,24 @@
 # TomoSpace
 
+## Windows v0.2.0-alpha.4
+
+Restart the Windows launcher. IMAGE contains Snapshot and Z Slabs. Select one spatial region to tint its entire central slice footprint and dim the background. Image Layers restores one session view at a time. Source MRCs are read-only. Save a calibrated copy to change metadata. Slab boundaries are editable profile estimates. Test with Node, Edge and Python.
+
+    node tests/layers.cjs
+
+### Spatial selection and 3D measurement
+Restart the launcher for Selection/ mask output. Open an MRC, expand Image → Spatial Selection, and choose Paint. Brush, lasso, polygon and ellipsoid strokes work in parent coordinates. Highlight, isolate or exclude the active selection. Use M and two middle clicks on the 3D view to measure between frontmost qualifying sampled voxels or orthoslice hits. Review endpoints on original sections. Check the sampled grid before interpreting distances.
+
+    node tests/spatial.cjs
+
+
+Open **3D · Density** after loading an MRC. Drag raw slice limits, enable **Highlight in 2D** and optionally open an aligned full-size MRC mask. Volume uses sampled WebGL2 ray casting. Choose Orthoslices for plane picking. Run `node tests/density.cjs` and `node tests/orthoslices.cjs`.
+
 Cryo-ET volume viewer for Windows. The v0.1.10 baseline includes linked orthogonal views, ROI cropping, measurement folders and selective export.
 
 ## Run locally
 
-Install Python 3.14 and Edge or Chrome. Double-click Start_TomoSpace.cmd in the checkout and keep its console open. The launcher uses only the Python standard library and serves the UI on loopback. Use Browse at the top of the sidebar to select a working directory. Snapshot writes to Image/, measurements to Measure/, ROI files to ROI/ and edited volume copies to Volume/. Read [the Chinese manual](outputs/Manual.zh-CN.md).
+Install Python 3.14 and Edge or Chrome. Double-click Start_TomoSpace.cmd in the checkout and keep its console open. The launcher uses only the Python standard library and serves the UI on loopback. Use Browse at the top of the sidebar to select a working directory. Snapshot writes to Image/PNG, Image/TIFF, Image/JPEG or Image/WebP, measurements to Measure/, ROI files to ROI/ and edited volume copies to Volume/. Read [the Chinese manual](outputs/Manual.zh-CN.md).
 
 Navigate uses a left control sidebar, central views and a persistent right manager. Both ROI and Measure have searchable folder trees with nested instances, drag-and-drop, inline rename and export checks. Use the folder row + for subfolders. Dragged rows preview in the destination until the green check or yellow rollback arrow is clicked. Ctrl/Cmd+Z undoes annotation edits and folder changes.
 
@@ -17,7 +31,7 @@ Select multiple files in Open MRC or pass file paths and patterns to the launche
 
 Multi-file batches open Start. Enter an existing writable working directory or use Browse. Select rows with Ctrl/Cmd or Shift to stage voxel calibration, numbered aliases and binning. Double-click a name for individual editing. Confirm to enter Gallery. Aliases and calibration are session-only. Higher total bin factors must be integer multiples of the input factor. New MRC copies in Volume/ become active for the session. Use previous volume in Start to return to the source.
 
-Confirm or switch from Start to Gallery, View or Summary to apply binning. Start optionally matches a SerialEM MDOC file or folder to original names. Verify estimates for cropped or anisotropic volumes. Edit Names supports literal field edits and indexed insertion. Desktop Open MRC and Browse retain paths for linking. Hold Shift while opening for browser-based header editing. Start saves the derived MRC in Volume/ and links sources and results under Volume/binN/. Windows privilege error 1314 falls back to same-volume hard links, which share file content. Link failures are reported without copying sources.
+Confirm or switch from Start to Gallery, View or Summary to apply binning. Start optionally matches a SerialEM MDOC file or folder to original names. Verify estimates for cropped or anisotropic volumes. Edit Names supports literal field edits and indexed insertion. Desktop Open MRC and Browse retain paths for linking. Hold Shift while opening for browser-based file selection. Start saves the derived MRC in Volume/ and links sources and results under Volume/binN/. Windows privilege error 1314 falls back to same-volume hard links, which share file content. Link failures are reported without copying sources.
 
 Click anywhere on a Gallery card to toggle it independently. Shift-click selects a range. View always previews selected volumes, including a single selection. Double-click a card to navigate directly without clearing other checks. Use the wheel to scroll XY/XZ/YZ, drag in 3D to rotate the maximum intensity projection, use 1 and 2 for previous and next, double Enter for Navigate, and Esc to return. Use Tomograms to reopen Gallery or revisit annotations during the session. Save models and export ROI and measurement records before closing the tab.
 
@@ -31,7 +45,7 @@ Open that checkout as a Codex project. Read [AGENTS.md](AGENTS.md) and [HANDOFF.
 
 ## Browser checks
 
-From the repository root, with Node.js 24 and desktop Edge installed, install the test dependency once and run the eleven synthetic checks (model_io and tomograms also need Python on PATH).
+From the repository root, with Node.js 24 and desktop Edge installed, install the test dependency once and run the synthetic checks (model_io and tomograms also need Python on PATH).
 
     npm install --no-save --package-lock=false playwright@1.62.1
     node tests/mrc.cjs

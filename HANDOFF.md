@@ -1,4 +1,20 @@
-# Handoff · v0.1.11-dev
+# Handoff · v0.2.0-alpha.4
+
+2026-12-16. Restart the launcher for per-format Image folders. Original is locked including header writes. Session recipes reference immutable volume data and snapshot stroke arrays. Single spatial selection dims outside voxels. viewBox() combines Z range and Virtual Crop without changing ROI exports. Density profile estimates are heuristic. Tests/layers.cjs checks synthetic boundaries, GPU picks, rendering, layer copies, filters, accordion and real loopback snapshot files. All 17 synthetic suites passed. Next verify real tomogram boundaries and performance. No remote configured. Linux remains paused.
+
+# Handoff · v0.2.0-alpha.3
+
+2026-12-16. Restart TomoSpace.py for Selection/ output. Spatial layers replay strokes on sampled grids and full-resolution export slabs. 3D Measure uses a scissored first-hit GPU pass or orthoslice hits. Tests/spatial.cjs covers projections, pure-depth distances in crop, rotated picks, masks, editing and JSON. Slicer Tab isolation fixed. Verify performance on full lab volumes, especially many layers and thin structures. Selection metadata is session-only. Linux remains paused. Local repository reports no commits or remote, so no Git synchronization attempted.
+
+# Handoff · v0.2.0-alpha.2
+
+2026-12-16. Navigate renders sampled WebGL2 density with raw slice band, optional highlights, positive aligned MRC mask and ROI resampling. Orthoslices remains available. All 14 prior synthetic suites passed. Run tests/density.cjs for GPU and mask checks. Benchmark real data and sparse masks separately. Surface, Mesh and Box deferred.
+
+# Handoff · v0.2.0-alpha.1
+
+2026-12-16 · Windows v0.2.0-alpha.1. Navigate 3D displays linked, physically scaled orthoslices via WebGL2 with a split-plane Canvas fallback. Scene controls, plane hit tests, virtual crop and folder Esc are exercised by tests/orthoslices.cjs. Edge synthetic tests cover both paths. Real GPU and large MRC performance still need workstation validation. Volume ray marching remains planned. Linux work stays paused.
+
+2026-12-16. Virtual Crop requires an active saved ROI. Removed the armed mode and first-row fallback. Export checks alone do not enable crop. Switching ROI rows preserves an active crop. Selection, delete, folder and draft transitions are covered in tests/virtual_crop.cjs. All 13 synthetic Edge suites passed. 3D rendering remains a planning topic.
 
 2026-12-16. Virtual Crop stays enabled across ROI choices. Navigate controls moved under search. Model selection, overlays and hits respect ROI boundaries. Manual native exports include parent and ROI coordinates, MOD and STAR get JSON companions. Test with node tests/virtual_crop.cjs. Validate against real data separately.
 
