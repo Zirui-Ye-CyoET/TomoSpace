@@ -1,0 +1,122 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs')
+const {spawn}=require('node:child_process'),path=require('node:path')
+;(async()=>{
+ const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'tomospace-'))
+ fs.mkdirSync(path.join(root,'outputs'))
+ fs.copyFileSync('outputs/TomoSpace.html',path.join(root,'outputs','TomoSpace.html'))
+ const server=spawn('python',['-u','-c','import TomoSpace as t,sys;t.ROOT=t.Path(sys.argv[1]);s=t.serve();print(s.host);s.serve_forever()',root],{windowsHide:true})
+ const b=await chromium.launch({channel:'msedge'})
+ try{
+ const host=await new Promise((ok,fail)=>{server.stdout.once('data',x=>ok(x.toString().trim()));server.on('exit',fail)})
+ const p=await b.newPage(),errors=[]
+ p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(6000)
+ await p.goto('http://'+host+'/')
+ const panel=async id=>{if(!await p.evaluate(id=>document.getElementById(id).open,id))await p.click('#'+id+' > summary')}
+ const data=Buffer.alloc(1024+64*48*30*4)
+ for(const [i,n] of [[0,64],[1,48],[2,30],[3,2],[7,64],[8,48],[9,30],[16,1],[17,2],[18,3]])data.writeInt32LE(n,4*i)
+ for(const [i,n] of [[10,128],[11,96],[12,60]])data.writeFloatLE(n,4*i)
+ for(let z=0;z<30;z++)for(let i=0;i<64*48;i++)data.writeFloatLE(z<8?1:z<21?5:9,1024+4*(i+64*48*z))
+ await p.setInputFiles('#file',{name:'slabs.mrc',buffer:data,mimeType:'application/octet-stream'})
+ await p.waitForFunction(()=>volume?.name==='slabs.mrc')
+ const opened=()=>p.evaluate(()=>Array.from(document.querySelectorAll('aside details[open]'),d=>d.id))
+ assert.deepEqual(await opened(),['adjust'])
+ await panel('slabPanel')
+ await p.waitForFunction(()=>!!profile)
+ assert.deepEqual(await p.evaluate(()=>profile.cuts),[8,21])
+ await p.locator('#zRows button').nth(1).click()
+ assert.deepEqual(await p.evaluate(()=>viewBox()),[[0,0,8],[64,48,21]])
+ assert(await p.evaluate(()=>views[1].transform.l[2]===8&&views[3].transform.u[2]===21))
+ const layerButtons=p.locator('#imageRows .imageRow button:first-child')
+ for(let j=0;j<3;j++)await p.click('#newImage')
+ await layerButtons.nth(1).dblclick()
+ await p.fill('[aria-label="Layer name"]','Membranes')
+ await p.keyboard.press('Enter')
+ assert.equal(await layerButtons.nth(1).innerText(),'Membranes')
+ await layerButtons.nth(0).click()
+ await layerButtons.nth(2).click({modifiers:['Shift']})
+ assert.equal(await p.locator('.imageRow.marked').count(),3)
+ await layerButtons.nth(1).click({modifiers:['Control']})
+ assert.equal(await p.locator('.imageRow.marked').count(),2)
+ await p.keyboard.press('Delete')
+ assert.equal(await layerButtons.count(),3)
+ assert.equal(await layerButtons.nth(0).innerText(),'Membranes')
+ await layerButtons.nth(0).click()
+ await p.keyboard.press('Control+a')
+ await p.click('#removeImages')
+ assert.equal(await layerButtons.count(),1)
+ assert(await p.evaluate(()=>currentImage.locked))
+ await p.click('#newImage')
+ await p.click('#create')
+ const xy=p.locator('article canvas').first()
+ const coords=async(x,y)=>p.evaluate(([x,y])=>{
+  const v=views[0],r=v.c.getBoundingClientRect()
+  return [r.x+v.transform.x(x),r.y+v.transform.y(y)]
+ },[x,y])
+ await p.mouse.move(...await coords(5,6));await p.mouse.down();await p.mouse.move(...await coords(53,40),{steps:4});await p.mouse.up()
+ await p.keyboard.press('Escape')
+ assert.deepEqual(await p.evaluate(()=>items[0].bounds),[[5,6,8],[53,40,21]])
+ await p.locator('#roiFolders .instance').first().click()
+ await p.click('#focus')
+ assert.deepEqual(await p.evaluate(()=>viewBox()),[[5,6,8],[53,40,21]])
+ assert.equal(await p.getAttribute('#xyZ','min'),'8')
+ assert.equal(await p.getAttribute('#xyZ','max'),'20')
+ const slider=await p.locator('#xyZ').boundingBox()
+ await p.mouse.move(slider.x+slider.width/2,slider.y+slider.height/2);await p.mouse.down()
+ await p.mouse.move(slider.x+slider.width-2,slider.y+slider.height/2,{steps:4});await p.mouse.up()
+ assert.equal(await p.evaluate(()=>P[2]),20)
+ await p.mouse.wheel(0,110)
+ await p.waitForFunction(()=>P[2]===19)
+ await panel('scenePanel')
+ await p.click('#sceneShow');await p.selectOption('#renderStyle','planes')
+ await p.evaluate(()=>{P=[30,22,14];resetScene()})
+ for(const k of [2,1,0]){
+  const pos=await p.evaluate(k=>{
+   const v=views[2],r=v.c.getBoundingClientRect()
+   for(let y=50;y<r.height-50;y+=4)for(let x=50;x<r.width-50;x+=4){
+    if(planeHit(v,x,y)?.axis===k&&planeHit(v,x+4,y+4)?.axis===k)return [x+r.x+1,y+r.y+1]
+   }
+  },k)
+  assert(pos,'No visible plane '+k)
+  const before=await p.evaluate(()=>P.slice())
+  await p.mouse.move(...pos);await p.keyboard.down('Control');await p.mouse.wheel(0,105);await p.keyboard.up('Control')
+  await p.waitForFunction(([k,n])=>P[k]===n,[k,before[k]+1])
+  before[k]++;assert.deepEqual(await p.evaluate(()=>P),before)
+  assert.equal(await p.evaluate(()=>views[2].zoom),null)
+ }
+ const drag=await p.evaluate(()=>{
+  const v=views[2],r=v.c.getBoundingClientRect()
+  for(let y=40;y<r.height-40;y+=3)for(let x=40;x<r.width-40;x+=3){
+   if(planeHit(v,x,y)?.axis===2&&planeHit(v,x+3,y+3)?.axis===2)return [r.x+x+1,r.y+y+1,v.basis[2]]
+  }
+ })
+ await p.mouse.move(drag[0],drag[1]);await p.mouse.down()
+ await p.mouse.move(drag[0]+2*drag[2][0],drag[1]+2*drag[2][1],{steps:4});await p.mouse.up()
+ assert.equal(await p.evaluate(()=>P[2]),17)
+ assert.equal(await p.evaluate(()=>angle),.61)
+ await p.click('#focus')
+ assert.deepEqual(await p.evaluate(()=>viewBox()),[[0,0,8],[64,48,21]])
+ await p.click('#scopeBack')
+ assert.deepEqual(await p.evaluate(()=>viewBox()),[[0,0,0],[64,48,30]])
+ const nested=await p.evaluate(async()=>{
+  const cropOnce=async(v,b)=>{
+   const m=cropInfo(v,b,'ROI'),blob=await cropMRC(v,m,()=>{})
+   return readMRC(new File([blob],m.file))
+  }
+  const outer=await cropOnce(volume,[[5,6,8],[53,40,21]])
+  const inner=await cropOnce(outer,[[2,4,1],[16,28,10]])
+  return [inner.offsetXYZ,inner.rootShapeXYZ,inner.shape]
+ })
+ assert.deepEqual(nested,[[7,10,9],[64,48,30],[14,24,9]])
+ const background=()=>p.evaluate(()=>getComputedStyle(document.querySelector('header')).backgroundColor)
+ const colors=new Set()
+ for(const id of ['classic','polar','iris','ember','paper']){
+  await p.selectOption('#themeMenu',id);colors.add(await background())
+  if(process.env.CAPTURE)await p.screenshot({path:'work/theme-'+id+'.png'})
+ }
+ assert.equal(colors.size,5)
+ await p.reload()
+ assert.equal(await p.inputValue('#themeMenu'),'paper')
+ assert.deepEqual(errors,[])
+ console.log('Layer controls, persisted slab, ROI, parent bounds, XY slider, 3D plane gestures, nested crops and themes passed')
+ }finally{server.kill();await b.close()}
+})()

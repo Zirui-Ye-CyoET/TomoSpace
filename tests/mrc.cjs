@@ -8,6 +8,7 @@ await p.click('#volumePanel > summary')
 p.setDefaultTimeout(4000)
 console.log(await p.locator('article').evaluateAll(a=>a.map(e=>[e.offsetLeft,e.offsetTop,e.clientWidth,e.clientHeight])))
 for(let i=0;i<4;i++){await p.locator('article button[title^="Maximize"]').nth(i).click();assert.equal(await p.locator('article:visible').count(),1);await p.keyboard.press('Escape')}
+if(!await p.isVisible('#binFactor'))await p.click('#volumePanel > summary')
 for(let mode of [0,1,2,6,12]){
 let b=Buffer.alloc(1152+9*7*5*({0:1,1:2,2:4,6:2,12:2})[mode]),end=mode===1?'BE':'LE'
 for(let [i,n] of [[0,7],[1,9],[2,5],[3,mode],[16,2],[17,1],[18,3],[23,128]])b['writeInt32'+end](n,i*4)

@@ -22,6 +22,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  for(let z=0;z<64;z++)for(let y=0;y<96;y++)for(let x=0;x<128;x++)data[1024+x+128*(y+96*z)]=x+y
  await page.setInputFiles('#file',{name:'xyz.mrc',buffer:data,mimeType:'application/octet-stream'})
  await page.waitForFunction(()=>volume?.name==='xyz.mrc')
+ if(!await page.isVisible('#sceneShow'))await page.click('#scenePanel summary')
  if(await page.evaluate(()=>primary!==2))await page.click('#sceneShow')
  await page.selectOption('#renderStyle','planes')
  const view=page.locator('section article').nth(2).locator('canvas')

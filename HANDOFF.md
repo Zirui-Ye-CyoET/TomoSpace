@@ -1,3 +1,25 @@
+# Handoff · v0.2.0-alpha.9
+
+Windows. Contour Segment supports variable numbers of circles and freehand shapes on distinct slices in one plane. Active guide follows depth controls. Browse releases it. Added nested selection folders, XY zoom toolbar, global Fit and XZ slab inspection. All 22 synthetic suites passed including tests/contours.cjs. Source tree has no commits. Publish via the separate clean main checkout. No real data staged. Next verify large noisy lab volumes and interaction on compact screens. Linux remains paused.
+
+# Handoff · v0.2.0-alpha.8
+
+2026-12-16. Windows local build. Manual Segment now offers three draggable circle guides on distinct slices of one orthogonal view. Automatically previews six-connected voxels near the middle guide using raw values, with optional smoothing and enclosed gap fill. Accept as one edit. All 21 synthetic browser suites passed. tests/circles.cjs matched 3,575 foreground voxels with isolated noise and a second ball, and a 145-slice bright object with 485 enclosed void voxels and an open notch. Next verify noisy lab tomograms, ROI edge behavior, memory and runtime at 1024 × 1024 × 512. Spatial selection and manual editing remain available. No Git publication requested.
+
+# Handoff · v0.2.0-alpha.7
+
+2026-12-16. Windows local build. Layer provenance holds frozen parent summaries and operation chains. History retains up to 100 image-stack states per tomogram with undo, redo, search and branching. Navigation and annotation histories remain separate. Manual Segment shares Selection strokes, edits single orthogonal slices and previews signed-distance gaps before acceptance. Label JSON persists all labels of the active image layer. Exported binary MRC is for the active label across the loaded grid. See outputs/Manual-Segmentation.zh-CN.md.
+
+All 20 synthetic tests/*.cjs suites passed. Browser exercise with the separate offline Chinese tutorial and generated practice files passed for both 3,575-voxel masks at 3.575 nm³ each. Workstation real-data performance and long sessions with many masks remain unverified. Next check memory use with large editable projects and assess overlap and contour QA workflows. No publication requested. Linux remains paused.
+
+# Handoff · v0.2.0-alpha.6
+
+2026-12-16. Windows local build. Z Slabs has four draggable guides and calibrated Z thickness. D measures, M opens Model. 3D style and inversion live in the viewport. Main-view transitions control the density panel. Spatial Selection is top-level. Slicer measures store XYZ endpoints, plane and projection settings. Slicer ROIs use a clipped XYZ bounding box around the oriented Img stack. All 19 synthetic suites passed including tests/slicer_tools.cjs with real browser pointer input and JSON round-trip. Next check real tomograms and display scaling. No publication requested. Linux remains paused.
+
+# Handoff · v0.2.0-alpha.5
+
+2026-12-16. Windows local build. Image layers hold editable settings and spatial strokes per volume in memory. Slab and Virtual Crop intersect in viewBox independently of layers. Parent view restores full loaded bounds. TomoSpace ROI labels accumulate XYZ offsets on nested exports. Navigate gained direct plane control, XY Z slider and five themes. All 18 synthetic tests/*.cjs suites passed in Edge/Node including navigation and layers. No known test blockers. Check interaction on lab volumes and high DPI displays next. External crops without metadata cannot recover parent offsets. No publication requested. Linux remains paused.
+
 # Handoff · v0.2.0-alpha.4
 
 2026-12-16. Restart the launcher for per-format Image folders. Original is locked including header writes. Session recipes reference immutable volume data and snapshot stroke arrays. Single spatial selection dims outside voxels. viewBox() combines Z range and Virtual Crop without changing ROI exports. Density profile estimates are heuristic. Tests/layers.cjs checks synthetic boundaries, GPU picks, rendering, layer copies, filters, accordion and real loopback snapshot files. All 17 synthetic suites passed. Next verify real tomogram boundaries and performance. No remote configured. Linux remains paused.

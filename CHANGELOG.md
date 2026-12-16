@@ -1,5 +1,36 @@
 # Release history
 
+## v0.2.0-alpha.9 · 2026-12-16
+
+- Linked XY wheel direction to the Z slider. Moved zoom controls into the viewport and added global Fit.
+- Added variable-depth circle and freehand contours with move, scale, depth editing and custom margins.
+- Added nested Selection folders with inline names, multi-selection and reversible moves. Z Slabs now opens with an XZ camera.
+
+## v0.2.0-alpha.8 · 2026-12-16
+
+- Three circular guides define a bounded search volume for six-connected density segmentation. Preview before applying as one edit.
+- Added automatic and manual thresholds, density band reuse, adjustable margin, optional smoothing and optional enclosed gap filling.
+
+## v0.2.0-alpha.7 · 2026-12-16
+
+- Added collapsed layer provenance and comparisons with other working layers.
+- Added per-volume image history with search, undo, redo and branching.
+- Added single-plane label editing, adjacent copies, signed-distance gap preview and manual acceptance. Existing foreground blocks filling.
+- Save and reopen editable labels in JSON. Export the active label to MRC with voxel count and calibrated volume.
+
+## v0.2.0-alpha.6 · 2026-12-16
+
+- Linked Z Slab guides in all four views, with draggable boundaries and thickness in nm.
+- M opens Model and D measures. Spatial Selection is a top-level panel.
+- Moved style and inversion to the 3D viewport and linked density panel expansion to the main view.
+- Added oblique Slicer ROI bounding boxes and measurements with JSON round-trip and plane recall.
+
+## v0.2.0-alpha.5 · 2026-12-16
+
+- Added editable working layers with independent selections, duplication, inline renaming and bulk deletion.
+- Kept Slab and crop scope independent of display edits. Added parent navigation and cumulative ROI coordinate metadata.
+- Added orthoslice dragging and Ctrl + wheel, a Navigate XY Z slider and four additional UI themes.
+
 ## v0.2.0-alpha.4 · 2026-12-16
 
 Single image layers, read-only original, foreground selection contrast, Z-profile slab bounds and sidebar accordion. Main Image snapshots support PNG, TIFF, JPEG and WebP subdirectories. Restart the launcher.

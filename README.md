@@ -1,13 +1,22 @@
 # TomoSpace
 
-## Windows v0.2.0-alpha.4
+## Windows v0.2.0-alpha.9
+
+Use Manual Segment → Contour Segment for connected density previews from circular and freehand contours. Click a depth to move that guide, Browse to inspect slices or + Contour to keep drawing. Run node tests/circles.cjs and node tests/contours.cjs. XY hosts the zoom controls and Fit recenters all views.
+
+Expand any layer to inspect its provenance. History supports 100 session states, redo and branching for image layers and selection edits. Manual Segment shares spatial selections, supports single-plane painting, adjacent copies and signed-distance gap previews. Save editable labels as JSON and export individual binary MRCs to Selection/. See the [Chinese tutorial](outputs/Manual-Segmentation.zh-CN.md). Run `node tests/segmentation.cjs` for the browser workflow.
+
+R draws ROIs, D measures, M toggles Model. Open Z Slabs to drag either boundary in any viewport. Use the 3D viewport header for style and inversion. Slicer supports XYZ bounding ROIs and calibrated measurements. Run node tests/slicer_tools.cjs to verify these controls and JSON round-trips.
 
 Restart the Windows launcher. IMAGE contains Snapshot and Z Slabs. Select one spatial region to tint its entire central slice footprint and dim the background. Image Layers restores one session view at a time. Source MRCs are read-only. Save a calibrated copy to change metadata. Slab boundaries are editable profile estimates. Test with Node, Edge and Python.
 
+Use editable Layers independently of the active Slab and Virtual Crop. Parent view temporarily expands the loaded volume. Drag a 3D orthoslice or use Ctrl + wheel over it. The XY header has a Z slider. Choose a theme in the footer.
+
+    node tests/navigation.cjs
     node tests/layers.cjs
 
 ### Spatial selection and 3D measurement
-Restart the launcher for Selection/ mask output. Open an MRC, expand Image → Spatial Selection, and choose Paint. Brush, lasso, polygon and ellipsoid strokes work in parent coordinates. Highlight, isolate or exclude the active selection. Use M and two middle clicks on the 3D view to measure between frontmost qualifying sampled voxels or orthoslice hits. Review endpoints on original sections. Check the sampled grid before interpreting distances.
+Restart the launcher for Selection/ mask output. Open an MRC, expand Spatial Selection, and choose Paint. Brush, lasso, polygon and ellipsoid strokes work in parent coordinates. Highlight, isolate or exclude the active selection. Use D and two middle clicks on the 3D view to measure between frontmost qualifying sampled voxels or orthoslice hits. Review endpoints on original sections. Check the sampled grid before interpreting distances.
 
     node tests/spatial.cjs
 

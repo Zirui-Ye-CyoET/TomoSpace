@@ -43,3 +43,5 @@ Thumbs.db
 /Test_path/
 /test_mrc/
 /Selection/
+
+!/outputs/Manual-Segmentation.zh-CN.md
