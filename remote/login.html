@@ -2,15 +2,20 @@
 <style>body{background:#10161d;color:#afe9de;font:16px system-ui;padding:10vh 10vw}</style>
 <h2>TomoSpace · HPC</h2><p id="state">Connecting…</p>
 <script>
-(async()=>{
+window.tsFetch=(path,options)=>{
+ const xsrf=document.cookie.split('; ').find(c=>c.startsWith('_xsrf='))
+ if(xsrf)options.headers['X-XSRFToken']=decodeURIComponent(xsrf.slice(6))
+ return fetch('./'+path.replace(/^\//,''),options)
+}
+;(async()=>{
  try{
   const key=new URLSearchParams(location.hash.slice(1)).get('session')||sessionStorage.getItem('ts-hpc')
   if(!key)throw Error()
-  const res=await fetch('/remote/ui',{method:'POST',headers:{'X-TomoSpace':key}})
+  const res=await window.tsFetch('/remote/ui',{method:'POST',headers:{'X-TomoSpace':key}})
   if(!res.ok)throw Error()
   const page=await res.text()
   sessionStorage.setItem('ts-hpc',key)
-  history.replaceState(null,'','/')
+  history.replaceState(null,'',location.pathname)
   document.open();document.write(page);document.close()
  }catch{document.getElementById('state').textContent='Open the private session URL printed by the Linux launcher.'}
 })()

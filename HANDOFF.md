@@ -141,3 +141,7 @@ The work directory and node_modules are ignored and do not travel with Git.
 ## GitHub handoff · 2026-12-17
 
 Prepared v0.2.6 on top of b05e58b with the Linux preview in packages/TomoSpace-v0.2.6-HPC.tar.gz. Verified 15 archive files against the project and repeated the synthetic self-test. Real cluster validation remains pending.
+
+## v0.2.7 HPC Stream · 2026-12-17
+
+See HPC-Stream.zh-CN.md and packages/TomoSpace-v0.2.7-HPC.tar.gz. Verified 26 Edge suites, 60 synthetic MRC combinations and local Jupyter Server Proxy with a 2 GiB synthetic volume. Cluster proxy and shared storage performance remain unverified.

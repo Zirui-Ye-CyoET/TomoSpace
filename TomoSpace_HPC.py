@@ -1,11 +1,11 @@
-"""Single-user TomoSpace compute-node entry point. Python 3.9+, stdlib only."""
+"""Single-user TomoSpace compute-node entry point. Python 3.8+; --stream requires NumPy."""
 import argparse
 import hashlib
 import json
 import os
 import secrets
 import socket
-import sys
+from urllib.parse import urlsplit
 from pathlib import Path
 import TomoSpace as app
 
@@ -23,8 +23,8 @@ def allowed(path, write=False):
         return False
     try:
         real = path.resolve(strict=True)
-        return real == path and (real.is_relative_to(app.ROOT) or
-                                 (not write and real.is_relative_to(DATA)))
+        return real == path and ((real==app.ROOT or app.ROOT in real.parents) or
+                                 (not write and (real==DATA or DATA in real.parents)))
     except (RuntimeError, OSError):
         return False
 
@@ -36,11 +36,15 @@ def checked(path, write=False):
     return p
 
 
-def build_page(count):
+def build_page(count,stream=False):
     page = (HERE / 'outputs' / 'TomoSpace.html').read_text(encoding='utf8')
-    config = dict(key=app.TOKEN, remote=True, dataRoot=str(DATA), path=str(app.ROOT), inputCount=count)
+    config = dict(key=app.TOKEN, remote=True,stream=stream, dataRoot=str(DATA), path=str(app.ROOT), inputCount=count)
     setup = 'window.localOutput=' + json.dumps(config).replace('<', r'\u003c') + ';'
     css, dialog, js = [(UI / name).read_text(encoding='utf8') for name in ('remote.css','picker.html','remote.js')]
+    if stream:
+        js+='\n'+(UI/'stream.js').read_text(encoding='utf8')
+    page=page.replace('fetch(', 'window.tsFetch(')
+    js=js.replace('fetch(', 'window.tsFetch(')
     return page.replace('<header>', '<style>'+css+'</style><header>', 1).replace(
         '<script>', dialog+'<script>'+setup, 1).replace(
         'const local=window.localOutput', 'const local=window.localOutput\n'+js, 1)
@@ -48,15 +52,20 @@ def build_page(count):
 
 class Remote(app.Handler):
     def do_GET(self):
-        if self.headers.get('Host') != self.server.host or self.path != '/':
+        if (not self.server.proxy and self.headers.get('Host') != self.server.host) or self.path != '/':
             return self.send_error(404)
         self.reply((UI / 'login.html').read_text(encoding='utf8'), 'text/html')
 
     def do_POST(self):
         host = self.server.host
-        if (self.headers.get('Host') != host or self.headers.get('Origin') != 'http://'+host
+        if ((not self.server.proxy and self.headers.get('Host') != host) or self.headers.get('Origin') != self.server.origin
                 or not secrets.compare_digest(self.headers.get('X-TomoSpace','').encode(), app.TOKEN.encode())):
             return self.send_error(403)
+        if self.server.proxy:
+            self.headers.replace_header('Host',host)
+            self.headers.replace_header('Origin','http://'+host)
+        if self.server.stream and self.path.startswith('/input/') and self.path.split('/')[3:]!=['0','1024']:
+            return self.send_error(403,'Stream mode only serves MRC headers')
         if self.path.startswith('/pick/'):
             return self.send_error(404)
         if not self.path.startswith('/remote/'):
@@ -70,6 +79,12 @@ class Remote(app.Handler):
             spec = json.loads(self.rfile.read(n))
             if not isinstance(spec,dict):
                 raise ValueError('Invalid selection')
+            if self.path == '/remote/stream' and self.server.stream:
+                import streaming
+                index=int(spec['index'])
+                if not 0<=index<len(self.server.inputs):
+                    raise ValueError('Invalid input')
+                return streaming.respond(self,checked(self.server.inputs[index]),spec)
             if self.path == '/remote/digest':
                 index = int(spec['index'])
                 if not 0 <= index < len(self.server.inputs):
@@ -78,7 +93,7 @@ class Remote(app.Handler):
                 digest = hashlib.sha256()
                 with path.open('rb') as f:
                     info = os.fstat(f.fileno())
-                    if info.st_size > 3*2**30:
+                    if not self.server.stream and info.st_size > 3*2**30:
                         raise ValueError('Volume exceeds 3 GiB')
                     while True:
                         part = f.read(8*2**20)
@@ -128,7 +143,7 @@ class Remote(app.Handler):
                 app.shutil.copyfileobj(src,self.wfile,1024*1024)
         except (BrokenPipeError, ConnectionResetError):
             pass
-        except (OSError,ValueError,KeyError,TypeError,RuntimeError) as err:
+        except (OSError,ValueError,KeyError,TypeError,RuntimeError,IndexError,OverflowError) as err:
             self.reply(str(err), code=400)
 
 
@@ -141,7 +156,21 @@ def main():
     parser.add_argument('--local-port',type=int,default=8765)
     parser.add_argument('--session-file',type=Path)
     parser.add_argument('volumes',nargs='*',help='Optional absolute MRC paths or quoted glob')
+    parser.add_argument('--stream',action='store_true',help='Node-side slicing (NumPy)')
+    parser.add_argument('--jupyter-base',help='External JupyterLab URL up to /lab, without token')
     args=parser.parse_args()
+    if args.stream:
+        try:
+            import streaming
+        except ImportError:
+            parser.error('Stream mode requires NumPy in the Python environment.')
+    if args.jupyter_base:
+        url=urlsplit(args.jupyter_base)
+        if url.scheme not in ('http','https') or not url.hostname or url.username or url.query or url.fragment:
+            parser.error('Supply the Jupyter base URL without credentials, query or fragment.')
+        prefix=url.path.rstrip('/')
+        if prefix.endswith('/lab'):
+            prefix=prefix[:-4]
     os.umask(0o077)
     if not 0 <= args.port <= 65535 or not 1024 <= args.local_port <= 65535:
         parser.error('Invalid port')
@@ -155,16 +184,23 @@ def main():
     inputs=[checked(p) for p in app.input_files(args.volumes)]
     with app.serve(inputs,port=args.port,handler=Remote,guard=allowed) as server:
         server.host='127.0.0.1:'+str(args.local_port)
-        server.page=build_page(len(inputs))
+        server.stream=args.stream
+        server.proxy=bool(args.jupyter_base)
+        server.origin=url.scheme+'://'+url.netloc if server.proxy else 'http://'+server.host
+        base=server.origin+(prefix+'/proxy/'+str(server.server_port) if server.proxy else '')
+        server.page=build_page(len(inputs),args.stream)
         info=dict(node=socket.gethostname(),port=server.server_port,localPort=args.local_port,
-                  url='http://'+server.host+'/#session='+app.TOKEN)
+                  url=base+'/#session='+app.TOKEN)
         if args.session_file:
             with args.session_file.open('x',encoding='utf8') as f:
                 json.dump(info,f)
                 f.write('\n')
             print('Private connection file:',args.session_file,flush=True)
         else:
-            print(json.dumps(info),flush=True)
+            if server.proxy:
+                print('Open privately in your signed-in browser:',info['url'],flush=True)
+            else:
+                print(json.dumps(info),flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

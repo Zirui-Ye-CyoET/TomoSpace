@@ -1,5 +1,9 @@
 # TomoSpace
 
+## v0.2.7 HPC Stream preview
+
+See [JupyterLab deployment](HPC-Stream.zh-CN.md). Run python3 check_stream.py with NumPy, then python3 start_jupyter.py inside a portal session with jupyter-server-proxy. The Windows and standalone full-volume paths remain available.
+
 ## Linux HPC preview · v0.2.6
 
 See [Linux HPC deployment](Linux-HPC.zh-CN.md) for a headless Python 3.9+ node service, SLURM job and SSH tunnel. The existing Windows launcher remains available in the Windows checkout.

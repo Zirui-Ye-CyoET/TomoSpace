@@ -1,5 +1,9 @@
 # Release history
 
+## v0.2.7 HPC Stream preview · 2026-12-17
+
+Optional read-only mapped MRCs, source planes, streamed oblique sections, bounded ROI transfers and Jupyter proxy routing. Full-volume processing remains a separate mode.
+
 ## v0.2.6 · Linux HPC preview · 2026-12-17
 
 Added opt-in headless service, remote file picker, node-side project hashing, SSH session helper, SLURM launch and self-test. Browser rendering and Windows entry point unchanged.

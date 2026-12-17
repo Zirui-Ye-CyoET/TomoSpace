@@ -1,5 +1,9 @@
 # TomoSpace V0.2.6 中文操作手册
 
+## v0.2.7 按需读取
+
+详见[部署与测试](../HPC-Stream.zh-CN.md)。Preview 是低分辨率预览，Source 是从原始体数据计算的切片。3D 使用采样网格，HPC 计数仅统计密度负载。
+
 ## Linux HPC 测试版
 
 请参阅[部署与连接说明](../Linux-HPC.zh-CN.md)。通过 SSH 连接后，Open MRC 浏览服务器目录，Shift + Open MRC 可选本机文件。大体积数据会经隧道传输到浏览器。

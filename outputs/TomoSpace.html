@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>TomoSpace · v0.2.6</title>
+<!doctype html><meta charset="utf-8"><title>TomoSpace · v0.2.7 · HPC Preview</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--ui-bg,#0a0d11);color:var(--ui-text,#dce2ea);font:13px "Segoe UI",sans-serif;min-width:970px;display:grid;grid-template-rows:54px 1fr 36px;height:100vh;min-height:660px}header,footer,.bar{display:flex;align-items:center;gap:12px;background:var(--ui-panel,#191f27);padding:0 16px}strong{font-size:18px;letter-spacing:-.6px}b,em{color:var(--ui-accent,#64dec8);font-style:normal}small,label{color:var(--ui-soft,#99a9bb);font-size:12px}small{margin-right:auto}button,input{font:inherit;color:inherit;background:var(--ui-raised,#262f3a);border:1px solid var(--ui-line,#394452);border-radius:5px;padding:7px;cursor:pointer}button:hover{border-color:var(--ui-accent,#64dec8)}.on{color:var(--ui-accent,#64dec8);background:var(--ui-active,#173939);border-color:var(--ui-accent,#31766c)}main{display:grid;grid-template-columns:1fr 252px;gap:4px;min-height:0}section{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:1fr 1fr;gap:4px;min-height:0}article{position:relative;background:#10151c;overflow:hidden}canvas{position:absolute;top:33px;left:0;width:100%;height:calc(100% - 33px);cursor:crosshair;touch-action:none}.bar{height:33px;padding:0 12px;font:12px Consolas,monospace;justify-content:space-between}.bar span{color:var(--ui-soft,#a6b6c8)}aside{padding:16px;background:var(--ui-panel,#191f27);overflow:auto}h3{font-size:11px;color:var(--ui-soft,#a7b7ca);letter-spacing:1.5px;margin:0 0 12px}hr{border:none;border-top:1px solid var(--ui-line,#303844);margin:18px 0}p{line-height:1.55;color:var(--ui-soft,#adbaca);font-size:12px}aside button{width:100%;margin-top:8px}#focus{background:var(--ui-accent,#63dcc5);color:var(--ui-ink,#102823);font-weight:600}#grid{display:grid;grid-template-columns:20px 1fr 1fr;align-items:center;gap:6px}input{width:100%;min-width:0;accent-color:var(--ui-accent,#64dec8)}output,footer{font:12px Consolas,monospace}output{display:block;margin-top:12px;color:#ffbd76}footer{justify-content:space-between}#note{color:#ffbd76}
 section{grid-template-columns:3fr 2fr;grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -1981,6 +1981,7 @@ v.pos=(a,b)=>[draw?Math.round((a-x(0))/s):Math.floor((a-x(0))/s),draw?Math.round
 v.s.textContent=axes[k]+'  '+P[k]+' / '+(D[k]-1)
 g.save();g.beginPath();g.rect(x(l[i]),y(u[j]),dx*s,dy*s);g.clip()
 paintPlane(g,v,x(l[i]),y(u[j]),s)
+if(volume?.stream)v.s.textContent+=v.refined?' · Source':' · Preview'
 const cx=Math.floor(x(P[i]+.5))+.5,cy=Math.floor(y(P[j]+.5))+.5
 g.strokeStyle='#71ffe7';g.lineWidth=1;g.beginPath()
 g.moveTo(cx,0);g.lineTo(cx,h);g.moveTo(0,cy);g.lineTo(w,cy);g.stroke()
@@ -2461,7 +2462,7 @@ function contourField(r,x0,y0,w,h){
  for(let i=0;i<mask.length;i++)mask[i]=+(data[i*4+3]>=128)
  return signedField(mask,w,h,1,1)
 }
-function ballLimits(b){
+function ballLimits(b,src){
  const [i,j,k]=b.a,[l,h]=b.box,stride=volume.stride,inside=[],outside=[]
  for(const r of b.rings){
   const path=r.points?document.createElement('canvas').getContext('2d'):null
@@ -2472,7 +2473,7 @@ function ballLimits(b){
     const d=Math.hypot(x+.5-r.x,y+.5-r.y)
     const target=(path?path.isPointInPath(x+.5,y+.5,'evenodd'):d<.72*r.r)?inside:d>1.15*r.r+1&&d<=edge?outside:null
     if(!target)continue
-    const val=voxel(volume,x*stride[i]+y*stride[j]+r.z*stride[k])
+    const val=voxel(src,x*stride[i]+y*stride[j]+r.z*stride[k])
     if(Number.isFinite(val))target.push(val)
    }
  }
@@ -2505,7 +2506,10 @@ async function runBall(){
  segBusy=true;segPreview=null;paintRevision++;$('#ballInfo').textContent='';render()
  try{
   const [i,j,k]=b.a,[l,h]=b.box,mid=b.rings[Math.floor(b.rings.length/2)]
-  const sections=ballSections(b),[low,high]=ballLimits(b)
+  const sections=ballSections(b)
+  const src=volume.stream?await streamContours(volume,b,sections,live):volume
+  if(!src||!live())return
+  const [low,high]=ballLimits(b,src)
   const limits=low===-Infinity?'≤ '+pretty(high):high===Infinity?'≥ '+pretty(low):pretty(low)+' … '+pretty(high)
   $('#ballInfo').textContent='Raw density '+limits
   const start=(axis,d)=>Math.max(l[d],Math.floor(Math.min(...sections.map(s=>s[axis]-s.r))))
@@ -2513,7 +2517,7 @@ async function runBall(){
   const x0=start('x',i),x1=end('x',i),y0=start('y',j),y1=end('y',j)
   const w=x1-x0,height=y1-y0,n=w*height,d=sections.length
   if(n*d>2147483647)throw Error('Use a smaller ROI for this volume.')
-  const bits=new Uint8Array(Math.ceil(n*d/8)),stride=volume.stride,src=volume
+  const bits=new Uint8Array(Math.ceil(n*d/8)),stride=volume.stride
   const smooth=$('#ballSmooth').checked
   const fields=new Map(),pad=marginPercent()/100
   let best=Infinity,seed=-1,time=performance.now()
@@ -3518,7 +3522,17 @@ function makeRayRenderer(){
    const factor=Math.max(1,Math.cbrt(shape[0]*shape[1]*shape[2]/16777216))
    size=shape.map(n=>Math.min(limit,Math.max(1,Math.floor(n/factor))))
    if(preview)size=[preview.w,preview.h,preview.d]
-   const field=preview?Float32Array.from(preview.samples):packDensity(lo,hi,size)
+   let field
+   if(!preview&&volume?.stream){
+    const src=volume,scale=Math.min(1,192/Math.max(...shape),Math.cbrt(4000000/(shape[0]*shape[1]*shape[2])))
+    size=shape.map(n=>Math.max(1,Math.floor(n*scale)))
+    if((crop||zRange)&&!usingMask()){
+     field=streamRequest(src,'region',{op:'grid',lo,hi,size},()=>{
+      if(volume===src){textureRevision++;render()}
+     })
+    }
+   }
+   field??=preview?Float32Array.from(preview.samples):packDensity(lo,hi,size)
    gl.texImage3D(target,0,gl.R32UI,...size,0,gl.RED_INTEGER,gl.UNSIGNED_INT,new Uint32Array(field.buffer))
    if(gl.getError()!==gl.NO_ERROR)throw Error('Density texture unavailable')
    uploadKey=key
@@ -3870,14 +3884,15 @@ $('#xyZ').onpointerup=e=>e.target.blur()
 
 function zProfile(){
  if(!volume)return null
+ if(volume.zStats&&baseBox()===full)return densityProfile(...baseBox(),null,volume.zStats)
  const [sx,sy,sz]=volume.stride
  return densityProfile(...baseBox(),(x,y,z)=>voxel(volume,x*sx+y*sy+z*sz))
 }
-function densityProfile(l,h,read){
- const n=h[2]-l[2],mean=[],spread=[]
+function densityProfile(l,h,read,statsIn=null){
+ const n=h[2]-l[2],mean=statsIn?.mean||[],spread=statsIn?.spread||[]
  if(n<3)return null
  const stepX=Math.max(1,Math.ceil((h[0]-l[0])/56)),stepY=Math.max(1,Math.ceil((h[1]-l[1])/56))
- for(let z=l[2];z<h[2];z++){
+ if(!statsIn)for(let z=l[2];z<h[2];z++){
   let m=0,q=0,count=0
   for(let y=l[1]+(stepY>>1);y<h[1];y+=stepY)for(let x=l[0]+(stepX>>1);x<h[0];x+=stepX){
    const val=read(x,y,z)
@@ -5067,7 +5082,7 @@ async function readMRC(file,progress=null,middle=false,maskSource=null){
  if(!Type)throw Error('Unsupported MRC mode '+mode)
  const bytes=Type.BYTES_PER_ELEMENT,count=dims.reduce((a,b)=>a*b)
  if(dims.some(n=>n<1||n>16384)||offset<1024||offset+count*bytes>file.size)throw Error('Invalid dimensions, byte order or truncated MRC')
- if(count*bytes>2**31||count/Math.min(...dims)>16777216)throw Error('Limit: 2 GiB data and 16 MP per plane')
+ if((!file.remote&&count*bytes>2**31)||count/Math.min(...dims)>16777216)throw Error('Limit: 2 GiB data and 16 MP per plane')
  const order=[int(16),int(17),int(18)]
  if(order.every(x=>!x))order.splice(0,3,1,2,3)
  if(order.slice().sort().join()!=='1,2,3')throw Error('Invalid MAPC/MAPR/MAPS')
@@ -5117,6 +5132,7 @@ async function readMRC(file,progress=null,middle=false,maskSource=null){
   return {bits,stride,inside,uncalibrated:spacing.some((s,i)=>!(s>0&&ref[i]>0))}
  }
 
+ if(middle&&file.remote)return streamCover(file,shape,spacing,header)
  if(middle){
   // Traverse in storage order, including files with a permuted section axis.
   const [w,h,d]=shape,z=d>>1,raw=new Float32Array(w*h)
@@ -5141,7 +5157,7 @@ async function readMRC(file,progress=null,middle=false,maskSource=null){
   const tag=new TextDecoder().decode(new Uint8Array(header.buffer,224,80)).match(/^TomoSpace mean bin (\d+)/)
   return {binTag:tag?Number(tag[1]):null,raw,shape,spacing,z,lo,gain:255/(hi-lo||1)}
  }
- for(let n=0;n<count;n+=chunk){
+ if(!file.remote)for(let n=0;n<count;n+=chunk){
   if(progress)progress(n/count)
   else $('#status').textContent='Reading '+Math.floor(100*n/count)+'% …'
   const block=await readBlock(n,Math.min(count,n+chunk))
@@ -5157,7 +5173,7 @@ async function readMRC(file,progress=null,middle=false,maskSource=null){
  const ends=labels.slice(80).match(/^END_XYZ_EXCLUSIVE (\d+) (\d+) (\d+)/)
  const parentShape=labels.slice(160).match(/^PARENT_SHAPE_XYZ (\d+) (\d+) (\d+)/)
  const offsetXYZ=starts&&ends&&parentShape&&shape.every((n,i)=>+starts[i+1]+n===+ends[i+1]&&+ends[i+1]<=+parentShape[i+1])?starts.slice(1).map(Number):null
- return {file,header,le,order,unsigned,offsetXYZ,rootShapeXYZ:offsetXYZ?parentShape.slice(1).map(Number):shape,grid:[int(7),int(8),int(9)],disk:spacing.slice(),name:file.name,mode,shape,stride,blocks,lut,spacing,sampleMin:sample[0],sampleMax:sample.at(-1),center:(lo+hi)/2,width:hi-lo||sample.at(-1)-sample[0]||1}
+ return {file,header,le,order,unsigned,offsetXYZ,rootShapeXYZ:offsetXYZ?parentShape.slice(1).map(Number):shape,grid:[int(7),int(8),int(9)],disk:spacing.slice(),name:file.name,mode,shape,stride,blocks,lut,spacing,sampleMin:sample[0],sampleMax:sample.at(-1),center:(lo+hi)/2,width:hi-lo||sample.at(-1)-sample[0]||1,...(file.remote?await streamOverview(file,shape):{})}
 }
 let levelRange,imageView=views[0],black,white,gamma,brightness,inverted
 function setLevels(lo,hi,power=1){
@@ -5253,9 +5269,19 @@ function demoPlane(i,j,k){
  for(let n=0;n<raw.length;n++)raw[n]=data[4*n]
  return raw
 }
-function projectPlane(i,j,k,start,end,mode){
+function projectPlane(i,j,k,start,end,mode,display=false){
  if(!volume)return demoPlane(i,j,k)
+ if(volume.stream&&!display){
+  const raw=streamPlane(volume,i,j,k,start,end,mode,"section"+k)
+  if(raw)return raw
+ }
  const {stride:S,blocks,lut}=volume,raw=new Float32Array(D[i]*D[j])
+ if(volume.stream){
+  let n=0
+  const z=Math.floor((start+end-1)/2)
+  for(let y=D[j]-1;y>=0;y--)for(let x=0;x<D[i];x++)raw[n++]=volume.read(x*S[i]+y*S[j]+z*S[k])
+  return raw
+ }
  let p=0
  for(let y=D[j]-1;y>=0;y--){
   let base=y*S[j]+start*S[k]
@@ -5276,7 +5302,9 @@ function imageFor(v,i,j,k){
  const start=Math.max(l[k],P[k]-half),end=Math.min(u[k],P[k]+half+1)
  const mode=$('#mode').value,key=[start,end,mode,zRange?.start,zRange?.end].join()
  if(!v.raw||key!==v.planeKey){
-  v.raw=projectPlane(i,j,k,start,end,mode)
+  const exact=volume?.stream?streamPlane(volume,i,j,k,start,end,mode):null
+  v.refined=!!exact
+  v.raw=exact||projectPlane(i,j,k,start,end,mode,true)
   v.planeKey=key;v.histogram=null;v.realKey=null
  }
  return mappedPlane(v,D[i],D[j])
@@ -5542,7 +5570,7 @@ function sliceSampler(v,hq){
  const scale=volume?1:.25
  const [lx,ly,lz]=v.lo.map(x=>Math.floor(x*scale))
  const [hx,hy,hz]=v.hi.map(x=>Math.floor((x-1)*scale))
- const read=lut?n=>lut[blocks[n>>>23][n&(chunk-1)]]:n=>blocks[n>>>23][n&(chunk-1)]
+ const read=data.stream?data.read:lut?n=>lut[blocks[n>>>23][n&(chunk-1)]]:n=>blocks[n>>>23][n&(chunk-1)]
  function curve(a,b,c,d){return .5*d*((c-a)+d*(a+c-2*b))}
  const [x0,y0,z0]=v.lo.map(n=>n-.5),[x1,y1,z1]=v.hi.map(n=>n-.5)
  return (x,y,z)=>{
@@ -5607,7 +5635,7 @@ function* sampleSlice(v,preview,native=false){
  // Unrotated slices use the same native XY grid and display mapping as Navigate.
  const axial=v.angles.every(a=>a===0)&&C[0]===v.lo[0]+Math.floor(w/2)&&C[1]===v.lo[1]+Math.floor(h/2)
  const xy=views[0]
- if(axial&&!crop&&!zRange&&C[2]===P[2]&&requested===+$('#depth').value&&mode===$('#mode').value){
+ if(!volume?.stream&&axial&&!crop&&!zRange&&C[2]===P[2]&&requested===+$('#depth').value&&mode===$('#mode').value){
   imageFor(xy,0,1,2)
   if(v.raw!==xy.raw||v.planeKey!=='navigate'){
    Object.assign(v,{raw:xy.raw,planeKey:'navigate',realKey:null,histogram:null,W:w,H:h,
@@ -5621,11 +5649,19 @@ function* sampleSlice(v,preview,native=false){
  const half=(count-1)/2,hq=v.high&&!interactive
  const ratio=native||axial&&requested===1?1:interactive?Math.min(fit,Math.sqrt(620000/(w*h*count))):fit
  const W=Math.max(1,Math.round(w*ratio)),H=Math.max(1,Math.round(h*ratio))
- const key=[...C,...v.angles,W,H,mode,count,hq,interactive].join()
+ const key=[...C,...v.angles,W,H,mode,count,hq,interactive,...(volume?.stream?[...v.lo,...v.hi]:[])].join()
  if(v.planeKey===key)return
+ if(volume?.stream){
+  const exact=streamTilt(v,W,H,count,mode,hq)
+  v.refined=!!exact
+  if(exact){
+   Object.assign(v,{raw:exact,planeKey:key,realKey:null,histogram:null,W,H,contrast:null,interactive,count,stack:null})
+   return
+  }
+ }
  // Parallel stacks overlap when the wheel advances one or more whole slices.
  // Reuse only a completed stack. Never mutate the old one in a cancellable job.
- const reusable=!preview&&!native&&mode==='Mean'&&count>1&&W*H<=2097152
+ const reusable=!volume?.stream&&!preview&&!native&&mode==='Mean'&&count>1&&W*H<=2097152
  const signature=reusable?[...v.pivot,...v.cursor,...v.angles,W,H,count,hq].join():null
  const previous=reusable&&v.stack?.signature===signature?v.stack:null
  const shift=previous?v.offset-previous.offset:NaN
@@ -5760,7 +5796,7 @@ function paintSlicer(panning=false){
  g.fillStyle='#64dec8'
  const mx=cx+v.cursor[0]*s,my=cy-v.cursor[1]*s
  for(const d of [-15,5]){g.fillRect(mx+d,my,10,1);g.fillRect(mx,my+d,1,10)}
- $('#sliceTitle').textContent=v.angles.map((a,i)=>axes[i]+' '+a.toFixed(2)+'°').join('   ')+'   ·   '+v.offset.toFixed(2)+' vox'
+ $('#sliceTitle').textContent=(volume?.stream?v.refined?'Source · ':'Preview · ':'')+v.angles.map((a,i)=>axes[i]+' '+a.toFixed(2)+'°').join('   ')+'   ·   '+v.offset.toFixed(2)+' vox'
  $('#world').textContent='Cursor XYZ   '+cursorXYZ(v).map(n=>n.toFixed(2)).join('   ')
  $('#local').textContent=W+' × '+H+(v.interactive?' · Preview':'')+' · Img '+v.count
  $('#state').textContent=measuring?'SLICER · MEASURE':draw?'SLICER · DRAW ROI':pending?'SLICER · ENTER / ESC':crop?'SLICER · ROI':'SLICER'
@@ -5843,7 +5879,7 @@ function queuePosition(candidate=null){
    do{
     if(job.next().done){
      sliceJob=null;scrolling=false
-     for(const key of ['raw','planeKey','realKey','histogram','W','H','contrast','interactive','count','stack'])
+     for(const key of ['raw','planeKey','realKey','histogram','W','H','contrast','interactive','count','stack','refined'])
       oblique[key]=frame[key]
      // Paint using the coordinates of the completed image, even if the
      // slider has already advanced to the next requested position.
@@ -6559,7 +6595,8 @@ async function saveSnapshot(blob,area,format){
 }
 $('#png').onclick=async()=>{
  if(writing||exporting||capturing)return
- if(oblique.on){
+ if(volume?.stream&&(oblique.on||mainView().a)&&!mainView().refined){$('#pngNote').textContent='Wait for the source plane';return}
+ if(oblique.on&&!volume?.stream){
   cancelAnimationFrame(sliceFrameId);sliceFrameId=0;clearTimeout(sliceTimer);sliceTimer=0
   cancelRefinement();syncSlice()
   const job=sampleSlice(oblique,false,true)
@@ -6619,8 +6656,8 @@ function review(reset=true){
  $('#apply').disabled=!valid
  $('#review').textContent='File: '+triple(volume.disk)+' → '+triple(values())
  $('#download').hidden=false
- $('#download').disabled=!!reason
- $('#message').textContent=reason||'Original locked. Apply for this session or save a calibrated copy.'
+ $('#download').disabled=!!reason||!!volume.stream
+ $('#message').textContent=reason||(volume.stream?'Streaming · Session calibration only.':'Original locked. Apply for this session or save a calibrated copy.')
 }
 $('#voxel').onclick=()=>{
  fields.forEach((f,i)=>f.value=fmt(volume.spacing[i]).replace('?',''))
@@ -6696,6 +6733,7 @@ function restoreTomo(state){
  listSignature='';listItems()
 }
 async function entryFile(entry,signal,onProgress){
+ if(local?.stream&&entry.index!=null)return streamFile(entry,signal)
  let f
  if(entry.index!=null){
   const result=await fetch('/input/'+entry.index,{method:'POST',signal,headers:{'X-TomoSpace':local.key}})
@@ -6735,6 +6773,7 @@ const viewPlanes=[[0,1,2],[0,2,1],[1,2,0]]
 let warmAbort=null,warming=false,viewMode=0,viewFrame=0,orbit=null
 const depthBar=$('#viewDepth')
 function voxel(v,n){
+ if(v.stream)return v.read(n)
  const x=v.blocks[n>>>23][n&(chunk-1)]
  return v.lut?v.lut[x]:x
 }
@@ -6781,13 +6820,14 @@ function planeImage(canvas,s,mode,limit,thumb=false){
  const ctx=canvas.getContext('2d'),im=ctx.createImageData(W,H),a=im.data
  const v=s.full,stride=v?v.stride:[1,s.w,s.w*s.h]
  const pos=thumb?s.shape[k]>>1:s.position[k]
+ const exact=v?.stream?streamReview(s,{op:"plane",axes:[i,j,k],range:[pos,pos+1],mode:"Mean"}):null
  const origin=Math.min(dims[k]-1,Math.floor((pos+.5)*dims[k]/s.shape[k]))*stride[k]
  const dx=stride[i],dy=stride[j]
  for(let y=0,p=0;y<H;y++){
   const base=origin+(h-1-Math.floor((y+.5)*h/H))*dy
   for(let x=0;x<W;x++){
    const n=base+Math.floor((x+.5)*w/W)*dx
-   const gray=v?(voxel(v,n)-s.lo)*s.gain:s.data[n]
+   const gray=exact?(exact[Math.floor((y+.5)*h/H)*w+Math.floor((x+.5)*w/W)]-s.lo)*s.gain:v?(voxel(v,n)-s.lo)*s.gain:s.data[n]
    a[p++]=gray;a[p++]=gray;a[p++]=gray;a[p++]=255
   }
  }
@@ -6982,7 +7022,7 @@ function paintView(){
   tmp.getContext('2d').drawImage(viewXY,0,0)
   const g=viewXY.getContext('2d');g.clearRect(0,0,W,H);g.drawImage(tmp,W*(1-zoom)/2,H*(1-zoom)/2,W*zoom,H*zoom)
  }
- $('#galleryPlane').textContent=axes[i]+axes[j]+' · '+axes[k]+' '+s.position[k]+' / '+(s.shape[k]-1)+(s.w<s.shape[0]?' · Preview '+s.w+'×'+s.h:'')
+ $('#galleryPlane').textContent=axes[i]+axes[j]+' · '+axes[k]+' '+s.position[k]+' / '+(s.shape[k]-1)+(s.full?.stream?s.refined?' · Source':' · Preview':s.w<s.shape[0]?' · Preview '+s.w+'×'+s.h:'')
 }
 function queueView(){if(!viewFrame)viewFrame=requestAnimationFrame(paintView)}
 function chooseView(mode){
@@ -7050,8 +7090,8 @@ async function middleFile(entry,signal){
 }
 async function prepareMiddle(entry,plate,signal){
  if(!entry.cover){
-  const {shape,spacing,z,raw,lo,gain,binTag}=await readMRC(await middleFile(entry,signal),null,true)
-  const [w,h]=shape,scale=Math.min(1,1800/Math.max(w,h))
+  const {shape,spacing,z,raw,lo,gain,binTag,grid}=await readMRC(await (local?.stream&&entry.index!=null?streamFile:middleFile)(entry,signal),null,true)
+  const [w,h]=grid||shape,scale=Math.min(1,1800/Math.max(w,h))
   const canvas=document.createElement('canvas')
   const W=canvas.width=Math.max(1,Math.round(w*scale)),H=canvas.height=Math.max(1,Math.round(h*scale))
   const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(W,H)
@@ -7080,6 +7120,7 @@ function pngBlob(canvas){
 }
 // Decode, resample and build the rotation cache outside the UI thread.
 async function decodeGalleryStack(file,budget,signal,progress){
+ if(file.remote)return streamStack(file)
  const workerCode='const chunk='+chunk+';\n'+[readMRC,voxel,buildStack,buildProjection,densityProfile,reviewProfile].map(fn=>fn.toString()).join('\n')+`
  onmessage=async({data:{file,budget}})=>{
   try{
@@ -7995,7 +8036,13 @@ function rvRender(s){
  const sample=full?i=>(voxel(full,i)-s.lo)*s.gain:i=>s.data[i]
  const dx=u[0]*fx,dy=u[1]*fx,dz=u[2]*fx
  const count=pose.img||1
- for(let y=0,k=0;y<H;y++){
+ const exact=full?.stream?streamReview(s,{op:'tilt',w:W,h:H,count,mode:'Mean',interp:count===1?'linear':'nearest',
+  lo:[0,0,0],hi:s.shape,matrix:[point(0,0),u.map(a=>a*fx),v.map(a=>-a*fy),n]}):null
+ if(exact){
+  for(let k=0;k<exact.length;k++){
+   data[k*4]=data[k*4+1]=data[k*4+2]=(exact[k]-s.lo)*s.gain;data[k*4+3]=255
+  }
+ }else for(let y=0,k=0;y<H;y++){
   let [X,Y,Z]=point(0,y)
   for(let x=0;x<W;x++,X+=dx,Y+=dy,Z+=dz,k+=4){
    data[k+3]=255
@@ -8023,7 +8070,7 @@ function rvRender(s){
  const overlay=$('#rvMarks').getContext('2d')
  fitMarkers(true,overlay,p=>[cx+.5+qdot(qminus(p,center),u)/fx,cy+.5-qdot(qminus(p,center),v)/fy])
  s.position=center.map((a,i)=>clamp(Math.round(a),0,s.shape[i]-1))
- $('#galleryPlane').textContent='Slicer · Z '+rvRound(center[2])+' · '+rvRound(pose.zoom)+'×'+(s.full?'':' · Preview')
+ $('#galleryPlane').textContent='Slicer · Z '+rvRound(center[2])+' · '+rvRound(pose.zoom)+'×'+(s.full?.stream?s.refined?' · Source':' · Preview':s.full?'':' · Preview')
  $('#rvRead').textContent='XYZ '+center.map(rvRound).join(' / ')+' · Img '+(pose.img||1)
 
  for(const [i,row] of [...$('#rvAxes').children].entries()){
@@ -8085,6 +8132,7 @@ function reviewProfile(s){
  const [w,h,d]=s.shape
  if(d<3)return null
  const v=s.full,[sx,sy,sz]=v?v.stride:[1,s.w,s.w*s.h]
+ if(v?.zStats)return densityProfile([0,0,0],s.shape,null,v.zStats)
  return densityProfile([0,0,0],s.shape,(x,y,z)=>v?voxel(v,x*sx+y*sy+z*sz):s.data[Math.floor((x+.5)*s.w/w)+s.w*Math.floor((y+.5)*s.h/h)+z*sz])
 }
 function autoSlab(t){
@@ -8152,7 +8200,7 @@ function rvState(t){
   xyz:xyz.slice(),parentXYZ:xyz.map((x,i)=>x+(s.offsetXYZ?.[i]||0)),coordinateConvention:'XYZ zero-based voxel centers; angles degrees; position voxels; zoom relative to fit',angles:angles.slice(),position:mode===4?pose.offset:mode===3?null:s.position[viewPlanes[mode][2]],
   zoom:reviewZoom(),volumeSettings:mode===3?structuredClone(volumeOptions()):null,pose:structuredClone(pose),cursor:s.position.slice(),projection:s.angles.slice(),
   spacing:spacing.slice(),shape:s.shape.slice(),sampleGrid:mode===3?[s.projection.w,s.projection.h,s.projection.d]:[s.w,s.h,s.shape[2]],
-  preview:!s.full||mode===3,unit:physical?'nm':'vox',unitsPerPixel:mode===3?null:voxPerPixel*(physical?step:1),
+  preview:!s.full||!!s.full.stream&&!s.refined||mode===3,unit:physical?'nm':'vox',unitsPerPixel:mode===3?null:voxPerPixel*(physical?step:1),
   imageSize:[viewXY.width,viewXY.height],created:new Date().toISOString()}
 }
 function rvTitle(m){
@@ -8224,6 +8272,7 @@ function rvCapture(m){
  m.outputImageSize=[w,h];return c
 }
 $('#rvShot').onclick=async()=>{
+ if(tomos[browsing]?.stack?.full?.stream&&viewMode!==3&&!tomos[browsing].stack.refined){$('#rvStatus').textContent='Wait for the source plane';return}
  if(rvBusy)return
  rvFlush()
  const t=tomos[browsing],r=reviewOf(t),status=$('#rvStatus')
@@ -8654,6 +8703,7 @@ function binRow(v,buf,dest,nx,base,row,plane,factor){
  }
 }
 async function binMRC(v,factor,progress,total=factor){
+ if(v.stream)throw Error('Binning requires full-volume mode')
  if(!Number.isInteger(factor)||factor<2||factor>Math.min(...v.shape))throw Error('Invalid binning factor')
  const spacing=v.spacing.map(a=>Number.isFinite(a)&&a>0?a:0)
  const shape=v.shape.map(d=>Math.floor(d/factor))
@@ -8683,6 +8733,7 @@ $('#binVolume').onclick=async()=>{
  finally{exporting=false;$('#open').disabled=$('#voxel').disabled=false;updatePanel()}
 }
 async function cropMRC(v,m,progress,factor=1){
+ if(v.stream)return streamROI(v,m,progress)
  const bin=factor>1,mode=bin?2:v.mode
  const {start,cropShapeXYZ:shape,voxelSizeAngstrom:spacing,originAngstrom:origin}=m
  const h=new DataView(new ArrayBuffer(1024)),raw=new Uint8Array(h.buffer)

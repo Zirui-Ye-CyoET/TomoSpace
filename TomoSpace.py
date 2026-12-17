@@ -261,7 +261,7 @@ class Handler(BaseHTTPRequestHandler):
                 if self.server.guard and not self.server.guard(path):raise ValueError('Outside data roots')
                 with path.open('rb') as stream:
                     stat=os.fstat(stream.fileno())
-                    if stat.st_size>3*2**30:
+                    if stat.st_size>3*2**30 and not getattr(self.server,'stream',False):
                         return self.send_error(413)
                     start,end=0,stat.st_size
                     if match[2]:

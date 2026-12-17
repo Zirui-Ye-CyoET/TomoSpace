@@ -1,5 +1,7 @@
 # TomoSpace v0.2.6 · Linux HPC 测试版
 
+**本页用于旧版独立 SSH 入口。v0.2.7 请优先阅读 [JupyterLab 按需读取说明](HPC-Stream.zh-CN.md)。**
+
 使用单个计算节点提供文件服务，Windows 或 macOS 浏览器运行交互、切片、分析和 WebGL 渲染。节点无需桌面、X11、GPU、管理员权限或 pip 安装。需要 Python 3.9+、可访问的共享文件系统，以及集群允许通过 SSH 进入已分配的节点并转发端口。使用较新的 Edge 或 Chrome。脚本使用标准 SLURM 命令，队列、账户和时限请按本地集群选择。
 
 ## 1. 上传和解压
