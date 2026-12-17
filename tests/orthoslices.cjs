@@ -20,7 +20,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  for(const [i,n] of [[0,128],[1,96],[2,64],[7,128],[8,96],[9,64],[16,1],[17,2],[18,3]])data.writeInt32LE(n,4*i)
  for(const [i,n] of [[10,256],[11,192],[12,256]])data.writeFloatLE(n,4*i)
  for(let z=0;z<64;z++)for(let y=0;y<96;y++)for(let x=0;x<128;x++)data[1024+x+128*(y+96*z)]=x+y
- await page.setInputFiles('#file',{name:'xyz.mrc',buffer:data,mimeType:'application/octet-stream'})
+ await page.setInputFiles('#file',{name:'xyz.mrc',buffer:data,mimeType:'application/octet-stream'});await require('./open-gallery.js')(page)
  await page.waitForFunction(()=>volume?.name==='xyz.mrc')
  if(!await page.isVisible('#sceneShow'))await page.click('#scenePanel summary')
  if(await page.evaluate(()=>primary!==2))await page.click('#sceneShow')

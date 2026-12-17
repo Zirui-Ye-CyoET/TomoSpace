@@ -1,5 +1,33 @@
 # Release history
 
+## v0.2.6 · Linux HPC preview · 2026-12-17
+
+Added opt-in headless service, remote file picker, node-side project hashing, SSH session helper, SLURM launch and self-test. Browser rendering and Windows entry point unchanged.
+
+## v0.2.6 · 2026-12-17
+
+Imports go through Gallery. Batch setup overlaps preview loading. Each ready card supports View and direct Navigate. Use G for Gallery and F for Focus. View Slicer pans unless Rotate is active. Added thickness ratings, right-click measurement cancellation, Delete on focused folders and Enter on pending transfers. Run tests/tomograms.cjs, tests/review.cjs, tests/regions.cjs, tests/measurements.cjs and tests/contours.cjs with Node.
+
+## v0.2.5 · 2026-12-17
+
+View has a bookmark and review column, color-coded QC choices and Done with auto-advance. Double-click the locked review to edit. Adjustable XZ contrast and draggable 3D boundaries share the review slab. Save the .tsp to retain completion.
+
+## v0.2.4 · 2026-12-17
+
+View now shares the Navigate volume shader on cached previews. Added X/Y/Z/P sliders, zoom, an interactive XZ slab preview, a standalone Quality panel and independent grade and completeness indicators. Run node tests/review.cjs and node tests/tomograms.cjs.
+
+## v0.2.3 · 2026-12-17
+
+- Added cross-slice two- and three-point alignment to both slicers and opened View on an oblique plane by default.
+- Added review fields, raw Z profile estimates, manual Z boundaries, bookmarks, project persistence and QC JSON.
+- Added calibrated, annotated View PNGs with embedded metadata and selectable original PNGs in Summary DOCX.
+
+## v0.2.2 · 2026-12-17
+
+- Added workspace-specific Focus, draggable and collapsible rails, persistent pane proportions, layout presets, Image pinning and a tool indicator.
+- Included the v0.2.1 project milestone in this release. Compressed TSP2 sessions reference source MRCs by chunked content hash and retain image history, labels, models, crops, measurements and Slicer state. The Windows launcher rotates two prior copies and maintains independent recovery files.
+- Added tests/projects.cjs and updated the Chinese manual.
+
 ## v0.2.0-alpha.9 · 2026-12-16
 
 - Linked XY wheel direction to the Z slider. Moved zoom controls into the viewport and added global Fit.

@@ -28,7 +28,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   buf.write('MAP ',208);buf[212]=68
   for(let z=0;z<5;z++)for(let x=0;x<9;x++)for(let y=0;y<7;y++)
    buf.writeFloatLE(x+10*y+100*z,1024+4*((9*z+x)*7+y))
-  await p.setInputFiles('#file',{name:'ramp.mrc',mimeType:'application/octet-stream',buffer:buf})
+  await p.setInputFiles('#file',{name:'ramp.mrc',mimeType:'application/octet-stream',buffer:buf});await require('./open-gallery.js')(p)
   await p.waitForFunction(()=>volume?.name==='ramp.mrc')
   await p.click('#slicer')
   assert(await p.isVisible('#sliceViewport'))

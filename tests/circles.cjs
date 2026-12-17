@@ -22,7 +22,7 @@ function file(name,nx=64,mask=false,offset=0){
  const first=file('two-spheres.mrc')
  // One isolated voxel beyond the ball but inside the search margin.
  first.buffer.writeFloatLE(-3,1024+4*(27+64*(24+48*16)))
- await p.setInputFiles('#file',first)
+ await p.setInputFiles('#file',first);await require('./open-gallery.js')(p)
  await p.waitForFunction(()=>volume?.name==='two-spheres.mrc')
  await p.click('#segmentPanel summary')
  const ring=async (index,z,x,y,r)=>{
@@ -93,7 +93,7 @@ function file(name,nx=64,mask=false,offset=0){
   data.writeFloatLE((on?4:-1)+.3*Math.sin(x*3+y+5*z),1024+4*(x+W*(y+H*z)))
  }
  await p.reload()
- await p.setInputFiles('#file',{name:'bright.mrc',buffer:data,mimeType:'application/octet-stream'})
+ await p.setInputFiles('#file',{name:'bright.mrc',buffer:data,mimeType:'application/octet-stream'});await require('./open-gallery.js')(p)
  await p.waitForFunction(()=>volume?.name==='bright.mrc')
  await p.click('#segmentPanel summary');await p.click('#ballStart')
  for(const z of [10,82,154])await ring(0,z,104.5,96.5,Math.sqrt(R*R-(z-82)**2))

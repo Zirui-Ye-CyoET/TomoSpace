@@ -22,7 +22,7 @@ function file(name,nx=64,mask=false,offset=0){
  const first=file('two-spheres.mrc')
  // One isolated voxel beyond the ball but inside the search margin.
  first.buffer.writeFloatLE(-3,1024+4*(27+64*(24+48*16)))
- await p.setInputFiles('#file',first)
+ await p.setInputFiles('#file',first);await require('./open-gallery.js')(p)
  await p.waitForFunction(()=>volume?.name==='two-spheres.mrc')
  await p.click('#segmentPanel summary')
  const ring=async (index,z,x,y,r)=>{
@@ -75,6 +75,12 @@ function file(name,nx=64,mask=false,offset=0){
  await p.locator('#layerRows .layerRow').last().dragTo(p.locator('#layerRows summary').first())
  await p.click('#selectionBack')
  assert.equal(await p.evaluate(()=>activeLayer.group),'Cells')
+ await p.locator('#layerRows .layerRow').last().dragTo(p.locator('#layerRows summary').first())
+ await p.keyboard.press('Enter')
+ assert(await p.evaluate(()=>!selectionPending&&activeLayer.group==='Common'))
+ await p.locator('#layerRows summary span').filter({hasText:'Cells'}).first().click()
+ await p.keyboard.press('Delete')
+ assert(await p.evaluate(()=>!selectionGroups.includes('Cells')))
  await p.click('#slabPanel summary')
  await p.waitForFunction(()=>angle===0&&elevation===0)
  assert.deepEqual(errors,[])

@@ -18,7 +18,7 @@ function file(name,nx=64,mask=false,offset=0){
  page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,300))})
  page.setDefaultTimeout(6000)
  await page.goto(require('url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href)
- await page.setInputFiles('#file',file('spheres.mrc'))
+ await page.setInputFiles('#file',file('spheres.mrc'));await require('./open-gallery.js')(page)
  await page.waitForFunction(()=>volume?.name==='spheres.mrc')
  await page.click('#scenePanel summary')
  if(!await page.isVisible('#sceneShow'))await page.click('#scenePanel summary')

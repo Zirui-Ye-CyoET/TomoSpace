@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>TomoSpace · v0.2.0-alpha.9</title>
+<!doctype html><meta charset="utf-8"><title>TomoSpace · v0.2.6</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--ui-bg,#0a0d11);color:var(--ui-text,#dce2ea);font:13px "Segoe UI",sans-serif;min-width:970px;display:grid;grid-template-rows:54px 1fr 36px;height:100vh;min-height:660px}header,footer,.bar{display:flex;align-items:center;gap:12px;background:var(--ui-panel,#191f27);padding:0 16px}strong{font-size:18px;letter-spacing:-.6px}b,em{color:var(--ui-accent,#64dec8);font-style:normal}small,label{color:var(--ui-soft,#99a9bb);font-size:12px}small{margin-right:auto}button,input{font:inherit;color:inherit;background:var(--ui-raised,#262f3a);border:1px solid var(--ui-line,#394452);border-radius:5px;padding:7px;cursor:pointer}button:hover{border-color:var(--ui-accent,#64dec8)}.on{color:var(--ui-accent,#64dec8);background:var(--ui-active,#173939);border-color:var(--ui-accent,#31766c)}main{display:grid;grid-template-columns:1fr 252px;gap:4px;min-height:0}section{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:1fr 1fr;gap:4px;min-height:0}article{position:relative;background:#10151c;overflow:hidden}canvas{position:absolute;top:33px;left:0;width:100%;height:calc(100% - 33px);cursor:crosshair;touch-action:none}.bar{height:33px;padding:0 12px;font:12px Consolas,monospace;justify-content:space-between}.bar span{color:var(--ui-soft,#a6b6c8)}aside{padding:16px;background:var(--ui-panel,#191f27);overflow:auto}h3{font-size:11px;color:var(--ui-soft,#a7b7ca);letter-spacing:1.5px;margin:0 0 12px}hr{border:none;border-top:1px solid var(--ui-line,#303844);margin:18px 0}p{line-height:1.55;color:var(--ui-soft,#adbaca);font-size:12px}aside button{width:100%;margin-top:8px}#focus{background:var(--ui-accent,#63dcc5);color:var(--ui-ink,#102823);font-weight:600}#grid{display:grid;grid-template-columns:20px 1fr 1fr;align-items:center;gap:6px}input{width:100%;min-width:0;accent-color:var(--ui-accent,#64dec8)}output,footer{font:12px Consolas,monospace}output{display:block;margin-top:12px;color:#ffbd76}footer{justify-content:space-between}#note{color:#ffbd76}
 section{grid-template-columns:3fr 2fr;grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -549,8 +549,173 @@ article:first-child{container-type:inline-size}
 #layerRows summary:before{content:'▸'}
 #layerRows details[open]>summary:before{content:'▾'}
 #layerGroup #selectionMove[hidden]{display:none}
+</style><style>
+header{gap:7px;padding-inline:10px}header small{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+header button{white-space:nowrap}
+#projectsBtn{margin-left:1px}
+#projectsBtn.dirty:after{content:" •";color:#ffa753}
+#layoutBtns{display:flex;gap:2px;margin-left:auto}
+#layoutBtns button{padding:6px 7px}
+.modDemo #focusAll{display:none}
+@media(max-width:1220px){header button,#layoutBtns button{font-size:12px;padding:6px 4px}header{gap:4px}header small{display:none}}
+@media(max-width:1040px){header strong{font-size:13px}header button,#layoutBtns button{font-size:11px;padding:5px 3px}}
+body main{position:relative}
+body.uiLayout main{grid-template-columns:var(--railL) minmax(0,1fr) var(--railR)!important}
+body.hideLeft main>aside,body.hideRight #instanceManager,body.hideRight #modManager,body.compact #instanceManager,body.compact main>aside,body.compact #modManager{display:none!important}
+.railSizer{position:absolute;top:0;bottom:0;width:7px;z-index:8;touch-action:none;cursor:ew-resize}
+.railSizer:hover,.railSizer.hold{background:var(--ui-accent,#71e7d5);opacity:.45}
+#leftRail{left:calc(var(--railL) - 4px)}
+#rightRail{right:calc(var(--railR) - 4px)}
+.compact .railSizer,.hideLeft #leftRail,.hideRight #rightRail{display:none}
+section:not(.max) .splitGrip{display:block}
+section.tri .splitGrip:last-child{display:none}
+#projectMenu{position:fixed;z-index:90;left:12px;top:50px;width:364px;max-height:calc(100vh - 60px);overflow:auto;padding:15px;border:1px solid var(--ui-line,#405062);background:var(--ui-panel,#191f27);border-radius:10px;box-shadow:0 12px 50px #0007}
+#projectMenu [hidden]{display:none!important}
+#projectMenu h3{margin:0 0 9px;display:flex;align-items:center;justify-content:space-between;font-size:14px}
+#projectMenu label,#projectMenu p{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+#projectMenu input[type=text]{width:100%;margin:4px 0 9px}
+#projectMenu button,#projectMenu input{padding:7px 9px;font-size:12px}
+#projectMenu .prRow{display:flex;gap:5px;margin:6px 0}
+#projectMenu .prRow button{flex:1}
+#projectMenu hr{border:0;border-top:1px solid var(--ui-line,#364656);margin:12px 0}
+#projectMenu #recentProjects button{display:block;text-align:left;width:100%;margin:4px 0;overflow-wrap:anywhere}
+#recentProjects{overflow:auto;max-height:22vh}
+#projectStatus{color:var(--ui-accent,#7ae7d0)}
+#projectStatus.error{color:#eb9853}
+#projectHint{opacity:.8}
+#projectBadge{max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+@media(max-width:1260px){#projectBadge{display:none}}
+#modeBadge{font:11px Consolas;white-space:nowrap;color:var(--ui-accent,#80e2d5)}
+#projectMenu input[type=checkbox]{width:auto;cursor:pointer;vertical-align:middle;margin:3px 5px 3px 0}
+#projectMenu label:has(input[type=checkbox]){display:flex;align-items:center;cursor:pointer}
+#recentProjects time{display:block;font-size:10px;opacity:.7;margin-top:3px}
+#recentProjects button.recovery{border-left:3px solid #e6ad55}
+#projectsBtn[aria-busy]::after{content:" …"}
 </style>
-<header><strong><b>◈</b> TomoSpace</strong><button class="on" id="open" title="Shift-click for browser file access and header editing">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small> / &nbsp; TS_001 &nbsp; / &nbsp; Synthetic volume · bin 4</small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure · D</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header>
+
+<style>
+#galleryGrid button{position:relative}
+#galleryGrid .qcBadge{position:absolute;left:9px;top:9px;color:#90e7d5;background:#101b26e6;font-size:11px;padding:4px 7px;border-radius:4px;pointer-events:none}
+#galleryView{margin:0;grid-template-columns:minmax(0,1fr) clamp(275px,23vw,335px);grid-template-rows:minmax(0,1fr);align-items:stretch}
+#reviewStage{width:100%;height:100%;min-width:0;min-height:0;position:relative;display:grid;place-items:center;overflow:hidden;background:#070b10}
+#reviewStage canvas{grid-area:1/1;max-width:100%;max-height:100%;touch-action:none}
+#reviewStage #viewXY{cursor:crosshair}
+#reviewStage #rvMarks{pointer-events:none}
+#galleryView #galleryPrev{left:8px}#galleryView #galleryNext{right:8px}
+#galleryView .paging{opacity:.55;width:30px}#galleryView .paging:hover{opacity:1}
+#reviewPanel{width:100%;overflow:auto;min-height:0;background:var(--ui-panel,#191f27);border-left:1px solid var(--ui-line,#35404d);font-size:12px}
+#reviewPanel details{padding:9px 12px;border-bottom:1px solid var(--ui-line,#35404d)}
+#reviewPanel summary{font-size:11px;text-transform:uppercase;letter-spacing:1px;cursor:pointer;font-weight:600;color:var(--ui-accent,#80dacb)}
+#reviewPanel .line[hidden]{display:none!important}#reviewPanel .line,#alignTools{display:flex;gap:4px;align-items:center;margin:6px 0}
+#reviewPanel #rvAxes{color:var(--ui-soft,#a6bacc);font:11px Consolas}
+#reviewPanel #rvAxes input{padding:4px 1px;font-size:11px}
+#reviewPanel .line>*{min-width:0;flex:1}
+#reviewPanel input,#reviewPanel select,#reviewPanel button,#reviewPanel textarea,#alignTools button{font:12px 'Segoe UI',sans-serif;padding:5px 6px;min-width:0;max-width:100%}
+#reviewPanel label{display:flex;align-items:center;gap:6px;margin:6px 0;justify-content:space-between}
+#reviewPanel input[type=checkbox],#summaryTools input[type=checkbox]{width:auto}
+#reviewPanel textarea{display:block;width:100%;resize:vertical;background:var(--ui-bg,#10171f);border:1px solid var(--ui-line,#35404d);color:inherit;border-radius:4px}
+#reviewPanel select{width:54%}
+#gallery #rvChart{position:static;display:block;object-fit:fill;width:100%;height:53px;cursor:ew-resize;touch-action:none;background:#10161e}
+#rvStatus,#rvHelp,#slAlignHint,#rvThickness,#rvRead{font:11px/1.45 Consolas,monospace;color:var(--ui-soft,#a6bacc);overflow-wrap:anywhere}
+#rvStatus{padding:5px 12px;color:var(--ui-accent,#80dacb)}
+#rvStatus:empty{display:none}
+#rvMarksList .line button{flex:0 0 auto}
+#rvMarksList input{width:40%}
+#galleryTop:has(#viewTools:not([hidden])) #galleryTotal{display:none}
+#viewTools #viewSlicer{order:-1}
+#viewDepth{order:2}
+#galleryTop:has(#viewTools:not([hidden])){gap:7px;padding:0 10px}
+#galleryTop:has(#viewTools:not([hidden])) nav button{width:72px}
+#galleryTop #viewTools button{padding:5px 7px}
+@media(max-width:1150px){#galleryTop:has(#viewTools:not([hidden])) strong,#galleryTop:has(#viewTools:not([hidden])) #galleryAdd{display:none}}
+#summaryItems img{width:55px;height:44px;object-fit:contain;background:#080d13}
+#summaryItems label{overflow-wrap:anywhere}
+#sumSource{width:100%}
+#sumCards figcaption{overflow-wrap:anywhere;white-space:normal}
+</style>
+<style>
+#reviewStage #gradeBar{position:absolute;bottom:12px;right:12px;display:flex;gap:5px;padding:4px;border-radius:10px;background:#080d13db}
+#gradeBar button[data-grade],.qcCheck i{--grade:#ff6568}
+#gradeBar button[data-grade=Medium],.qcCheck i[data-grade=Medium]{--grade:#ffc24f}
+#gradeBar button[data-grade=Good],.qcCheck i[data-grade=Good]{--grade:#48d696}
+#gradeBar button[data-grade]{color:var(--grade);font-size:12px;background:transparent;border-color:transparent;padding:5px 9px}
+#gradeBar button[aria-pressed=true][data-grade]{background:var(--grade);color:#10161b}
+#galleryGrid .qcCheck{position:absolute;bottom:37px;right:8px;display:flex;align-items:center;gap:7px;padding:4px 8px;background:#090e16ed;border-radius:7px;cursor:help;z-index:3}
+.qcCheck i{width:13px;height:13px;border-radius:50%;background:var(--grade)}
+.qcCheck>b{color:#6d7a89;font-size:19px}.qcCheck>b.done{color:#73eed2}
+#galleryGrid .qcTip{display:none;position:absolute;bottom:100%;right:0;padding:9px 12px;background:#0c131efa;color:#e9edf5;width:239px;border:1px solid #354453;border-radius:7px;line-height:23px;font:12px 'Segoe UI'}
+#galleryGrid .qcTip span{display:flex;justify-content:space-between;line-height:23px}
+#galleryGrid .qcCheck:is(:hover,:focus) .qcTip{display:block}
+#gallery #rvXZ{position:static;width:100%;height:auto;display:block;touch-action:none;cursor:ns-resize;background:#080c11}
+#reviewPanel #rvAxes:not([hidden]){display:block}
+#reviewPanel #rvAxes>div{display:grid;grid-template-columns:16px minmax(0,1fr) 62px;gap:6px;align-items:center;padding:1px 3px}
+#reviewPanel #rvAxes label{display:block;cursor:pointer}
+#reviewPanel #rvAxes input{width:100%;padding:2px}
+#rvAxes .active{background:#437c803d;border-radius:5px;color:#85ffea}
+#reviewPanel #rvVol input[type=range]{width:65%}
+#reviewPanel #rvVol[hidden]{display:none}
+</style><style>
+#galleryView{grid-template-columns:minmax(0,1fr) clamp(254px,19vw,310px) clamp(256px,20vw,335px)}
+#reviewDock{background:#080c11;width:100%;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 8px;overflow:auto;font-size:12px}
+#reviewDock details{margin:0;padding:9px;border-radius:7px;background:var(--ui-panel,#191f27);border:1px solid var(--ui-line,#33404c)}
+#reviewDock summary{font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-size:11px;color:var(--ui-accent,#8ae2ce)}
+#reviewDock button,#reviewDock input,#reviewDock textarea{font-size:12px;padding:5px;min-width:0}
+#reviewDock .line,#reviewDock #gradeBar{display:flex;gap:4px;align-items:center;margin-top:6px}
+#reviewDock #gradeBar{flex:none;margin-top:0}
+#reviewDock #gradeBar button{flex:1;white-space:nowrap;padding:7px 2px}
+#reviewDock #gradeBar #rvDone{background:var(--ui-active,#21423c);color:var(--ui-accent,#80dacb)}
+#qcBox{margin-top:auto!important;flex:none}
+#rvLock{cursor:pointer;color:var(--ui-accent,#80dacb);text-align:center;padding:5px}
+#qcFields>div{display:grid;grid-template-columns:1.16fr 1fr 1.1fr;gap:3px;margin:7px 0}
+#qcFields>div>div{grid-column:1/-1;color:var(--ui-soft,#b6c4d1)}
+#qcFields button{--qc:#ff8686;font-size:clamp(10px,.72vw,12px);border-color:color-mix(in srgb,var(--qc) 40%,transparent);background:color-mix(in srgb,var(--qc) 10%,transparent);color:var(--qc);padding:7px 0}
+#qcFields button:nth-of-type(2){--qc:#ffd064}
+#qcFields button:last-child{--qc:#62e4aa}
+#qcFields button[aria-pressed=true]{background:var(--qc);color:#101619;font-weight:600}
+#reviewDock.locked :is(#qcBody,#gradeBar)>*,#rvSlab.locked :is(#rvChart,#rvXZ){pointer-events:none}
+#reviewDock.locked #qcBody{cursor:pointer}
+#reviewDock.locked button:disabled{opacity:.8}
+#rvNote{width:100%;resize:vertical;background:var(--ui-bg,#10171f);border:1px solid var(--ui-line,#35404d);color:inherit;border-radius:4px}
+#bookmarkBox{min-height:0;display:flex;flex-direction:column}
+#bookmarkBox[open]{min-height:104px}
+#rvMarksList{max-height:max(80px,calc(100vh - 530px));overflow:auto;min-height:0}
+#rvMarksList input{flex:1}
+#rvBookmark{width:100%;margin-top:7px}
+#rvGuide{pointer-events:none;position:absolute;inset:0}
+#reviewPanel #rvContrast{width:65%}
+#galleryGrid .qcCheck em{color:#65e2ae;font:700 15px sans-serif}
+@media(max-width:1200px){#galleryView{grid-template-columns:minmax(0,1fr) 248px 244px}}
+</style><style>
+#galleryGrid .plate canvas{opacity:var(--alpha);filter:grayscale(calc(1 - var(--alpha)));transition:opacity .16s}
+#galleryGrid .plate{background:#42474d}
+#galleryGrid .galleryName{padding-right:132px}
+#galleryGrid .pickMark{right:105px}
+#galleryView.viewFocus{grid-template-columns:minmax(0,1fr)}
+#galleryView.viewFocus #reviewPanel,#galleryView.viewFocus #reviewDock{display:none!important}
+#gallery #viewFocus{padding:5px 8px}
+#galleryGrid .progress{position:absolute;bottom:54px;left:8px;background:#09141de6;padding:4px 7px;border-radius:4px;font:12px Consolas;color:#8ae7d3;pointer-events:none}
+#galleryGrid .cardNav{position:absolute;right:8px;bottom:8px;padding:6px 10px;border:1px solid #456c73;color:#82e0d0;border-radius:6px;font-size:12px}
+.cardNav[aria-disabled=true]{opacity:.38}
+.cardNav:hover{background:#25434a}
+#galleryGrid .qcCheck{bottom:54px}
+#qcThickness{float:right;color:var(--ui-accent,#84dbcd)}
+@media(max-width:1350px){header small{display:none}header button{padding-inline:4px}}
+</style><header><strong><b>◈</b> TomoSpace</strong><button class="on" id="open" title="Shift-click for browser file access and header editing">Open MRC</button><button id="projectsBtn">Project ▾</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small> / &nbsp; TS_001 &nbsp; / &nbsp; Synthetic volume · bin 4</small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><div id="layoutBtns"><button id="leftBtn" title="Left panel">◧</button><button id="focusAll" title="Toggle panels (F)">Focus</button><button id="rightBtn" title="Right panel">◨</button></div><button id="galleryBtn" title="Gallery (G)">Gallery</button><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure · D</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header><div id="projectMenu" hidden role="region" aria-label="Project">
+<h3>Project <button id="closeProject" title="Close">×</button></h3>
+<label>Project name<input id="projectName" type="text" maxlength="64" placeholder="My project"></label>
+<div class="prRow"><button id="openProject">Open…</button><button id="saveProject" class="on">Save</button><button id="saveProjectAs">Save As…</button></div>
+<input id="projectInput" type="file" accept=".tsp" hidden><input id="projectFiles" type="file" multiple accept=".mrc,.map,.st,.rec" hidden>
+<div class="prRow" id="saveNameRow" hidden><input id="projectAs" maxlength="64" aria-label="Save as name"><button id="confirmAs">Save copy</button></div>
+<label><input type="checkbox" id="autoProject" checked> Auto recovery · every 60 s after edits</label>
+<p id="projectStatus" role="status">Open a tomogram to start.</p>
+<div id="relinkBox" hidden><p id="sourcePrompt"></p><div class="prRow"><button id="relinkProject">Locate MRCs…</button><button id="locateLauncher">Workstation…</button><button id="abortProject">Cancel</button></div></div>
+<hr><h3>Recent &amp; recovery <button id="refreshProjects">Refresh</button></h3>
+<div id="recentProjects"></div>
+<p id="projectHint">Projects reference MRC files. Keep the originals when moving to another computer.</p>
+<hr><div class="prRow"><button id="layoutReset">Reset layout</button><button id="layoutAnalysis">Analysis layout</button></div>
+<label><input id="pinImage" type="checkbox" checked> Keep Image open with tools</label>
+</div>
+
 <main>
 <div id="modTools"><b id="modActive"></b><button id="modPin" aria-pressed="false" title="Center selected particle in all planes"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h8l-1 6 3 3v1H4v-1l3-3zM10 12v6"/></svg>Pin</button><button id="modSelect">Select</button><button id="modAdd">＋ Pick</button><button id="modFinish">Finish</button><button id="modBack" title="Undo last demo edit">↶ Undo</button><button id="modFocus">Focus</button></div>
 <div id="modManager">
@@ -590,6 +755,7 @@ article:first-child{container-type:inline-size}
 <button id="slPin" aria-pressed="false" title="Keep cursor centered"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h8l-1 6 3 3v1H4v-1l3-3zM10 12v6"/></svg>Pin</button>
 <button id="slRotate" aria-pressed="false" title="Left drag to turn · Right drag to roll · Middle drag to pan">↻ Rotate</button>
 </div>
+<div id="alignTools"><button id="slTwo">Align to 2 points</button><button id="slThree">Align to 3 points</button></div><div id="slAlignHint"></div>
 <canvas id="sliceOverview" width="296" height="244" aria-label="Slice position in volume"></canvas>
 <div id="sliceRows"></div>
 <div class="sliceTools"><label for="slImg" title="Total slices centered on this plane">Img</label><input id="slImg" min="1" max="1000" step="1" type="number" value="1"><select id="slMode" aria-label="Slicer projection"><option>Mean</option><option>Min</option><option>Max</option></select></div>
@@ -771,13 +937,13 @@ article:first-child{container-type:inline-size}
  <div id="imageRows" title="Double-click to rename · Ctrl to toggle · Shift for range"></div>
  <small id="imageMessage" role="status"></small></div>
 </div></main>
-<footer><span id="world"></span><span id="local"></span><span id="scopeRead"></span><button id="scopeBack" hidden>Parent view</button><b id="state"></b>
+<footer><b id="modeBadge"></b><span id="projectBadge"></span><span id="world"></span><span id="local"></span><span id="scopeRead"></span><button id="scopeBack" hidden>Parent view</button><b id="state"></b>
 <select id="themeMenu" title="Interface theme" aria-label="Interface theme">
 <option value="classic">Classic</option><option value="polar">Polar Blue</option><option value="iris">Iris</option><option value="ember">Amber</option><option value="paper">Daylight</option></select></footer>
 <dialog id="gallery" aria-label="Tomogram gallery">
 <div id="galleryTop"><strong><b>◈</b> TomoSpace</strong>
 <nav><button id="startTab">Start</button><button id="galleryTab">Gallery</button><button id="viewTab">View</button><button id="summaryTab" hidden>Summary</button></nav>
-<span id="galleryTotal"></span><div id="viewTools" hidden><button>XY</button><button>XZ</button><button>YZ</button><button title="Maximum intensity projection">3D</button><input type="range" id="viewDepth" min="0" step="1" aria-label="Slice"></div><button id="galleryAdd">＋ Add</button><button id="galleryClose" aria-label="Close gallery">✕</button></div>
+<span id="galleryTotal"></span><div id="viewTools" hidden><button>XY</button><button>XZ</button><button>YZ</button><button title="Volume rendering">3D</button><button id="viewSlicer">Slicer</button><input type="range" id="viewDepth" min="0" step="1" aria-label="Slice"></div><button id="galleryAdd">＋ Add</button><button id="galleryClose" aria-label="Close gallery">✕</button></div>
 <div id="startPage" hidden>
 <div id="startPathRow"><label for="startPath">Working Directory</label><input id="startPath" spellcheck="false"><button id="startBrowse">Browse…</button></div>
 <div id="mdocRow"><label for="mdocPath">MDOC · Optional</label><input id="mdocPath" placeholder="Folder or .mdoc file" spellcheck="false"><button id="mdocBrowse">Browse…</button><button id="mdocMatch">Match</button><button id="mdocClear">Clear</button></div>
@@ -801,10 +967,42 @@ article:first-child{container-type:inline-size}
 </div></div></div>
 <div id="galleryGrid"></div>
 <div id="galleryView" hidden>
-<canvas id="viewXY"></canvas><div id="galleryMessage" role="status"></div>
-<button class="paging" id="galleryPrev" title="Previous · 1">‹</button><button class="paging" id="galleryNext" title="Next · 2">›</button></div>
+<div id="reviewStage"><canvas id="viewXY"></canvas><canvas id="rvMarks"></canvas><div id="galleryMessage" role="status"></div>
+<canvas id="rvGuide" hidden></canvas><button class="paging" id="galleryPrev" title="Previous · 1">‹</button><button class="paging" id="galleryNext" title="Next · 2">›</button></div><div id="reviewDock">
+<details id="bookmarkBox" open><summary>Bookmarks</summary><button id="rvBookmark">＋ Bookmark · B</button><div id="rvMarksList"></div></details>
+<details id="qcBox" open><summary>Quality</summary>
+<div id="qcBody" title="Double-click to edit a completed review">
+<div id="qcFields"></div><small id="oldIce" hidden>Legacy ice rating · Mild</small>
+<textarea id="rvNote" rows="2" maxlength="2000" placeholder="Notes on this tomogram…" aria-label="Review notes"></textarea>
+</div></details>
+<div id="rvLock" hidden></div>
+<div id="gradeBar"><button data-grade="Bad">Bad</button><button data-grade="Medium">Medium</button><button data-grade="Good">Good</button><button id="rvDone">Done</button></div>
+</div><div id="reviewPanel">
+<div id="rvStatus" role="status"></div>
+<details open><summary>Slicer · View</summary>
+<div class="line"><button onclick="zoomReview(-1)">−</button><span id="rvMag"></span><button onclick="zoomReview(1)">+</button><button onclick="zoomReview(0)">Fit</button></div>
+<div id="rvVol" hidden><label>Low<input id="vollow" type="range" max="255"></label><label>High<input id="volhigh" type="range" max="255"></label><label>Opacity<input id="volopacity" type="range" min="1"></label><label>Invert<input type="checkbox" id="volinvert"></label></div>
+<div id="rvRead"></div>
+<div class="line" id="rvAxes"></div>
+<div class="line"><button title="Toggle drag rotation" id="rvRotate" aria-pressed="false">Rotate</button><button id="rvTwo">Align 2 pts</button><button id="rvThree">Align 3 pts</button><button id="rvReset">Reset</button></div>
+<div id="rvHelp"></div>
+</details>
+<details id="rvSlab" open><summary>Z slab · XZ</summary><canvas id="rvXZ" title="Drag slab boundaries · Z increases upward"></canvas>
+<label>Contrast<input id="rvContrast" type="range" min=".1" max="5" step=".05" value="1"></label><button id="rvFace">3D · Face XZ</button>
+<div class="line"><span id="rvThickness" style="flex:3"></span><button id="rvAuto">Auto</button></div>
+<canvas width="560" height="106" id="rvChart" title="Drag either edge of the central slab"></canvas>
+<div class="line">Z <input type="number" id="rvLo" min="0" step="1" aria-label="First Z"> to <input type="number" id="rvHi" step="1" aria-label="Last Z"> incl.</div>
+</details><details open><summary>Captures</summary><div class="line"><button id="rvShot" class="on">PNG · S</button></div>
+<div class="line"><label style="flex:2"><input type="checkbox" id="rvScale" checked>Scale bar</label><input type="number" min="0" step="any" id="rvLength" placeholder="Auto" aria-label="Scale bar length"><span style="flex:0 0 auto" id="rvUnit">nm</span></div>
+
+</details>
+<details open><summary>Session</summary><div class="line"><button id="rvSave">Save project</button><button id="rvExport">Export QC JSON</button></div></details>
+</div>
+</div>
 <div id="summaryWorkspace" hidden>
 <div id="summaryTools">
+<details open><summary>IMAGES</summary><select id="sumSource"><option value="center">Center slices</option><option value="custom">View snapshots</option></select>
+<label class="ticked"><input type="checkbox" id="sumQC" checked>Include review &amp; notes</label><small id="sumTip"></small></details>
 <details open><summary>DOCUMENT</summary>
 <label>Title<input id="sumTitle" value="Tomogram summary" maxlength="90"></label>
 <div class="sumPair"><label>Date<input id="sumDate" type="date"></label><label>Per page<select id="sumLayout"><option>1</option><option>2</option><option selected>4</option></select></label></div>
@@ -824,7 +1022,7 @@ article:first-child{container-type:inline-size}
 <div id="summaryDesk"><div id="sumPage"><h2 id="sumHeading"></h2><div id="sumSubtitle"></div><div id="sumCards"></div></div></div>
 </div>
 <div id="galleryBottom"><div id="startFooter" hidden><span id="startMessage" role="status"></span><button id="startReset">Reset</button><button id="startConfirm">Confirm → Gallery</button></div>
-<div id="gallerySelect"><button id="galleryAll">Select all</button><button id="galleryNone">Deselect all</button><span id="gallerySelected"></span><span id="linkStatus" role="status"></span></div><div id="summaryFooter" hidden><button id="sumPrev">‹</button><span id="sumPageNumber"></span><button id="sumNext">›</button><span id="sumCount"></span><span id="sumStatus" role="status"></span><button id="sumExport">Export .docx</button></div><span id="galleryIndex"></span><div class="galleryName" id="viewName"></div><span id="galleryPlane"></span><button id="goNavigate" class="on" title="Enter × 2">Navigate ↵↵</button></div>
+<div id="gallerySelect"><button id="galleryAll">Select all</button><button id="galleryNone">Deselect all</button><span id="gallerySelected"></span><span id="linkStatus" role="status"></span></div><div id="summaryFooter" hidden><button id="sumPrev">‹</button><span id="sumPageNumber"></span><button id="sumNext">›</button><span id="sumCount"></span><span id="sumStatus" role="status"></span><button id="sumExport">Export .docx</button></div><span id="galleryIndex"></span><div class="galleryName" id="viewName"></div><span id="galleryPlane"></span><button id="viewFocus" hidden title="Focus (F)">Focus</button><button id="goNavigate" class="on" title="Enter × 2">Navigate ↵↵</button></div>
 </dialog>
 <dialog id="question"><h2>Confirm action</h2><p id="questionText"></p><div class="row"><button id="decline">Cancel</button><button class="on" id="proceed">Confirm</button></div></dialog>
 <dialog id="editor">
@@ -861,6 +1059,7 @@ function downloadBlob(name,blob){
  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
 async function postLocal(path,body){
+ if(local?.remote&&path.startsWith('/pick/'))return remotePick(path.slice(6))
  let res
  try{res=await fetch(path,{method:'POST',headers:{'X-TomoSpace':local.key,'X-Directory':directoryKey},body})}
  catch{
@@ -1135,7 +1334,7 @@ function newFolder(k,parent=''){
 }
 $('#folderCreate').onclick=()=>newFolder('measure')
 $('#roiCreateFolder').onclick=()=>newFolder('roi')
-function eraseFolder(k,path){
+function eraseFolder(k,path,direct=false){
  const all=paths(k),sub=all.filter(p=>below(p,path)).length-1
  const count=records(k).filter(m=>below(m.folder,path)).length
  function erase(){
@@ -1175,7 +1374,7 @@ function eraseFolder(k,path){
   }
   refreshLists()
  }
- if(count||sub)ask('Delete “'+path+'” and its '+sub+' subfolder(s) and '+count+' item(s)? Exported files are unaffected.','Delete',erase)
+ if(!direct&&(count||sub))ask('Delete “'+path+'” and its '+sub+' subfolder(s) and '+count+' item(s)? Exported files are unaffected.','Delete',erase)
  else erase()
 }
 let lastLabel=null
@@ -1437,8 +1636,8 @@ function paintFolders(k,query){
   }
   row.onkeydown=e=>{
    if(e.target!==row)return
-   if(e.key==='Escape'&&!e.repeat&&!movePreview&&!editingName&&!drag&&!draw&&!pending){
-    e.preventDefault();e.stopPropagation();lastBranch=null;row.blur();eraseFolder(k,path);return
+   if(['Escape','Delete'].includes(e.key)&&!e.repeat&&!movePreview&&!editingName&&!drag&&!draw&&!pending){
+    e.preventDefault();e.stopPropagation();lastBranch=null;row.blur();eraseFolder(k,path,e.key==='Delete');return
    }
    rowKey(e)
   }
@@ -2764,6 +2963,7 @@ $('#layerGroup').addEventListener('keydown',e=>{
   e.preventDefault();e.stopPropagation()
   selectionPick=new Set(e.shiftKey?[]:layers);paintList();$('#layerGroup').focus({preventScroll:true})
  }
+ if(e.key==='Delete'&&e.target.matches('summary')&&!selectionPending){e.preventDefault();e.stopPropagation();e.target.eraseGroup?.();return}
  if(e.key==='Escape'&&e.target.matches('summary')){
   e.preventDefault();e.stopPropagation();e.target.querySelector('[title="Delete folder"]')?.click()
  }
@@ -2791,7 +2991,7 @@ function paintList(){
   title.path=path;title.classList.toggle('focused',path===selectionPath)
   label.textContent=path.split('/').at(-1);label.title=path
   label.onclick=e=>{
-   e.preventDefault();selectionPath=path;details.open=true
+   e.preventDefault();title.focus({preventScroll:true});selectionPath=path;details.open=true
    for(const h of panel.querySelectorAll('summary'))h.classList.toggle('focused',h===title)
   }
   label.ondblclick=e=>{e.preventDefault();if(path!=='Common'&&!selectionPending)groupEdit(path,false)}
@@ -2801,7 +3001,8 @@ function paintList(){
    btn.onclick=e=>{e.preventDefault();e.stopPropagation();if(!selectionPending)fn()};title.append(btn)
   }
   action('+','New subfolder',()=>newSelectionGroup(path))
-  if(path!=='Common')action('×','Delete folder',()=>{
+  if(path!=='Common'){
+   title.eraseGroup=(direct=true)=>{
    const contains=g=>g===path||g.startsWith(path+'/')
    const erase=()=>{
     selectionGroups=selectionGroups.filter(g=>!contains(g))
@@ -2810,9 +3011,10 @@ function paintList(){
     if(!layers.includes(activeLayer)){activeLayer=layers[0]||null;painting=false;clearGap()}
     paintUndo=[];paintChange()
    }
-   if(!layers.some(m=>contains(m.group))){erase();return}
+   if(direct||!layers.some(m=>contains(m.group))){erase();return}
    title.replaceChildren(label);action('✓','Confirm delete',erase);action('↶','Cancel',paintList)
-  })
+   };action('×','Delete folder',()=>title.eraseGroup(false))
+  }
   title.ondragover=e=>{if(selectionPick.size)e.preventDefault()}
   title.ondrop=e=>{
    e.preventDefault()
@@ -3308,18 +3510,21 @@ function makeRayRenderer(){
  gl.texImage3D(target,0,gl.R8UI,1,1,1,0,gl.RED_INTEGER,gl.UNSIGNED_BYTE,new Uint8Array(1))
  gl.activeTexture(gl.TEXTURE0)
  let uploadKey,frameKey,size,lastLabels
- return (v,w,h,lo,hi,units,m,right,down,toward)=>{
-  const shape=hi.map((n,i)=>n-lo[i]),key=[textureRevision,...lo,...hi].join()
+ return (v,w,h,lo,hi,units,m,right,down,toward,preview=null)=>{
+  const bandLocal=preview?[preview.low,preview.high]:band
+  const shape=hi.map((n,i)=>n-lo[i]),key=[preview?'review'+preview.id:textureRevision,...lo,...hi].join()
   if(uploadKey!==key){
    const limit=Math.min(512,gl.getParameter(gl.MAX_3D_TEXTURE_SIZE))
    const factor=Math.max(1,Math.cbrt(shape[0]*shape[1]*shape[2]/16777216))
    size=shape.map(n=>Math.min(limit,Math.max(1,Math.floor(n/factor))))
-   gl.texImage3D(target,0,gl.R32UI,...size,0,gl.RED_INTEGER,gl.UNSIGNED_INT,new Uint32Array(packDensity(lo,hi,size).buffer))
+   if(preview)size=[preview.w,preview.h,preview.d]
+   const field=preview?Float32Array.from(preview.samples):packDensity(lo,hi,size)
+   gl.texImage3D(target,0,gl.R32UI,...size,0,gl.RED_INTEGER,gl.UNSIGNED_INT,new Uint32Array(field.buffer))
    if(gl.getError()!==gl.NO_ERROR)throw Error('Density texture unavailable')
    uploadKey=key
   }
-  const opacity=+$('#rayOpacity').value/100,polarity=+$('#rayPolarity').value
-  const style=hasMarks()?['Off','Highlight','Isolate','Exclude'].indexOf($('#paintMode').value):0
+  const opacity=preview?preview.opacity/100:+$('#rayOpacity').value/100,polarity=preview?-1:+$('#rayPolarity').value
+  const style=!preview&&hasMarks()?['Off','Highlight','Isolate','Exclude'].indexOf($('#paintMode').value):0
   const labelKey=[paintRevision,...lo,...hi,...size].join()
   if(style&&labelKey!==lastLabels){
    gl.activeTexture(gl.TEXTURE1)
@@ -3330,8 +3535,8 @@ function makeRayRenderer(){
    lastLabels=labelKey
   }
   const fade=+$('#paintFade').value/100,gate=$('#paintGate').checked
-  const negative=$('#invert3D').checked
-  const frame=[key,negative,style,paintRevision,fade,gate,w,h,m,...units,...v.pan,angle,elevation,...band,opacity,polarity].join()
+  const negative=preview?preview.invert:$('#invert3D').checked
+  const frame=[key,negative,style,paintRevision,fade,gate,w,h,m,...units,...v.pan,...right,...down,...toward,...bandLocal,opacity,polarity].join()
   const scale=Math.min(1,Math.sqrt(540000/(w*h)))
   const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale))
   // Reuse the same fragment program, pixel center and texture for depth picking.
@@ -3358,7 +3563,7 @@ function makeRayRenderer(){
    for(const [name,dir,mul] of [['dx',right,w/W/m],['dy',down,h/H/m],['ray',toward,-1]]){
     gl.uniform3fv(loc(name),dir.map((d,i)=>mul*d/(units[i]*shape[i])))
    }
-   gl.uniform2f(loc('limits'),...band)
+   gl.uniform2f(loc('limits'),...bandLocal)
    gl.uniform1f(loc('opacity'),opacity*opacity)
    gl.uniform1i(loc('negative'),negative?1:0)
    gl.uniform1f(loc('polarity'),polarity)
@@ -3528,7 +3733,7 @@ const grips=['column','horizontal','horizontal'].map((axis,index)=>{
  return el
 })
 function focusGrid(grid,tri){
- if(!document.body.classList.contains('compact')||grid.classList.contains('max')){
+ if(grid.classList.contains('max')){
   grid.style.gridTemplateColumns=grid.style.gridTemplateRows=''
   return
  }
@@ -3664,14 +3869,18 @@ $('#xyZ').ondblclick=e=>e.stopPropagation()
 $('#xyZ').onpointerup=e=>e.target.blur()
 
 function zProfile(){
- const [l,h]=baseBox(),n=h[2]-l[2]
- if(!volume||n<3)return null
- const [sx,sy,sz]=volume.stride,mean=[],spread=[]
+ if(!volume)return null
+ const [sx,sy,sz]=volume.stride
+ return densityProfile(...baseBox(),(x,y,z)=>voxel(volume,x*sx+y*sy+z*sz))
+}
+function densityProfile(l,h,read){
+ const n=h[2]-l[2],mean=[],spread=[]
+ if(n<3)return null
  const stepX=Math.max(1,Math.ceil((h[0]-l[0])/56)),stepY=Math.max(1,Math.ceil((h[1]-l[1])/56))
  for(let z=l[2];z<h[2];z++){
   let m=0,q=0,count=0
   for(let y=l[1]+(stepY>>1);y<h[1];y+=stepY)for(let x=l[0]+(stepX>>1);x<h[0];x+=stepX){
-   const val=voxel(volume,x*sx+y*sy+z*sz)
+   const val=read(x,y,z)
    if(!Number.isFinite(val))continue
    const d=val-m;m+=d/++count;q+=d*(val-m)
   }
@@ -3693,7 +3902,7 @@ function zProfile(){
  }
  const weak=!total||best>total*.82
  if(weak){a=Math.round(n/3);b=Math.round(2*n/3)}
- return {scope:baseBox().flat().join(),mean,spread,weak,lo:l[2],hi:h[2],cuts:[l[2]+a,l[2]+b]}
+ return {scope:[l,h].flat().join(),mean,spread,weak,lo:l[2],hi:h[2],cuts:[l[2]+a,l[2]+b]}
 }
 function drawSlabs(){
  drawGuides()
@@ -3757,11 +3966,18 @@ function editCut(i,z){
  if(!profile||!Number.isFinite(z)){drawSlabs();return}
  const el=$('#cut'+i)
  profile.cuts[i]=clamp(Math.round(z),+el.min,+el.max);profile.manual=true
+ if(currentTomo&&!currentTomo.review?.done&&!crop&&profile.lo===0&&profile.hi===D[2]){
+  reviewOf(currentTomo).slab={cuts:profile.cuts.slice(),method:'Manual'}
+ }
  if(slabIndex>=0&&cutDrag===null)selectSlab(slabIndex,false)
  else drawSlabs()
 }
 $('#slabPanel').ontoggle=()=>{if($('#slabPanel').open){angle=0;elevation=0;views[2].pan=[0,0];views[2].zoom=null;layout3[layoutMode()]=false;syncSlabs();render();drawSlabs()}else drawGuides()}
-$('#zAuto').onclick=()=>{profile=zProfile();selectSlab(slabIndex)}
+$('#zAuto').onclick=()=>{
+ profile=zProfile()
+ if(currentTomo&&!currentTomo.review?.done&&!crop&&profile)reviewOf(currentTomo).slab={cuts:profile.cuts.slice(),method:profile.weak?'Check':'Auto'}
+ selectSlab(slabIndex)
+}
 $('#zFull').onclick=()=>selectSlab(-1)
 for(const [i,button] of [...document.querySelectorAll('#zRows button')].entries())button.onclick=()=>selectSlab(i)
 for(const i of [0,1])$('#cut'+i).onchange=e=>editCut(i,e.target.valueAsNumber)
@@ -4199,7 +4415,7 @@ $('#imageManager').onkeydown=e=>{
 
 function showTool(id){
  for(const el of document.querySelectorAll('aside details:not(#adjust)'))el.open=el.id===id
- $('#adjust').open=true
+ $('#adjust').open=$('#pinImage').checked||!id
 }
 for(const panel of document.querySelectorAll('aside details:not(#adjust)')){
  panel.querySelector('summary').addEventListener('click',e=>{
@@ -4209,6 +4425,8 @@ for(const panel of document.querySelectorAll('aside details:not(#adjust)')){
 $('#adjust>summary').onclick=e=>{e.preventDefault();showTool('')}
 
 function render(){
+if(workspaceMode()!==workspaceKey)applyLayout()
+$('#modeBadge').textContent=modeText()
 syncSlabs();trackImage()
 densityControls()
 syncPaint()
@@ -5546,6 +5764,7 @@ function paintSlicer(panning=false){
  $('#world').textContent='Cursor XYZ   '+cursorXYZ(v).map(n=>n.toFixed(2)).join('   ')
  $('#local').textContent=W+' × '+H+(v.interactive?' · Preview':'')+' · Img '+v.count
  $('#state').textContent=measuring?'SLICER · MEASURE':draw?'SLICER · DRAW ROI':pending?'SLICER · ENTER / ESC':crop?'SLICER · ROI':'SLICER'
+ fitMarkers(false,g,p=>sliceScreen(v,p.map(x=>x+.5)))
  if(!panning)refreshImagePanel()
 }
 let sliceFrameId=0,sliceTimer=0,sliceJob=null,sliceTask=0
@@ -5733,7 +5952,7 @@ function slicerMode(on){
   if(draw||pending)exitPicking()
   if(ruler?.waiting)ruler=null
  }
- v.on=on
+ pointFit=null;alignHint();v.on=on
  document.body.classList.toggle('slicing',on)
  $('#slicer').classList.toggle('on',on);$('#slicer').setAttribute('aria-pressed',on)
  $('#slicePanel').hidden=$('#sliceViewport').hidden=!on
@@ -5795,8 +6014,8 @@ function axisKeys(e){
 }
 // Compose incremental rotations in viewer coordinates, then recover the
 // equivalent Rx Ry Rz angles. Keep the nearest Euler branch across ±90°.
-function rotateView(dx,dy,dz){
- const v=oblique,old=v.angles
+function rotateView(dx,dy,dz,pose=null){
+ const v=pose||oblique,old=v.angles
  const m=sliceBasis(old),r=sliceBasis([dx,dy,dz])
  const [a,b,c]=r.map(row=>[0,1,2].map(i=>row[0]*m[0][i]+row[1]*m[1][i]+row[2]*m[2][i]))
  const deg=180/Math.PI,wrap=n=>((n+540)%360)-180
@@ -5811,6 +6030,7 @@ function rotateView(dx,dy,dz){
   const distance=q=>q.reduce((sum,n,i)=>sum+wrap(n-old[i])**2,0)
   if(distance(alt)<distance(next))next=alt
  }
+ if(pose){pose.angles=next;queueView();return}
  const point=cursorXYZ(v)
  v.angles=next
  v.pivot=point.map((p,i)=>p-c[i]*v.offset)
@@ -6025,6 +6245,9 @@ function sliceMotion(e,v,finish=false){
 }
 oblique.c.onauxclick=e=>{if(e.button===1&&measuring)e.preventDefault()}
 oblique.c.onpointerdown=e=>{
+ if(pointFit&&!pointFit.view&&e.button===0){
+  fitPick(false,slicePoint(e,oblique).map(x=>x-.5),oblique.angles);return
+ }
  if(drag||sliceStart(e,oblique))return
  if(viewDrag||![0,1,2].includes(e.button))return
  const v=oblique
@@ -6441,6 +6664,7 @@ function rememberTomo(){
  if(!currentTomo)return
  if(currentTomo.handle)currentTomo.stamp=[volume.file.size,volume.file.lastModified].join()
  currentTomo.state={
+  renderStyle:$('#renderStyle').value,
   imageStack,currentImage,nextImage,logbook,zRange,slabIndex,profile,returnScope,
   layers,activeLayer,paintUndo,band,
   primary,selected,P,R,historyROI,crop,angle,elevation,roiFolders,roiFolder,items,current,enabled,picked,removed,
@@ -6471,12 +6695,18 @@ function restoreTomo(state){
  arrangePlanes(state.primary);selectView(state.selected)
  listSignature='';listItems()
 }
-async function entryFile(entry,signal){
+async function entryFile(entry,signal,onProgress){
  let f
  if(entry.index!=null){
   const result=await fetch('/input/'+entry.index,{method:'POST',signal,headers:{'X-TomoSpace':local.key}})
   if(!result.ok)throw Error('Cannot read '+entry.name+' ('+result.status+')')
-  f=new File([await result.blob()],entry.name,{lastModified:Number(result.headers.get('X-Modified'))})
+  let stream=result.body
+  const size=Number(result.headers.get('Content-Length'))
+  if(onProgress&&size){
+   let bytes=0
+   stream=stream.pipeThrough(new TransformStream({transform(data,c){bytes+=data.byteLength;onProgress(bytes/size);c.enqueue(data)}}))
+  }
+  f=new File([await new Response(stream).blob()],entry.name,{lastModified:Number(result.headers.get('X-Modified'))})
  }else f=entry.handle?await entry.handle.getFile():entry.file
  const stamp=[f.size,f.lastModified].join()
  if(entry.stamp&&entry.stamp!==stamp)throw Error('File changed · Add it again')
@@ -6512,7 +6742,7 @@ async function buildStack(v,budget,progress){
  const [nx,ny,nz]=v.shape,bytes=v.blocks.reduce((s,a)=>s+a.byteLength,0)
  const scale=Math.min(1,Math.sqrt(budget/(nx*ny*nz)))
  const w=Math.max(1,Math.floor(nx*scale)),h=Math.max(1,Math.floor(ny*scale))
- const stack={shape:v.shape,position:v.shape.map(n=>n>>1),angles:[-20,24,0],w,h,lo:v.center-v.width/2,gain:255/v.width}
+ const stack={shape:v.shape,offsetXYZ:v.offsetXYZ,position:v.shape.map(n=>n>>1),angles:[-20,24,0],w,h,lo:v.center-v.width/2,gain:255/v.width}
  if(bytes<=budget){
   stack.full=v
   return stack
@@ -6577,47 +6807,187 @@ function buildProjection(s,budget){
  }
  s.projection={w,h,d,samples}
 }
-function paintProjection(s){
- const {w,h,d,samples}=s.projection,[u,v]=sliceBasis(s.angles)
- const side=Math.ceil(Math.hypot(w,h,d))+4,center=side/2
- const pixels=new Uint8Array(side*side)
- for(let z=0,n=0;z<d;z++)for(let y=0;y<h;y++){
-  let x0=center-u[0]*(w-1)/2+u[1]*(y-(h-1)/2)+u[2]*(z-(d-1)/2)
-  let y0=center+v[0]*(w-1)/2-v[1]*(y-(h-1)/2)-v[2]*(z-(d-1)/2)
-  for(let x=0;x<w;x++,x0+=u[0],y0-=v[0]){
-   const k=Math.floor(y0)*side+Math.floor(x0),value=samples[n++]
-   if(value>pixels[k])pixels[k]=value
+let reviewRay,reviewSerial=0
+function volumeOptions(){
+ return reviewNow().volume??={low:0,high:110,opacity:34,invert:false}
+}
+function reviewVolume(s,c,side=false){
+ const {w,h,d,samples}=s.projection,settings=side?{low:0,high:170,opacity:Math.sqrt(2/h)*100}:volumeOptions()
+ const [u,v,n]=side?[[1,0,0],[0,0,1],[0,-1,0]]:sliceBasis(s.angles)
+ const spacing=startSpacing(tomos[browsing])
+ const units=spacing?.every(x=>x>0)?spacing:[1,1,1]
+ const dims=s.shape.map((x,i)=>units[i]*x)
+ const W=c.width=side?520:Math.min(850,Math.max(320,$('#reviewStage').clientWidth))
+ const H=c.height=side?clamp(Math.round(W*dims[2]/dims[0]),65,300):Math.max(200,$('#reviewStage').clientHeight)
+ const m=side?W/dims[0]:Math.min(W,H)/Math.max(...dims)*.9*reviewZoom()
+ const g=c.getContext('2d'),down=v.map(x=>-x)
+ const scale=side?[units[0],units[1],H/m/s.shape[2]]:units
+ const pan=[0,0]
+ if(!side)slabCamera={s,u,down,m,dims,W,H}
+ try{
+  if(reviewRay===undefined)reviewRay=makeRayRenderer()
+  if(reviewRay){
+   s.rayId??=++reviewSerial
+   reviewRay({g,pan},W,H,[0,0,0],s.shape,scale,m,u,down,n,{...settings,w,h,d,samples,id:s.rayId})
+   return
   }
+ }catch{reviewRay=null}
+ // Front-to-back compositing for hosts without WebGL2.
+ const image=g.createImageData(W,H),data=image.data,extent=Math.hypot(...dims)
+ const speed=Math.max(...n.map((x,i)=>Math.abs(x)*[w,h,d][i]/(scale[i]*s.shape[i])))
+ const steps=Math.ceil(extent*speed),a=settings.opacity**2/10000
+ const dir=n.map((x,i)=>x/(scale[i]*s.shape[i])),delta=dir.map(x=>-x*extent/steps)
+ for(let y=0,k=0;y<H;y++)for(let x=0;x<W;x++,k+=4){
+  const p=u.map((r,i)=>.5+(r*(x+.5-W/2)+down[i]*(y+.5-H/2))/(m*scale[i]*s.shape[i])+dir[i]*extent/2)
+  let sum=0,alpha=0
+  for(let j=0;j<steps&&alpha<.995;j++,p[0]+=delta[0],p[1]+=delta[1],p[2]+=delta[2]){
+   if(p[0]<0||p[0]>=1||p[1]<0||p[1]>=1||p[2]<0||p[2]>=1)continue
+   const val=samples[(p[0]*w|0)+w*((p[1]*h|0)+h*(p[2]*d|0))]
+   if(val<settings.low||val>settings.high)continue
+   const inc=a*(1-alpha)*(1-.92*(val-settings.low)/(settings.high-settings.low||1))
+   sum+=inc*(1-.62*j/steps);alpha+=inc
+  }
+  for(let l=0;l<3;l++)data[k+l]=255*(settings.invert?1-sum*[.84,.94,1][l]:sum*[.84,.94,1][l])
+  data[k+3]=255
  }
- viewXY.width=viewXY.height=side
- const ctx=viewXY.getContext('2d'),im=ctx.createImageData(side,side)
- for(let i=0,j=0;i<pixels.length;i++){
-  const g=pixels[i]
-  im.data[j++]=g;im.data[j++]=g;im.data[j++]=g;im.data[j++]=255
+ g.putImageData(image,0,0)
+}
+function reviewZoom(){return viewMode===4?reviewNow().pose.zoom:reviewNow().magnification||1}
+function zoomReview(delta){
+ const value=delta===0?1:clamp(reviewZoom()*2**(delta/4),.25,32)
+ if(viewMode===4)reviewNow().pose.zoom=value
+ else reviewNow().magnification=value
+ queueView()
+}
+let slabCamera=null,guideDrag=null,guideEdges=[]
+function drawVolumeGuides(){
+ const c=$('#rvGuide'),s=tomos[browsing]?.stack
+ guideEdges=[]
+ c.hidden=!(viewMode===3&&s&&$('#rvSlab').open&&reviewNow().slab&&slabCamera?.s===s)
+ if(c.hidden)return
+ const {u,down,m,dims,W,H}=slabCamera
+ c.width=W;c.height=H
+ const g=c.getContext('2d')
+ const project=p=>[W/2+m*qdot(p,u),H/2+m*qdot(p,down)]
+ const dz=[u[2],down[2]].map(a=>a*m*dims[2]/s.shape[2])
+ for(const [i,z] of reviewNow().slab.cuts.entries()){
+  const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>project([x*dims[0]/2,y*dims[1]/2,(z/s.shape[2]-.5)*dims[2]]))
+  g.beginPath()
+  pts.forEach((p,k)=>{g.lineTo(...p);guideEdges.push({a:p,b:pts[(k+1)%4],i,dz,z})})
+  g.closePath();g.strokeStyle='#05090a99';g.lineWidth=4;g.stroke()
+  g.strokeStyle=g.fillStyle=i?'#80e1ff':'#ffbb59';g.lineWidth=1.8;g.stroke()
+  const [x,y]=pts[i?0:2];g.fillRect(x-5,y-5,10,10)
  }
- ctx.putImageData(im,0,0)
+}
+function guidePoint(e){
+ const r=viewXY.getBoundingClientRect(),k=Math.min(r.width/viewXY.width,r.height/viewXY.height)
+ return [(e.clientX-r.left-r.width/2)/k+viewXY.width/2,(e.clientY-r.top-r.height/2)/k+viewXY.height/2]
+}
+function pickGuide(e){
+ if(viewMode!==3||!$('#rvSlab').open||lockedReview()||!guideEdges.length)return
+ const p=guidePoint(e)
+ let best=10,hit
+ for(const edge of guideEdges){
+  const ab=qminus(edge.b,edge.a),ap=qminus(p,edge.a),f=clamp(qdot(ap,ab)/(qdot(ab,ab)||1),0,1)
+  const d=Math.hypot(...ap.map((v,i)=>v-f*ab[i]))
+  if(d<best){best=d;hit=edge}
+ }
+ return hit
+}
+$('#rvSlab').ontoggle=()=>{if(browsing>=0)drawVolumeGuides()}
+$('#rvFace').onclick=()=>{
+ tomos[browsing].stack.angles=[-90,0,0];reviewNow().magnification=1;chooseView(3)
+}
+$('#rvContrast').oninput=e=>{reviewNow().contrast=+e.target.value;slabMini()}
+function miniImage(c,r){
+ const gain=r.contrast??1
+ if(c.applied===gain&&c.adjusted)return c.adjusted
+ c.applied=gain
+ const out=c.adjusted=new ImageData(c.width,c.height),src=c.base.data
+ for(let i=0;i<src.length;i+=4){
+  const v=128+(src[i+1]-c.mid)*gain*c.span
+  out.data[i]=out.data[i+1]=out.data[i+2]=v;out.data[i+3]=255
+ }
+ return out
+}
+function slabMini(){
+ const t=tomos[browsing],r=reviewNow(),c=$('#rvXZ')
+ if(!t?.stack)return
+ if(c.stack!==t.stack||c.metric!==String(startSpacing(t))){
+  c.metric=String(startSpacing(t))
+  reviewVolume(t.stack,c,true);c.stack=t.stack
+  c.base=c.getContext('2d').getImageData(0,0,c.width,c.height)
+  c.adjusted=null
+  const vals=[]
+  for(let i=1;i<c.base.data.length;i+=16)vals.push(c.base.data[i])
+  vals.sort((a,b)=>a-b)
+  c.mid=vals[vals.length>>1];c.span=100/Math.max(3,c.mid-vals[Math.floor(vals.length*.02)],vals[Math.floor(vals.length*.98)]-c.mid)
+ }
+ const g=c.getContext('2d')
+ g.putImageData(miniImage(c,r),0,0)
+ if(!r.slab)return
+ for(const [i,z] of r.slab.cuts.entries()){
+  const y=clamp(c.height*(1-z/t.stack.shape[2]),2,c.height-2)
+  g.fillStyle='#0009';g.fillRect(0,y-3,c.width,6)
+  g.fillStyle=i?'#81dcff':'#ffb960';g.fillRect(0,y-1.5,c.width,3)
+  g.fillRect(i?0:c.width-14,y-7,14,14)
+ }
+}
+for(const key of ['low','high','opacity','invert']){
+ const el=$('#vol'+key)
+ el.oninput=()=>{
+  const opt=volumeOptions()
+  opt[key]=key==='invert'?el.checked:el.valueAsNumber
+  if(opt.low>opt.high)opt[key==='low'?'high':'low']=opt[key]
+  queueView()
+ }
 }
 function paintView(){
  viewFrame=0
  const s=tomos[browsing]?.stack
  if(!gallery.open||!s)return
+ $('#rvGuide').hidden=true;guideEdges=[]
  const projection=viewMode===3
+ $('#rvMag').textContent=+reviewZoom().toFixed(2)+'×'
+ $('#rvVol').hidden=!projection
+ if(projection)for(const [key,value] of Object.entries(volumeOptions())){
+  if(['low','high','opacity','invert'].includes(key))$('#vol'+key)[key==='invert'?'checked':'value']=value
+ }
  depthBar.hidden=projection
+ $('#rvMarks').hidden=viewMode!==4
+ $('#rvAxes').hidden=viewMode!==4
+ $('#rvTwo').parentElement.hidden=viewMode!==4
+ $('#rvHelp').hidden=viewMode!==4
+ $('#rvScale').disabled=projection
+ $('#rvLength').disabled=projection
  $('#galleryView').classList.toggle('rotating',projection)
+ if(viewMode===4){
+  rvRender(s);$('#rvUnit').textContent=rvState(tomos[browsing]).unit;return
+ }
+ $('#rvRead').textContent=projection?'Volume · preview density 0–255':'Use Slicer for oblique sections'
+ $('#rvUnit').textContent=projection?'—':rvState(tomos[browsing]).unit
+ depthBar.min=0;depthBar.step=1
  if(projection){
-  paintProjection(s);$('#galleryPlane').textContent='3D · MIP';return
+  reviewVolume(s,viewXY);drawVolumeGuides();$('#galleryPlane').textContent='3D · Volume';return
  }
  const [i,j,k]=viewPlanes[viewMode]
  depthBar.max=s.shape[k]-1;depthBar.value=s.position[k]
- const box=$('#galleryView'),aspect=s.shape[i]/s.shape[j]
+ const box=$('#reviewStage'),aspect=s.shape[i]/s.shape[j]
  const width=Math.min(box.clientWidth,box.clientHeight*aspect)
  viewXY.style.width=width+'px';viewXY.style.height=width/aspect+'px'
  planeImage(viewXY,s,viewMode,Math.ceil(Math.max(width,width/aspect)*devicePixelRatio))
+ const zoom=reviewZoom()
+ if(zoom!==1){
+  const tmp=document.createElement('canvas'),W=tmp.width=viewXY.width,H=tmp.height=viewXY.height
+  tmp.getContext('2d').drawImage(viewXY,0,0)
+  const g=viewXY.getContext('2d');g.clearRect(0,0,W,H);g.drawImage(tmp,W*(1-zoom)/2,H*(1-zoom)/2,W*zoom,H*zoom)
+ }
  $('#galleryPlane').textContent=axes[i]+axes[j]+' · '+axes[k]+' '+s.position[k]+' / '+(s.shape[k]-1)+(s.w<s.shape[0]?' · Preview '+s.w+'×'+s.h:'')
 }
 function queueView(){if(!viewFrame)viewFrame=requestAnimationFrame(paintView)}
 function chooseView(mode){
- viewMode=mode;orbit=null
+ pointFit=rvDrag=null;alignHint()
+ viewXY.style.cursor='';viewMode=mode;guideDrag=orbit=null
  document.querySelectorAll('#viewTools button').forEach((b,i)=>b.classList.toggle('on',i===mode))
  viewXY.style.width=viewXY.style.height=''
  queueView()
@@ -6630,8 +7000,13 @@ function setDepth(n){
  s.position[k]=clamp(n,0,s.shape[k]-1)
  queueView()
 }
-depthBar.oninput=()=>setDepth(depthBar.valueAsNumber)
-$('#galleryView').onwheel=depthBar.onwheel=e=>{
+depthBar.oninput=()=>{
+ if(viewMode===4){reviewNow().pose.offset=depthBar.valueAsNumber+Number(depthBar.dataset.origin);queueView()}
+ else setDepth(depthBar.valueAsNumber)
+}
+$('#reviewStage').onwheel=depthBar.onwheel=e=>{
+ if(viewMode===3||e.ctrlKey||e.metaKey){e.preventDefault();zoomReview(-Math.sign(e.deltaY));return}
+ if(viewMode===4&&tomos[browsing]?.stack){e.preventDefault();rvWheel(e);return}
  e.preventDefault()
  const s=tomos[browsing]?.stack
  if(!s||viewMode===3)return
@@ -6639,16 +7014,26 @@ $('#galleryView').onwheel=depthBar.onwheel=e=>{
  setDepth(s.position[k]+Math.sign(e.deltaY)*(e.shiftKey?10:1))
 }
 viewXY.onpointerdown=e=>{
+ if(viewMode===4)return rvDown(e)
  if(viewMode!==3||!tomos[browsing]?.stack)return
- viewXY.setPointerCapture(e.pointerId);orbit=[e.clientX,e.clientY]
+ viewXY.setPointerCapture(e.pointerId)
+ const hit=pickGuide(e)
+ if(hit&&Math.hypot(...hit.dz)>.0001){guideDrag={...hit,start:guidePoint(e)};return}
+ orbit=[e.clientX,e.clientY]
 }
 viewXY.onpointermove=e=>{
+ if(viewMode===4)return rvMove(e)
+ if(guideDrag&&viewXY.hasPointerCapture(e.pointerId)){
+  const {start,dz,z,i}=guideDrag
+  setReviewCut(i,z+qdot(qminus(guidePoint(e),start),dz)/qdot(dz,dz));return
+ }
+ if(viewMode===3&&!orbit)viewXY.style.cursor=pickGuide(e)?'move':'grab'
  if(!orbit||!viewXY.hasPointerCapture(e.pointerId))return
  const s=tomos[browsing].stack
  s.angles[0]+=(e.clientY-orbit[1])*.4;s.angles[1]+=(e.clientX-orbit[0])*.4
  orbit=[e.clientX,e.clientY];queueView()
 }
-viewXY.onlostpointercapture=()=>orbit=null
+viewXY.onlostpointercapture=()=>{guideDrag=orbit=rvDrag=null}
 window.addEventListener('resize',()=>{if(browsing>=0)queueView()})
 async function middleFile(entry,signal){
  if(entry.index==null)return entryFile(entry,signal)
@@ -6695,11 +7080,12 @@ function pngBlob(canvas){
 }
 // Decode, resample and build the rotation cache outside the UI thread.
 async function decodeGalleryStack(file,budget,signal,progress){
- const workerCode='const chunk='+chunk+';\n'+[readMRC,voxel,buildStack,buildProjection].map(fn=>fn.toString()).join('\n')+`
+ const workerCode='const chunk='+chunk+';\n'+[readMRC,voxel,buildStack,buildProjection,densityProfile,reviewProfile].map(fn=>fn.toString()).join('\n')+`
  onmessage=async({data:{file,budget}})=>{
   try{
    const v=await readMRC(file,f=>postMessage({fraction:f*.6}))
    const stack=await buildStack(v,budget,f=>postMessage({fraction:.6+f*.4}))
+   stack.rawProfile=reviewProfile({shape:v.shape,full:v})
    stack.bytes=stack.data?.byteLength??v.blocks.reduce((sum,b)=>sum+b.byteLength,0)
    buildProjection(stack,Math.min(budget/12,5000000))
    const buffers=stack.data?[stack.data.buffer]:v.blocks.map(b=>b.buffer)
@@ -7085,54 +7471,72 @@ async function confirmStart(){
  }
  finally{applyingStart=false;$('#galleryTop').inert=$('#startPage').inert=$('#startFooter').inert=false}
 }
+function tileStatus(tile,f){
+ const ready=!!tile.entry.stack
+ tile.style.setProperty('--alpha',ready?1:.25+.74*Math.max(0,f))
+ tile.querySelector('.progress').textContent=ready?'✓ Ready':f<0?'Unavailable':Math.floor(99*f)+'%'
+ const nav=tile.querySelector('.cardNav')
+ nav.tabIndex=ready?0:-1;nav.setAttribute('aria-disabled',!ready)
+}
 async function warmGallery(){
- if(warming)return
- warming=true
- warmAbort=new AbortController()
- const {signal}=warmAbort,budget=Math.floor(viewBudget/tomos.length)
- $('#summaryTab').hidden=true
- $('#galleryAll').disabled=true
- $('#viewTab').disabled=$('#galleryAdd').disabled=true
- for(const tile of gridXY.children)tile.disabled=true
- try{
-  for(const [i,entry] of tomos.entries()){
+ warming=true;warmAbort=new AbortController()
+ const signal=warmAbort.signal,budget=Math.floor(viewBudget/tomos.length),tiles=[...gridXY.children]
+ const pending=[],running=new Map()
+ $('#galleryAdd').disabled=true
+ function pump(){
+  if(signal.aborted)return
+  while(pending.length&&running.size<2){
+   const tile=pending[0],size=Number(tile.entry.stamp?.split(',')[0])||Infinity
+   if(running.size&&size+[...running.values()][0]>400*1024**2)return
+   pending.shift()
+   const job=load(tile).finally(()=>{running.delete(job);pump()})
+   running.set(job,size)
+  }
+ }
+ async function load(tile){
+  const t=tile.entry
+  try{
+   const file=t===currentTomo?volume.file:await entryFile(t,signal,f=>tileStatus(tile,.04+.31*f))
    if(signal.aborted)return
-   const tile=gridXY.children[i],plate=tile.firstChild
-   $('#galleryTotal').textContent='Slices '+(i+1)+' / '+tomos.length
-   if(tile.done)continue
-   try{
+   const start=t.index!=null?.35:.04
+   const stack=await decodeGalleryStack(file,budget,signal,f=>tileStatus(tile,start+(.98-start)*f))
+   if(signal.aborted)return
+   t.stack=stack;tileStatus(tile,1);syncGallerySelection()
+   if(browsing>=0){
+    const list=chosenViews(),pos=list.indexOf(browsing)
+    $('#galleryNext').disabled=pos===list.length-1;$('#galleryPrev').disabled=pos===0
+    $('#galleryIndex').textContent=(pos+1)+' / '+list.length
+    galleryTitle($('#viewName'),browsing,list)
+   }
+  }catch(err){if(!signal.aborted){tile.title=err.message;tileStatus(tile,-1)}}
+ }
+ try{
+  for(const tile of tiles){
+   if(tile.entry.stack?.bytes>budget)tile.entry.stack=null
+   tileStatus(tile,0)
+  }
+  syncGallerySelection()
+  for(const [i,tile] of tiles.entries()){
+   if(signal.aborted)return
+   const entry=tile.entry,plate=tile.firstChild
+   if(!tile.done)try{
     await prepareMiddle(entry,plate,signal)
+    if(signal.aborted)return
     tile.done=true
+    const badge=document.createElement('span');badge.textContent=tile.dataset.number;plate.append(badge)
     if(mdocs.length)entry.mdoc=matchMdoc(entry)
     if(!$('#startPage').hidden)drawStartRow(entry,i)
-   }catch(err){
-    if(signal.aborted)return
-    plate.textContent='Unavailable';tile.title=entry.name+' · '+err.message
-   }
-   const badge=document.createElement('span');badge.textContent=tile.dataset.number;plate.append(badge)
+   }catch(err){tile.title=err.message;plate.textContent='Unavailable';tileStatus(tile,-1);continue}
+   if(!entry.stack){tileStatus(tile,.04);pending.push(tile);pump()}
+   tile.disabled=false
   }
   $('#summaryTab').hidden=!tomos.some(t=>t.cover)
-  $('#galleryAll').disabled=false
   syncGallerySelection()
   if(!binEdited&&!$('#startPage').hidden&&!$('#startTools').contains(document.activeElement))refreshStart()
-  for(const [i,entry] of tomos.entries()){
-   if(signal.aborted)return
-   if(!entry.cover||entry.stack&&entry.stack.bytes<=budget)continue
-   const progress=f=>$('#galleryTotal').textContent='Volumes '+(i+1)+' / '+tomos.length+' · '+Math.round(f*100)+'%'
-   progress(0)
-   try{
-    entry.stack=null
-    const file=entry===currentTomo?volume.file:await entryFile(entry,signal)
-    entry.stack=await decodeGalleryStack(file,budget,signal,progress)
-   }catch(err){
-    if(signal.aborted)return
-    gridXY.children[i].title=entry.name+' · '+err.message
-   }
-  }
+  while(running.size)await Promise.race(running.keys())
  }finally{
   warmAbort=null;warming=false
-  if(signal.aborted)gallery.close()
-  $('#viewTab').disabled=$('#galleryAdd').disabled=false
+  $('#galleryAdd').disabled=false
   $('#galleryTotal').textContent=tomos.length+' tomograms'
   syncGallerySelection()
  }
@@ -7150,7 +7554,7 @@ function syncGallerySelection(){
   tile.disabled=!tile.entry.cover
  }
  $('#gallerySelected').textContent=count+' selected'
- $('#viewTab').disabled=warming||!chosenViews().length
+ $('#viewTab').disabled=!chosenViews().length
 }
 let galleryAnchor=null
 function selectGallery(all){
@@ -7161,6 +7565,12 @@ function selectGallery(all){
 $('#galleryAll').onclick=()=>selectGallery(true)
 $('#galleryNone').onclick=()=>selectGallery(false)
 function bindGalleryTile(tile,i){
+ const nav=document.createElement('span'),progress=document.createElement('span')
+ progress.className='progress';nav.className='cardNav';nav.textContent='Navigate ↗';nav.setAttribute('role','button')
+ nav.onclick=e=>{e.stopPropagation();if(tile.entry.stack)navigateXY(i)}
+ nav.ondblclick=e=>e.stopPropagation()
+ nav.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();nav.click()}}
+ tile.append(progress,nav)
  const mark=document.createElement('i');mark.className='pickMark';tile.append(mark)
  tile.title='Click to toggle selection · Double-click to navigate'
  let before
@@ -7178,7 +7588,7 @@ function bindGalleryTile(tile,i){
   syncGallerySelection()
  }
  tile.ondblclick=()=>{
-  if(!tile.entry.stack||warming)return
+  if(!tile.entry.stack)return
   // The first click toggled the card. Restore the selection and include the target.
   for(const t of tomos)t.selected=t===tile.entry||!!before?.has(t)
   syncGallerySelection()
@@ -7191,12 +7601,12 @@ function galleryMode(i){
  $('#gallerySelect').hidden=i>=0
  $('#summaryWorkspace').hidden=$('#summaryFooter').hidden=true
  $('#summaryTab').classList.remove('on')
- enterTime=null;browsing=i
+ pointFit=rvDrag=null;alignHint();enterTime=null;browsing=i
  const view=i>=0
  $('#galleryTab').classList.toggle('on',!view);$('#viewTab').classList.toggle('on',view)
  if(!warming)$('#galleryTotal').textContent=tomos.length+' tomograms'
  gridXY.hidden=view;$('#galleryView').hidden=!view
- $('#goNavigate').hidden=!view;$('#galleryPlane').textContent=view?'XY':'XY · Middle slice'
+ $('#viewFocus').hidden=!view;$('#goNavigate').hidden=!view;$('#galleryPlane').textContent=view?'XY':'XY · Middle slice'
  $('#galleryIndex').textContent=view?(i+1)+' / '+tomos.length:''
  $('#viewName').replaceChildren()
  $('#viewTools').hidden=!view
@@ -7205,6 +7615,7 @@ function galleryMode(i){
 function showGallery(){
  if(!tomos.length||opening||switching||savingSummary)return
  if(warming){
+  if(warmAbort.signal.aborted){warmTask.then(showGallery);return}
   galleryMode(-1);syncGallerySelection()
   return
  }
@@ -7224,6 +7635,13 @@ function showGallery(){
  const focus=previous>=0?previous:tomos.indexOf(currentTomo)
  for(const tile of gridXY.children){
   tile.classList.toggle('current',tile===gridXY.children[focus])
+  const rv=tile.entry.review
+  galleryQC(tile);tile.querySelector('.qcBadge')?.remove()
+  if(rv?.decision||rv?.marks.length||rv?.shots.length){
+   const badge=document.createElement('span');badge.className='qcBadge'
+   badge.textContent=[rv.decision,rv.marks.length?'◆ '+rv.marks.length:'',rv.shots.length?'▣ '+rv.shots.length:''].filter(Boolean).join('  ')
+   badge.title=qcText(tile.entry);tile.append(badge)
+  }
 
  }
  warmTask=warmGallery()
@@ -7232,8 +7650,9 @@ function showGallery(){
 }
 function showXY(i){
  const list=chosenViews(),pos=list.indexOf(i)
- if(pos<0||opening||switching||warming)return
+ if(pos<0||opening||switching)return
  const first=browsing<0
+ if(first&&rvRotateOn)$('#rvRotate').click()
  if(first)gridScroll=gridXY.scrollTop
  galleryMode(i)
  galleryTitle($('#viewName'),i,list)
@@ -7242,21 +7661,24 @@ function showXY(i){
  const ready=!!tomos[i].stack
  $('#galleryMessage').textContent=ready?'':'Unavailable'
  viewXY.hidden=$('#goNavigate').disabled=$('#viewTools').hidden=!ready
+ $('#reviewDock').hidden=$('#reviewPanel').hidden=$('#rvMarks').hidden=!ready
  if(!ready)return
- chooseView(first?0:viewMode)
+ reviewInit(tomos[i])
+ chooseView(first?4:viewMode)
  cancelAnimationFrame(viewFrame);paintView()
 }
 function closeGallery(){
  if(opening||savingSummary||applyingStart)return
- if(warming){warmAbort.abort();return}
- cancelAnimationFrame(viewFrame);viewFrame=0;browsing=-1;viewXY.width=1
+ if(warming)warmAbort.abort()
+ pointFit=rvDrag=null;alignHint();cancelAnimationFrame(viewFrame);viewFrame=0;browsing=-1;viewXY.width=1
  gallery.close()
 }
 async function navigateXY(i=browsing){
- if(opening||i<0||switching||warming)return
+ if(opening||i<0||switching)return
  const entry=tomos[i]
  const message=$(browsing<0?'#galleryTotal':'#galleryMessage')
  if(!entry.stack)return
+ if(browsing===i)rvFlush()
  opening=true
  message.textContent='Opening…'
  try{
@@ -7277,6 +7699,9 @@ function stepGallery(delta){
  showXY(list[list.indexOf(browsing)+delta])
 }
 function galleryKeys(e){
+ if(e.key==='Escape'&&pointFit){e.preventDefault();startFit(true,0);return}
+ if(browsing>=0&&(e.ctrlKey||e.metaKey)&&e.code==='KeyS'){e.preventDefault();$('#rvSave').click();return}
+ if(e.target.closest('#reviewPanel input,#reviewPanel textarea,#reviewPanel select')&&e.key==='Enter'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();e.target.blur();return}
  if(applyingStart){e.preventDefault();return}
  if(!$('#startPage').hidden){
   if(e.key==='Escape'&&!e.target.matches('input')){e.preventDefault();showGallery()}
@@ -7292,6 +7717,11 @@ function galleryKeys(e){
  }
  if(e.key==='Escape'){e.preventDefault();if(!opening){if(browsing>=0)showGallery();else closeGallery()}return}
  if(browsing<0)return
+ if(e.target.closest('input:not([type=range]),select,textarea,[contenteditable]'))return
+ if(reviewKeys(e)){e.preventDefault();return}
+ if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&['KeyB','KeyS'].includes(e.code)){
+  e.preventDefault();if(!e.repeat)$(e.code==='KeyB'?'#rvBookmark':'#rvShot').click();return
+ }
  if(e.key==='Enter'){
   e.preventDefault()
   if(e.repeat||e.isComposing)return
@@ -7302,13 +7732,546 @@ function galleryKeys(e){
   e.preventDefault();enterTime=null;stepGallery(e.key==='1'?-1:1)
  }else enterTime=null
 }
-// Summary always uses the unfiltered middle XY image, independent of View's cursor.
+// Same voxel-center convention and rotation matrix in both slicers.
+let pointFit=null
+const qdot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0)
+const qminus=(a,b)=>a.map((x,i)=>x-b[i])
+const qcross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x]
+function qunit(p){
+ const length=Math.hypot(...p)
+ if(length<1e-6)throw Error('Points overlap or are collinear. Pick again.')
+ return p.map(x=>x/length)
+}
+function pointPlane(points,angles){
+ const [a,b,c]=points,right=qunit(qminus(b,a)),[,up,normal]=sliceBasis(angles)
+ // With two points choose the plane closest to the original orientation.
+ let v=c?qcross(right,qminus(c,a)):qcross(normal,right)
+ if(!c&&Math.hypot(...v)<1e-6)v=qcross(up,right)
+ const vertical=c?qunit(qcross(qunit(v),right)):qunit(v)
+ const n=qcross(right,vertical)
+ const y=Math.asin(clamp(right[2],-1,1)),pole=Math.abs(Math.cos(y))<1e-8
+ const z=pole?0:Math.atan2(-right[1],right[0])
+ const x=pole?Math.atan2(n[1],vertical[1]):Math.atan2(-vertical[2],n[2])
+ return {angles:[x,y,z].map(a=>a*180/Math.PI),center:a.map((_,i)=>points.reduce((s,p)=>s+p[i],0)/points.length)}
+}
+function alignHint(error=''){
+ for(const [view,ids] of [[true,['rvTwo','rvThree']],[false,['slTwo','slThree']]]){
+  const active=pointFit?.view===view?pointFit:null
+  ids.forEach((id,i)=>$('#'+id).classList.toggle('on',active?.count===i+2))
+  $(view?'#rvHelp':'#slAlignHint').textContent=active?(error||'Pick '+(active.points.length+1)+' / '+active.count+' · Scroll between points · Esc cancels'):view?($('#rvRotate').getAttribute('aria-pressed')==='true'?'Drag rotate · Right roll':'Drag pan')+' · Ctrl + wheel zoom · Ctrl + click bookmark':'2 points → horizontal · 3 points → plane'
+ }
+}
+function startFit(view,count){
+ const same=pointFit?.count===count&&pointFit.view===view
+ pointFit=null
+ if(!same&&count){
+  if(view&&viewMode!==4){chooseView(4);cancelAnimationFrame(viewFrame);paintView()}
+  if(!view&&(draw||pending||measuring||modOn)){ $('#slAlignHint').textContent='Finish ROI, Measure or Model first.';return }
+  pointFit={view,count,points:[]}
+ }
+ alignHint()
+ if(view)queueView();else if(oblique.on)paintSlicer(true)
+}
+function fitPick(view,p,angles){
+ const fit=pointFit
+ if(!fit||fit.view!==view)return
+ const [lo,hi]=view?[[0,0,0],tomos[browsing].stack.shape]:viewBox()
+ if(p.some((x,i)=>x<lo[i]-.5||x>=hi[i]-.5)){alignHint('Outside volume · pick again');return}
+ fit.points.push(p)
+ if(fit.points.length===fit.count){
+  let result
+  try{result=pointPlane(fit.points,angles)}catch(e){fit.points.pop();alignHint(e.message);return}
+  pointFit=null
+  if(view){
+   Object.assign(reviewNow().pose,{pivot:result.center,angles:result.angles,offset:0,pan:[0,0]})
+  }else{
+   Object.assign(oblique,{pivot:result.center,angles:result.angles,offset:0,cursor:[0,0],pan:[0,0]})
+   P=result.center.map((v,i)=>clamp(Math.round(v),lo[i],hi[i]-1))
+   setAxis(3);finishSlice()
+  }
+ }
+ alignHint()
+ if(view)queueView();else if(pointFit)paintSlicer(true)
+}
+function fitMarkers(view,g,project){
+ if(pointFit?.view!==view)return
+ g.save();g.font='bold 14px Consolas';g.lineWidth=2
+ pointFit.points.forEach((p,i)=>{
+  const [x,y]=project(p)
+  g.strokeStyle=g.fillStyle='#ffbe50';g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.stroke();g.fillText(i+1,x+8,y-5)
+ })
+ g.restore()
+}
+for(const [i,id] of ['slTwo','slThree','rvTwo','rvThree'].entries())$('#'+id).onclick=()=>startFit(i>=2,2+i%2)
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&pointFit){e.stopImmediatePropagation();e.preventDefault();startFit(pointFit.view,0)}
+},true)
+alignHint()
+
+let rvAxis=3
+function focusReviewAxis(i){
+ rvAxis=i
+ Array.from($('#rvAxes').children).forEach((row,j)=>row.classList.toggle('active',j===i))
+}
+function changeReviewAxis(i,value){
+ const pose=reviewNow().pose,bar=$('#rv'+'XYZP'[i])
+ focusReviewAxis(i)
+ value=clamp(value,+bar.min,+bar.max)
+ if(i===3)pose.offset=value
+ else pose.angles[i]=value
+ queueView()
+}
+function nudgeReview(i,delta){
+ const pose=reviewNow().pose
+ changeReviewAxis(i,delta===null?0:(i===3?pose.offset:pose.angles[i])+delta)
+}
+for(const [i,axis] of [...'XYZP'].entries()){
+ const row=document.createElement('div')
+ row.innerHTML='<label for="rv'+axis+'">'+axis+'</label><input type="range" step="any" id="rv'+axis+'"><input type="number" step="any" aria-label="'+axis+' value">'
+ const [bar,num]=row.querySelectorAll('input')
+ $('#rvAxes').append(row)
+ bar.onfocus=num.onfocus=()=>focusReviewAxis(i)
+ bar.oninput=num.oninput=e=>{if(Number.isFinite(e.target.valueAsNumber))changeReviewAxis(i,e.target.valueAsNumber)}
+ num.onblur=()=>queueView()
+ row.addEventListener('wheel',e=>{e.stopImmediatePropagation();e.preventDefault();nudgeReview(i,-Math.sign(e.deltaY)*(e.shiftKey?.01:1))},{capture:true,passive:false})
+ row.ondblclick=()=>nudgeReview(i,null)
+ moveSlider(bar,null)
+}
+function reviewKeys(e){
+ if(e.ctrlKey||e.altKey||e.metaKey)return false
+ if(['+','=','-'].includes(e.key)){zoomReview(e.key==='-'?-1:1);return true}
+ if(e.code==='Backslash'){chooseView(viewMode===4?0:4);return true}
+ if(e.key.toLowerCase()==='g'){showGallery();return true}
+ if(e.key.toLowerCase()==='f'){if(e.shiftKey)zoomReview(0);else $('#viewFocus').click();return true}
+ if(viewMode!==4)return false
+ const k='XYZP'.indexOf(e.key.toUpperCase()),p=reviewNow().pose
+ if(k>=0){$('#rv'+'XYZP'[k]).focus();focusReviewAxis(k);return true}
+ if(e.key==='['||e.key===']'){p.img=clamp((p.img||1)+(e.key===']'?1:-1),1,99);queueView();return true}
+ if(e.key==='0'&&!e.shiftKey){nudgeReview(rvAxis,null);return true}
+ if(e.code.startsWith('Numpad')){
+  const code=e.code.slice(6),turn={4:[0,-1,0],6:[0,1,0],2:[-1,0,0],8:[1,0,0],9:[0,0,1],3:[0,0,-1]}
+  if(e.shiftKey&&turn[code]){rotateView(...turn[code],p);return true}
+  const steps={0:null,1:-15,3:15,2:-.5,8:.5,4:-.1,6:.1}
+  if(Object.hasOwn(steps,code)){nudgeReview(rvAxis,steps[code]);return true}
+ }
+ if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key)){
+  nudgeReview(rvAxis,(['ArrowLeft','ArrowDown'].includes(e.key)?-1:1)*(e.shiftKey?.01:.1));return true
+ }
+ return false
+}
+let editReview=null
+const lockedReview=()=>reviewNow().done&&editReview!==reviewNow()
+const qcChoices=[
+ ['thicknessRating','Thickness',['Bad','Medium','Good']],
+ ['quality','Alignment',['Unsatisfactory','Marginal','Satisfactory']],
+ ['ice','Ice damage',['Severe','Moderate','Not visible']],
+ ['decision','Decision',['Exclude','Revisit','Keep']]
+]
+function changeReview(){
+ const r=reviewNow()
+ if(r.done){
+  r.done=false;editReview=null;syncReviewLock()
+ }
+ touchProject()
+}
+function syncReviewLock(){
+ const r=reviewNow(),locked=lockedReview()
+ $('#reviewDock').classList.toggle('locked',!!locked)
+ $('#rvDone').disabled=!!r.done||rvBusy
+ $('#rvDone').textContent=r.done?'✓ Done':'Done'
+ $('#rvLock').textContent=locked?'✓ Locked · Double-click to edit':r.done?'Editing · Change to reopen':''
+ $('#rvLock').hidden=!r.done
+ for(const el of document.querySelectorAll('#qcFields button,#rvNote,#gradeBar [data-grade],#rvLo,#rvHi,#rvAuto'))el.disabled=!!locked
+ $('#rvSlab').classList.toggle('locked',!!locked)
+ for(const b of document.querySelectorAll('#qcFields button'))b.setAttribute('aria-pressed',r[b.dataset.key]===b.value)
+ $('#oldIce').hidden=r.ice!=='Mild'
+}
+for(const [key,label,options] of qcChoices){
+ const row=document.createElement('div'),title=document.createElement('div')
+ title.textContent=label;row.append(title)
+ if(key==='thicknessRating'){const size=document.createElement('span');size.id='qcThickness';title.append(size)}
+ for(const value of options){
+  const b=document.createElement('button')
+  b.value=value;b.dataset.key=key;b.textContent=value;b.title=label+' · '+value
+  b.onclick=()=>{
+   if(lockedReview())return
+   const r=reviewNow()
+   r[key]=r[key]===value?'':value;changeReview();syncReviewLock()
+  }
+  row.append(b)
+ }
+ $('#qcFields').append(row)
+}
+$('#rvNote').oninput=e=>{
+ if(lockedReview())return
+ if((reviewNow().note||'')!==e.target.value){reviewNow().note=e.target.value;changeReview()}
+}
+function editCompleted(){
+ if(!lockedReview())return
+ editReview=reviewNow();syncReviewLock();drawReviewSlab()
+}
+$('#qcBody').ondblclick=$('#rvLock').ondblclick=editCompleted
+$('#qcBox summary').ondblclick=()=>{$('#qcBox').open=true;editCompleted()}
+$('#rvDone').onclick=e=>{
+ if(e.detail>1||reviewNow().done||rvBusy)return
+ reviewNow().done=true;editReview=null;touchProject();syncReviewLock()
+ const list=chosenViews(),i=list.indexOf(browsing)
+ if(i>=0&&i+1<list.length)showXY(list[i+1])
+}
+function reviewGrade(){
+ const grade=reviewNow().grade
+ for(const b of document.querySelectorAll('#gradeBar [data-grade]'))b.setAttribute('aria-pressed',b.textContent===grade)
+ syncReviewLock()
+}
+for(const b of document.querySelectorAll('#gradeBar [data-grade]'))b.onclick=()=>{
+ if(lockedReview())return
+ const r=reviewNow();r.grade=r.grade===b.textContent?'':b.textContent
+ changeReview();reviewGrade()
+}
+function galleryQC(tile){
+ tile.querySelector('.qcCheck')?.remove()
+ const t=tile.entry,r=t.review||{},status=document.createElement('span')
+ status.className='qcCheck';status.tabIndex=0
+ const entries=[['Thickness',r.slab&&r.slab.method!=='Check'&&startSpacing(t)?.[2]>0?slabText(t):''],['Ice damage',r.ice],['Alignment',r.quality]]
+ const full=entries.every(([,v])=>v)
+ const flag=document.createElement('b'),tip=document.createElement('span')
+ flag.textContent='☷';flag.className=full?'done':''
+ tip.className='qcTip'
+ if(r.grade){
+  const dot=document.createElement('i');dot.dataset.grade=r.grade;dot.title=r.grade;status.append(dot)
+ }
+ for(const [label,value] of entries){
+  const line=document.createElement('span'),mark=document.createElement('b')
+  line.textContent=label+(value?' · '+value:'');mark.textContent=value?'✓':'✕';mark.style.color=value?'#60e19e':'#ff7076'
+  line.append(mark);tip.append(line)
+ }
+ if(r.done){const check=document.createElement('em');check.textContent='✓';check.title='Done';status.append(check)}
+ status.append(flag,tip);tile.append(status)
+}
+
+function freshPose(s){return {angles:[0,0,0],pivot:s.position.slice(),offset:0,pan:[0,0],zoom:1}}
+function reviewOf(t){
+ const r=t.review??={marks:[],shots:[]}
+ if(!r.pose&&t.stack)r.pose=freshPose(t.stack)
+ return r
+}
+const reviewNow=()=>reviewOf(tomos[browsing])
+let rvFrame=null,rvDrag=null,rvBusy=false
+const rvRound=n=>+n.toFixed(3)
+function reviewInit(t){
+ const r=reviewOf(t)
+ editReview=null
+ $('#rvNote').value=r.note||''
+ $('#rvContrast').value=r.contrast??1
+ $('#rvStatus').textContent=''
+ reviewGrade()
+ if(!t.qProfile)t.qProfile=t.stack.rawProfile||reviewProfile(t.stack)
+ if(!r.slab)autoSlab(t)
+ if(!t.qProfile){$('#rvLo').value=$('#rvHi').value=''}
+ drawReviewSlab();rvList();alignHint()
+}
+function rvRender(s){
+ const t=tomos[browsing],pose=reviewNow().pose,[w,h,d]=s.shape
+ const [u,v,n]=sliceBasis(pose.angles)
+ let min=0,max=0
+ for(let i=0;i<3;i++){
+  const a=-pose.pivot[i]*n[i],b=(s.shape[i]-1-pose.pivot[i])*n[i]
+  min+=Math.min(a,b);max+=Math.max(a,b)
+ }
+ pose.offset=clamp(pose.offset,min,max)
+ depthBar.min=0;depthBar.max=max-min;depthBar.dataset.origin=min;depthBar.step=.01;depthBar.value=pose.offset-min
+ const center=pose.pivot.map((a,i)=>a+pose.offset*n[i]+pose.pan[0]*u[i]+pose.pan[1]*v[i])
+ const stage=$('#reviewStage'),width=Math.max(1,Math.min(stage.clientWidth,stage.clientHeight*w/h))
+ const scale=Math.min(pose.zoom,Math.max(1,width*devicePixelRatio)/w,1800/Math.max(w,h))
+ const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale))
+ const fx=w/W/pose.zoom,fy=h/H/pose.zoom,cx=W/2-.5+(w%2?0:.5/fx),cy=H/2-.5-(h%2?0:.5/fy)
+ const point=(x,y)=>center.map((a,i)=>a+(x-cx)*fx*u[i]+(cy-y)*fy*v[i])
+ rvFrame={point,center,u,v,n,fx,fy,cx,cy,W,H}
+ for(const c of [viewXY,$('#rvMarks')]){
+  c.width=W;c.height=H;c.style.width=width+'px';c.style.height=width*h/w+'px'
+ }
+ const g=viewXY.getContext('2d'),image=g.createImageData(W,H),data=image.data
+ const full=s.full,[sx,sy,sz]=full?full.stride:[1,s.w,s.w*s.h]
+ const sample=full?i=>(voxel(full,i)-s.lo)*s.gain:i=>s.data[i]
+ const dx=u[0]*fx,dy=u[1]*fx,dz=u[2]*fx
+ const count=pose.img||1
+ for(let y=0,k=0;y<H;y++){
+  let [X,Y,Z]=point(0,y)
+  for(let x=0;x<W;x++,X+=dx,Y+=dy,Z+=dz,k+=4){
+   data[k+3]=255
+   if(count>1){
+    let sum=0,total=0
+    for(let j=0;j<count;j++){
+     const t=j-(count-1)/2,a=Math.floor((X+n[0]*t+.5)*s.w/w),b=Math.floor((Y+n[1]*t+.5)*s.h/h),c=Math.round(Z+n[2]*t)
+     if(a>=0&&a<s.w&&b>=0&&b<s.h&&c>=0&&c<d){sum+=sample(a*sx+b*sy+c*sz);total++}
+    }
+    data[k]=data[k+1]=data[k+2]=sum/(total||1);continue
+   }
+   if(X<-.5||Y<-.5||Z<-.5||X>=w-.5||Y>=h-.5||Z>=d-.5)continue
+   const a=clamp((X+.5)*s.w/w-.5,0,s.w-1),b=clamp((Y+.5)*s.h/h-.5,0,s.h-1),c=clamp(Z,0,d-1)
+   const i=a|0,j=b|0,l=c|0,base=i*sx+j*sy+l*sz,A=a-i,B=b-j,C=c-l
+   const I=i+1<s.w?sx:0,J=j+1<s.h?sy:0,K=l+1<d?sz:0
+   let gray=sample(base)
+   if(A||B||C){
+    gray=((1-B)*((1-A)*gray+A*sample(base+I))+B*((1-A)*sample(base+J)+A*sample(base+J+I)))*(1-C)
+    if(C)gray+=C*((1-B)*((1-A)*sample(base+K)+A*sample(base+K+I))+B*((1-A)*sample(base+K+J)+A*sample(base+K+J+I)))
+   }
+   data[k]=data[k+1]=data[k+2]=gray
+  }
+ }
+ g.putImageData(image,0,0)
+ const overlay=$('#rvMarks').getContext('2d')
+ fitMarkers(true,overlay,p=>[cx+.5+qdot(qminus(p,center),u)/fx,cy+.5-qdot(qminus(p,center),v)/fy])
+ s.position=center.map((a,i)=>clamp(Math.round(a),0,s.shape[i]-1))
+ $('#galleryPlane').textContent='Slicer · Z '+rvRound(center[2])+' · '+rvRound(pose.zoom)+'×'+(s.full?'':' · Preview')
+ $('#rvRead').textContent='XYZ '+center.map(rvRound).join(' / ')+' · Img '+(pose.img||1)
+
+ for(const [i,row] of [...$('#rvAxes').children].entries()){
+  for(const el of row.querySelectorAll('input')){
+   el.min=i===3?min:-180;el.max=i===3?max:180
+   if(el.type==='range'||document.activeElement!==el)el.value=rvRound(i===3?pose.offset:pose.angles[i])
+  }
+ }
+ focusReviewAxis(rvAxis)
+}
+let rvRotateOn=false
+$('#rvRotate').onclick=()=>{
+ rvRotateOn=!rvRotateOn
+ $('#rvRotate').classList.toggle('on',rvRotateOn)
+ $('#rvRotate').setAttribute('aria-pressed',rvRotateOn)
+ alignHint()
+}
+$('#rvReset').onclick=()=>{
+ const s=tomos[browsing].stack;s.position=s.shape.map(n=>n>>1)
+ reviewNow().pose=freshPose(s);chooseView(4)
+}
+function rvWheel(e){
+ const p=reviewNow().pose,d=Math.sign(e.deltaY)
+ if(e.ctrlKey||e.metaKey)p.zoom=clamp(p.zoom*2**(-d/4),.25,32)
+ else p.offset+=d*(e.shiftKey?.1:1)
+ queueView()
+}
+function rvDown(e){
+ if(viewMode!==4||!rvFrame)return
+ const r=viewXY.getBoundingClientRect()
+ if((pointFit||e.ctrlKey||e.metaKey)&&e.button===0){
+  const p=rvFrame.point((e.clientX-r.left)*viewXY.width/r.width-.5,(e.clientY-r.top)*viewXY.height/r.height-.5)
+  if(pointFit)fitPick(true,p,reviewNow().pose.angles)
+  else if(p.every((a,i)=>a>=-.5&&a<tomos[browsing].stack.shape[i]-.5)){
+   const pose=reviewNow().pose
+   pose.pan=[rvFrame.u,rvFrame.v].map((axis,i)=>pose.pan[i]+qdot(axis,qminus(p,rvFrame.center)))
+   queueView();$('#rvBookmark').click()
+  }
+  return
+ }
+ viewXY.setPointerCapture(e.pointerId)
+ rvDrag={x:e.clientX,y:e.clientY,mode:!rvRotateOn||e.button===1||e.shiftKey?'pan':e.button===2?'roll':'turn'}
+}
+function rvMove(e){
+ if(!rvDrag||!viewXY.hasPointerCapture(e.pointerId))return
+ const p=reviewNow().pose,dx=e.clientX-rvDrag.x,dy=e.clientY-rvDrag.y
+ rvDrag.x=e.clientX;rvDrag.y=e.clientY
+ if(rvDrag.mode==='pan'){
+  const f=rvFrame.fx*viewXY.width/viewXY.clientWidth
+  p.pan[0]-=dx*f;p.pan[1]+=dy*f
+ }else{
+  const delta=rvDrag.mode==='roll'?[0,0,-dx]:[dy,dx,0]
+  p.angles=p.angles.map((n,i)=>(n+delta[i]*.35+540)%360-180)
+ }
+ queueView()
+}
+viewXY.oncontextmenu=e=>e.preventDefault()
+function reviewProfile(s){
+ const [w,h,d]=s.shape
+ if(d<3)return null
+ const v=s.full,[sx,sy,sz]=v?v.stride:[1,s.w,s.w*s.h]
+ return densityProfile([0,0,0],s.shape,(x,y,z)=>v?voxel(v,x*sx+y*sy+z*sz):s.data[Math.floor((x+.5)*s.w/w)+s.w*Math.floor((y+.5)*s.h/h)+z*sz])
+}
+function autoSlab(t){
+ const p=t.qProfile
+ reviewOf(t).slab=p?{cuts:p.cuts.slice(),method:p.weak?'Check':'Auto'}:null
+}
+function slabText(t){
+ const slab=t.review?.slab
+ if(!slab)return 'Unavailable'
+ const [a,b]=slab.cuts,z=startSpacing(t)?.[2]
+ return slab.method==='Check'?'Weak · set bounds':(z>0?rvRound((b-a)*z/10)+' nm':(b-a)+' vox')+' · '+slab.method
+}
+function drawReviewSlab(){
+ const t=tomos[browsing],p=t.qProfile,r=reviewOf(t),c=$('#rvChart'),g=c.getContext('2d')
+ slabMini();drawVolumeGuides();g.clearRect(0,0,c.width,c.height)
+ $('#qcThickness').textContent=$('#rvThickness').textContent=slabText(t)
+ $('#rvLo').disabled=$('#rvHi').disabled=!p||!!lockedReview()
+ if(!p)return
+ const [a,b]=r.slab.cuts,k=c.width/p.hi
+ $('#rvLo').value=a;$('#rvHi').value=b-1
+ $('#rvLo').max=b-1;$('#rvHi').min=a;$('#rvHi').max=p.hi-1
+ g.fillStyle='#56bfb632';g.fillRect(a*k,0,(b-a)*k,c.height)
+ for(const arr of [p.mean,p.spread]){
+  const l=Math.min(...arr),h=Math.max(...arr)
+  g.beginPath();arr.forEach((v,i)=>g.lineTo((i+.5)*k,96-(v-l)*86/(h-l||1)))
+  g.strokeStyle=arr===p.mean?'#76dace':'#9aafcf';g.lineWidth=2;g.stroke()
+ }
+ g.fillStyle='#ffb764'
+ for(const x of [a,b])g.fillRect(x*k-2,0,4,c.height)
+}
+function setReviewCut(i,value){
+ const t=tomos[browsing],slab=reviewNow().slab
+ if(lockedReview()||!slab||!Number.isFinite(value)){drawReviewSlab();return}
+ const [a,b]=slab.cuts
+ const next=clamp(Math.round(value),i?a+1:0,i?t.stack.shape[2]:b-1)
+ if(next===slab.cuts[i]&&slab.method==='Manual')return
+ slab.cuts[i]=next;slab.method='Manual';changeReview();drawReviewSlab()
+}
+$('#rvAuto').onclick=()=>{if(lockedReview())return;const prev=JSON.stringify(reviewNow().slab);autoSlab(tomos[browsing]);if(prev!==JSON.stringify(reviewNow().slab))changeReview();drawReviewSlab()}
+$('#rvLo').onchange=e=>setReviewCut(0,e.target.valueAsNumber)
+$('#rvHi').onchange=e=>setReviewCut(1,e.target.valueAsNumber+1)
+let rvCut=null
+function rvCutEvent(e){
+ const slab=reviewNow().slab,c=e.currentTarget
+ if(!slab)return
+ const value=(c.id==='rvXZ'?1-e.offsetY/c.clientHeight:e.offsetX/c.clientWidth)*tomos[browsing].stack.shape[2]
+ if(e.type==='pointerdown'){
+  c.setPointerCapture(e.pointerId)
+  rvCut=value<(slab.cuts[0]+slab.cuts[1])/2?0:1
+ }
+ if(c.hasPointerCapture(e.pointerId))setReviewCut(rvCut,value)
+}
+$('#rvXZ').onpointerdown=$('#rvXZ').onpointermove=rvCutEvent
+$('#rvChart').onpointerdown=$('#rvChart').onpointermove=rvCutEvent
+
+function rvState(t){
+ const s=t.stack,pose=reviewOf(t).pose,mode=viewMode
+ const angles=mode===4?pose.angles:mode===3?s.angles:[[0,0,0],[-90,0,0],[-90,0,-90]][mode]
+ const xyz=mode===4?rvFrame.center:mode===3?s.shape.map(n=>(n-1)/2):s.position.map((n,i)=>i===viewPlanes[mode][2]?n:Math.floor(s.shape[i]/2))
+ const axis=mode===4?rvFrame.u:mode===3?null:s.shape.map((_,i)=>Number(i===viewPlanes[mode][0]))
+ const spacing=startSpacing(t)||[],step=axis&&Math.hypot(...axis.map((a,i)=>a?spacing[i]*a:0))/10
+ const physical=step>0&&Number.isFinite(step)
+ const voxPerPixel=mode===4?rvFrame.fx:mode===3?null:s.shape[viewPlanes[mode][0]]/viewXY.width/reviewZoom()
+ return {tomo:t.name,source:t.originalName,index:browsing+1,mode,plane:['XY','XZ','YZ','Volume','Slicer'][mode],
+  xyz:xyz.slice(),parentXYZ:xyz.map((x,i)=>x+(s.offsetXYZ?.[i]||0)),coordinateConvention:'XYZ zero-based voxel centers; angles degrees; position voxels; zoom relative to fit',angles:angles.slice(),position:mode===4?pose.offset:mode===3?null:s.position[viewPlanes[mode][2]],
+  zoom:reviewZoom(),volumeSettings:mode===3?structuredClone(volumeOptions()):null,pose:structuredClone(pose),cursor:s.position.slice(),projection:s.angles.slice(),
+  spacing:spacing.slice(),shape:s.shape.slice(),sampleGrid:mode===3?[s.projection.w,s.projection.h,s.projection.d]:[s.w,s.h,s.shape[2]],
+  preview:!s.full||mode===3,unit:physical?'nm':'vox',unitsPerPixel:mode===3?null:voxPerPixel*(physical?step:1),
+  imageSize:[viewXY.width,viewXY.height],created:new Date().toISOString()}
+}
+function rvTitle(m){
+ return m.plane+' · XYZ '+m.xyz.map(rvRound).join(', ')+(m.parentXYZ?.some((a,i)=>a!==m.xyz[i])?' · Parent '+m.parentXYZ.map(rvRound).join(', '):'')+' · Pos '+(m.position==null?'—':rvRound(m.position))+' · '+rvRound(m.zoom)+'×'
+}
+function rvAngles(m){return 'Angles X/Y/Z '+m.angles.map(rvRound).join(' / ')+'°'+(m.preview?' · Preview '+m.sampleGrid.join('×'):'')}
+function rvRecall(m){
+ const s=tomos[browsing].stack
+ if(m.volumeSettings)reviewNow().volume=structuredClone(m.volumeSettings)
+ if(m.mode!==4)reviewNow().magnification=m.zoom
+ reviewNow().pose=structuredClone(m.pose);s.position=m.cursor.slice();s.angles=m.projection.slice()
+ chooseView(m.mode)
+}
+function rvList(){
+ const root=$('#rvMarksList'),r=reviewNow()
+ root.replaceChildren()
+ for(const item of [...r.marks,...r.shots]){
+  const row=document.createElement('div'),jump=document.createElement('button'),name=document.createElement('input'),remove=document.createElement('button')
+  row.className='line';name.value=item.name;name.maxLength=80;name.setAttribute('aria-label','Label')
+  name.oninput=()=>item.name=name.value
+  name.onkeydown=e=>{if(e.key==='Enter')name.blur()}
+  jump.textContent=(item.png?'▣ ':'◆ ')+rvRound(item.meta.xyz[2]);jump.title=rvTitle(item.meta);jump.onclick=()=>rvRecall(item.meta)
+  remove.textContent='×';remove.title='Remove from list'
+  remove.onclick=()=>{
+   const list=item.png?r.shots:r.marks,i=list.indexOf(item)
+   list.splice(i,1);rvList()
+   const undo=document.createElement('button');undo.textContent='Undo removal'
+   undo.onclick=()=>{list.splice(i,0,item);rvList();undo.remove()}
+   root.prepend(undo)
+  }
+  row.append(jump,name,remove);root.append(row)
+ }
+}
+function rvFlush(){
+ if(viewFrame){cancelAnimationFrame(viewFrame);paintView()}
+}
+$('#rvBookmark').onclick=()=>{
+ rvFlush()
+ const r=reviewNow()
+ r.marks.push({name:'Mark '+(r.marks.length+1),meta:rvState(tomos[browsing])})
+ rvList();touchProject()
+}
+async function pngWithMeta(canvas,meta){
+ const png=await pngBlob(canvas)
+ const payload=new Blob(['iTXtTomoSpace\0\0\0\0\0',JSON.stringify(meta)])
+ const number=x=>{const a=new DataView(new ArrayBuffer(4));a.setUint32(0,x);return a.buffer}
+ return new Blob([png.slice(0,-12),number(payload.size-4),payload,number(await crc32(payload)),png.slice(-12)],{type:'image/png'})
+}
+function rvCapture(m){
+ const c=document.createElement('canvas'),g=c.getContext('2d'),w=c.width=Math.max(960,viewXY.width),h=Math.round(viewXY.height*w/viewXY.width)
+ const fs=Math.ceil(w/60),line=fs+7
+ c.height=h+3*line+14
+ g.fillStyle='#111922';g.fillRect(0,0,w,c.height)
+ g.drawImage(viewXY,0,0,w,h)
+ if($('#rvScale').checked&&m.unitsPerPixel){
+  const total=m.unitsPerPixel*viewXY.width,target=total*.24,step=10**Math.floor(Math.log10(target))
+  const length=$('#rvLength').value===''?+([5,2,1].find(x=>x*step<=target)*step).toPrecision(5):$('#rvLength').valueAsNumber
+  if(!(length>0&&length<=total*.88))throw Error('Bar too long or invalid · clear for Auto')
+  const size=w*length/total,x=w-size-w*.04,y=h-w*.04
+  m.scale={length,unit:m.unit,pixels:size}
+  g.fillStyle='white';g.strokeStyle='black';g.lineWidth=4;g.font='bold '+(fs+4)+'px Arial';g.textAlign='right'
+  g.strokeRect(x,y,size,6);g.fillRect(x,y,size,6)
+  const label=length+' '+m.unit
+  g.strokeText(label,x+size,y-9);g.fillText(label,x+size,y-9)
+ }
+ g.textAlign='left';g.font='600 '+fs+'px Consolas';g.fillStyle='#83e0d2'
+ g.fillText('Tomo '+m.index+'    '+m.tomo,15,h+line,w-30)
+ g.fillStyle='#edf3fb';g.fillText(rvTitle(m),15,h+2*line,w-30);g.fillText(rvAngles(m),15,h+3*line,w-30)
+ m.outputImageSize=[w,h];return c
+}
+$('#rvShot').onclick=async()=>{
+ if(rvBusy)return
+ rvFlush()
+ const t=tomos[browsing],r=reviewOf(t),status=$('#rvStatus')
+ rvBusy=$('#rvShot').disabled=$('#rvDone').disabled=true
+ try{
+  const meta=rvState(t),c=rvCapture(meta)
+  status.textContent='Encoding PNG…'
+  const blob=await pngWithMeta(c,meta)
+  const result=document.createElement('span')
+  await saveSnapshot(blob,result,'PNG')
+  r.shots.push({meta,name:result.textContent.split('/').at(-1).replace('Downloaded · ',''),include:true,png:new Uint8Array(await blob.arrayBuffer())})
+  if(t===tomos[browsing]){rvList();status.textContent=result.textContent}
+  touchProject()
+ }catch(e){status.textContent=e.message}
+ finally{rvBusy=$('#rvShot').disabled=false;if(browsing>=0)syncReviewLock()}
+}
+function qcText(t){
+ const r=t.review
+ if(!r)return ''
+ return [r.done?'Done':'',r.grade,r.thicknessRating?'Thickness rating '+r.thicknessRating:'',r.slab?'Z thickness '+slabText(t):'',r.quality?'Alignment '+r.quality:'',r.ice?'Ice '+r.ice:'',r.decision,r.note].filter(Boolean).join(' · ')
+}
+$('#rvExport').onclick=async()=>{
+ try{
+  const rows=tomos.map((t,i)=>{
+   const r=t.review||{},z=startSpacing(t)?.[2],s=r.slab
+   return {index:i+1,tomo:t.name,source:t.originalName,spacing:startSpacing(t),slab:s,thicknessNm:s&&s.method!=='Check'&&z>0?(s.cuts[1]-s.cuts[0])*z/10:null,
+    done:!!r.done,grade:r.grade,thicknessRating:r.thicknessRating,alignment:r.quality,iceDamage:r.ice,decision:r.decision,note:r.note,bookmarks:r.marks,snapshots:r.shots?.map(({name,meta})=>({name,meta}))}
+  })
+  const blob=new Blob([JSON.stringify({format:'TomoSpace-QC-1',coordinates:'0-based XYZ voxel centers, cuts end exclusive',rows},null,2)],{type:'application/json'})
+  if(serverActive()||chosen)$('#rvStatus').textContent='Saved · Summary/'+await saveLocal('Review.json',blob,'Summary')
+  else downloadBlob('Review.json',blob)
+ }catch(e){$('#rvStatus').textContent=e.message}
+}
+$('#rvSave').onclick=async()=>{
+ if(projectBusy)return
+ if(!projectField.value&&!projectName)projectField.value='Review '+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')
+ $('#rvStatus').textContent='Saving…'
+ await projectTask(()=>writeProject(),true)
+ $('#rvStatus').textContent=$('#projectStatus').textContent
+}
+
+
 let sumPageIndex=0,sumRevision=0,savingSummary=false
 const summaryTools=$('#summaryTools')
 const today=new Date()
 $('#sumDate').value=new Date(+today-today.getTimezoneOffset()*60000).toISOString().slice(0,10)
 function summaryRows(){
- const rows=tomos.map((t,i)=>({t,i})).filter(row=>row.t.cover)
+ const rows=$('#sumSource').value==='custom'?tomos.flatMap((t,i)=>(t.review?.shots||[]).map(shot=>({t,i,shot}))):tomos.map((t,i)=>({t,i})).filter(row=>row.t.cover)
  const direction=[0,1,-1][$('#sumOrder').selectedIndex]
  if(direction)rows.sort((a,b)=>direction*a.t.name.localeCompare(b.t.name,undefined,{numeric:true}))
  return rows
@@ -7316,23 +8279,34 @@ function summaryRows(){
 function sumList(){
  const root=$('#summaryItems'),q=$('#sumFind').value.trim().toLowerCase()
  root.replaceChildren()
- for(const {i,t} of summaryRows()){
-  if(!t.name.toLowerCase().includes(q))continue
+ const custom=$('#sumSource').value==='custom'
+ $('#sumUnits').closest('details').hidden=custom
+ $('#sumTip').textContent=custom?'PNG captures include their own scale bars.':''
+ for(const {i,t,shot} of summaryRows()){
+  if(![t.name,shot?.name,t.review?.note].join(' ').toLowerCase().includes(q))continue
+  const item=shot||t
   const label=document.createElement('label'),check=document.createElement('input')
-  check.type='checkbox';check.checked=t.include!==false
-  check.onchange=()=>{t.include=check.checked;sumPageIndex=0;previewSummary()}
-  label.append(check,(i+1)+' · '+t.name);label.title=t.label||t.name;root.append(label)
-  check.entry=t
+  check.type='checkbox';check.checked=item.include!==false
+  check.onchange=()=>{item.include=check.checked;sumPageIndex=0;previewSummary()}
+  label.append(check)
+  if(shot){
+   const img=document.createElement('img'),url=URL.createObjectURL(new Blob([shot.png],{type:'image/png'}))
+   img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url;label.append(img)
+  }
+  label.append((i+1)+' · '+t.name+(shot?' · '+shot.name:''));label.title=shot?rvTitle(shot.meta):t.label||t.name;root.append(label)
+  check.entry=item
  }
 }
 function sumConfig(){
- const rows=summaryRows().filter(r=>r.t.include!==false)
- return {rows,title:$('#sumTitle').value.trim()||'Tomogram summary',date:$('#sumDate').value,
+ const rows=summaryRows().filter(r=>(r.shot||r.t).include!==false)
+ return {rows,qc:$('#sumQC').checked,custom:$('#sumSource').value==='custom',title:$('#sumTitle').value.trim()||'Tomogram summary',date:$('#sumDate').value,
  notes:$('#sumNotes').value.trim(),meta:$('#sumMeta').checked,units:$('#sumUnits').value,
  length:$('#sumLength').valueAsNumber,left:$('#sumPos').selectedIndex===1,
  outline:!$('#sumStyle').selectedIndex,label:$('#sumLabel').checked,per:+$('#sumLayout').value}
 }
-function summaryInfo({t,i},cfg){
+function summaryInfo({t,i,shot},cfg){
+ const qc=cfg.qc?qcText(t):''
+ if(shot)return {shot,title:(i+1)+' · '+t.name+' · '+shot.name,caption:[rvTitle(shot.meta),rvAngles(shot.meta),qc].filter(Boolean).join(' · ')}
  const {shape,z}=t.cover
  const spacing=startSpacing(t)
  const x=spacing[0],known=Number.isFinite(x)&&x>0
@@ -7353,10 +8327,11 @@ function summaryInfo({t,i},cfg){
  if(cfg.meta)meta.push(shape.join(' × ')+' vox',voxelText+' Å/vox')
  if(fraction)meta.push('Bar '+n+' '+unit)
  if(t.label&&tomos.some(o=>o!==t&&o.name===t.name))meta.push(t.label.split(/[\\/]/).slice(-2,-1).join(''))
+ if(qc)meta.push(qc)
  return {title,caption:meta.join('   ·   '),fraction,label:n+' '+unit}
 }
 async function summaryCanvas(t,info,cfg){
- const bitmap=await createImageBitmap(t.cover.blob)
+ const bitmap=await createImageBitmap(info.shot?new Blob([info.shot.png],{type:'image/png'}):t.cover.blob)
  const canvas=document.createElement('canvas'),scale=Math.max(1,Math.min(900/bitmap.width,1800/Math.max(bitmap.width,bitmap.height)))
  const w=canvas.width=Math.round(bitmap.width*scale),h=canvas.height=Math.round(bitmap.height*scale)
  const g=canvas.getContext('2d')
@@ -7378,7 +8353,7 @@ async function summaryCanvas(t,info,cfg){
  return canvas
 }
 function summarySub(cfg,page){
- return [cfg.date,cfg.notes,cfg.rows.length+' tomograms','Page '+(page+1)+' / '+Math.ceil(cfg.rows.length/cfg.per)].filter(Boolean).join('   ·   ')
+ return [cfg.date,cfg.notes,cfg.rows.length+(cfg.custom?' snapshots':' tomograms'),'Page '+(page+1)+' / '+Math.ceil(cfg.rows.length/cfg.per)].filter(Boolean).join('   ·   ')
 }
 async function previewSummary(){
  const rev=++sumRevision,cfg=sumConfig(),count=cfg.rows.length,pages=Math.ceil(count/cfg.per)
@@ -7390,7 +8365,7 @@ async function previewSummary(){
  $('#sumPrev').disabled=sumPageIndex===0;$('#sumNext').disabled=sumPageIndex>=pages-1
  $('#sumExport').disabled=true
  const omitted=tomos.filter(t=>!t.cover).length
- $('#sumStatus').textContent=omitted?omitted+' unavailable':''
+ $('#sumStatus').textContent=cfg.custom&&!count?'Select PNGs captured in View':omitted?omitted+' unavailable':''
  grid.style.gridTemplateColumns=cfg.per===4?'1fr 1fr':'1fr'
  grid.style.setProperty('--cap',cfg.per===1?'640px':'306px')
  grid.replaceChildren()
@@ -7423,7 +8398,7 @@ $('#sumAll').onclick=$('#sumNone').onclick=e=>{
 summaryTools.oninput=e=>{
  if(e.target.id==='sumFind'){sumList();return}
  if(e.target.closest('#summaryItems'))return
- if(e.target.id==='sumOrder')sumList()
+ if(['sumSource','sumOrder'].includes(e.target.id))sumList()
  $('#sumLength').disabled=['auto','off'].includes($('#sumUnits').value)
  sumPageIndex=0;previewSummary()
 }
@@ -7452,7 +8427,7 @@ async function summaryWord(cfg){
    const ratio=Math.min((cell-200)/canvas.width,(cfg.per===1?11600:4900)/canvas.height)
    const size='cx="'+Math.round(canvas.width*ratio*635)+'" cy="'+Math.round(canvas.height*ratio*635)+'"'
    const file='media/xy'+id+'.png'
-   await zip.add('word/'+file,await pngBlob(canvas))
+   await zip.add('word/'+file,info.shot?new Blob([info.shot.png]):await pngBlob(canvas))
    canvas.width=1
    links.push('<Relationship Id="rId'+id+'" Type="'+office+'/image" Target="'+file+'"/>')
    if(i%cols===0)body.push('<w:tr><w:trPr><w:cantSplit/></w:trPr>')
@@ -7482,12 +8457,36 @@ $('#sumExport').onclick=async()=>{
  finally{savingSummary=false;$('#galleryTop').inert=summaryTools.inert=$('#summaryFooter').inert=false}
 }
 gallery.oncancel=e=>{e.preventDefault();closeGallery()}
-$('#tomoGallery').onclick=showGallery
+$('#galleryBtn').onclick=$('#tomoGallery').onclick=()=>tomos.length?showGallery():$('#open').click()
+window.addEventListener('keydown',e=>{
+ if(document.querySelector('dialog[open]')||e.target.closest('textarea,select,[contenteditable],input:not([type=range]):not([type=checkbox])'))return
+ if(e.key==='Enter'&&(movePreview||selectionPending)){
+  e.preventDefault();e.stopImmediatePropagation()
+  if(movePreview)finishMove(true);else settleSelectionMove(true)
+ }else if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()==='g'){
+  e.preventDefault();e.stopImmediatePropagation();$('#galleryBtn').click()
+ }
+},true)
+function cancelPartialMeasure(e){
+ if(!measuring||!e.target.matches('article canvas,#sliceCanvas')||!(ruler?.waiting||drag?.ruler||drag?.sliceMeasure))return
+ if(e.type==='mousedown'&&e.button!==2)return
+ e.preventDefault();e.stopImmediatePropagation()
+ if(drag?.before)Object.assign(ruler,drag.before)
+ else ruler=null
+ if(drag?.ruler||drag?.sliceMeasure)drag=null
+ render()
+}
+window.addEventListener('pointerdown',e=>{if(e.button===2)cancelPartialMeasure(e)},true)
+window.addEventListener('mousedown',cancelPartialMeasure,true)
+window.addEventListener('contextmenu',e=>{
+ if(measuring&&e.target.matches('article canvas,#sliceCanvas'))e.preventDefault()
+ cancelPartialMeasure(e)
+},true)
 $('#galleryTab').onclick=()=>$('#startPage').hidden?showGallery():confirmStart()
 $('#viewTab').onclick=async()=>{
  if(!$('#startPage').hidden){
   if(!await confirmStart())return
-  await warmTask
+  if(!chosenViews().length)return
   if(!gallery.open||!$('#startPage').hidden||browsing>=0)return
  }
  const list=chosenViews()
@@ -7496,16 +8495,21 @@ $('#viewTab').onclick=async()=>{
 $('#galleryNext').onclick=()=>stepGallery(1)
 $('#galleryPrev').onclick=()=>stepGallery(-1)
 $('#galleryClose').onclick=closeGallery
+$('#viewFocus').onclick=()=>{
+ const on=$('#galleryView').classList.toggle('viewFocus')
+ $('#viewFocus').textContent=on?'Panels':'Focus';queueView()
+}
 $('#goNavigate').onclick=()=>navigateXY()
 $('#galleryAdd').onclick=()=>{if(!opening)$('#open').click()}
 async function addTomos(entries){
  if(!entries.length||switching)return
+ if(warming){warmAbort.abort();await warmTask}
  for(const t of entries)t.originalName=t.name
  tomos.push(...entries)
  if(entries.length>1)showTool('')
  listTomos()
- if(entries.length>1||gallery.open){showGallery();openStart()}
- else await switchTomo(entries[0])
+ showGallery()
+ if(entries.length>1)openStart()
 }
 $('#open').onclick=async e=>{
  if(local&&!e.shiftKey){
@@ -7583,7 +8587,7 @@ async function switchTomo(entry,navigate=false){
   crop=false;items=[];current=-1;enabled=false;removed=[];pending=false;picked=false;$('#report').replaceChildren();listItems();$('#reset').click();toggle(null)
   const state=entry.state
   if(!state){arrangePlanes(0);selectView(0)}
-  restoreTomo(state);entry.state=null;entry.failed=false
+  restoreTomo(state);if(state?.renderStyle)$('#renderStyle').value=state.renderStyle;entry.state=null;entry.failed=false
   if(state?.imageStack){
    logbook=state.logbook;imageStack=state.imageStack;nextImage=state.nextImage;refreshHistory()
    ;({zRange,slabIndex,profile,returnScope}=state)
@@ -8518,8 +9522,7 @@ function modelMode(on){
  modOn=on
  for(const v of views)v.manualDetail=v.followParticle=false
  document.body.classList.toggle('modDemo',on)
- document.body.classList.remove('compact')
- $('#modFocus').textContent='Focus'
+ applyLayout()
  $('#modToggle').classList.toggle('on',on)
  $('#modToggle').setAttribute('aria-pressed',on)
  if(on){
@@ -9003,6 +10006,435 @@ function setTheme(id){
 themeMenu.onchange=()=>{setTheme(themeMenu.value);themeMenu.blur()}
 try{setTheme(localStorage.getItem('TomoSpace.theme')||'classic')}catch{setTheme('classic')}
 
+// Workspace layout is independent of the active volume and can be embedded in projects.
+const defaultRails=()=>({left:250,right:0,l:false,r:false,focus:false})
+let workspace={},workspaceKey='',prefsTimer=0,layoutReady=false,layoutTimer=0
+const workspaceMode=()=>oblique.on?'slicer':modOn?'model':enabled?'roi':'navigate'
+function layoutData(){
+ return {workspace,split:focusSplits,tri:layout3,theme:themeMenu.value,pin:$('#pinImage').checked,auto:$('#autoProject').checked}
+}
+function layoutWrite(){
+ if(!layoutReady)layoutReady=true
+ clearTimeout(prefsTimer)
+ prefsTimer=setTimeout(()=>{
+  const data=JSON.stringify(layoutData())
+  try{localStorage.setItem('tomo-layout',data)}catch{}
+  if(local)postLocal('/project/layout',data).catch(()=>{})
+ },180)
+}
+function applyLayout(){
+ const key=workspaceMode(),cfg=workspace[key]??=defaultRails(),body=document.body
+ workspaceKey=key
+ const left=cfg.l||cfg.focus?0:clamp(cfg.left,210,Math.min(410,innerWidth*.36))
+ const right=cfg.r||cfg.focus?0:clamp(cfg.right||innerWidth*.2,246,Math.min(440,innerWidth*.36))
+ body.style.setProperty('--railL',left+'px');body.style.setProperty('--railR',right+'px')
+ body.classList.add('uiLayout')
+ $('#leftBtn').textContent=left?'◧':'◨'
+ $('#rightBtn').textContent=right?'◨':'◧'
+ for(const [name,x] of [['compact',cfg.focus],['hideLeft',cfg.l],['hideRight',cfg.r]])body.classList.toggle(name,!!x)
+ $('#focusAll').textContent=cfg.focus?'Panels':'Focus'
+ $('#modFocus').textContent=$('#focusAll').textContent
+ for(const [id,flag] of [['focusAll',cfg.focus],['leftBtn',!!left],['rightBtn',!!right]]){
+  $('#'+id).setAttribute('aria-pressed',!!flag);$('#'+id).classList.toggle('on',id==='focusAll'&&!!flag)
+ }
+}
+function importLayout(p){
+ if(!p||typeof p!=='object')return
+ for(const k of ['navigate','model','roi','slicer']){
+  const x=p.workspace?.[k]
+  if(x&&Number.isFinite(x.left)&&Number.isFinite(x.right))workspace[k]={left:x.left,right:x.right,l:!!x.l,r:!!x.r,focus:!!x.focus}
+  if(typeof p.tri?.[k]==='boolean'&&k!=='slicer')layout3[k]=p.tri[k]
+ }
+ for(const k of ['three','four']){
+  const a=p.split?.[k]
+  if(Array.isArray(a)&&a.length===focusSplits[k].length&&a.every(n=>Number.isFinite(n)&&n>=.05&&n<=.95)&&(a.length===2||a[1]<a[2]))focusSplits[k]=a.slice()
+ }
+ if([...themeMenu.options].some(o=>o.value===p.theme))setTheme(p.theme)
+ $('#pinImage').checked=p.pin!==false
+ $('#autoProject').checked=p.auto!==false
+ applyLayout()
+}
+function adjustRails(fn){
+ const cfg=workspace[workspaceMode()]??=defaultRails()
+ fn(cfg);applyLayout();render();layoutWrite()
+}
+$('#focusAll').onclick=$('#modFocus').onclick=()=>adjustRails(c=>c.focus=!c.focus)
+for(const [k,side] of [['l','left'],['r','right']]){
+ $('#'+side+'Btn').onclick=()=>adjustRails(c=>{c[k]=c.focus?false:!c[k];c.focus=false})
+ const rail=document.createElement('div')
+ rail.id=side+'Rail';rail.className='railSizer';rail.title='Drag to resize · Double-click to collapse'
+ $('main').append(rail)
+ rail.ondblclick=()=>$('#'+side+'Btn').click()
+ rail.onpointerdown=e=>{rail.setPointerCapture(e.pointerId);rail.classList.add('hold')}
+ rail.onlostpointercapture=()=>rail.classList.remove('hold')
+ rail.onpointermove=e=>{
+  if(!rail.hasPointerCapture(e.pointerId))return
+  const r=$('main').getBoundingClientRect()
+  adjustRails(c=>c[side]=clamp(k==='l'?e.clientX-r.left:r.right-e.clientX,210,440))
+ }
+}
+for(const grip of grips)grip.addEventListener('lostpointercapture',layoutWrite)
+layoutButton.addEventListener('click',layoutWrite)
+themeMenu.addEventListener('change',layoutWrite)
+$('#pinImage').onchange=()=>{$('#adjust').open=$('#pinImage').checked;layoutWrite()}
+$('#autoProject').onchange=layoutWrite
+$('#layoutReset').onclick=()=>{
+ workspace={};Object.assign(layout3,{model:true,roi:true,navigate:false})
+ Object.assign(focusSplits,{three:[2/3,.5],four:[.6,1/3,2/3]})
+ $('#pinImage').checked=true;$('#adjust').open=true;adjustRails(()=>{})
+ $('#projectMenu').hidden=true
+}
+$('#layoutAnalysis').onclick=()=>{
+ adjustRails(c=>Object.assign(c,{l:false,r:false,focus:false,left:235,right:380}))
+ $('#projectMenu').hidden=true
+}
+window.addEventListener('resize',()=>{applyLayout();clearTimeout(layoutTimer);layoutTimer=setTimeout(render,30)})
+function modeText(){
+ return modOn?(adding?'MODEL · ADD':'MODEL · SELECT'):segPreview?'PREVIEW':ball?(ball.active?'CONTOUR · EDIT':ball.browse?'CONTOUR · BROWSE':'CONTOUR · DRAW'):painting?'PAINT':measuring?'MEASURE':draw?'ROI · DRAW':pending?'ROI · DRAFT':oblique.on?'SLICER':crop?'VIRTUAL CROP':'NAVIGATE'
+}
+
+// TSP2. A reference table preserves identity across history, layers and annotations.
+function packSession(root){
+ const ids=new Map(),nodes=[],skip=new Set(['paintUndo','managerUndo','modHistory','undo','measureUndo'])
+ function link(x){
+  if(typeof x==='number'&&!Number.isFinite(x))return String(x)
+  if(x==null||typeof x!=='object')return x
+  if(ids.has(x))return [ids.get(x)]
+  const n=nodes.length;ids.set(x,n);nodes.push(null)
+  if(views.includes(x)||x===oblique)nodes[n]=['plane',views.indexOf(x)]
+  else if(ArrayBuffer.isView(x)&&x.BYTES_PER_ELEMENT)nodes[n]=[x.constructor.name,segEncode(new Uint8Array(x.buffer,x.byteOffset,x.byteLength))]
+  else if(x instanceof Set)nodes[n]=['set',Array.from(x,link)]
+  else if(Array.isArray(x))nodes[n]=['list',x.map(link)]
+  else{
+   if(![Object.prototype,null].includes(Object.getPrototypeOf(x)))throw Error('Unsupported project field · '+x.constructor.name)
+   nodes[n]=['obj',Object.entries(x).filter(([,v])=>v!==undefined).map(([k,v])=>[k,link(skip.has(k)?[]:k==='autoName'?'':v)])]
+  }
+  return [n]
+ }
+ link(root);return nodes
+}
+function unpackSession(nodes){
+ const typed={Uint8Array,Uint8ClampedArray,Uint16Array,Uint32Array,Float32Array,Float64Array,Int8Array,Int16Array,Int32Array}
+ const bad=()=>{throw Error('Invalid project data')}
+ if(!Array.isArray(nodes)||nodes.length>5000000)bad()
+ const table=nodes.map(([k,x])=>{
+  if(k==='obj')return {}
+  if(k==='set')return new Set()
+  if(k==='list')return []
+  if(k==='plane')return x===-1?oblique:views[x]||bad()
+  if(!Object.hasOwn(typed,k))bad()
+  const bytes=atob(x),out=new Uint8Array(bytes.length)
+  for(let i=0;i<out.length;i++)out[i]=bytes.charCodeAt(i)
+  return new typed[k](out.buffer)
+ })
+ function get(v){
+  if(v===null||typeof v!=='object')return v
+  if(!Array.isArray(v)||v.length!==1||!Number.isInteger(v[0]))bad()
+  return table[v[0]]??bad()
+ }
+ nodes.forEach(([k,x],i)=>{
+  if(k==='obj')for(const [name,v] of x){
+   if(typeof name!=='string'||['constructor','prototype','__proto__'].includes(name))bad()
+   table[i][name]=get(v)
+  }
+  if(k==='list')for(const v of x)table[i].push(get(v))
+  if(k==='set')for(const v of x)table[i].add(get(v))
+ })
+ const doc=table[0]
+ if(!Number.isSafeInteger(doc?.layerSerial)||!Number.isSafeInteger(doc?.sequence)||!Number.isInteger(doc.active))bad()
+ if(!Array.isArray(doc.entries)||!doc.entries[doc.active]||(!doc.entries[doc.active].state&&!doc.reviewOnly))bad()
+ for(const {hash,name,state:s} of doc.entries){
+  if(typeof name!=='string'||!/^[a-f0-9]{64}$/.test(hash))bad()
+  if(!s)continue
+  if(!s.imageStack?.includes(s.currentImage)||!s.imageStack[0].locked||!s.logbook?.entries?.[s.logbook.pos]||s.planes?.length!==views.length||
+    !views[s.primary]||!views[s.selected]||!Array.isArray(s.R)||s.R.length!==2||
+    s.measures.some(m=>!views.includes(m.v)&&m.v!==oblique)||
+    ![s.P,s.spacing].every(a=>a?.length===3&&a.every(Number.isFinite))||
+    ![s.measures,s.items,s.layers,s.planes,s.folders,s.roiFolders].every(Array.isArray))bad()
+  for(const row of s.imageStack){
+   if(!Array.isArray(row.state.marks)||!Array.isArray(row.ancestors)||Object.keys(row.state.controls).some(k=>!displayFields.includes(k)))bad()
+   const seen=new Set()
+   for(let t=row.trace;t;t=t.prev){if(seen.has(t))bad();seen.add(t)}
+  }
+ }
+ return doc
+}
+const projectID=()=>crypto.randomUUID().replaceAll('-','')
+let projectId=projectID(),projectName='',projectBusy=false,projectPending=null,projectDirty=false,projectRev=0,autoRev=-1
+const projectPanel=$('#projectMenu'),projectField=$('#projectName')
+function projectNote(msg,err=false){
+ $('#projectStatus').textContent=msg;$('#projectStatus').classList.toggle('error',err)
+ $('#projectBadge').textContent=msg;$('#projectsBtn').title=msg
+ $('#projectsBtn').classList.toggle('dirty',projectDirty)
+}
+function touchProject(){
+ if(!tomos.length||switching)return
+ projectRev++;projectDirty=true;$('#projectsBtn').classList.add('dirty')
+}
+function projectAllowed(){
+ return !(drag||draw||pending||ruler?.waiting||switching||exporting||writing||capturing||ball||segPreview||polygonDraft||segBusy||movePreview||selectionPending||modTransfer)
+}
+async function fingerprint(t){
+ const f=await middleFile(t)
+ if(f.size==null)await f.slice(0,1024).arrayBuffer()
+ if(t.digestStamp===t.stamp&&t.digest)return t.digest
+ if(local?.remote&&t.index!=null){
+  const info=JSON.parse(await postLocal('/remote/digest',JSON.stringify({index:t.index})))
+  if(info.stamp!==t.stamp)throw Error('Source changed · '+t.name)
+  t.digestStamp=info.stamp
+  return t.digest=info.hash
+ }
+ const chunk=8*1024*1024,hashes=new Uint8Array(32*Math.ceil(f.size/chunk))
+ const sha=async bytes=>new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))
+ for(let i=0;i<f.size;i+=chunk){
+  const end=Math.min(f.size,i+chunk),bytes=await f.slice(i,end).arrayBuffer()
+  if(bytes.byteLength!==end-i)throw Error('Incomplete source · '+t.name)
+  hashes.set(await sha(bytes),i/chunk*32)
+ }
+ t.digestStamp=t.stamp
+ return t.digest=Array.from(await sha(hashes),x=>x.toString(16).padStart(2,'0')).join('')
+}
+async function projectRequest(action,body,name=''){
+ const res=await fetch('/project/'+action,{method:'POST',body,headers:{'X-TomoSpace':local.key,'X-Directory':directoryKey,'X-Project':encodeURIComponent(name)}})
+ if(!res.ok)throw Error(await res.text())
+ return action==='open'?res.blob():res.text()
+}
+function recoveryDB(key,value){
+ return new Promise((resolve,reject)=>{
+  const open=indexedDB.open('TomoSpaceRecovery',1)
+  open.onupgradeneeded=()=>open.result.createObjectStore('sessions')
+  open.onerror=()=>reject(open.error)
+  open.onsuccess=()=>{
+   const db=open.result,tx=db.transaction('sessions',value?'readwrite':'readonly'),s=tx.objectStore('sessions')
+   const req=value?s.put(value,key):key?s.get(key):s.getAllKeys()
+   tx.oncomplete=()=>{db.close();resolve(req.result)}
+   tx.onabort=()=>{db.close();reject(tx.error)}
+  }
+ })
+}
+async function recentProjects(){
+ const list=$('#recentProjects');list.replaceChildren()
+ try{
+  const rows=serverActive()?JSON.parse(await projectRequest('list','')):(await recoveryDB()).map(name=>({name}))
+  if(!rows.length)list.textContent='No saved projects here.'
+  for(const {name,time} of rows){
+   const btn=document.createElement('button')
+   btn.textContent=name
+   if(time){
+    const when=document.createElement('time');when.textContent=new Date(time).toLocaleString()
+    btn.append(when)
+   }
+   if(name.includes('.recovery.'))btn.classList.add('recovery')
+   btn.onclick=()=>readProject(()=>time?projectRequest('open',name):recoveryDB(name))
+   list.append(btn)
+  }
+ }catch(e){list.textContent=e.message}
+}
+function projectMenu(on){
+ if(!on&&projectPanel.contains(document.activeElement))$('#projectsBtn').focus()
+ projectPanel.hidden=!on;$('#projectsBtn').classList.toggle('on',on)
+ if(on){
+  if(currentTomo&&$('#projectStatus').textContent==='Open a tomogram to start.')projectNote(tomos.length+' volume(s) · Ready to save')
+  recentProjects()
+ }
+}
+async function projectTask(fn,quiet=false){
+ if(projectBusy)return false
+ projectBusy=true;$('#projectsBtn').setAttribute('aria-busy','true')
+ try{await fn();return true}
+ catch(e){projectNote(e.message,true);if(!quiet)projectMenu(true);return false}
+ finally{projectBusy=false;$('#projectsBtn').removeAttribute('aria-busy')}
+}
+function projectTitle(name){
+ name=name.trim().replace(/\.tsp$/i,'')
+ if(!/^[\p{L}\p{N}_(). -]{1,64}$/u.test(name)||/^\.+$/.test(name)||/\.$/.test(name))throw Error('Use 1–64 letters, digits, spaces, dots, _ or -')
+ return name
+}
+async function writeProject(auto=false,copy=false){
+ if(!tomos.length||!projectAllowed()||projectPending)throw Error(currentTomo?'Finish edits or relinking first.':'Open a tomogram first.')
+ const name=projectTitle(copy?$('#projectAs').value:projectField.value||projectName||'Untitled')
+ if(copy&&name===projectName)throw Error('Choose a different name.')
+ const id=copy?projectID():projectId,queue=tomos.slice(),dest=directoryKey
+ const entries=[]
+ for(const t of queue){
+  if(!t.digest)projectNote('Checking · '+t.name)
+  const hash=await fingerprint(t)
+  const ref=local&&t.index!=null?await postLocal('/project/ref',String(t.index)):null
+  entries.push({hash,ref})
+ }
+ if(!projectAllowed()||currentTomo&&!queue.includes(currentTomo)||queue.length!==tomos.length||queue.some((t,i)=>t!==tomos[i]))throw Error('Workspace changed. Retry save.')
+ rememberTomo()
+ queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,originalName:t.originalName,calibration:t.calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,review:t.review}))
+ const slice=oblique.on?Object.fromEntries(['axis','pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'].map(k=>[k,oblique[k]])):null
+ if(slice){slice.depth=$('#slImg').value;slice.mode=$('#slMode').value}
+ const rev=projectRev,data=packSession({entries,active:currentTomo?queue.indexOf(currentTomo):Math.max(0,browsing),reviewOnly:!currentTomo,reviewIndex:browsing,layerSerial,sequence,layout:layoutData(),model:modOn,slice,measuring,ruler})
+ const raw=new Blob([JSON.stringify({format:'TomoSpace/2',id,name,data})])
+ if(raw.size>512*1024*1024)throw Error('Project exceeds 512 MiB. Reduce labels or history.')
+ const zip=await new Response(raw.stream().pipeThrough(new CompressionStream('gzip'))).blob()
+ const blob=new Blob(['TSP2'+id+'\n',zip],{type:'application/octet-stream'})
+ let file=name+(auto?'.'+id.slice(0,8)+'.recovery':'')+'.tsp'
+ if(dest!==directoryKey)throw Error('Working directory changed. Retry save.')
+ if(serverActive())await projectRequest(auto?'auto':'save',blob,file)
+ else if(auto)await recoveryDB(file,blob)
+ else if(chosen)file=await saveLocal(file,blob,'Project')
+ else downloadBlob(file,blob)
+ if(!auto){
+  projectId=id;projectName=projectField.value=name;projectDirty=rev!==projectRev
+  $('#saveNameRow').hidden=true
+ }
+ autoRev=rev
+ projectNote((auto?'Recovery · ':'Saved · ')+file+' · '+new Date().toLocaleTimeString())
+ if(!projectPanel.hidden)recentProjects()
+}
+
+async function readProject(read){
+ await projectTask(async()=>{
+  if(projectPending||!projectAllowed())throw Error('Finish edits or relinking first.')
+  const startRev=projectRev
+  projectNote('Reading project…')
+  const blob=await read()
+  if(!blob||blob.size>512*1024*1024)throw Error('Invalid project size.')
+  const marker=await blob.slice(0,37).text()
+  if(!/^TSP2[a-f0-9]{32}\n$/.test(marker))throw Error('Unsupported project file.')
+  const stream=blob.slice(37).stream().pipeThrough(new DecompressionStream('gzip'))
+  let bytes=0
+  const bounded=stream.pipeThrough(new TransformStream({transform(chunk,c){
+   if((bytes+=chunk.length)>512*1024*1024)throw Error('Project too large.')
+   c.enqueue(chunk)
+  }}))
+  const raw=await new Response(bounded).json()
+  if(raw.format!=='TomoSpace/2'||marker!=='TSP2'+raw.id+'\n')throw Error('Project header mismatch.')
+  const name=projectTitle(raw.name),doc=unpackSession(raw.data)
+  if(startRev!==projectRev)throw Error('Workspace changed. Reopen the project.')
+  if(currentTomo&&projectDirty&&autoRev!==projectRev)await writeProject(true)
+  const task=projectPending={doc,name,id:raw.id,matches:new Map(),rev:projectRev}
+  $('#relinkBox').hidden=false
+  for(const src of doc.entries){
+   if(task.matches.has(src.hash))continue
+   projectNote('Checking · '+src.name)
+   const candidates=tomos.filter(t=>t.digest===src.hash||t.name===src.name)
+   if(local&&src.ref){
+    try{const t=JSON.parse(await postLocal('/project/resolve',src.ref));if(t)candidates.unshift(t)}catch{}
+   }
+   await matchSources(candidates,src.hash)
+  }
+  await resumeProject()
+ })
+}
+async function matchSources(candidates,wanted){
+ const task=projectPending
+ for(const t of candidates){
+  try{
+   const hash=await fingerprint(t)
+   if(task.doc.entries.some(s=>s.hash===hash))task.matches.set(hash,t)
+   if(wanted===hash)return
+  }catch{}
+ }
+}
+async function resumeProject(){
+ const {doc,matches,name,id,rev}=projectPending
+ const missing=doc.entries.filter(t=>!matches.has(t.hash))
+ if(missing.length){
+  $('#sourcePrompt').textContent=missing.map(t=>t.name).join(' · ')
+  projectNote('Missing or different MRC · '+missing.length+'. Locate the original data.',true)
+  projectMenu(true);return
+ }
+ if(projectRev!==rev||!projectAllowed())throw Error('Workspace changed. Cancel and reopen.')
+ const entries=doc.entries.map(({name,originalName,state,calibration,hash,selected,include,factor,review})=>{
+  const {index,file,handle,label,stamp,digest,digestStamp}=matches.get(hash)
+  return {name,originalName,state,calibration,selected,include,factor,review,index,file,handle,label,stamp,digest,digestStamp}
+ })
+ const prev=tomos.slice(),entry=entries[doc.active],state=entry.state
+ projectNote('Restoring · '+name)
+ tomos.splice(0,tomos.length,...entries)
+ if(!await switchTomo(entry,true)){
+  tomos.splice(0,tomos.length,...prev);listTomos()
+  throw Error('Could not restore project · '+tomoNote.textContent)
+ }
+ layerSerial=Math.max(layerSerial,doc.layerSerial);sequence=Math.max(sequence,doc.sequence)
+ importLayout(doc.layout);layoutWrite()
+ if(doc.model)modelMode(true)
+ if(doc.slice){
+  slicerMode(true);setAxis(doc.slice.axis)
+  for(const k of ['pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'])if(Object.hasOwn(doc.slice,k))oblique[k]=doc.slice[k]
+  $('#slImg').value=doc.slice.depth;$('#slMode').value=doc.slice.mode
+  P=state.P.slice();finishSlice()
+ }
+ measuring=!!doc.measuring;ruler=doc.ruler
+ if(measuring&&!oblique.on)showTool('measurePanel')
+ else if(enabled&&!doc.model&&!doc.slice)showTool('roiPanel')
+ updatePanel();render()
+ projectName=projectField.value=name;projectId=id;projectDirty=false;autoRev=projectRev
+ projectPending=null;$('#relinkBox').hidden=$('#saveNameRow').hidden=true
+ projectNote('Opened · '+name);projectMenu(false)
+ if(doc.reviewIndex>=0&&entries[doc.reviewIndex]){
+  showGallery();await warmTask
+  if(gallery.open&&browsing<0)showXY(doc.reviewIndex)
+ }
+}
+$('#relinkProject').onclick=()=>$('#projectFiles').click()
+$('#projectFiles').onchange=e=>{
+ const list=Array.from(e.target.files,file=>({file,name:file.name}));e.target.value=''
+ projectTask(async()=>{await matchSources(list);await resumeProject()})
+}
+$('#locateLauncher').hidden=!local
+$('#locateLauncher').onclick=()=>projectTask(async()=>{
+ await matchSources(JSON.parse(await postLocal('/pick/volumes','')));await resumeProject()
+})
+$('#abortProject').onclick=()=>{
+ if(projectBusy)return
+ projectPending=null;$('#relinkBox').hidden=true;projectNote('Open canceled.')
+}
+$('#projectsBtn').onclick=()=>projectMenu(projectPanel.hidden)
+$('#closeProject').onclick=()=>projectMenu(false)
+$('#refreshProjects').onclick=recentProjects
+$('#openProject').onclick=()=>$('#projectInput').click()
+$('#projectInput').onchange=e=>{
+ const file=e.target.files[0];e.target.value=''
+ if(file)readProject(()=>file)
+}
+$('#saveProject').onclick=()=>projectTask(()=>writeProject())
+$('#saveProjectAs').onclick=()=>{
+ projectMenu(true);$('#saveNameRow').hidden=false
+ $('#projectAs').value=(projectField.value||'Untitled')+' copy';$('#projectAs').select()
+}
+$('#confirmAs').onclick=()=>projectTask(()=>writeProject(false,true))
+projectField.oninput=touchProject
+$('#pinImage').addEventListener('change',touchProject)
+$('#layoutReset').addEventListener('click',touchProject)
+$('#layoutAnalysis').addEventListener('click',touchProject)
+window.addEventListener('keydown',e=>{
+ if(gallery.open||document.querySelector('dialog[open]'))return
+ if(e.key==='Escape'&&!projectPanel.hidden){projectMenu(false)}
+ else if(e.key==='Enter'&&projectPanel.contains(e.target)&&e.target.tagName==='INPUT')$(e.target.id==='projectAs'?'#confirmAs':'#saveProject').click()
+ else if((e.ctrlKey||e.metaKey)&&e.code==='KeyS')$(e.shiftKey?'#saveProjectAs':'#saveProject').click()
+ else if(projectPanel.contains(e.target)){e.stopImmediatePropagation();return}
+ else if(projectPanel.contains(e.target)){e.stopImmediatePropagation();return}
+ else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='F8'||e.key.toLowerCase()==='f')&&!e.repeat&&!e.target.closest('input:not([type=range]),textarea,select,[contenteditable]')){touchProject();$('#focusAll').click()}
+ else return
+ e.preventDefault();e.stopImmediatePropagation()
+},true)
+document.addEventListener('pointerdown',e=>{
+ if(!projectPanel.hidden&&!projectPending&&!e.target.closest('#projectMenu,#projectsBtn'))projectMenu(false)
+},true)
+for(const event of ['pointerup','change','keydown','wheel','input'])document.addEventListener(event,e=>{
+ if(!e.isTrusted||e.target.closest?.('#projectMenu,#projectsBtn')||['Control','Shift','Alt','Meta'].includes(e.key))return
+ touchProject()
+},true)
+async function recoverTick(){
+ if((currentTomo||browsing>=0)&&!warming&&!projectPending&&!projectBusy&&$('#autoProject').checked&&projectRev!==autoRev&&projectAllowed())
+  await projectTask(()=>writeProject(true),true)
+}
+setInterval(recoverTick,60000)
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&projectDirty)recoverTick()})
+try{importLayout(JSON.parse(localStorage.getItem('tomo-layout')))}catch{}
+applyLayout()
+if(local)postLocal('/project/layout','').then(raw=>{
+ if(!layoutReady&&!projectRev&&!projectBusy&&!projectName){importLayout(JSON.parse(raw));render()}
+}).catch(()=>{}).finally(()=>layoutReady=true)
+else layoutReady=true
+
+
 resetZoom();resetLevels();window.onresize=render;listItems();promote(0)
 initStack()
 function modelFromHash(){if(location.hash==='#model')modelMode(true)}
@@ -9011,5 +10443,3 @@ modelFromHash()
 if(local?.inputCount)postLocal('/inputs','').then(raw=>addTomos(JSON.parse(raw).map((item,index)=>({...item,index}))))
  .catch(err=>{showTool('volumePanel');$('#status').textContent=err.message})
 </script>
-
-

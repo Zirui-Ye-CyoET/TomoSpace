@@ -1,3 +1,25 @@
+# Handoff · v0.2.6
+
+Linux HPC preview 2026-12-17. Use Linux-HPC.zh-CN.md. Remote entry TomoSpace_HPC.py wraps the Windows handler with private roots and session checks. Remote sources use ranged reads and node-side hashing. Run python selftest.py and node tests/hpc.cjs. Pending real cluster SSH, SLURM and bandwidth tests.
+
+Windows 2026-12-17. Single imports open Gallery, batches preload during Start. Bounded preview pipeline, per-card progress, direct navigation and partial queue access. Added thickness rating, Rotate opt-in, G/F, right-click measurement cancellation, Delete and Enter handling. All 24 synthetic Edge tests passed including blocked first file with second already in View. Single-volume tests now use tests/open-gallery.js. Next verify memory and throughput on lab data. No Git publication requested.
+
+# Handoff · v0.2.5
+
+Windows 2026-12-17. View has a dedicated Bookmarks and Quality column, locked Done reviews, three choices per QC field, adjustable XZ contrast and draggable 3D guide overlays. Legacy Mild is retained until edited. All 24 synthetic Edge suites passed, including review locks, completion round trip and 3D guides. Verify real data contrast and orientation on the lab workstation next. No Git publication requested.
+
+# Handoff · v0.2.4
+
+Windows 2026-12-17. View uses the shared Navigate volume shader on its own preview texture and CPU alpha compositing when needed. Added Slicer controls, zoom, XZ slab guides, grade and QC checklist. All 24 synthetic Edge suites passed including expanded review and volume tests. Next check large noisy real data and GPU latency. No publication requested.
+
+# Handoff · v0.2.3
+
+2026-12-17. Restored missing outputs from the tested 0.2.2 script, UI fragments and published manual backup before editing. View starts in Slicer with two- and three-point fitting shared with Navigate. Per-volume QC, Z slab estimates, bookmark poses and PNGs persist in TSP2. Summary can embed original selected PNGs. QC JSON uses Summary/. Updated README, changelog and Chinese manual. All 24 synthetic Edge tests passed, including tests/review.cjs with geometry, gallery-only project round trip and byte-identical DOCX embedded PNG. Next verify noisy lab volumes, high-zoom latency, dense snapshot projects and physical scale checks on the second PC. No Linux changes or publication requested.
+
+# Handoff · v0.2.2
+
+2026-12-17. Windows. Combined project persistence and workspace layout release. Restart the Python launcher. Project/ stores compressed .tsp sessions, independent recovery files, two previous generations, layout settings and private authorized source links. F8 controls Focus. All 23 synthetic Edge suites passed including tests/projects.cjs. Python compilation and JS syntax checks passed. Manual, README and changelog updated. No publishing requested. Large real volumes, memory with dense masks and a physical second PC remain untested. Next test real 1024 × 1024 × 512 saves, relink on another workstation and memory limits. Linux still paused.
+
 # Handoff · v0.2.0-alpha.9
 
 Windows. Contour Segment supports variable numbers of circles and freehand shapes on distinct slices in one plane. Active guide follows depth controls. Browse releases it. Added nested selection folders, XY zoom toolbar, global Fit and XZ slab inspection. All 22 synthetic suites passed including tests/contours.cjs. Source tree has no commits. Publish via the separate clean main checkout. No real data staged. Next verify large noisy lab volumes and interaction on compact screens. Linux remains paused.
@@ -115,3 +137,7 @@ Node 24.24.0 and Playwright 1.62.1 installed locally. Edge exited during launch 
     }
 
 The work directory and node_modules are ignored and do not travel with Git.
+
+## GitHub handoff · 2026-12-17
+
+Prepared v0.2.6 on top of b05e58b with the Linux preview in packages/TomoSpace-v0.2.6-HPC.tar.gz. Verified 15 archive files against the project and repeated the synthetic self-test. Real cluster validation remains pending.

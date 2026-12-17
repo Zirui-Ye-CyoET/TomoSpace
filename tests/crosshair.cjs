@@ -9,7 +9,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   const data=Buffer.alloc(1024+128**3)
   for(const [i,n] of [[0,128],[1,128],[2,128],[7,128],[8,128],[9,128],[16,1],[17,2],[18,3]])data.writeInt32LE(n,4*i)
   for(let i=1024;i<data.length;i++)data[i]=i%199
-  await p.setInputFiles('#file',{name:'test.mrc',mimeType:'application/octet-stream',buffer:data})
+  await p.setInputFiles('#file',{name:'test.mrc',mimeType:'application/octet-stream',buffer:data});await require('./open-gallery.js')(p)
   await p.waitForFunction(()=>volume?.name==='test.mrc')
   await p.evaluate(()=>{
    window.planes=views.filter(v=>v.a)

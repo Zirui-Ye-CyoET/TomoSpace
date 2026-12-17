@@ -7,7 +7,7 @@ try{
  for(const [i,n] of [[0,512],[1,512],[2,96],[7,512],[8,512],[9,96],[16,1],[17,2],[18,3]])m.writeInt32LE(n,i*4)
  for(let i=1024;i<m.length;i++)m[i]=((i>>18)+(i%17))%125
  m.write('MAP ',208);m[212]=68
- await p.setInputFiles('#file',{name:'synth.mrc',mimeType:'application/octet-stream',buffer:m})
+ await p.setInputFiles('#file',{name:'synth.mrc',mimeType:'application/octet-stream',buffer:m});await require('./open-gallery.js')(p)
  await p.waitForFunction(()=>volume?.name==='synth.mrc')
  // A non-central selection must move the crosshair, never the sampled XY bounds.
  await p.evaluate(()=>{P=[318,307,48];render()})

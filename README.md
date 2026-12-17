@@ -1,6 +1,34 @@
 # TomoSpace
 
-## Windows v0.2.0-alpha.9
+## Linux HPC preview · v0.2.6
+
+See [Linux HPC deployment](Linux-HPC.zh-CN.md) for a headless Python 3.9+ node service, SLURM job and SSH tunnel. The existing Windows launcher remains available in the Windows checkout.
+
+## Windows v0.2.6
+
+Imports go through Gallery. Batch setup overlaps preview loading. Each ready card supports View and direct Navigate. Use G for Gallery and F for Focus. View Slicer pans unless Rotate is active. Added thickness ratings, right-click measurement cancellation, Delete on focused folders and Enter on pending transfers. Run tests/tomograms.cjs, tests/review.cjs, tests/regions.cjs, tests/measurements.cjs and tests/contours.cjs with Node.
+
+## Windows v0.2.5
+
+View has a bookmark and review column, color-coded QC choices and Done with auto-advance. Double-click the locked review to edit. Adjustable XZ contrast and draggable 3D boundaries share the review slab. Save the .tsp to retain completion.
+
+## Windows v0.2.4
+
+View now shares the Navigate volume shader on cached previews. Added X/Y/Z/P sliders, zoom, an interactive XZ slab preview, a standalone Quality panel and independent grade and completeness indicators. Run node tests/review.cjs and node tests/tomograms.cjs.
+
+## Windows v0.2.3
+
+View opens in Slicer. Align slices using two or three points, adjust Z bounds, review alignment and ice damage, and save landmarks with B. Use S for a PNG with metadata and Ctrl+S for the whole project. Choose View snapshots in Summary for a custom Word report. See the [Chinese manual](outputs/Manual.zh-CN.md).
+
+    node tests/review.cjs
+
+## Windows v0.2.2
+
+Restart Start_TomoSpace.cmd. Use Project for Save (Ctrl+S), Save As (Ctrl+Shift+S), Open and recovery. Keep original MRC files alongside your .tsp when moving computers. Project/ and local links are private. Choose Workstation to remember a new source location. F8 toggles Focus. Drag or double-click sidebar edges. See the [Chinese manual](outputs/Manual.zh-CN.md).
+
+    node tests/projects.cjs
+
+### Earlier tools
 
 Use Manual Segment → Contour Segment for connected density previews from circular and freehand contours. Click a depth to move that guide, Browse to inspect slices or + Contour to keep drawing. Run node tests/circles.cjs and node tests/contours.cjs. XY hosts the zoom controls and Fit recenters all views.
 

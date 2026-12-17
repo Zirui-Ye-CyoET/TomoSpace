@@ -45,3 +45,6 @@ Thumbs.db
 /Selection/
 
 !/outputs/Manual-Segmentation.zh-CN.md
+
+/Project/
+*.tsp

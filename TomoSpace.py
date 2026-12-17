@@ -1,11 +1,11 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
-import argparse, glob
+import argparse, glob, hashlib, shutil
 import json, secrets, webbrowser, os, threading, re
 ROOT=Path(__file__).resolve().parent
 TOKEN=secrets.token_urlsafe(32)
-FEATURES={'Image','Measure','ROI','Volume','Model','Summary','Selection'}
+FEATURES={'Project','Image','Measure','ROI','Volume','Model','Summary','Selection'}
 folders={}
 def feature_folder(feature,root=None):
     if feature not in FEATURES:
@@ -52,7 +52,7 @@ def pick_local(kind):
     finally:
         app.destroy()
 
-def read_mdocs(path):
+def read_mdocs(path,guard=None):
     if not path.is_absolute():
         raise ValueError('Enter an absolute MDOC path')
     paths=path.iterdir() if path.is_dir() else [path]
@@ -60,6 +60,7 @@ def read_mdocs(path):
     for item in paths:
         if item.suffix.lower()!='.mdoc' or not item.is_file() or item.stat().st_size>16*2**20:
             continue
+        if guard and not guard(item):continue
         fields={}
         with item.open(encoding='utf-8-sig',errors='replace') as f:
             for line in f:
@@ -119,11 +120,122 @@ class Handler(BaseHTTPRequestHandler):
         html=(ROOT/'outputs/TomoSpace.html').read_text(encoding='utf8')
         setup='window.localOutput='+json.dumps(dict(key=TOKEN,path=str(ROOT),inputCount=self.server.initial_count))+';'
         self.reply(html.replace('<script>','<script>'+setup,1),'text/html')
+    def project_request(self):
+        # Never resolve an arbitrary path supplied by a project document.
+        root=self.server.destinations[self.headers.get('X-Directory','')]
+        folder=feature_folder('Project',root)
+        action=self.path.split('/')[-1]
+        size=int(self.headers.get('Content-Length','0'))
+        if not 0<=size<=512*1024*1024:
+            raise ValueError('Invalid project size')
+        def valid(name):
+            return isinstance(name,str) and re.fullmatch(r'[\w .()-]{1,144}\.tsp',name) and (folder/name).resolve()==folder/name
+        with self.server.project_lock:
+            if action=='layout':
+                file=feature_folder('Project',ROOT)/'.layout.json'
+                if file.resolve()!=file:raise ValueError('Invalid layout path')
+                if size==0:return self.reply(file.read_text(encoding='utf8') if file.is_file() else '{}')
+                if size>16384:raise ValueError('Invalid layout size')
+                body=json.loads(self.rfile.read(size))
+                tmp=file.with_name(secrets.token_hex(16)+'.tmp')
+                try:
+                    with tmp.open('x',encoding='utf8') as out:json.dump(body,out)
+                    tmp.replace(file)
+                finally:tmp.unlink(missing_ok=True)
+                return self.reply('OK')
+            if action=='list':
+                items=[dict(name=f.name,time=f.stat().st_mtime_ns//1000000) for f in folder.glob('*.tsp') if valid(f.name) and f.is_file()]
+                return self.reply(json.dumps(sorted(items,key=lambda x:-x['time'])[:80]))
+            if action in ('ref','resolve'):
+                if not 0<size<4096: raise ValueError('Invalid source')
+                key=self.rfile.read(size).decode()
+                # Only files previously authorized through the launcher are remembered.
+                links=feature_folder('Project',ROOT)/'.links'
+                links.mkdir(exist_ok=True)
+                if links.resolve()!=links: raise ValueError('Invalid links directory')
+                if action=='ref':
+                    index=int(key)
+                    if not 0<=index<len(self.server.inputs):raise ValueError('Missing input')
+                    path=str(self.server.inputs[index].resolve())
+                    tag=hashlib.sha256(path.encode()).hexdigest()
+                    dest=links/tag
+                    if not dest.exists():
+                        with dest.open('x',encoding='utf8') as out: out.write(path)
+                    return self.reply(tag)
+                if not re.fullmatch('[a-f0-9]{64}',key):raise ValueError('Invalid source reference')
+                dest=links/key
+                if dest.resolve()!=dest or not dest.is_file():return self.reply('null')
+                raw=dest.read_text(encoding='utf8')
+                path=Path(raw)
+                if self.server.guard and not self.server.guard(path):return self.reply('null')
+                if hashlib.sha256(raw.encode()).hexdigest()!=key or path.suffix.lower() not in ('.mrc','.st','.map','.rec') or not path.is_file():
+                    return self.reply('null')
+                with self.server.input_lock:
+                    if path not in self.server.inputs:self.server.inputs+=(path,)
+                    index=self.server.inputs.index(path)
+                return self.reply(json.dumps(dict(index=index,name=path.name,label=str(path))))
+            if action=='open':
+                if not 0<size<=1024:raise ValueError('Invalid project')
+                name=self.rfile.read(size).decode()
+                if not valid(name):raise ValueError('Invalid project name')
+                with (folder/name).open('rb') as src:
+                    self.send_response(200)
+                    self.send_header('Content-Type','application/octet-stream')
+                    self.send_header('Content-Length',str(os.fstat(src.fileno()).st_size))
+                    self.send_header('Cache-Control','no-store')
+                    self.end_headers()
+                    shutil.copyfileobj(src,self.wfile)
+                return
+            if action not in ('save','auto') or size<40:raise ValueError('Invalid project')
+            name=unquote(self.headers.get('X-Project',''))
+            if not valid(name):raise ValueError('Invalid project name')
+            target=folder/name
+            marker=self.rfile.read(37)
+            if not re.fullmatch(b'TSP2[0-9a-f]{32}\\n',marker):raise ValueError('Invalid project header')
+            tmp=folder/(secrets.token_hex(16)+'.tmp')
+            try:
+                with tmp.open('xb') as out:
+                    out.write(marker)
+                    remaining=size-len(marker)
+                    while remaining:
+                        block=self.rfile.read(min(remaining,2**20))
+                        if not block:raise ValueError('Incomplete project')
+                        out.write(block)
+                        remaining-=len(block)
+                    out.flush()
+                    os.fsync(out.fileno())
+                if target.exists():
+                    with target.open('rb') as src:
+                        if src.read(37)!=marker:raise ValueError('Name in use. Use Save As with a new name.')
+                    # Keep the previous two generations. A failed rotation leaves the primary intact.
+                    a=target.with_suffix('.previous.tsp')
+                    b=target.with_suffix('.older.tsp')
+                    for file in (a,b):
+                        if file.resolve()!=file:raise ValueError('Invalid backup destination')
+                        if file.exists():
+                            with file.open('rb') as src:
+                                if src.read(37)!=marker:raise ValueError('Backup name in use')
+                    if a.exists():a.replace(b)
+                    backup=tmp.with_suffix('.bak')
+                    try:
+                        shutil.copyfile(target,backup)
+                        backup.replace(a)
+                    finally:backup.unlink(missing_ok=True)
+                tmp.replace(target)
+            finally:tmp.unlink(missing_ok=True)
+            return self.reply(name)
+
+
     def do_POST(self):
         if (self.headers.get('Origin')!='http://'+self.server.host or self.headers.get('Host')!=self.server.host
             or self.headers.get('X-TomoSpace')!=TOKEN):
             return self.send_error(403)
         try:
+            if self.server.guard:
+                dest=self.server.destinations[self.headers.get('X-Directory','')]
+                if not self.server.guard(dest,True):raise ValueError('Outside work root')
+            if self.path.startswith('/project/'):
+                return self.project_request()
             if self.path in ('/pick/volumes','/pick/output','/pick/mdoc'):
                 kind=self.path.split('/')[-1]
                 try:
@@ -146,6 +258,7 @@ class Handler(BaseHTTPRequestHandler):
                 if index>=len(self.server.inputs):
                     return self.send_error(404)
                 path=self.server.inputs[index]
+                if self.server.guard and not self.server.guard(path):raise ValueError('Outside data roots')
                 with path.open('rb') as stream:
                     stat=os.fstat(stream.fileno())
                     if stat.st_size>3*2**30:
@@ -180,6 +293,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not 0<length<=32768:
                     raise ValueError('Invalid directory')
                 path=Path(self.rfile.read(length).decode('utf8')).expanduser()
+                if self.server.guard and not self.server.guard(path,True):raise ValueError('Outside work root')
                 if not path.is_absolute() or not path.is_dir() or not os.access(path,os.W_OK):
                     raise ValueError('Select an existing writable absolute path')
                 key=secrets.token_hex(16)
@@ -192,7 +306,8 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError('Invalid request')
                 body=self.rfile.read(size).decode('utf8')
                 if self.path=='/mdocs':
-                    return self.reply(json.dumps(read_mdocs(Path(body).expanduser())),'application/json')
+                    if self.server.guard and not self.server.guard(Path(body).expanduser()):raise ValueError('Outside data roots')
+                    return self.reply(json.dumps(read_mdocs(Path(body).expanduser(),self.server.guard)),'application/json')
                 spec=json.loads(body)
                 if not isinstance(spec,dict):
                     raise ValueError('Invalid link')
@@ -203,6 +318,7 @@ class Handler(BaseHTTPRequestHandler):
                     source=self.server.inputs[index]
                 else:
                     source=self.server.saved_volumes[spec['key'],spec['saved']]
+                if self.server.guard and not self.server.guard(source):raise ValueError('Outside data roots')
                 return self.reply(link_volume(root,source,spec['stem'],spec['factor']))
             if self.path=='/batch':
                 i=1
@@ -278,14 +394,16 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(target.name)
         except (ValueError,KeyError,OSError,TypeError) as err:
             self.reply(str(err),code=400)
-def serve(inputs=()):
-    server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+def serve(inputs=(),*,port=0,handler=Handler,guard=None):
+    server=ThreadingHTTPServer(('127.0.0.1',port),handler)
+    server.guard=guard
     server.inputs=tuple(inputs)
     server.initial_count=len(server.inputs)
     server.input_lock=threading.Lock()
     server.saved_volumes={}
     server.destinations={'':ROOT}
     server.last_slice=0
+    server.project_lock=threading.Lock()
     server.slice_lock=threading.Lock()
     server.host='127.0.0.1:'+str(server.server_port)
     return server

@@ -19,7 +19,7 @@ let offset=1152
 for(let z=0;z<5;z++)for(let x=0;x<9;x++)for(let y=0;y<7;y++){
 let n=x+2*y+10*z
 offset=mode===0?b.writeInt8(n,offset):mode===2?b.writeFloatLE(n,offset):b['writeUInt16'+end](mode===12?0x5400+16*n:n,offset)}
-await p.setInputFiles('#file',{name:mode+'.mrc',mimeType:'application/octet-stream',buffer:b})
+await p.setInputFiles('#file',{name:mode+'.mrc',mimeType:'application/octet-stream',buffer:b});await require('./open-gallery.js')(p)
 await p.waitForFunction(m=>document.querySelector('small').textContent===m+'.mrc',mode)
 assert.deepEqual(await p.evaluate(()=>D),[9,7,5])
 let pixels=await p.evaluate(()=>views.filter(v=>v.a).map(v=>v.real.getContext('2d').getImageData(0,0,1,1).data[0]))

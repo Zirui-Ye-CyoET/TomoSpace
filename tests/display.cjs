@@ -12,7 +12,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   buf.write('MAP ',208);buf[212]=68
   for(let i=0;i<128*96*4;i++)buf.writeInt16LE(i%128,1024+2*i)
   const load=async name=>{
-   await p.setInputFiles('#file',{name,mimeType:'application/octet-stream',buffer:buf})
+   await p.setInputFiles('#file',{name,mimeType:'application/octet-stream',buffer:buf});await require('./open-gallery.js')(p)
    await p.waitForFunction(n=>document.querySelector('small').textContent===n,name)
   }
   assert.deepEqual(await p.evaluate(()=>['outputSettings','volumePanel','adjust','scalePanel','helpPanel'].map(id=>$('#'+id).open)),[false,false,true,false,false])
