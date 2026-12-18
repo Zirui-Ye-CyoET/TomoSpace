@@ -80,14 +80,7 @@ function mappedPlane(v,width,height){
 // are the output unit vectors expressed in the original XYZ grid.
 const oblique={axis:0,pan:[0,0],cursor:[0,0],pin:false,rotate:false,high:true,a:[0,1,2],on:false,angles:[0,0,0],offset:0,c:$('#sliceCanvas')}
 const sliceAxes=['X','Y','Z','Position']
-function sliceBasis(angles){
- const [x,y,z]=angles.map(a=>a*Math.PI/180)
- const cx=Math.cos(x),sx=Math.sin(x),cy=Math.cos(y),sy=Math.sin(y),cz=Math.cos(z),sz=Math.sin(z)
- return [[cy*cz,-cy*sz,sy],
-  [cx*sz+sx*sy*cz,cx*cz-sx*sy*sz,-sx*cy],
-  [sx*sz-cx*sy*cz,sx*cz+cx*sy*sz,cx*cy]]
-  .map(row=>row.map(n=>Math.abs(n)<1e-14?0:n))
-}
+function sliceBasis(a){return Runtime.sliceBasis(a)}
 function sliceFrame(v=oblique){
  const [lo,hi]=viewBox()
  const [right,up,normal]=sliceBasis(v.angles)

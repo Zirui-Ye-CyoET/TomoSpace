@@ -1,7 +1,13 @@
-# TomoSpace v0.2.9 · Windows
+# TomoSpace v0.3.0 · Windows
 
-[下载 Windows 压缩包](packages/TomoSpace-v0.2.9-Windows.zip) · [中文操作手册](outputs/Manual.zh-CN.md) · [架构与测试](docs/ARCHITECTURE.md)
+[下载 Windows 压缩包](packages/TomoSpace-v0.3.0-Windows.zip) · [中文操作手册](outputs/Manual.zh-CN.md) · [开发与验证](docs/ARCHITECTURE.md)
 
-使用安装了 Python 3 的 Windows 电脑，推荐 Python 3.11+ 和新版 Edge。把整个压缩包解压到可写目录，双击 Start_TomoSpace.bat。程序在 127.0.0.1 的随机端口启动并打开默认浏览器，使用期间保留终端。若浏览器没有自动打开，在 Edge 中粘贴终端显示的地址。保存项目后按 Ctrl+C 停止。用户无需安装 Node.js。
+将整个 ZIP 解压到可写目录。安装 Python 3（推荐 3.11+），双击 Start_TomoSpace.bat。保留终端窗口，用新版 Edge 访问终端显示的本机地址。保存项目后按 Ctrl+C 停止。使用预构建版无需 Node.js。
 
-本分支基于 Windows v0.2.6 (34c502e)，延续现有界面和 .tsp 格式。v0.2.8 的构建拆分和 v0.2.9 的科学模块迁移在此合并交付。HPC 部署不属于本版本，仓库历史中的 Linux 文件不用于本包。请先在数据副本上验证测量和导出结果。
+本分支从 Windows v0.2.9 继续开发，合并交付 v0.2.10 的渲染模块、v0.2.11 的工具和功能模块及 v0.3.0 的项目与历史管理。HPC 没有更新。仓库中的旧部署文件不用于这个 Windows 包。
+
+### 使用变化
+
+- Ctrl+Z 撤销。Ctrl+Y 或 Ctrl+Shift+Z 重做。Model 编辑、View 评分、Navigate 的测量及已保存 ROI 分别按当前上下文处理。文本输入保留原生键盘操作。
+- 旧版 TSP2 项目可以直接打开。建议先另存副本，再用已知距离与导出区域做一次实验数据核对。
+- 已在 Linux Chromium 使用合成数据验证。Windows Edge、物理显卡及实验室大体积数据仍需实测。

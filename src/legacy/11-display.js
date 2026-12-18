@@ -301,9 +301,9 @@ $('#download').onclick=()=>{
  a.download='edited-'+volume.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
 // Keep file references and annotation state, never the decoded voxel blocks, for inactive volumes.
-const tomos=[],tomoList=$('#tomoList'),tomoNote=$('#tomoNote')
+const tomos=appState.tomos,tomoList=$('#tomoList'),tomoNote=$('#tomoNote')
 let currentTomo=null,switching=false
-window.addEventListener('keydown',e=>{
+appState.tools.shortcut('display',e=>{
  if(switching){e.stopImmediatePropagation();e.preventDefault()}
 },true)
 function listTomos(){

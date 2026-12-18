@@ -54,7 +54,7 @@ $('#sumExport').onclick=async()=>{
 }
 gallery.oncancel=e=>{e.preventDefault();closeGallery()}
 $('#galleryBtn').onclick=$('#tomoGallery').onclick=()=>tomos.length?showGallery():$('#open').click()
-window.addEventListener('keydown',e=>{
+appState.tools.shortcut('summary',e=>{
  if(document.querySelector('dialog[open]')||e.target.closest('textarea,select,[contenteditable],input:not([type=range]):not([type=checkbox])'))return
  if(e.key==='Enter'&&(movePreview||selectionPending)){
   e.preventDefault();e.stopImmediatePropagation()
@@ -156,6 +156,7 @@ async function switchTomo(entry,navigate=false){
   resetAutosave()
   if(modOn)modelMode(false)
   modSource=undefined;objects=[];modHistory=[];obj=null;instance=-1;singleInstance();endClassify()
+  releaseRenderers()
   currentTomo=entry
   if(entry.state)loaded.spacing=entry.state.spacing.slice()
   if(entry.calibration&&!entry.state)loaded.spacing=entry.calibration.slice()

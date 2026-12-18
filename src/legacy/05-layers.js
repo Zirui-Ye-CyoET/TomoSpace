@@ -70,17 +70,7 @@ $('#paintFade').oninput=render
 $('#dimOutside').oninput=render
 $('#paintIntersect').onchange=()=>{polygonDraft=null;render()}
 $('#paintShape').onchange=()=>{polygonDraft=null;render()}
-function drawPolygon(v){
- const draft=polygonDraft
- if(!draft||draft.view!==v||draft.center!==P[v.a[2]])return
- const {g,transform:{x,y}}=v
- g.save();g.lineWidth=2;g.strokeStyle=draft.erase?'#fd6584':draft.layer.color;g.fillStyle=g.strokeStyle
- g.beginPath()
- for(const [a,b] of draft.points)g.lineTo(x(a),y(b))
- g.stroke()
- for(const [a,b] of draft.points)g.fillRect(x(a)-3,y(b)-3,6,6)
- g.restore()
-}
+function drawPolygon(...args){return features.overlays.drawPolygon(...args)}
 function acceptPolygon(){
  const draft=polygonDraft
  if(!draft||draft.points.length<3)return
@@ -113,16 +103,7 @@ function startPaint(e,v){
  }
  v.c.setPointerCapture(e.pointerId);previewStroke(e,v)
 }
-function strokePath(g,s){
- g.beginPath()
- if(s.kind==='Sphere'||s.points.length===1){
-  g.arc(...s.points[0],s.radius,0,2*Math.PI);g.fill()
- }else{
-  for(const p of s.points)g.lineTo(...p)
-  if(s.kind==='Lasso'||s.kind==='Polygon'){g.closePath();g.fill('evenodd')}
-  else{g.lineCap=g.lineJoin='round';g.lineWidth=2*s.radius;g.stroke()}
- }
-}
+function strokePath(...args){return features.segmentation.strokePath(...args)}
 function previewStroke(e,v){
  const p=measurePoint(e,v,true),s=drag
  if(Math.hypot(...p.map((n,i)=>n-s.points.at(-1)[i]))>.15){
@@ -158,62 +139,8 @@ function finishPaint(e,v){
   sphere:s.kind==='Sphere'&&!s.intersect?s.points[0]:null,radius:s.radius})
  paintChange(()=>layer.strokes.pop())
 }
-function selectionGrid(lo,hi,size,layer=displaySelection()){
- const [w,h,d]=size,N=w*h*d,stride=[1,w,w*h],out=new Uint8Array(N)
- const coord=size.map((n,i)=>Int32Array.from({length:n},(_,j)=>lo[i]+Math.floor((j+.5)*(hi[i]-lo[i])/n)))
- const edge=(axis,x)=>clamp(Math.ceil((x-lo[axis])*size[axis]/(hi[axis]-lo[axis])-.5),0,size[axis])
- const tmp=out
- if(layer?.strokes.length||segPreview&&segPreview.m===layer){
-  const strokes=segPreview?.m===layer?[...layer.strokes,...segPreview.out]:layer.strokes
-  for(const s of strokes){
-   const [i,j,k]=s.a,a=s.lo.map((x,t)=>edge(t,x)),b=s.hi.map((x,t)=>edge(t,x))
-   // Intersection only trims inside the current crop and leaves other regions intact.
-   if(s.intersect&&!s.erase){
-    const start=s.clip[0].map((x,t)=>edge(t,x)),end=s.clip[1].map((x,t)=>edge(t,x))
-    for(let y=start[j];y<end[j];y++)for(let x=start[i];x<end[i];x++){
-     const n=(coord[j][y]-s.lo[j])*s.w+coord[i][x]-s.lo[i]
-     if(x>=a[i]&&x<b[i]&&y>=a[j]&&y<b[j]&&(s.bits[n>>3]&(1<<(n&7))))continue
-     const offset=x*stride[i]+y*stride[j]
-     for(let z=start[k];z<end[k];z++)tmp[offset+z*stride[k]]=0
-    }
-    continue
-   }
-   if(a.some((x,t)=>x>=b[t]))continue
-   for(let y=a[j];y<b[j];y++)for(let x=a[i];x<b[i];x++){
-    const X=coord[i][x],Y=coord[j][y],n=(Y-s.lo[j])*s.w+X-s.lo[i]
-    if(!(s.bits[n>>3]&(1<<(n&7))))continue
-    const offset=x*stride[i]+y*stride[j]
-    const r2=s.sphere?((X+.5-s.sphere[0])**2+(Y+.5-s.sphere[1])**2)/s.radius**2:0
-    for(let z=a[k];z<b[k];z++){
-     if(s.sphere&&r2+((coord[k][z]-s.center)/(s.depth/2))**2>1)continue
-     tmp[offset+z*stride[k]]=s.erase?0:1
-    }
-   }
-  }
-
- }
- return out
-}
-function selectionSlice(v){
- const [i,j,k]=v.a,[l,u]=viewBox(),lo=l.slice(),hi=u.slice()
- lo[k]=P[k];hi[k]=P[k]+1
- const key=[paintRevision,segActive,$('#segOutline').checked,$('#segOpacity').value,$('#dimOutside').value,...lo,...hi].join()
- if(v.paintCache?.key===key)return v.paintCache
- const size=hi.map((n,t)=>n-lo[t]),labels=selectionGrid(lo,hi,size)
- const canvas=document.createElement('canvas'),w=canvas.width=size[i],h=canvas.height=size[j]
- const g=canvas.getContext('2d'),im=g.createImageData(w,h),colors=[parseInt(displaySelection().color.slice(1),16)]
- const darkness=Math.round(255*(1-$('#dimOutside').value/100))
- const outline=segActive&&$('#segOutline').checked,opacity=segActive?Math.round(255*$('#segOpacity').value/100):60
- for(let n=0;n<labels.length;n++){
-  const p=4*((h-1-Math.floor(n/w))*w+n%w)
-  if(!labels[n]){im.data[p+3]=darkness;continue}
-  if(outline&&n%w&&n%w!==w-1&&labels[n-1]&&labels[n+1]&&labels[n-w]&&labels[n+w])continue
-  const c=colors[labels[n]-1]
-  im.data[p]=c>>16;im.data[p+1]=(c>>8)&255;im.data[p+2]=c&255;im.data[p+3]=opacity
- }
- g.putImageData(im,0,0)
- return v.paintCache={key,canvas,labels}
-}
+function selectionGrid(...args){return features.segmentation.selectionGrid(...args)}
+function selectionSlice(...args){return features.segmentation.selectionSlice(...args)}
 function selectionHistogram(v,section){
  const cache=selectionSlice(v)
  if(cache.stats)return cache.stats
@@ -270,54 +197,5 @@ function depthPoint(v,e){
  if(!hit||hit.some((a,i)=>a<lo[i]||a>=hi[i]))return null
  return hit.map(a=>a+.5)
 }
-function measure3D(v,e){
- e.preventDefault()
- const p=depthPoint(v,e)
- if(!p){v.s.textContent='No visible sample';return}
- P=p.map(Math.floor)
- if(ruler?.space&&ruler.waiting){
-  ruler.end=p;ruler.location=P.slice();ruler.waiting=false;commitMeasure()
- }else{
-  ruler={v,folder,checked:false,space:true,start:p,end:p.slice(),location:P.slice(),box:false,
-   waiting:true,region:crop?copy(R):null,bounds:copy(viewBox()),thickness:+$('#depth').value,mode:$('#mode').value}
-  render()
- }
-}
-function projectMeasure(v){
- const {g,c}=v,m=ruler,[l,u]=viewBox()
- const point=([a,b])=>{
-  const [i,j,k]=m.v.a,p=[]
-  p[i]=a;p[j]=b;p[k]=m.depth+.5
-  return p
- }
- const endpoints=m.space?[m.start,m.end]:[point(m.start),point(m.end)]
- if(endpoints.some(p=>p.some((x,i)=>x<l[i]||x>u[i])))return
- const project=p=>v.a?[v.transform.x(p[v.a[0]]),v.transform.y(p[v.a[1]])]:v.project(p)
- const [a,b]=endpoints.map(project),k=v.a?.[2]
- const on=p=>!v.a||Math.floor(p[k])===P[k]
- const caption=(m.space?'3D · ':'')+measureText(m)
- v.readout=caption
- g.save();g.strokeStyle='#fa83ed';g.lineWidth=2;g.shadowColor='#2e1631';g.shadowBlur=3
- if(m.box){
-  const [x,y]=m.start,[X,Y]=m.end
-  g.beginPath()
-  for(const q of (m.sliceFrame?sliceCorners(m):[[x,y],[x,Y],[X,Y],[X,y]].map(point)))g.lineTo(...project(q))
-  g.closePath();g.stroke()
- }
- if(m.box||m.waiting||!endpoints.every(on))g.setLineDash([5,4])
- g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.setLineDash([])
- function dot(p,fill,r){
-  const [x,y]=project(p)
-  g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fillStyle=fill?'#ffaff5':'#27182b';g.fill();g.stroke()
- }
- for(const p of endpoints)dot(p,on(p),4)
- if(v.a&&m.start[k]!==m.end[k]){
-  const t=(P[k]+.5-m.start[k])/(m.end[k]-m.start[k])
-  if(t>0&&t<1)dot(m.start.map((n,i)=>n+t*(m.end[i]-n)),true,3)
- }
- g.font='bold 12px Consolas,monospace';g.shadowBlur=0
- const width=Math.min(c.width-6,g.measureText(caption).width+12)
- const x=clamp((a[0]+b[0]-width)/2,3,c.width-width-3),y=clamp((a[1]+b[1])/2-27,3,c.height-23)
- g.fillStyle='#28152cf5';g.fillRect(x,y,width,20);g.fillStyle='#ffb0f4';g.fillText(caption,x+6,y+14,width-12)
- g.restore()
-}
+function measure3D(...args){return features.measurement.measure3D(...args)}
+function projectMeasure(...args){return features.overlays.projectMeasure(...args)}

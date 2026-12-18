@@ -22,7 +22,7 @@ function promote(i){
  arrangePlanes(i)
  selectView(i);toggle(null)
 }
-function centerROI(){P=D.map((_,i)=>Math.floor((R[0][i]+R[1][i])/2))}
+function centerROI(...args){return features.roi.centerROI(...args)}
 function activate(i){
  draftBounds=null
  if(crop&&!overlapsSlab(items[i].bounds)){
@@ -41,22 +41,8 @@ function activate(i){
  render()
 
 }
-function beginROI(){
- if(crop)draftBounds=copy(viewBox());else if(!draw&&!pending)draftBounds=null
- showTool('roiPanel')
- listSelectionActive=false
- lastPanel='roi'
- measuring=false;ruler=null
- if(crop)resetZoom()
- pending=false;picked=false;enabled=true;draw=true;crop=false
- R=copy(viewBox());historyROI=[]
- if($('section.max article.big')===views[2].c.parentElement)toggle(null)
- render()
-}
-function cancelROI(){
- draftBounds=null
- pending=false;draw=false;R=items[current]?.bounds??copy(full);historyROI=items[current]?.history??[]
-}
+function beginROI(...args){return features.roi.beginROI(...args)}
+function cancelROI(...args){return features.roi.cancelROI(...args)}
 function finish(e,v){
  if(!drag||drag.id!==e.pointerId)return
  if(drag.circle){moveRing(e,v,true);return}
@@ -205,14 +191,39 @@ $('#focus').onclick=()=>{
 $('#undo').onclick=()=>{
  const {type,item:target}=latestUndo()
  if(!type)return
- if(type==='history'){jump7(logbook.pos-1);return}
+ if(type==='history'){
+  const index=logbook.pos
+  jump7(index-1)
+  if(logbook.pos===index-1)Runtime.rememberRedo(items,sequence,()=>jump7(index))
+  return
+ }
  if(type==='spatial'){revertPaint();return}
  if(type==='preview'){finishMove(false);return}
  if(type==='point'){ruler=null;render();return}
  if(type==='draft'){beginROI();return}
  if(type==='manager'){managerUndo.pop().undo();refreshLists();return}
- if(type==='measure'){measuring=true;undoMeasure();return}
+ if(type==='measure'){
+  const action=measureUndo.at(-1),{m,before,deleted}=action
+  const after=before?geometry(m):null,index=measures.indexOf(m)
+  const length=measureUndo.length
+  const group=deleted?measureUndo.filter(t=>t.stamp===action.stamp):[action]
+  measuring=true;undoMeasure()
+  Runtime.rememberRedo(items,sequence,()=>{
+   if(measureUndo.length!==length-group.length)return
+   if(deleted){
+    for(const t of group){const i=measures.indexOf(t.m);if(i!==-1)measures.splice(i,1)}
+    ruler=null
+   }else if(before)Object.assign(m,after)
+   else measures.splice(index,0,m)
+   measureUndo.push(...group);listSignature=''
+   if(!deleted)recallMeasure(m)
+   else render()
+  })
+  return
+ }
  if(type==='create'){
+  const index=items.indexOf(target)
+  Runtime.rememberRedo(items,sequence,()=>{items.splice(index,0,target);listItems();activate(index)})
   const active=items[current]
   items.splice(items.indexOf(target),1);rowSelection.roi.delete(target)
   current=items.indexOf(active)
@@ -220,6 +231,11 @@ $('#undo').onclick=()=>{
   refreshLists();return
  }
  if(type==='deleted'){
+  const group=removed.filter(t=>t.stamp===removed.at(-1).stamp)
+  Runtime.rememberRedo(items,sequence,()=>{
+   for(const t of group){const i=items.indexOf(t.item);if(i!==-1)items.splice(i,1)}
+   removed.push(...group);current=-1;resetROIView();refreshLists()
+  })
   const {index,item,stamp}=removed.pop()
   items.splice(index,0,item)
   while(removed.at(-1)?.stamp===stamp){
@@ -230,6 +246,10 @@ $('#undo').onclick=()=>{
  if(type==='geometry'){
   if(items[current]!==target||!picked||measuring||draw)activate(items.indexOf(target))
   historyROI=target.history
+  const entry=historyROI.at(-1),bounds=copy(R),point=P.slice()
+  Runtime.rememberRedo(items,sequence,()=>{
+   target.history.push(entry);target.bounds=bounds;activate(items.indexOf(target));P=point;render()
+  })
  }
  const prev=historyROI.pop()
  R=prev.box
@@ -275,7 +295,7 @@ function toggle(t){
  render()
 }
 // Keep Tab within the current set of continuous controls, including reverse order.
-window.addEventListener('keydown',e=>{
+appState.tools.shortcut('workspace',e=>{
  if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('dialog,.editName,#densityTools,#spatialPanel,#layerGroup'))return
  e.preventDefault()
  const group=e.target.closest('#sliceRows,#adjust')
@@ -288,7 +308,7 @@ window.addEventListener('keydown',e=>{
  const next=sliders[(i+(e.shiftKey?-1:1)+sliders.length)%sliders.length]
  next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})
 },true)
-window.onkeydown=e=>{
+appState.tools.shortcut('navigation',e=>{
  if(polygonDraft&&!drag&&!e.target.matches('input,textarea')){
   if(e.key==='Escape'){e.preventDefault();polygonDraft=null;render();return}
   if(e.key==='Enter'){e.preventDefault();acceptPolygon();return}
@@ -312,7 +332,7 @@ window.onkeydown=e=>{
   return
  }
  if(!modOn&&!gallery.open&&!e.target.closest('dialog,textarea,input:not([type=range]):not([type=checkbox]),[contenteditable=true]')){
-  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='z'){
+  if(Runtime.historyDirection(e)<0){
    e.preventDefault();if(!e.repeat)$('#undo').click();return
   }
   if(movePreview&&e.key==='Escape'){e.preventDefault();finishMove(false);return}
@@ -367,7 +387,7 @@ window.onkeydown=e=>{
   const order=$('section').classList.contains('tri')?cycle.slice(0,3):cycle
   e.preventDefault();promote(order[(order.indexOf(primary)+(e.key==='ArrowRight'?1:order.length-1))%order.length])
  }
-}
+})
 const {chunk,voxel,binRow,binMRC,cropMRC,cropInfo}=Science
 async function readMRC(file,progress,middle,maskSource){
  const provider=new Science.VolumeSource(file,Science)

@@ -18,8 +18,17 @@ const core = result[0].output[0].code;
 const shaders = Object.fromEntries(
   files("shaders").map((n) => [n, read("shaders/" + n)]),
 );
+const runtime = await build({
+  configFile: false,
+  build: {
+    write: false,
+    minify: false,
+    lib: { entry: "src/runtime.mjs", name: "Runtime", formats: ["iife"] },
+  },
+});
 const app =
-  "const shaders=" +
+  runtime[0].output[0].code +
+  "\nconst shaders=" +
   JSON.stringify(shaders) +
   ";\n" +
   files("legacy")

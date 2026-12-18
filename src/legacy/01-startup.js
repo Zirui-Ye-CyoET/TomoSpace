@@ -1,8 +1,196 @@
 
+const appState=new Runtime.Workspace(window,navigator.deviceMemory)
+const bindings={
+get $(){return $},
+get D(){return D},
+get P(){return P},set P(value){P=value},
+get R(){return R},set R(value){R=value},
+get activeLayer(){return activeLayer},
+get analysisBounds(){return analysisBounds},
+get anchor(){return anchor},set anchor(value){anchor=value},
+get appState(){return appState},
+get appendInstance(){return appendInstance},
+get axes(){return axes},
+get ball(){return ball},
+get band(){return band},
+get bandDomain(){return bandDomain},set bandDomain(value){bandDomain=value},
+get bandGrip(){return bandGrip},
+get bandHist(){return bandHist},
+get binEdited(){return binEdited},
+get binInfo(){return binInfo},
+get browsing(){return browsing},
+get buildProjection(){return buildProjection},
+get buildStack(){return buildStack},
+get changedModel(){return changedModel},
+get chosenViews(){return chosenViews},
+get clamp(){return clamp},
+get clipCrop(){return clipCrop},
+get copy(){return copy},
+get copyDisplay(){return copyDisplay},
+get crop(){return crop},set crop(value){crop=value},
+get current(){return current},set current(value){current=value},
+get currentImage(){return currentImage},
+get currentScale(){return currentScale},
+get currentTomo(){return currentTomo},
+get cutDrag(){return cutDrag},set cutDrag(value){cutDrag=value},
+get demoObject(){return demoObject},
+get densityProfile(){return densityProfile},
+get depthPoint(){return depthPoint},
+get displaySelection(){return displaySelection},
+get draftBounds(){return draftBounds},set draftBounds(value){draftBounds=value},
+get drag(){return drag},set drag(value){drag=value},
+get draw(){return draw},set draw(value){draw=value},
+get drawReviewSlab(){return drawReviewSlab},
+get drawStack(){return drawStack},
+get drawStartRow(){return drawStartRow},
+get drawingModel(){return drawingModel},
+get editCut(){return editCut},
+get editReview(){return editReview},set editReview(value){editReview=value},
+get enabled(){return enabled},set enabled(value){enabled=value},
+get exitPicking(){return exitPicking},
+get exporting(){return exporting},
+get face(){return face},
+get folder(){return folder},set folder(value){folder=value},
+get full(){return full},
+get galleryTitle(){return galleryTitle},
+get geometry(){return geometry},
+get gridXY(){return gridXY},
+get guideColors(){return guideColors},
+get guideEdges(){return guideEdges},set guideEdges(value){guideEdges=value},
+get handleOf(){return handleOf},
+get highlightFor(){return highlightFor},
+get historyGesture(){return historyGesture},
+get historyROI(){return historyROI},set historyROI(value){historyROI=value},
+get imageStack(){return imageStack},set imageStack(value){imageStack=value},
+get imageView(){return imageView},
+get inBounds(){return inBounds},
+get inCrop(){return inCrop},
+get instance(){return instance},
+get items(){return items},
+get lastPanel(){return lastPanel},set lastPanel(value){lastPanel=value},
+get lengths(){return lengths},
+get listItems(){return listItems},
+get listSelectionActive(){return listSelectionActive},set listSelectionActive(value){listSelectionActive=value},
+get listSignature(){return listSignature},set listSignature(value){listSignature=value},
+get local(){return local},
+get lockedReview(){return lockedReview},
+get logbook(){return logbook},
+get managerUndo(){return managerUndo},
+get marginPercent(){return marginPercent},
+get maskAt(){return maskAt},
+get mdocStem(){return mdocStem},
+get mdocs(){return mdocs},
+get measureText(){return measureText},
+get measureUndo(){return measureUndo},
+get measures(){return measures},
+get measuring(){return measuring},set measuring(value){measuring=value},
+get metric(){return metric},
+get modAnchor(){return modAnchor},set modAnchor(value){modAnchor=value},
+get modChoose(){return modChoose},
+get modHistory(){return modHistory},
+get modId(){return modId},
+get modOn(){return modOn},
+get modProject(){return modProject},
+get modSelection(){return modSelection},set modSelection(value){modSelection=value},
+get modSource(){return modSource},
+get modVertex(){return modVertex},
+get movePreview(){return movePreview},
+get obj(){return obj},
+get objects(){return objects},set objects(value){objects=value},
+get oblique(){return oblique},
+get overlapsSlab(){return overlapsSlab},
+get paintChange(){return paintChange},
+get paintRevision(){return paintRevision},set paintRevision(value){paintRevision=value},
+get paintUndo(){return paintUndo},
+get painting(){return painting},set painting(value){painting=value},
+get pending(){return pending},set pending(value){pending=value},
+get picked(){return picked},set picked(value){picked=value},
+get planeHit(){return planeHit},
+get planeName(){return planeName},
+get pngBlob(){return pngBlob},
+get polygonDraft(){return polygonDraft},
+get pretty(){return pretty},
+get profile(){return profile},
+get promote(){return promote},
+get provenance(){return provenance},
+get qdot(){return qdot},
+get rawSection(){return rawSection},
+get readMRC(){return readMRC},
+get refreshHistory(){return refreshHistory},
+get refreshStart(){return refreshStart},
+get removed(){return removed},
+get render(){return render},
+get resetZoom(){return resetZoom},
+get revealInstance(){return revealInstance},
+get reviewNow(){return reviewNow},
+get reviewProfile(){return reviewProfile},
+get reviewZoom(){return reviewZoom},
+get rewinding(){return rewinding},set rewinding(value){rewinding=value},
+get ringPath(){return ringPath},
+get roiFolder(){return roiFolder},set roiFolder(value){roiFolder=value},
+get roiName(){return roiName},
+get ruler(){return ruler},set ruler(value){ruler=value},
+get rvFrame(){return rvFrame},
+get rvRound(){return rvRound},
+get samePlane(){return samePlane},
+get segActive(){return segActive},set segActive(value){segActive=value},
+get segAnchor(){return segAnchor},
+get segBusy(){return segBusy},set segBusy(value){segBusy=value},
+get segMsg(){return segMsg},
+get segPeek(){return segPeek},
+get segPreview(){return segPreview},set segPreview(value){segPreview=value},
+get selectSlab(){return selectSlab},
+get selectionHistogram(){return selectionHistogram},
+get sequence(){return sequence},set sequence(value){sequence=value},
+get showTool(){return showTool},
+get slabCamera(){return slabCamera},
+get slabIndex(){return slabIndex},
+get sliceCorners(){return sliceCorners},
+get sliceExtents(){return sliceExtents},
+get sliceStats(){return sliceStats},
+get slicerMode(){return slicerMode},
+get source(){return source},
+get startDraft(){return startDraft},
+get startSpacing(){return startSpacing},
+get switching(){return switching},
+get syncGallerySelection(){return syncGallerySelection},
+get syncReviewLock(){return syncReviewLock},
+get toParent(){return toParent},
+get toggle(){return toggle},
+get tomos(){return tomos},
+get touchProject(){return touchProject},
+get useImage(){return useImage},
+get usingMask(){return usingMask},
+get validBounds(){return validBounds},
+get viewBox(){return viewBox},
+get viewMode(){return viewMode},
+get viewPlanes(){return viewPlanes},
+get viewXY(){return viewXY},
+get views(){return views},
+get visible(){return visible},
+get visibleGeometry(){return visibleGeometry},
+get volume(){return volume},
+get volumeOptions(){return volumeOptions},
+get voxel(){return voxel},
+get warmAbort(){return warmAbort},set warmAbort(value){warmAbort=value},
+get warming(){return warming},set warming(value){warming=value},
+get zRange(){return zRange}
+}
+const features={
+measurement:Runtime.createMeasurement(bindings),
+roi:Runtime.createRoi(bindings),
+segmentation:Runtime.createSegmentation(bindings),
+model:Runtime.createModel(bindings),
+review:Runtime.createReview(bindings),
+gallery:Runtime.createGallery(bindings),
+overlays:Runtime.createOverlays(bindings),
+planes:Runtime.createPlanes(bindings),
+history:Runtime.createHistory(bindings)
+}
 const local=window.localOutput
 const defaultRoot=local?.path
 let directoryKey=''
-window.addEventListener('keydown',e=>{
+appState.tools.shortcut('startup',e=>{
  if(document.getElementById('gallery').open){e.stopImmediatePropagation();galleryKeys(e)}
 },true)
 let capturing=false,chosen=null,offline=false,writing=false
@@ -95,47 +283,13 @@ function measureMode(on){
  if(!on)ruler=null
  render()
 }
-function moveBox(v,target,dx,dy){
- const [lo,hi]=drag.b
- function shift(d,n){
-  const [a,b]=viewBox(),delta=clamp(Math.round(n),a[d]-lo[d],b[d]-hi[d])
-  R[0][d]=lo[d]+delta;R[1][d]=hi[d]+delta
-  P[d]=clamp(drag.point[d]+delta,R[0][d],R[1][d]-1)
- }
- if(v.a){shift(v.a[0],dx/target.scale);shift(v.a[1],-dy/target.scale)}
- else if(drag.vertical){if(Math.abs(target.basis[2][1])>1e-8)shift(2,dy/target.basis[2][1])}
- else{
-  const [[a,b],[c,d]]=target.basis,det=a*d-b*c
-  if(Math.abs(det)<1e-8)return
-  shift(0,(d*dx-c*dy)/det);shift(1,(a*dy-b*dx)/det)
- }
-}
-function measurePoint(e,v,limit){
- const {x,y,s,l,u}=v.transform,[i,j]=v.a
- const a=(e.offsetX-x(0))/s,b=(y(0)-e.offsetY)/s
- if(!limit&&(a<l[i]||a>u[i]||b<l[j]||b>u[j]))return null
- return [clamp(a,l[i],u[i]),clamp(b,l[j],u[j])]
-}
-function samePlane(v){
- return ruler&&!ruler.space&&ruler.v===v&&ruler.depth===P[v.a[2]]
-}
+function moveBox(...args){return features.roi.moveBox(...args)}
+function measurePoint(...args){return features.measurement.measurePoint(...args)}
+function samePlane(...args){return features.measurement.samePlane(...args)}
 let measures=[],measureUndo=[],listSignature=''
 const measurePlane=m=>m.sliceFrame?"Slicer":m.space?"3D":m.v.a.slice(0,2).map(n=>axes[n]).join('')
 const geometry=m=>({start:m.start.slice(),end:m.end.slice()})
-function measureText(m){
- if(m.space){
-  const delta=m.start.map((x,i)=>m.end[i]-x),s=metric()
-  if(delta.some((d,i)=>d&&!(Number.isFinite(s[i])&&s[i]>0)))return Math.hypot(...delta).toFixed(2)+' vox'
-  return (Math.hypot(...delta.map((d,i)=>d?d*s[i]:0))/10).toFixed(2)+' nm'
- }
- const [i,j]=m.v.a,dx=Math.abs(m.end[0]-m.start[0]),dy=Math.abs(m.end[1]-m.start[1]),spacing=metric()
- function length(w,h){
-  if((w&&!(Number.isFinite(spacing[i])&&spacing[i]>0))||(h&&!(Number.isFinite(spacing[j])&&spacing[j]>0)))return Math.hypot(w,h).toFixed(2)+' vox'
-  return (Math.hypot(w?w*spacing[i]:0,h?h*spacing[j]:0)/10).toFixed(2)+' nm'
- }
- const diagonal=length(dx,dy)
- return m.box?axes[i]+' '+length(dx,0)+'  '+axes[j]+' '+length(0,dy)+'  ↗ '+diagonal:diagonal
-}
+function measureText(...args){return features.measurement.measureText(...args)}
 let folders=['Common'],folder='Common',anchor=null
 
 const inFolder=()=>measures.filter(m=>m.folder===folder)

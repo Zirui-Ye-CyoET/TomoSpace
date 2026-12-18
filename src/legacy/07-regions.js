@@ -1,22 +1,6 @@
-function analysisBounds(box=viewBox()){
- return {start:box[0].slice(),endExclusive:box[1].slice(),parentStartXYZ:toParent(box[0]),parentEndExclusiveXYZ:toParent(box[1])}
-}
-function validBounds(box){
- return Array.isArray(box)&&box.length===2&&box.every(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isInteger))&&
-  D.every((n,i)=>box[0][i]>=0&&box[0][i]<box[1][i]&&box[1][i]<=n)
-}
-function measureFrame(m){
- const point=p=>{
-  if(m.space)return p
-  const [i,j,k]=m.v.a,q=[]
-  q[i]=p[0];q[j]=p[1];q[k]=m.depth+.5
-  return q
- }
- const bounds=m.bounds||(validBounds(m.region)?m.region:full)
- const coords=[point(m.start),point(m.end)]
- return {bounds,analysis:analysisBounds(bounds),parentEndpointsXYZ:coords.map(q=>toParent(q)),
-  localEndpointsXYZ:coords.map(q=>q.map((x,i)=>x-bounds[0][i]))}
-}
+function analysisBounds(...args){return features.roi.analysisBounds(...args)}
+function validBounds(...args){return features.roi.validBounds(...args)}
+function measureFrame(...args){return features.measurement.measureFrame(...args)}
 function updateScopeBar(){
  const [l,h]=viewBox(),slider=$('#xyZ')
  slider.min=l[2];slider.max=h[2]-1;slider.value=P[2];slider.disabled=h[2]-l[2]<2
@@ -101,35 +85,7 @@ function densityProfile(l,h,read){
  if(weak){a=Math.round(n/3);b=Math.round(2*n/3)}
  return {scope:[l,h].flat().join(),mean,spread,weak,lo:l[2],hi:h[2],cuts:[l[2]+a,l[2]+b]}
 }
-function drawSlabs(){
- drawGuides()
- const c=$('#zPlot'),g=c.getContext('2d')
- g.clearRect(0,0,c.width,c.height)
- const unavailable=!profile
- for(const el of document.querySelectorAll('#zCuts input,#zRows button'))el.disabled=unavailable
- $('#zNote').textContent=unavailable?'At least three Z slices required.':profile.manual?'Manual boundaries':profile.weak?'Weak contrast · equal thirds':'Estimated from XY samples'
- if(!profile){for(const b of document.querySelectorAll('#zRows button'))b.textContent='—';return}
- const {lo,hi,cuts,mean,spread}=profile,edges=[lo,...cuts,hi],X=z=>10+420*(z-lo)/(hi-lo)
- for(const [i,btn] of [...document.querySelectorAll('#zRows button')].entries()){
-  const on=i===slabIndex
-  btn.classList.toggle('on',on)
-  const nm=(edges[i+1]-edges[i])*metric()[2]/10
-  btn.textContent='Slab '+(i+1)+' · Z '+edges[i]+'–'+(edges[i+1]-1)+' · '+(nm>0&&Number.isFinite(nm)?Number(nm.toPrecision(4))+' nm':'— nm')
-  g.fillStyle=on?'#205348':['#172637','#111923','#172637'][i]
-  g.fillRect(X(edges[i]),0,X(edges[i+1])-X(edges[i]),164)
- }
- for(const [i,data] of [mean,spread].entries()){
-  const a=Math.min(...data),b=Math.max(...data)
-  g.beginPath();g.lineWidth=2;g.strokeStyle=i?'#ffbc76':'#71e7d5'
-  data.forEach((v,j)=>g.lineTo(X(lo+j+.5),72+77*i-(b===a?30:60*(v-a)/(b-a))))
-  g.stroke()
- }
- cuts.forEach((z,i)=>{
-  const el=$('#cut'+i)
-  el.value=z;el.min=i?cuts[0]+1:lo+1;el.max=i?hi-1:cuts[1]-1
-  g.fillStyle=guideColors[i];g.fillRect(X(z)-1,0,2,164);g.fillRect(X(z)-6,0,12,8)
- })
-}
+function drawSlabs(...args){return features.overlays.drawSlabs(...args)}
 function syncSlabs(force=false){
  const scope=baseBox().flat().join()
  if(!zRange&&profile&&profile.scope!==scope){profile=null;slabIndex=-1}
@@ -191,68 +147,7 @@ $('#zPlot').onlostpointercapture=()=>{cutDrag=null;if(slabIndex>=0)selectSlab(sl
 
 // Annotation guides are independent of the raster and never enter snapshots.
 const guideColors=['#ffbd64','#8ddfff']
-function drawGuides(){
- for(const v of views){
-  const {c}=v,w=c.width,h=c.height
-  if(!v.guide){
-   const svg=v.guide=document.createElementNS('http://www.w3.org/2000/svg','svg')
-   svg.classList.add('zGuide');c.after(svg)
-   let hold
-   svg.onpointerdown=e=>{
-    if(!profile||cutDrag!==null||drag||e.button!==0)return
-    const {cut,step,vertical}=e.target.dataset
-    if(cut==null)return
-    e.preventDefault();e.stopPropagation()
-    cutDrag=+cut
-    hold={id:e.pointerId,x:e.clientX,y:e.clientY,z:profile.cuts[cutDrag],step:+step,vertical:vertical==='true'}
-    svg.setPointerCapture(e.pointerId)
-   }
-   svg.onpointermove=e=>{
-    if(hold?.id!==e.pointerId)return
-    const delta=hold.vertical?e.clientY-hold.y:e.clientX-hold.x
-    editCut(cutDrag,hold.z+delta/hold.step)
-   }
-   svg.onlostpointercapture=e=>{
-    if(hold?.id!==e.pointerId)return
-    hold=null;cutDrag=null
-    if(slabIndex>=0)selectSlab(slabIndex,false)
-   }
-  }
-  const svg=v.guide
-  if(!volume||!profile||!$('#slabPanel').open||!c.clientWidth||oblique.on){
-   if(svg.firstChild)svg.replaceChildren()
-   continue
-  }
-  const {cuts,lo,hi}=profile,[l,u]=viewBox(),step=(w-32)/(hi-lo),X=z=>16+(z-lo)*step
-  let html=''
-  const handle=(i,d,scale,label,x,y,vertical=false)=>{
-   const color=guideColors[i]
-   html+='<g stroke="'+color+'" fill="none"><path d="'+d+'" stroke-dasharray="6 3" stroke-width="1.6"/><rect x="'+x+'" y="'+y+'" width="58" height="17" rx="4" fill="#10151c"/><text stroke="none" fill="'+color+'" x="'+(x+5)+'" y="'+(y+12)+'">'+label+'</text>'
-   const attrs=' data-vertical="'+vertical+'" data-cut="'+i+'" data-step="'+scale+'" style="pointer-events:all;cursor:'+(vertical?'ns':'ew')+'-resize"'
-   html+='<path d="'+d+'" fill="none" stroke="transparent" stroke-width="10"'+attrs.replace('events:all','events:stroke')+'/><rect x="'+x+'" y="'+y+'" width="58" height="17" fill="transparent" stroke="none"'+attrs+'/></g>'
-  }
-  if(v===views[0]||!v.a){
-   html+='<path stroke="#11202c" stroke-width="9" d="M16 13H'+(w-16)+'"/><path stroke="#97a8bc" d="M16 13H'+(w-16)+'"/><circle cx="'+X(P[2]+.5)+'" cy="13" r="3" fill="#71ffe7"/>'
-  }
-  cuts.forEach((z,i)=>{
-   const text='Z '+z
-   if(v===views[0]||!v.a){
-    const x=X(z)
-    handle(i,'M'+x+' 4V24',step,text,clamp(x-(i?0:58),1,w-59),i?16:1)
-   }
-   if(!v.a&&(z<l[2]||z>u[2]))return
-   if(!v.a&&v.project&&Math.abs(v.basis[2][1])>.001){
-    const corners=[[l,l],[l,u],[u,u],[u,l]].map(([a,b])=>v.project([a[0],b[1],z]).slice(0,2))
-    const [x,y]=corners[0]
-    handle(i,'M'+corners.join('L')+'Z',v.basis[2][1],text,clamp(x,2,w-60),clamp(y,34,h-18),true)
-   }else if(v.a?.[1]===2&&v.transform){
-    const y=v.transform.y(z),outside=z<l[2]||z>u[2]
-    handle(i,outside?'':'M0 '+y+'H'+w,-v.transform.s,(outside?(z<l[2]?'↓':'↑'):'')+text,i?w-61:3,clamp(y-9,1,h-18),true)
-   }
-  })
-  svg.innerHTML=html
- }
-}
+function drawGuides(...args){return features.overlays.drawGuides(...args)}
 
 // Layers own their display parameters and editable selection sets. Navigation,
 // ROI, Slab, camera, measurements and model geometry belong to the tomogram.
@@ -343,32 +238,10 @@ function provenance(row,host){
   select.onchange()
  }
 }
-function snapshot7(row){
- return {uid:row.uid,name:row.name,locked:row.locked,base:row.base,trace:row.trace,ancestors:row.ancestors,state:copyDisplay(row.state)}
-}
+function snapshot7(...args){return features.history.snapshot7(...args)}
 function initLog(){
  for(const row of imageStack)branch7(row,row.locked?null:imageStack[0])
  logbook={entries:[],pos:-1}
  record7('Opened '+source(),null)
 }
-function record7(title,row,group='',detail=''){
- if(!logbook||rewinding||!currentImage)return
- const h=logbook,previous=h.entries[h.pos],now=Date.now()
- const combine=!!(group&&previous?.group===group&&previous.uid===row?.uid&&previous.gesture===historyGesture&&h.pos===h.entries.length-1&&now-previous.time<1200)
- if(combine&&title.includes(' → '))title=previous.title.split(' → ')[0]+' → '+title.split(' → ').at(-1)
- if(row&&!row.locked){
-  const prev=combine?row.trace?.prev:row.trace
-  row.trace={title:title+(detail?' · '+detail:''),prev,count:(prev?.count||0)+1}
- }
- const rows=imageStack.map(r=>{
-  const old=previous?.rows.find(o=>o.uid===r.uid)
-  return old&&r!==row&&old.name===r.name?old:snapshot7(r)
- })
- const entry={title,detail,time:now,rows,uid:currentImage.uid,name:currentImage.name,group,gesture:historyGesture,stamp:previous?++sequence:0}
- h.entries.splice(h.pos+(combine?0:1),Infinity,entry)
- if(h.entries.length>100)h.entries.shift()
- h.pos=h.entries.length-1
- if(h.pos>0)$('#undo').disabled=false
- refreshHistory()
- for(const el of $('#imageRows').children)if(el.querySelector('details')?.open)provenance(el.layer,el.querySelector('.traceBody'))
-}
+function record7(...args){return features.history.record7(...args)}

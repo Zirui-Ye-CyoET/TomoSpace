@@ -49,6 +49,8 @@ for(const mode of [2]){
  assert.equal(await p.locator('#roiFolders .instance[data-active=true] input:checked').count(),0)
  await p.keyboard.press('Delete');assert.equal(await roi.count(),1)
  await p.click('#undo');assert.equal(await roi.count(),3)
+ await p.keyboard.press('Control+y');assert.equal(await roi.count(),1)
+ await p.click('#undo');assert.equal(await roi.count(),3)
  await roi.first().click({modifiers:['Control']});await roi.last().click({modifiers:['Control']})
  await roi.first().locator('input').click()
  assert.equal(await p.locator('#roiFolders .instance[data-active=true] input:checked').count(),2)

@@ -16,24 +16,7 @@ function restoreTomo(state){
  arrangePlanes(state.primary);selectView(state.selected)
  listSignature='';listItems()
 }
-async function entryFile(entry,signal,onProgress){
- let f
- if(entry.index!=null){
-  const result=await fetch('/input/'+entry.index,{method:'POST',signal,headers:{'X-TomoSpace':local.key}})
-  if(!result.ok)throw Error('Cannot read '+entry.name+' ('+result.status+')')
-  let stream=result.body
-  const size=Number(result.headers.get('Content-Length'))
-  if(onProgress&&size){
-   let bytes=0
-   stream=stream.pipeThrough(new TransformStream({transform(data,c){bytes+=data.byteLength;onProgress(bytes/size);c.enqueue(data)}}))
-  }
-  f=new File([await new Response(stream).blob()],entry.name,{lastModified:Number(result.headers.get('X-Modified'))})
- }else f=entry.handle?await entry.handle.getFile():entry.file
- const stamp=[f.size,f.lastModified].join()
- if(entry.stamp&&entry.stamp!==stamp)throw Error('File changed · Add it again')
- entry.stamp=stamp
- return f
-}
+function entryFile(...args){return features.gallery.entryFile(...args)}
 const gallery=$('#gallery'),gridXY=$('#galleryGrid'),viewXY=$('#viewXY')
 let browsing=-1,enterTime=null,opening=false,gridScroll=0
 function galleryTitle(el,i,indices=null){
@@ -51,7 +34,7 @@ function galleryTitle(el,i,indices=null){
  if(i===indices?.at(-1))el.append(mark(true))
 }
 // Reserve equal shares for the view cache, with every Z plane represented.
-const viewBudget=Math.min(1024,(navigator.deviceMemory||4)*128)*2**20
+const viewBudget=appState.previews.budget
 const viewPlanes=[[0,1,2],[0,2,1],[1,2,0]]
 let warmAbort=null,warming=false,viewMode=0,viewFrame=0,orbit=null
 const depthBar=$('#viewDepth')
@@ -143,13 +126,13 @@ function reviewVolume(s,c,side=false){
  const pan=[0,0]
  if(!side)slabCamera={s,u,down,m,dims,W,H}
  try{
-  if(reviewRay===undefined)reviewRay=makeRayRenderer()
+  if(reviewRay===undefined)reviewRay=makeRayRenderer(true)
   if(reviewRay){
    s.rayId??=++reviewSerial
    reviewRay({g,pan},W,H,[0,0,0],s.shape,scale,m,u,down,n,{...settings,w,h,d,samples,id:s.rayId})
    return
   }
- }catch{reviewRay=null}
+ }catch{reviewRay?.dispose();reviewRay=null}
  // Front-to-back compositing for hosts without WebGL2.
  const image=g.createImageData(W,H),data=image.data,extent=Math.hypot(...dims)
  const speed=Math.max(...n.map((x,i)=>Math.abs(x)*[w,h,d][i]/(scale[i]*s.shape[i])))
@@ -178,25 +161,7 @@ function zoomReview(delta){
  queueView()
 }
 let slabCamera=null,guideDrag=null,guideEdges=[]
-function drawVolumeGuides(){
- const c=$('#rvGuide'),s=tomos[browsing]?.stack
- guideEdges=[]
- c.hidden=!(viewMode===3&&s&&$('#rvSlab').open&&reviewNow().slab&&slabCamera?.s===s)
- if(c.hidden)return
- const {u,down,m,dims,W,H}=slabCamera
- c.width=W;c.height=H
- const g=c.getContext('2d')
- const project=p=>[W/2+m*qdot(p,u),H/2+m*qdot(p,down)]
- const dz=[u[2],down[2]].map(a=>a*m*dims[2]/s.shape[2])
- for(const [i,z] of reviewNow().slab.cuts.entries()){
-  const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>project([x*dims[0]/2,y*dims[1]/2,(z/s.shape[2]-.5)*dims[2]]))
-  g.beginPath()
-  pts.forEach((p,k)=>{g.lineTo(...p);guideEdges.push({a:p,b:pts[(k+1)%4],i,dz,z})})
-  g.closePath();g.strokeStyle='#05090a99';g.lineWidth=4;g.stroke()
-  g.strokeStyle=g.fillStyle=i?'#80e1ff':'#ffbb59';g.lineWidth=1.8;g.stroke()
-  const [x,y]=pts[i?0:2];g.fillRect(x-5,y-5,10,10)
- }
-}
+function drawVolumeGuides(...args){return features.overlays.drawVolumeGuides(...args)}
 function guidePoint(e){
  const r=viewXY.getBoundingClientRect(),k=Math.min(r.width/viewXY.width,r.height/viewXY.height)
  return [(e.clientX-r.left-r.width/2)/k+viewXY.width/2,(e.clientY-r.top-r.height/2)/k+viewXY.height/2]
@@ -353,112 +318,19 @@ viewXY.onpointermove=e=>{
 }
 viewXY.onlostpointercapture=()=>{guideDrag=orbit=rvDrag=null}
 window.addEventListener('resize',()=>{if(browsing>=0)queueView()})
-async function middleFile(entry,signal){
- if(entry.index==null)return entryFile(entry,signal)
- const file={slice:(a,b)=>({arrayBuffer:async()=>{
-  const res=await fetch('/input/'+entry.index+'/'+a+'/'+b,{method:'POST',signal,headers:{'X-TomoSpace':local.key}})
-  if(!res.ok)throw Error('Cannot read slice')
-  file.size=Number(res.headers.get('X-File-Size'))
-  const stamp=[file.size,res.headers.get('X-Modified')].join()
-  if(entry.stamp&&entry.stamp!==stamp)throw Error('File changed · Add it again')
-  entry.stamp=stamp
-  return res.arrayBuffer()
- }})}
- return file
-}
-async function prepareMiddle(entry,plate,signal){
- if(!entry.cover){
-  const {shape,spacing,z,raw,lo,gain,binTag}=await readMRC(await middleFile(entry,signal),null,true)
-  const [w,h]=shape,scale=Math.min(1,1800/Math.max(w,h))
-  const canvas=document.createElement('canvas')
-  const W=canvas.width=Math.max(1,Math.round(w*scale)),H=canvas.height=Math.max(1,Math.round(h*scale))
-  const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(W,H)
-  for(let y=0,n=0;y<H;y++)for(let x=0;x<W;x++){
-   let sum=0,count=0
-   for(let j=Math.floor(y*h/H);j<Math.floor((y+1)*h/H);j++)for(let k=Math.floor(x*w/W);k<Math.floor((x+1)*w/W);k++){
-    const v=raw[(h-1-j)*w+k]
-    if(Number.isFinite(v)){sum+=v;count++}
-   }
-   const g=(sum/count-lo)*gain
-   pixels.data[n++]=g;pixels.data[n++]=g;pixels.data[n++]=g;pixels.data[n++]=255
-  }
-  ctx.putImageData(pixels,0,0)
-  const blob=await pngBlob(canvas)
-  entry.cover={blob,shape,spacing,z,binTag}
- }
- const img=await createImageBitmap(entry.cover.blob)
- const scale=Math.min(1,(tomos.length<=3?960:Math.max(96,Math.min(440,Math.sqrt(16000000/tomos.length))))/Math.max(img.width,img.height))
- const canvas=document.createElement('canvas')
- canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale))
- canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);img.close()
- plate.replaceChildren(canvas)
-}
+function middleFile(...args){return features.gallery.middleFile(...args)}
+function prepareMiddle(...args){return features.gallery.prepareMiddle(...args)}
 function pngBlob(canvas){
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG failed')),'image/png'))
 }
 // Decode, resample and build the rotation cache outside the UI thread.
-async function decodeGalleryStack(file,budget,signal,progress){
- const workerCode=document.getElementById('science').textContent+'\nconst {chunk,readMRC,voxel}=Science;\n'+[buildStack,buildProjection,densityProfile,reviewProfile].map(fn=>fn.toString()).join('\n')+`
- onmessage=async({data:{file,budget}})=>{
-  try{
-   const v=await readMRC(file,f=>postMessage({fraction:f*.6}))
-   const stack=await buildStack(v,budget,f=>postMessage({fraction:.6+f*.4}))
-   stack.rawProfile=reviewProfile({shape:v.shape,full:v})
-   stack.bytes=stack.data?.byteLength??v.blocks.reduce((sum,b)=>sum+b.byteLength,0)
-   buildProjection(stack,Math.min(budget/12,5000000))
-   const buffers=stack.data?[stack.data.buffer]:v.blocks.map(b=>b.buffer)
-   postMessage({stack},[...buffers,stack.projection.samples.buffer])
-  }catch(err){postMessage({error:err.message})}
- }`
- const url=URL.createObjectURL(new Blob([workerCode],{type:'text/javascript'}))
- const worker=new Worker(url)
- let cancel
- try{
-  return await new Promise((resolve,reject)=>{
-   cancel=()=>reject(Error('Cancelled'))
-   if(signal.aborted)return cancel()
-   signal.addEventListener('abort',cancel)
-   worker.onerror=e=>reject(Error(e.message))
-   worker.onmessage=({data})=>{
-    if(data.error)reject(Error(data.error))
-    else if(data.stack)resolve(data.stack)
-    else progress(data.fraction)
-   }
-   worker.postMessage({file,budget})
-  })
- }finally{
-  signal.removeEventListener('abort',cancel);worker.terminate();URL.revokeObjectURL(url)
- }
-}
+function decodeGalleryStack(...args){return features.gallery.decodeGalleryStack(...args)}
 let warmTask,applyingStart=false,startAnchor=null
 const startSelection=new Set(),changes=new Map(),startMessage=$('#startMessage')
 const mdocStem=name=>name.split(/[\\/]/).at(-1).replace(/(?:\.(?:mrc|rec|map|st|mdoc))+$/i,'').toLowerCase()
 let mdocs=[],mdocPath='',mdocBusy=false
-function matchMdoc(t){
- if(!t.cover||t.previous)return
- const name=mdocStem(t.originalName)
- const hits=mdocs.map(record=>{
-  const keys=[record.name,record.imagefile||''].map(mdocStem)
-  const parts=keys.filter(k=>k&&name.split(k).some((_,i,a)=>i<a.length-1&&!/[a-z0-9]$/.test(a[i])&&!/^[a-z0-9]/.test(a[i+1])))
-  return {record,score:Math.max(0,...parts.map(k=>k===name?1e6:k.length))}
- }).filter(h=>h.score).sort((a,b)=>b.score-a.score)
- if(!hits.length)return
- if(hits[1]?.score===hits[0].score)return {note:'Ambiguous MDOC'}
- const r=hits[0].record,p=Number(r.pixelspacing),camera=Number(r.binning||1)
- const [w,h]=(r.imagesize||'').split(/\s+/).map(Number),[x,y]=t.cover.shape
- const near=n=>Number.isFinite(n)&&n>=.99&&Math.abs(n-Math.round(n))<=.01*n?Math.round(n):0
- const spacing=startDraft(t).spacing||startSpacing(t)
- const [vx,vy]=spacing,placeholder=!(vx>0&&vy>0)||vx===1&&vy===1&&p!==1&&!startDraft(t).spacing&&!t.calibration
- const viaVoxel=near(vx/p),viaSize=near(w/x)
- const factor=placeholder?(viaSize===near(h/y)?viaSize:0):(viaVoxel===near(vy/p)?viaVoxel:0)
- if(!factor||!(p>0&&Number.isFinite(p))||!(camera>0&&Number.isFinite(camera)))return {note:r.name+' · Check voxel size'}
- const input=near(factor*camera)
- if(!input)return {note:r.name+' · Check binning'}
- return {input,spacing:placeholder?Array(3).fill(p*factor):undefined,note:r.name+' · '+(placeholder?'ImageSize':'Voxel')+' · '+p+' Å · camera '+camera+'×'}
-}
-function inferredSpacing(t,d){
- return t.mdoc?.input&&(d.input||binInfo(t))===t.mdoc.input?t.mdoc.spacing:undefined
-}
+function matchMdoc(...args){return features.gallery.matchMdoc(...args)}
+function inferredSpacing(...args){return features.gallery.inferredSpacing(...args)}
 function applyMdocs(){
  let count=0
  for(const t of tomos){
@@ -789,76 +661,8 @@ async function confirmStart(){
  }
  finally{applyingStart=false;$('#galleryTop').inert=$('#startPage').inert=$('#startFooter').inert=false}
 }
-function tileStatus(tile,f){
- const ready=!!tile.entry.stack
- tile.style.setProperty('--alpha',ready?1:.25+.74*Math.max(0,f))
- tile.querySelector('.progress').textContent=ready?'✓ Ready':f<0?'Unavailable':Math.floor(99*f)+'%'
- const nav=tile.querySelector('.cardNav')
- nav.tabIndex=ready?0:-1;nav.setAttribute('aria-disabled',!ready)
-}
-async function warmGallery(){
- warming=true;warmAbort=new AbortController()
- const signal=warmAbort.signal,budget=Math.floor(viewBudget/tomos.length),tiles=[...gridXY.children]
- const pending=[],running=new Map()
- $('#galleryAdd').disabled=true
- function pump(){
-  if(signal.aborted)return
-  while(pending.length&&running.size<2){
-   const tile=pending[0],size=Number(tile.entry.stamp?.split(',')[0])||Infinity
-   if(running.size&&size+[...running.values()][0]>400*1024**2)return
-   pending.shift()
-   const job=load(tile).finally(()=>{running.delete(job);pump()})
-   running.set(job,size)
-  }
- }
- async function load(tile){
-  const t=tile.entry
-  try{
-   const file=t===currentTomo?volume.file:await entryFile(t,signal,f=>tileStatus(tile,.04+.31*f))
-   if(signal.aborted)return
-   const start=t.index!=null?.35:.04
-   const stack=await decodeGalleryStack(file,budget,signal,f=>tileStatus(tile,start+(.98-start)*f))
-   if(signal.aborted)return
-   t.stack=stack;tileStatus(tile,1);syncGallerySelection()
-   if(browsing>=0){
-    const list=chosenViews(),pos=list.indexOf(browsing)
-    $('#galleryNext').disabled=pos===list.length-1;$('#galleryPrev').disabled=pos===0
-    $('#galleryIndex').textContent=(pos+1)+' / '+list.length
-    galleryTitle($('#viewName'),browsing,list)
-   }
-  }catch(err){if(!signal.aborted){tile.title=err.message;tileStatus(tile,-1)}}
- }
- try{
-  for(const tile of tiles){
-   if(tile.entry.stack?.bytes>budget)tile.entry.stack=null
-   tileStatus(tile,0)
-  }
-  syncGallerySelection()
-  for(const [i,tile] of tiles.entries()){
-   if(signal.aborted)return
-   const entry=tile.entry,plate=tile.firstChild
-   if(!tile.done)try{
-    await prepareMiddle(entry,plate,signal)
-    if(signal.aborted)return
-    tile.done=true
-    const badge=document.createElement('span');badge.textContent=tile.dataset.number;plate.append(badge)
-    if(mdocs.length)entry.mdoc=matchMdoc(entry)
-    if(!$('#startPage').hidden)drawStartRow(entry,i)
-   }catch(err){tile.title=err.message;plate.textContent='Unavailable';tileStatus(tile,-1);continue}
-   if(!entry.stack){tileStatus(tile,.04);pending.push(tile);pump()}
-   tile.disabled=false
-  }
-  $('#summaryTab').hidden=!tomos.some(t=>t.cover)
-  syncGallerySelection()
-  if(!binEdited&&!$('#startPage').hidden&&!$('#startTools').contains(document.activeElement))refreshStart()
-  while(running.size)await Promise.race(running.keys())
- }finally{
-  warmAbort=null;warming=false
-  $('#galleryAdd').disabled=false
-  $('#galleryTotal').textContent=tomos.length+' tomograms'
-  syncGallerySelection()
- }
-}
+function tileStatus(...args){return features.gallery.tileStatus(...args)}
+function warmGallery(...args){return features.gallery.warmGallery(...args)}
 function chosenViews(){
  return tomos.flatMap((t,i)=>t.selected&&t.stack?[i]:[])
 }
@@ -1017,6 +821,12 @@ function stepGallery(delta){
  showXY(list[list.indexOf(browsing)+delta])
 }
 function galleryKeys(e){
+ const direction=Runtime.historyDirection(e)
+ if(direction&&browsing>=0&&!lockedReview()&&!e.target.closest('input,textarea,select,[contenteditable=true]')&&$('#summaryWorkspace').hidden){
+  e.preventDefault()
+  if(Runtime.stepRating(reviewNow(),direction>0)){changeReview();reviewGrade()}
+  return
+ }
  if(e.key==='Escape'&&pointFit){e.preventDefault();startFit(true,0);return}
  if(browsing>=0&&(e.ctrlKey||e.metaKey)&&e.code==='KeyS'){e.preventDefault();$('#rvSave').click();return}
  if(e.target.closest('#reviewPanel input,#reviewPanel textarea,#reviewPanel select')&&e.key==='Enter'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();e.target.blur();return}
@@ -1121,7 +931,7 @@ function fitMarkers(view,g,project){
  g.restore()
 }
 for(const [i,id] of ['slTwo','slThree','rvTwo','rvThree'].entries())$('#'+id).onclick=()=>startFit(i>=2,2+i%2)
-window.addEventListener('keydown',e=>{
+appState.tools.shortcut('gallery',e=>{
  if(e.key==='Escape'&&pointFit){e.stopImmediatePropagation();e.preventDefault();startFit(pointFit.view,0)}
 },true)
 alignHint()

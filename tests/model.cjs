@@ -47,6 +47,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  await p.click('#modTree .instance')
  await p.keyboard.press('Delete');assert.equal(await count(),n-1)
  await p.click('#modBack');assert.equal(await count(),n)
+ await p.keyboard.press('Control+y');assert.equal(await count(),n-1)
+ await p.keyboard.press('Control+z');assert.equal(await count(),n)
  for(const key of ['Size','Width']){
   await p.press('#mod'+key+'Bar','ArrowRight')
  }

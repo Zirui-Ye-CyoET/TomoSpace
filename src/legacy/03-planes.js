@@ -1,90 +1,10 @@
 function makePlaneRenderer(){
- const canvas=document.createElement('canvas')
- const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,depth:true})
- if(!gl)return null
- canvas.onwebglcontextlost=e=>{e.preventDefault();planeRenderer=null;render()}
- canvas.onwebglcontextrestored=()=>{planeRenderer=undefined;render()}
- const program=gl.createProgram()
- function compile(kind,source){
-  const shader=gl.createShader(kind)
-  gl.shaderSource(shader,source);gl.compileShader(shader)
-  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
-  gl.attachShader(program,shader);gl.deleteShader(shader)
- }
- compile(gl.VERTEX_SHADER,shaders['plane.vert'])
- compile(gl.FRAGMENT_SHADER,shaders['plane.frag'])
- gl.linkProgram(program)
- if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
- gl.useProgram(program)
- const textures=new Map(),limit=gl.getParameter(gl.MAX_TEXTURE_SIZE)
- gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
- gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(0)
- gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);gl.enableVertexAttribArray(1)
- gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL)
- return (g,w,h,faces)=>{
-  if(gl.isContextLost()||faces.some(f=>Math.max(f.img.width,f.img.height)>limit))return false
-  if(canvas.width!==w)canvas.width=w
-  if(canvas.height!==h)canvas.height=h
-  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
-  for(const f of faces){
-   let slot=textures.get(f.k)
-   if(!slot){
-    slot={texture:gl.createTexture()};textures.set(f.k,slot)
-    gl.bindTexture(gl.TEXTURE_2D,slot.texture)
-    for(const t of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,t,gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
-   }
-   gl.bindTexture(gl.TEXTURE_2D,slot.texture)
-   if(slot.revision!==f.revision){
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,f.img)
-    if(gl.getError()!==gl.NO_ERROR)return false
-    slot.revision=f.revision
-   }
-   const vertices=[]
-   for(const p of f.corners){
-    const [x,y,z]=f.project(p)
-    vertices.push(x*2/w-1,1-y*2/h,-z,p[f.i]/D[f.i],1-p[f.j]/D[f.j])
-   }
-   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STREAM_DRAW)
-   gl.drawArrays(gl.TRIANGLE_FAN,0,4)
-  }
-  g.drawImage(canvas,0,0)
-  return true
- }
+return Runtime.planes(document.createElement('canvas'),shaders,state=>{planeRenderer=state;render()},()=>D)
 }
 // Split at the other two planes so Canvas can paint far halves before near halves.
-function paintPlaneFallback(g,faces,basis,toward){
- const parts=[]
- for(const {i,j,center,lo,hi,img,project} of faces){
-  for(const left of [0,1])for(const lower of [0,1]){
-   const x=left?lo[i]:center[i],y=lower?center[j]:hi[j]
-   const w=(left?center[i]:hi[i])-x,h=y-(lower?lo[j]:center[j])
-   const p=center.slice();p[i]=x;p[j]=y
-   const [tx,ty]=project(p),[a,b]=basis[i],[c,d]=basis[j]
-   const order=Number((left?-1:1)*toward[i]>0)+Number((lower?-1:1)*toward[j]>0)
-   parts.push({order,paint(){
-    g.save();g.setTransform(a,b,-c,-d,tx,ty)
-    g.drawImage(img,x,D[j]-y,w,h,0,0,w,h);g.restore()
-   }})
-  }
- }
- parts.sort((a,b)=>a.order-b.order).forEach(part=>part.paint())
-}
-function planeHit(v,x,y){
- let nearest=-Infinity,hit=null
- for(const f of v.faces||[]){
-  const {i,j,center,lo,hi,project}=f,[cx,cy]=project(center)
-  const [[a,b],[c,d]]=[v.basis[i],v.basis[j]],det=a*d-b*c
-  if(Math.abs(det)<1e-9)continue
-  const p=center.slice()
-  p[i]+=((x-cx)*d-(y-cy)*c)/det
-  p[j]+=((y-cy)*a-(x-cx)*b)/det
-  const z=project(p)[2]
-  if(z>=nearest&&inBounds(p,[lo,hi])){nearest=z;hit={axis:f.k,point:p.map((n,i)=>clamp(Math.floor(n),lo[i],hi[i]-1))}}
- }
- return hit
-}
-function pickPlane(v,x,y){return planeHit(v,x,y)?.point||null}
+function paintPlaneFallback(...args){return features.planes.paintPlaneFallback(...args)}
+function planeHit(...args){return features.planes.planeHit(...args)}
+function pickPlane(...args){return features.planes.pickPlane(...args)}
 function hoverPlane(v,e){
  const found=planeHit(v,e.offsetX,e.offsetY)
  const key=found?.axis
@@ -95,16 +15,7 @@ function hoverPlane(v,e){
   g.save();scene(v,c.width,c.height);drawMeasure(v);g.restore()
  }
 }
-function slidePlane(v,e){
- const d=drag,k=d.axis,[a,b]=v.basis[k],length=Math.hypot(a,b)
- const x=e.offsetX-d.x,y=e.offsetY-d.y
- if(!d.moved&&Math.hypot(x,y)<3)return
- d.moved=true
- const [lo,hi]=viewBox()
- const delta=length<.1*v.fit?-y/Math.max(.2,v.fit):(a*x+b*y)/(length*length)
- const n=clamp(Math.round(d.index+delta),lo[k],hi[k]-1)
- if(P[k]!==n){P[k]=n;render()}
-}
+function slidePlane(...args){return features.planes.slidePlane(...args)}
 
 // The density band is independent of contrast, projection depth and image filters.
 const bandHist=$('#densityHist')
@@ -150,32 +61,7 @@ function rawSection(v){
  }
  return v.densitySlice
 }
-function drawBand(v){
- const section=rawSection(v),limited=$('#paintHist').checked&&!!displaySelection()
- const {bins,min,max,count}=limited?selectionHistogram(v,section):sliceStats(section)
- if(!bandGrip){
-  const a=Math.min(min,band[0]),b=Math.max(max,band[1])
-  bandDomain=a===b?[a-.5,b+.5]:[a,b]
- }
- const [a,b]=bandDomain,x=n=>12+424*(n-a)/(b-a)
- $('#densitySource').textContent=planeName(v)+' · '+axes[v.a[2]]+' '+section.at+(limited?' · '+count+' selected':'')
- $('#densityMin').textContent=+a.toPrecision(5)
- $('#densityMax').textContent=+b.toPrecision(5)
- $('#alphaRead').textContent=$('#rayOpacity').value+'%'
- const g=bandHist.getContext('2d'),peak=Math.sqrt(Math.max(1,...bins))
- g.clearRect(0,0,448,126)
- for(let n=0;n<256;n++){
-  const value=min+n*(max-min)/255,h=98*Math.sqrt(bins[n])/peak
-  g.fillStyle=value>=band[0]&&value<=band[1]?'#7de7dc':'#52657a'
-  g.fillRect(x(value),108-h,2,h)
- }
- g.fillStyle='#60dec827';g.fillRect(x(band[0]),0,x(band[1])-x(band[0]),112)
- for(const value of band){
-  const p=x(value)
-  g.fillStyle='#8dffec';g.fillRect(p-1,0,2,115)
-  g.beginPath();g.moveTo(p,105);g.lineTo(p-10,124);g.lineTo(p+10,124);g.fill()
- }
-}
+function drawBand(...args){return features.overlays.drawBand(...args)}
 function moveBand(e){
  if(!bandGrip)return
  const r=bandHist.getBoundingClientRect(),[a,b]=bandDomain
@@ -335,42 +221,4 @@ function ringPath(g,r,x,y,s){
  else g.arc(x(r.x),y(r.y),s*r.r,0,2*Math.PI)
 }
 function handleOf(r){return r.points?r.points.reduce((a,b)=>b[0]>a[0]?b:a):[r.x+r.r,r.y]}
-function drawRings(v){
- if(!ball||segPeek||!v.a||!v.transform)return
- const {g,transform:{x,y,s}}=v
- const a=ball.a||drag?.circle?.a
- if(!a)return
- g.save();g.strokeStyle='#ffbe62';g.lineWidth=1.5;g.setLineDash([5,3])
- for(const r of drag?.circle?[...ball.rings.filter(t=>t.z!==drag.circle.z),drag.circle]:ball.rings){
-  if(v.a===a){
-   if(r.z!==P[a[2]])continue
-   ringPath(g,r,x,y,s);g.stroke()
-   if(!drag&&r===ball.active){
-    const [hx,hy]=handleOf(r)
-    g.fillStyle='#ffbe62';g.fillRect(x(hx)-5,y(hy)-5,10,10)
-   }
-  }else{
-   const d=v.a[2],c=d===a[0]?r.x:r.y,span=r.r**2-(P[d]+.5-c)**2
-   if(span<=0)continue
-   const q=[];q[a[2]]=r.z+.5;q[a[0]]=r.x;q[a[1]]=r.y
-   const along=v.a[0]===a[2]?v.a[1]:v.a[0]
-   const hits=[]
-   if(r.points){
-    const axis=d===a[0]?0:1,z=P[d]+.5
-    let prev=r.points.at(-1)
-    for(const cur of r.points){
-     if((prev[axis]<z)!==(cur[axis]<z)){
-      const f=(z-prev[axis])/(cur[axis]-prev[axis])
-      hits.push(prev[1-axis]+f*(cur[1-axis]-prev[1-axis]))
-     }
-     prev=cur
-    }
-    hits.sort((a,b)=>a-b)
-   }else hits.push(q[along]-Math.sqrt(span),q[along]+Math.sqrt(span))
-   g.beginPath()
-   hits.forEach((n,i)=>{q[along]=n;g[i%2?'lineTo':'moveTo'](x(q[v.a[0]]),y(q[v.a[1]]))})
-   g.stroke()
-  }
- }
- g.restore()
-}
+function drawRings(...args){return features.overlays.drawRings(...args)}

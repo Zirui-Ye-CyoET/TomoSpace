@@ -1,142 +1,10 @@
-function modelStem(){return source().replace(/\.[^.]+$/,'').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,110)||'Volume'}
-function particleCoordinates(){
- const offset=volume?.offsetXYZ??[0,0,0]
- const regions=items.map((roi,index)=>{
-  const [start,endExclusive]=roi.bounds
-  return {name:roiName(index),label:roi.label||'',folder:roi.folder,start,endExclusive,
-   parentStartXYZ:toParent(start),parentEndExclusiveXYZ:toParent(endExclusive),shapeXYZ:lengths(roi.bounds),particles:[]}
- })
- let row=0
- objects.forEach((o,objectIndex)=>{
-  if(o.type)return
-  o.items.forEach(([xyz],instanceIndex)=>{
-   row++
-   const parentXYZ=xyz.map((n,i)=>n+offset[i])
-   items.forEach(({bounds},j)=>{
-    if(!inBounds(xyz,bounds))return
-    const roi=regions[j]
-    roi.particles.push({particleRow:row,objectIndex,instanceIndex,object:o.name,instance:modId(o,instanceIndex),
-     parentXYZ,volumeXYZ:xyz,localXYZ:xyz.map((n,i)=>n-roi.start[i])})
-   })
-  })
- })
- return {source:source(),units:'zero-based XYZ voxel centers; start inclusive, end exclusive',
-  formula:'parentXYZ = localXYZ + parentStartXYZ',volumeOffsetXYZ:offset,voxelSizeAngstrom:metric(),
-  activeROI:crop?regions[current]?.name:null,analysis:analysisBounds(),regions}
-}
-function nativeModel(includeCoordinates=true){
- return JSON.stringify({...(includeCoordinates&&items.length?{roiCoordinates:particleCoordinates()}:{}),format:'TomoSpace.Model',version:1,source:source(),dimensions:D,spacing:metric(),offset:volume?.offsetXYZ??null,
-  coordinates:'XYZ voxel centers',active:objects.indexOf(obj),instance,objects})
-}
-function validateModel(data){
- if(data?.format!=='TomoSpace.Model'||data.version!==1||!Array.isArray(data.objects))throw Error('Invalid model format')
- if(JSON.stringify(data.dimensions)!==JSON.stringify(D))throw Error('Volume dimensions differ')
- for(const o of data.objects){
-  if(!o||![0,1,2].includes(o.type)||!['name','base','color'].every(k=>typeof o[k]==='string')||
-   (o.highlight!==undefined&&!/^#[\da-f]{6}$/i.test(o.highlight))||!/^#[\da-f]{6}$/i.test(o.color)||![o.size,o.width].every(n=>Number.isFinite(n)&&n>0)||
-   !['shown','locked','expanded'].every(k=>typeof o[k]==='boolean')||!Number.isSafeInteger(o.next)||o.next<1||o.next>1e12||
-   !Array.isArray(o.items)||!Array.isArray(o.names)||o.names.length!==o.items.length||o.names.some(n=>typeof n!=='string'))throw Error('Invalid object')
-  for(const a of o.items)if(!Array.isArray(a)||!a.length||(!o.type&&a.length!==1)||a.some(p=>!Array.isArray(p)||p.length!==3||!p.every(Number.isFinite)))throw Error('Invalid geometry')
- }
- return data
-}
+function modelStem(...args){return features.model.modelStem(...args)}
+function particleCoordinates(...args){return features.model.particleCoordinates(...args)}
+function nativeModel(...args){return features.model.nativeModel(...args)}
+function validateModel(...args){return features.model.validateModel(...args)}
 // IMOD V1.2 big endian. X/Y pixel centers are half-integers in IMOD.
-function encodeMod(){
- const enc=new TextEncoder(),parts=[]
- function block(n){
-  const bytes=new Uint8Array(n),dv=new DataView(bytes.buffer)
-  parts.push(bytes)
-  return {str:(i,len,t)=>enc.encodeInto(t,bytes.subarray(i,i+len)),int:(i,v)=>dv.setInt32(i,v),flt:(i,v)=>dv.setFloat32(i,v),bytes}
- }
- const h=block(240),[sx,,sz]=metric()
- h.str(0,8,'IMODV1.2');h.str(8,127,source())
- D.forEach((n,i)=>h.int(136+i*4,n))
- h.int(148,objects.length);h.int(152,0x3e00);h.int(156,1);h.int(160,1);h.int(168,255)
- h.flt(184,1);h.flt(188,1);h.flt(192,sx>0&&sz>0?sz/sx:1)
- h.int(196,objects.length?0:-1);h.int(200,-1);h.int(204,-1);h.int(208,3);h.int(212,128)
- h.flt(216,sx>0?sx:1);h.int(220,sx>0?-10:0)
- for(const o of objects){
-  const b=block(180)
-  b.str(0,4,'OBJT');b.str(4,63,o.name);b.int(132,o.items.length)
-  b.int(136,([536,24,0][o.type])|(o.shown?0:2))
-  for(let j=0;j<3;j++)b.flt(148+4*j,parseInt(o.color.slice(1+2*j,3+2*j),16)/255)
-  b.int(160,o.type?0:Math.round(o.size));b.bytes[164]=1;b.bytes[165]=3
-  b.bytes[166]=b.bytes[167]=clamp(Math.round(o.width),1,255)
-  o.items.forEach((pts,i)=>{
-   const c=block(20+12*pts.length)
-   c.str(0,4,'CONT');c.int(4,pts.length)
-   if(pts.some(p=>p[2]!==pts[0][2]))c.int(8,16)
-   pts.forEach((p,j)=>p.forEach((n,k)=>c.flt(20+j*12+k*4,n+(k===2?0:.5))))
-   const label=enc.encode(o.names[i]),len=Math.ceil((label.length+1)/4)*4,l=block(16+len)
-   l.str(0,4,'LABL');l.int(4,len+8);l.int(12,len);l.bytes.set(label,16)
-  })
- }
- block(4).str(0,4,'IEOF')
- return new Blob(parts,{type:'application/octet-stream'})
-}
-function decodeMod(buffer){
- const d=new DataView(buffer),dec=new TextDecoder(),list=[],notes=new Set()
- let pos=0,o,remaining=0,last=[],ended=false
- function take(n){
-  if(n<0||pos+n>d.byteLength)throw Error('Truncated IMOD file')
-  pos+=n;return pos-n
- }
- const int=()=>d.getInt32(take(4)),flt=()=>d.getFloat32(take(4))
- const str=n=>dec.decode(new Uint8Array(buffer,take(n),n)).split('\0')[0]
- if(!/^IMODV1\.[12]$/.test(str(8)))throw Error('Unsupported IMOD version')
- take(128)
- const dimensions=[int(),int(),int()],count=int(),flags=int()
- if(!(flags&1024))notes.add('Legacy Z')
- take(84)
- while(pos<buffer.byteLength){
-  const tag=str(4)
-  if(tag==='IEOF'){ended=true;break}
-  if(tag==='OBJT'){
-   if(remaining)throw Error('Missing contours')
-   const name=str(64);take(64);remaining=int()
-   const f=int(),type=f&512?0:f&8?1:2
-   take(8)
-   const color='#'+[flt(),flt(),flt()].map(n=>clamp(Math.round(n*255),0,255).toString(16).padStart(2,'0')).join('')
-   const radius=int();take(2);const width=d.getUint8(take(1));take(13)
-   o=demoObject(name||'Object '+(list.length+1),type,color,clamp(radius||5,1,100))
-   o.width=clamp(width||1,1,12);o.shown=!(f&2)
-   list.push(o);last=[]
-  }else if(tag==='CONT'){
-   if(!o||remaining--<=0)throw Error('Unexpected contour')
-   const n=int(),cf=int();take(8)
-   if(n<0||12*n>buffer.byteLength-pos)throw Error('Invalid point count')
-   if((cf&8)&&o.type===2)notes.add('Open contour in closed object')
-   if(!n)notes.add('Empty contours')
-   last=[]
-   for(let i=0;i<n;i++){
-    if(!i||!o.type)last.push(appendInstance(o,true))
-    const p=[flt()-.5,flt()-.5,flt()-(flags&1024?0:.5)]
-    o.items[last.at(-1)].push(p)
-   }
-  }else if(tag==='MESH'){
-   const verts=int(),indices=int()
-   if(verts<0||indices<0)throw Error('Invalid mesh')
-   take(8+12*verts+4*indices);notes.add('Mesh skipped')
-  }else{
-   const len=int(),end=pos+len
-   if(len<0||end>buffer.byteLength)throw Error('Invalid '+tag)
-   if(tag==='LABL'&&last.length){
-    const n=int(),text=str(int())
-    if(text&&last.length===1)o.names[last[0]]=text
-    for(let j=0;j<n;j++){
-     const i=int(),label=str(int())
-     if(!o.type&&label&&last[i]!=null)o.names[last[i]]=label
-    }
-    if(pos>end)throw Error('Invalid label')
-   }
-   if(tag==='SIZE')notes.add('Object radius only')
-   pos=end
-  }
- }
- if(!ended||remaining||count!==list.length)throw Error('Incomplete IMOD model')
- if(notes.has('Mesh skipped')&&!list.some(x=>x.items.length))throw Error('Mesh-only model')
- return {format:'TomoSpace.Model',version:1,dimensions,objects:list,notes:[...notes],active:0,instance:-1}
-}
+function encodeMod(...args){return features.model.encodeMod(...args)}
+function decodeMod(...args){return features.model.decodeMod(...args)}
 
 
 let saveTimer=0,autoQueue=Promise.resolve(),modelRevision=0,dirtyModel=false,autoName=''
@@ -196,84 +64,11 @@ window.addEventListener('beforeunload',e=>{
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirtyModel)flushModel()})
 // Coordinate STAR interchange, without fabricating acquisition or refinement metadata.
-function starSpacing(){
- const s=metric()
- if(!s.every(x=>Number.isFinite(x)&&x>0))throw Error('Set XYZ voxel size for RELION 5')
- return s
-}
-function starValue(t){
- if(!t||/[\r\n]/.test(t))throw Error('Invalid tomogram name')
- if(!/[\s#'"]|^[_;]/.test(t)&&!/^(data_|loop_|stop_)/i.test(t))return t
- const quote=t.includes("'")?'"':"'"
- if(t.includes(quote))throw Error('Invalid quotes in tomogram name')
- return quote+t+quote
-}
-function encodeStar(version){
- const centered=version===5,spacing=centered?starSpacing():null
- const tomo=starValue($('#starTomo').value.trim()||modelStem())
- const cols=[centered?'TomoName':'MicrographName',...['X','Y','Z'].map(axis=>centered?'CenteredCoordinate'+axis+'Angst':'Coordinate'+axis),'ClassNumber']
- const lines=[centered?'data_particles':'data_','','loop_',...cols.map((c,i)=>'_rln'+c+' #'+(i+1))]
- const reserved=new Set(objects.map(o=>o.starClass).filter(n=>Number.isSafeInteger(n)&&n>0)),used=new Set()
- let next=1
- for(const o of objects){
-  if(o.type||!o.items.length)continue
-  while(reserved.has(next)||used.has(next))next++
-  const cls=reserved.has(o.starClass)&&!used.has(o.starClass)?o.starClass:next
-  used.add(cls)
-  for(const [p] of o.items){
-   const xyz=p.map((x,i)=>centered?(x-Math.floor(D[i]/2))*spacing[i]:x)
-   lines.push([tomo,...xyz.map(n=>Number(n.toFixed(8))),cls].join(' '))
-  }
- }
- if(!used.size)throw Error('No particles')
- return new Blob([lines.join('\n')+'\n'],{type:'text/plain'})
-}
-function readStar(text){
- // STAR loops may span lines and include quoted paths, comments and optics blocks.
- const words=text.match(/#[^\n]*|'[^'\n]*'|"[^"\n]*"|[^\s]+/g)?.filter(t=>t[0]!=='#')||[]
- const unquote=t=>/^['"]/.test(t)?t.slice(1,-1):t
- for(let i=0;i<words.length;i++){
-  if(words[i].toLowerCase()!=='loop_')continue
-  const cols=[]
-  while(words[i+1]?.startsWith('_'))cols.push(words[++i].toLowerCase())
-  const index=name=>cols.indexOf('_rln'+name.toLowerCase())
-  const centered=index('CenteredCoordinateXAngst')>=0
-  const axes=['X','Y','Z'].map(k=>index(centered?'CenteredCoordinate'+k+'Angst':'Coordinate'+k))
-  if(axes.some(k=>k<0))continue
-  const name=index('TomoName')>=0?index('TomoName'):index('MicrographName')
-  const groups=new Map(),cls=index('ClassNumber'),id=index('TomoParticleName')
-  let j=i+1
-  while(j<words.length&&!/^(?:data_|loop_|stop_|save_|_)/i.test(words[j])){
-   if(j+cols.length>words.length)throw Error('Truncated STAR row')
-   const row=words.slice(j,j+cols.length).map(unquote)
-   j+=cols.length
-   const tomo=row[name]??modelStem()
-   const xyz=axes.map(k=>row[k].trim()?Number(row[k]):NaN)
-   if(!xyz.every(Number.isFinite))throw Error('Invalid STAR coordinates')
-   if(!groups.has(tomo))groups.set(tomo,[])
-   groups.get(tomo).push({xyz,group:row[cls]||'1',id:row[id]})
-  }
-  if(groups.size)return {groups,centered}
- }
- throw Error('No RELION XYZ particle loop')
-}
-function starModel(star,tomo){
- const {groups,centered}=star,spacing=centered?starSpacing():null
- const classes=new Map(),palette=['#56eed0','#ffba67','#8bb4ff','#d9a6ff']
- let outside=0
- for(const {xyz,group,id} of groups.get(tomo)){
-  if(!classes.has(group))classes.set(group,demoObject('Class '+group,0,palette[classes.size%palette.length],10))
-  const o=classes.get(group),n=appendInstance(o,true)
-  if(Number.isSafeInteger(+group)&&+group>0)o.starClass=+group
-  const pt=xyz.map((x,k)=>centered?x/spacing[k]+Math.floor(D[k]/2):x)
-  if(pt.some((x,k)=>x<-.5||x>D[k]-.5))outside++
-  if(id)o.names[n]=id
-  o.items[n].push(pt)
- }
- const notes=['RELION '+(centered?5:3),tomo]
- if(outside)notes.push(outside+' outside volume')
- return {format:'TomoSpace.Model',version:1,dimensions:D,objects:[...classes.values()],active:0,instance:-1,notes}
-}
+function starSpacing(...args){return features.model.starSpacing(...args)}
+function starValue(...args){return features.model.starValue(...args)}
+function encodeStar(...args){return features.model.encodeStar(...args)}
+function readStar(...args){return features.model.readStar(...args)}
+function starModel(...args){return features.model.starModel(...args)}
 let pendingStar=null
 function closeStar(){pendingStar=null;$('#starPick').hidden=true}
 $('#starCancel').onclick=closeStar
@@ -543,11 +338,8 @@ function modelMode(on){
  }
  render()
 }
-function modRemember(){
- changedModel()
- modHistory.push(copy({objects,index:objects.indexOf(obj),instance,modAnchor,modSelection}))
- if(modHistory.length>30)modHistory.shift()
-}
+function modelSnapshot(...args){return features.model.modelSnapshot(...args)}
+function modRemember(...args){return features.model.modRemember(...args)}
 function modUpdate(){
  modelUI();modPaint()
 }
@@ -729,72 +521,9 @@ function modProject(v,p){
  const [i,j,k]=v.a,{x,y}=v.transform
  return [x(p[i]+.5),y(p[j]+.5),p[k]-P[k]]
 }
-function modelOverlay(v){
- if(!modOn||modSource!==volume)return
- const g=v.c.getContext('2d'),scale=v===oblique?v.screen.s:v.transform.s
- g.save();g.lineJoin='round'
- if(crop||zRange)clipCrop(g,v)
- for(const o of objects)if(o.shown)o.items.forEach((a,i)=>{
-  if(!visibleGeometry(a))return
-  const selected=modSelection.has(a),pts=a.map(p=>modProject(v,p)),highlight=highlightFor(o)
-  const [x,y,z]=pts[0]
-  g.strokeStyle=o.color;g.fillStyle=o.color;g.lineWidth=o.width
-  g.beginPath()
-  if(!o.type){
-   if(Math.abs(z)>o.size)return
-   const r=Math.max(4,Math.sqrt(o.size**2-z*z)*scale)
-   g.arc(x,y,r,0,7);g.stroke()
-   if(selected){
-    g.beginPath();g.strokeStyle=highlight;g.lineWidth=1.5;g.arc(x,y,r+2.5+o.width/2,0,7);g.stroke()
-    if(o!==obj||i!==instance)return
-    g.font='bold 12px Consolas';g.fillStyle='#101b24';const w=Math.min(g.measureText(modId(o,i)).width+9,v.c.width)
-    const left=clamp(x+r+6+w>v.c.width?x-r-w-6:x+r+6,0,v.c.width-w)
-    g.fillRect(left,y-10,w,19);g.fillStyle=o.color;g.fillText(modId(o,i),left+4,y+4,w-8)
-   }
-  }else{
-   const visible=(p,j)=>inCrop(a[j])&&Math.abs(p[2])<=.55
-   pts.forEach((p,j)=>{
-    if(visible(p,j)&&j&&visible(pts[j-1],j-1))g.lineTo(p[0],p[1])
-    else g.moveTo(p[0],p[1])
-   })
-   if(o.type===2&&pts.every(visible)&&!(selected&&drawingModel))g.closePath()
-   g.stroke()
-   if(selected)g.fillStyle=highlight
-   if(selected)pts.forEach((p,j)=>{
-    if(!visible(p,j))return
-    g.fillRect(p[0]-3,p[1]-3,6,6)
-    if(a[j]===modVertex){
-     g.strokeStyle=highlight;g.lineWidth=2;g.beginPath();g.arc(p[0],p[1],7,0,7);g.stroke()
-    }
-   })
-  }
- })
- g.restore()
-}
+function modelOverlay(...args){return features.overlays.modelOverlay(...args)}
 let modVertex=null
-function modHit(v,x,y){
- let hit=null,best=Infinity
- if(crop||zRange){
-  const g=v.c.getContext('2d')
-  g.save();clipCrop(g,v)
-  const inside=g.isPointInPath(x,y)
-  g.restore()
-  if(!inside)return null
- }
- for(const o of objects)if(o.shown)o.items.forEach((points,n)=>{
-  for(const point of points){
-   if(!inCrop(point))continue
-   const [u,t,z]=modProject(v,point)
-   if(Math.abs(z)>(o.type ? .55 : o.size))continue
-   const r=o.type?0:Math.max(4,Math.sqrt(o.size**2-z*z)*currentScale(v))
-   const dist=Math.hypot(u-x,t-y)
-   if(dist<=Math.max(8,r+o.width/2+3)&&dist<best){
-    best=dist;hit={o,n,point}
-   }
-  }
- })
- return hit
-}
+function modHit(...args){return features.model.modHit(...args)}
 function modDelta(v,dx,dy){
  if(v===oblique)return v.right.map((r,k)=>(dx*r-dy*v.up[k])/v.screen.s)
  const [i,j]=v.a,d=[0,0,0]
@@ -969,17 +698,14 @@ $('#modColor').onchange=e=>{modRemember();obj.color=e.target.value;modUpdate()}
 $('#modSelect').onclick=()=>{adding=drawingModel=false;modUpdate()}
 $('#modAdd').onclick=()=>{objectSelected=false;adding=true;modelUI()}
 $('#modFinish').onclick=()=>{drawingModel=false;modUpdate()}
-$('#modBack').onclick=()=>{
- const prior=modHistory.pop()
- if(!prior)return
- changedModel();objects=prior.objects;modSelection=prior.modSelection;modAnchor=prior.modAnchor;modChoose(objects[prior.index]??null,prior.instance,false,null,true)
-}
+$('#modBack').onclick=()=>stepModel(false)
+function stepModel(...args){return features.model.stepModel(...args)}
 $('#modFocus').onclick=()=>{
  const compact=document.body.classList.toggle('compact')
  $('#modFocus').textContent=compact?'Panels':'Focus';render()
 }
 for(const id of ['nav','measure','box'])$('#'+id).addEventListener('click',()=>{if(modOn)modelMode(false)},true)
-window.addEventListener('keydown',e=>{
+appState.tools.shortcut('model',e=>{
  if(!modOn||e.target.closest('dialog,textarea,select,input:not([type=range]),[contenteditable=true]'))return
  if(e.key==='Delete'){
   e.preventDefault();e.stopImmediatePropagation()
@@ -990,7 +716,7 @@ window.addEventListener('keydown',e=>{
  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&['d','r'].includes(e.key.toLowerCase()))modelMode(false)
  else if(e.key==='Escape'&&(adding||drawingModel)){e.stopImmediatePropagation();$('#modSelect').click()}
  else if(e.key==='Enter'&&drawingModel){e.stopImmediatePropagation();e.preventDefault();$('#modFinish').click()}
- else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.stopImmediatePropagation();$('#modBack').click()}
+ else if(Runtime.historyDirection(e)){e.preventDefault();e.stopImmediatePropagation();stepModel(Runtime.historyDirection(e)>0)}
 },true)
 
 
@@ -1089,86 +815,23 @@ $('#layoutAnalysis').onclick=()=>{
 }
 window.addEventListener('resize',()=>{applyLayout();clearTimeout(layoutTimer);layoutTimer=setTimeout(render,30)})
 function modeText(){
- return modOn?(adding?'MODEL · ADD':'MODEL · SELECT'):segPreview?'PREVIEW':ball?(ball.active?'CONTOUR · EDIT':ball.browse?'CONTOUR · BROWSE':'CONTOUR · DRAW'):painting?'PAINT':measuring?'MEASURE':draw?'ROI · DRAW':pending?'ROI · DRAFT':oblique.on?'SLICER':crop?'VIRTUAL CROP':'NAVIGATE'
+return Runtime.modeLabel({model:modOn,adding,preview:!!segPreview,contour:ball?(ball.active?'CONTOUR · EDIT':ball.browse?'CONTOUR · BROWSE':'CONTOUR · DRAW'):'',paint:painting,measure:measuring,draw,draft:pending,slice:oblique.on,crop})
 }
-
 // TSP2. A reference table preserves identity across history, layers and annotations.
-function packSession(root){
- const ids=new Map(),nodes=[],skip=new Set(['paintUndo','managerUndo','modHistory','undo','measureUndo'])
- function link(x){
-  if(typeof x==='number'&&!Number.isFinite(x))return String(x)
-  if(x==null||typeof x!=='object')return x
-  if(ids.has(x))return [ids.get(x)]
-  const n=nodes.length;ids.set(x,n);nodes.push(null)
-  if(views.includes(x)||x===oblique)nodes[n]=['plane',views.indexOf(x)]
-  else if(ArrayBuffer.isView(x)&&x.BYTES_PER_ELEMENT)nodes[n]=[x.constructor.name,segEncode(new Uint8Array(x.buffer,x.byteOffset,x.byteLength))]
-  else if(x instanceof Set)nodes[n]=['set',Array.from(x,link)]
-  else if(Array.isArray(x))nodes[n]=['list',x.map(link)]
-  else{
-   if(![Object.prototype,null].includes(Object.getPrototypeOf(x)))throw Error('Unsupported project field · '+x.constructor.name)
-   nodes[n]=['obj',Object.entries(x).filter(([,v])=>v!==undefined).map(([k,v])=>[k,link(skip.has(k)?[]:k==='autoName'?'':v)])]
-  }
-  return [n]
- }
- link(root);return nodes
-}
-function unpackSession(nodes){
- const typed={Uint8Array,Uint8ClampedArray,Uint16Array,Uint32Array,Float32Array,Float64Array,Int8Array,Int16Array,Int32Array}
- const bad=()=>{throw Error('Invalid project data')}
- if(!Array.isArray(nodes)||nodes.length>5000000)bad()
- const table=nodes.map(([k,x])=>{
-  if(k==='obj')return {}
-  if(k==='set')return new Set()
-  if(k==='list')return []
-  if(k==='plane')return x===-1?oblique:views[x]||bad()
-  if(!Object.hasOwn(typed,k))bad()
-  const bytes=atob(x),out=new Uint8Array(bytes.length)
-  for(let i=0;i<out.length;i++)out[i]=bytes.charCodeAt(i)
-  return new typed[k](out.buffer)
- })
- function get(v){
-  if(v===null||typeof v!=='object')return v
-  if(!Array.isArray(v)||v.length!==1||!Number.isInteger(v[0]))bad()
-  return table[v[0]]??bad()
- }
- nodes.forEach(([k,x],i)=>{
-  if(k==='obj')for(const [name,v] of x){
-   if(typeof name!=='string'||['constructor','prototype','__proto__'].includes(name))bad()
-   table[i][name]=get(v)
-  }
-  if(k==='list')for(const v of x)table[i].push(get(v))
-  if(k==='set')for(const v of x)table[i].add(get(v))
- })
- const doc=table[0]
- if(!Number.isSafeInteger(doc?.layerSerial)||!Number.isSafeInteger(doc?.sequence)||!Number.isInteger(doc.active))bad()
- if(!Array.isArray(doc.entries)||!doc.entries[doc.active]||(!doc.entries[doc.active].state&&!doc.reviewOnly))bad()
- for(const {hash,name,state:s} of doc.entries){
-  if(typeof name!=='string'||!/^[a-f0-9]{64}$/.test(hash))bad()
-  if(!s)continue
-  if(!s.imageStack?.includes(s.currentImage)||!s.imageStack[0].locked||!s.logbook?.entries?.[s.logbook.pos]||s.planes?.length!==views.length||
-    !views[s.primary]||!views[s.selected]||!Array.isArray(s.R)||s.R.length!==2||
-    s.measures.some(m=>!views.includes(m.v)&&m.v!==oblique)||
-    ![s.P,s.spacing].every(a=>a?.length===3&&a.every(Number.isFinite))||
-    ![s.measures,s.items,s.layers,s.planes,s.folders,s.roiFolders].every(Array.isArray))bad()
-  for(const row of s.imageStack){
-   if(!Array.isArray(row.state.marks)||!Array.isArray(row.ancestors)||Object.keys(row.state.controls).some(k=>!displayFields.includes(k)))bad()
-   const seen=new Set()
-   for(let t=row.trace;t;t=t.prev){if(seen.has(t))bad();seen.add(t)}
-  }
- }
- return doc
-}
+function packSession(root){return Runtime.packSession(root,{views,oblique,segEncode})}
+function unpackSession(nodes){return Runtime.unpackSession(nodes,{views,oblique,displayFields})}
 const projectID=()=>crypto.randomUUID().replaceAll('-','')
-let projectId=projectID(),projectName='',projectBusy=false,projectPending=null,projectDirty=false,projectRev=0,autoRev=-1
+appState.project.id=projectID()
+let projectBusy=false
 const projectPanel=$('#projectMenu'),projectField=$('#projectName')
 function projectNote(msg,err=false){
  $('#projectStatus').textContent=msg;$('#projectStatus').classList.toggle('error',err)
  $('#projectBadge').textContent=msg;$('#projectsBtn').title=msg
- $('#projectsBtn').classList.toggle('dirty',projectDirty)
+ $('#projectsBtn').classList.toggle('dirty',appState.project.dirty)
 }
 function touchProject(){
  if(!tomos.length||switching)return
- projectRev++;projectDirty=true;$('#projectsBtn').classList.add('dirty')
+ appState.project.touch();$('#projectsBtn').classList.add('dirty')
 }
 function projectAllowed(){
  return !(drag||draw||pending||ruler?.waiting||switching||exporting||writing||capturing||ball||segPreview||polygonDraft||segBusy||movePreview||selectionPending||modTransfer)

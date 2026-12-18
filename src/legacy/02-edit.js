@@ -427,33 +427,7 @@ function displayMeasureItems(){
  updateChecks()
 }
 
-function recallMeasure(m){
- if(!m)return
- if(draw||pending)exitPicking()
- if(oblique.on&&!m.sliceFrame)slicerMode(false)
- showTool('measurePanel')
- if(folder!==m.folder){folder=m.folder;anchor=null}
- const region=items.findIndex(item=>JSON.stringify(item.bounds)===JSON.stringify(m.region))
- if(!draw&&!pending){
-  if(region>=0){roiFolder=items[region].folder;listItems();current=region;R=items[region].bounds;historyROI=items[region].history;crop=true}
-  else crop=false
-  if(crop){enabled=true;picked=true;resetZoom()}
- }
- measuring=true;ruler=m
- P=m.location.slice()
- if(m.sliceFrame){
-  if(!oblique.on)slicerMode(true)
-  if(!oblique.on)return
-  measuring=true;ruler=m
-  const f=m.sliceFrame
-  Object.assign(oblique,{pivot:f.center.slice(),angles:f.angles.slice(),offset:0,cursor:[0,0],pan:[0,0],zoom:null})
-  $('#slImg').value=m.thickness;$('#slMode').value=m.mode
-  showTool('measurePanel');render();return
- }
- $('#depth').value=m.thickness;$('#mode').value=m.mode
- promote(views.indexOf(m.v))
-
-}
+function recallMeasure(...args){return features.measurement.recallMeasure(...args)}
 function deleteRows(k){
  const group=new Set(selectedRows(k))
  if(!group.size)return false
@@ -469,101 +443,12 @@ function deleteRows(k){
  refreshLists()
  return true
 }
-function deleteMeasure(){
- const i=measures.indexOf(ruler)
- if(i!==-1){
-  measureUndo.push({deleted:true,m:ruler,i,stamp:++sequence})
-  measures.splice(i,1)
- }
- ruler=null;listSignature='';render()
-}
-function undoMeasure(){
- const action=measureUndo.pop()
- if(!action)return
- const {m,i,before,deleted}=action
- if(deleted){
-  measures.splice(i,0,m)
-  while(action.stamp&&measureUndo.at(-1)?.stamp===action.stamp){
-   const t=measureUndo.pop();measures.splice(t.i,0,t.m)
-  }
- }
- else if(before)Object.assign(m,before)
- else {measures.splice(measures.indexOf(m),1);ruler=null;listSignature='';render();return}
- listSignature='';recallMeasure(m)
-}
-function measureHit(v,px,py){
- if(!samePlane(v)||ruler.waiting)return null
- const {x,y,l,u}=v.transform,[i,j]=v.a
- if([ruler.start,ruler.end].some(([a,b])=>a<l[i]||a>u[i]||b<l[j]||b>u[j]))return null
- const points=[ruler.start,ruler.end].map(([a,b])=>[x(a),y(b)])
- const [[a,b],[c,d]]=points
- if(!ruler.box){
-  const radius=Math.min(8,Math.hypot(c-a,d-b)*.28)
-  const end=points.findIndex(([x,y])=>Math.hypot(px-x,py-y)<=radius)
-  if(end>=0)return {end,cursor:'grab'}
-  const t=clamp(((px-a)*(c-a)+(py-b)*(d-b))/((c-a)**2+(d-b)**2),0,1)
-  if(Math.hypot(px-a-t*(c-a),py-b-t*(d-b))<6)return {move:true,cursor:'move'}
-  return null
- }
- if(px<Math.min(a,c)-7||px>Math.max(a,c)+7||py<Math.min(b,d)-7||py>Math.max(b,d)+7)return null
- const edges=[px,py].map((p,k)=>{
-  const first=points[0][k],last=points[1][k],d0=Math.abs(p-first),d1=Math.abs(p-last)
-  if(Math.min(d0,d1)<=Math.min(7,Math.abs(last-first)*.26)||(p-first)*(p-last)>0)return d0<=d1?0:1
-  return -1
- })
- const [ex,ey]=edges
- if(ex<0&&ey<0)return {move:true,cursor:'move'}
- return {edges,cursor:ex<0?'ns-resize':ey<0?'ew-resize':(points[ex][0]-points[1-ex][0])*(points[ey][1]-points[1-ey][1])>0?'nwse-resize':'nesw-resize'}
-}
-function changeMeasure(e,v){
- const p=measurePoint(e,v,true)
- if(!drag?.edit){ruler.end=p;return}
- const {edit,before,anchor}=drag
- const pts=[before.start.slice(),before.end.slice()],{l,u}=v.transform
- for(let k=0;k<2;k++){
-  const d=v.a[k],a=pts[0][k],b=pts[1][k]
-  const delta=p[k]-anchor[k]
-  if(edit.move){
-   const offset=clamp(delta,l[d]-Math.min(a,b),u[d]-Math.max(a,b))
-   pts[0][k]+=offset;pts[1][k]+=offset
-  }else{
-   const index=edit.end??edit.edges[k]
-   if(index>=0)pts[index][k]=clamp(pts[index][k]+delta,l[d],u[d])
-  }
- }
- ;[ruler.start,ruler.end]=pts
-}
-function commitMeasure(before){
- const dx=Math.abs(ruler.end[0]-ruler.start[0]),dy=Math.abs(ruler.end[1]-ruler.start[1])
- const valid=(ruler.sliceFrame&&ruler.box?Math.min(...sliceExtents(ruler).map(Math.abs)):ruler.box?Math.min(dx,dy):Math.hypot(dx,dy,ruler.space?ruler.end[2]-ruler.start[2]:0))>1e-6
- if(!valid){
-  if(before)Object.assign(ruler,before)
-  else ruler=null
- }else if(before){
-  if(JSON.stringify(before)!==JSON.stringify(geometry(ruler)))measureUndo.push({m:ruler,before,stamp:++sequence})
- }else{
-  measures.push(ruler);measureUndo.push({m:ruler,stamp:++sequence})
- }
- listSignature='';render()
- if(!before&&valid)revealInstance('measure',ruler)
-}
-function beginMeasure(e,v){
- if(e.button!==0&&e.button!==1)return
- e.preventDefault()
- const edit=e.button===0?measureHit(v,e.offsetX,e.offsetY):null
- const p=measurePoint(e,v,!!edit)
- if(!p)return
- if(e.button===1&&samePlane(v)&&ruler.waiting){
-  ruler.end=p;ruler.waiting=false;commitMeasure();return
- }
- if(!edit)ruler={folder,checked:false,v,start:p,end:p.slice(),depth:P[v.a[2]],box:e.button===0,waiting:e.button===1,
-   location:P.slice(),region:crop?copy(R):null,bounds:copy(viewBox()),mode:$('#mode').value,thickness:+$('#depth').value}
- if(e.button===0){
-  drag={id:e.pointerId,ruler:true,edit,anchor:p,before:edit?geometry(ruler):null}
-  v.c.setPointerCapture(e.pointerId)
- }
- render()
-}
+function deleteMeasure(...args){return features.measurement.deleteMeasure(...args)}
+function undoMeasure(...args){return features.measurement.undoMeasure(...args)}
+function measureHit(...args){return features.measurement.measureHit(...args)}
+function changeMeasure(...args){return features.measurement.changeMeasure(...args)}
+function commitMeasure(...args){return features.measurement.commitMeasure(...args)}
+function beginMeasure(...args){return features.measurement.beginMeasure(...args)}
 $('#measureNew').onclick=()=>{ruler=null;measureMode(true)}
 $('#measureExport').onclick=()=>{
  const selected=inScope().filter(m=>m.checked)
@@ -607,33 +492,7 @@ function paintMeasure(v){
  slice(v,c.width,c.height)
  drawMeasure(v);barOnScreen(v)
 }
-function drawMeasure(v){
- if(measuring&&ruler&&(!v.a||ruler.space)){projectMeasure(v);return}
- if(!measuring||!v.a||!samePlane(v))return
- const {g,c,transform:{x,y,l,u},a:[i,j]}=v
- const {start:[a,b],end:[d,e],box,waiting}=ruler
- if([a,d].some(n=>n<l[i]||n>u[i])||[b,e].some(n=>n<l[j]||n>u[j]))return
- const x1=x(a),x2=x(d),y1=y(b),y2=y(e),left=Math.min(x1,x2),top=Math.min(y1,y2)
- const caption=measureText(ruler)
- v.readout=caption
- g.save();g.lineWidth=2;g.strokeStyle='#fa83ed';g.fillStyle='#fa83ed'
- g.shadowColor='#181022';g.shadowBlur=3
- if(box){
-  g.fillStyle='#f77ee31c';g.fillRect(x1,y1,x2-x1,y2-y1)
-  g.strokeRect(x1,y1,x2-x1,y2-y1)
- }
- if(box||waiting)g.setLineDash([5,4])
- g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()
- g.setLineDash([]);g.fillStyle='#ffabf3'
- for(const [px,py] of (box?[[x1,y1],[x1,y2],[x2,y1],[x2,y2]]:[[x1,y1],[x2,y2]])){g.beginPath();g.arc(px,py,4,0,Math.PI*2);g.fill()}
- g.shadowBlur=0;g.font='bold 12px Consolas, monospace'
- const width=g.measureText(caption).width+14
- const tx=clamp(box?left:(x1+x2-width)/2,3,c.width-width-3)
- const ty=clamp(box?(top>=27?top-25:top+6):(y1+y2)/2-25,3,c.height-23)
- g.fillStyle='#28152cf5';g.fillRect(tx,ty,width,20)
- g.fillStyle='#ffb0f4';g.fillText(caption,tx+7,ty+14)
- g.restore()
-}
+function drawMeasure(...args){return features.overlays.drawMeasure(...args)}
 
 const rand=()=> (seed=seed*16807%2147483647)/2147483647
 const cells=[[485,462,240,180],[745,768,283,132],[173,214,195,124],...Array.from({length:440},()=>[rand()*1024,rand()*1024,rand()*512,6+rand()*18])]

@@ -51,54 +51,9 @@ function moveRing(e,v,end=false){
  if(ball.rings.length>=3)runBall()
  else segMsg('Add another contour or click Update preview.')
 }
-function ballSections(b){
- const guides=b.rings,sections=[],extra=marginPercent()/100
- let j=0
- for(let z=guides[0].z;z<=guides.at(-1).z;z++){
-  while(j+1<guides.length-1&&z>guides[j+1].z)j++
-  const s=guides[j],t=guides[j+1]||s,u=(z-s.z)/(t.z-s.z||1)
-  let rad=s.r+(t.r-s.r)*u
-  if(guides.length===3&&!guides.some(g=>g.points)){
-   const [p,q,r]=guides,f=(a,c,d)=>a.r*a.r*(z-c.z)*(z-d.z)/((a.z-c.z)*(a.z-d.z))
-   const fit=Math.sqrt(f(p,q,r)+f(q,p,r)+f(r,p,q))
-   if(fit>=.8*rad&&fit<=1.5*Math.max(p.r,q.r,r.r))rad=fit
-  }
-  sections.push({x:s.x+u*(t.x-s.x),y:s.y+u*(t.y-s.y),r:rad*(1+extra)+.5,z,s,t,u})
- }
- return sections
-}
-function contourField(r,x0,y0,w,h){
- const c=document.createElement('canvas');c.width=w;c.height=h
- const g=c.getContext('2d');ringPath(g,r,x=>x-x0,y=>y-y0,1);g.fill('evenodd')
- const data=g.getImageData(0,0,w,h).data,mask=new Uint8Array(w*h)
- for(let i=0;i<mask.length;i++)mask[i]=+(data[i*4+3]>=128)
- return signedField(mask,w,h,1,1)
-}
-function ballLimits(b){
- const [i,j,k]=b.a,[l,h]=b.box,stride=volume.stride,inside=[],outside=[]
- for(const r of b.rings){
-  const path=r.points?document.createElement('canvas').getContext('2d'):null
-  if(path)ringPath(path,r,x=>x,y=>y,1)
-  const step=Math.max(1,Math.floor(r.r/45)),edge=1.55*r.r+2
-  for(let y=Math.max(l[j],Math.floor(r.y-edge));y<Math.min(h[j],r.y+edge);y+=step)
-   for(let x=Math.max(l[i],Math.floor(r.x-edge));x<Math.min(h[i],r.x+edge);x+=step){
-    const d=Math.hypot(x+.5-r.x,y+.5-r.y)
-    const target=(path?path.isPointInPath(x+.5,y+.5,'evenodd'):d<.72*r.r)?inside:d>1.15*r.r+1&&d<=edge?outside:null
-    if(!target)continue
-    const val=voxel(volume,x*stride[i]+y*stride[j]+r.z*stride[k])
-    if(Number.isFinite(val))target.push(val)
-   }
- }
- const median=a=>a.sort((x,y)=>x-y)[a.length>>1]
- const core=median(inside),bg=median(outside),mode=$('#ballMode').value
- if(mode==='band')return band.slice()
- let cut=$('#ballCut').valueAsNumber
- if(mode==='auto'||!Number.isFinite(cut)){
-  if(!Number.isFinite(core)||!Number.isFinite(bg)||core===bg)throw Error('No reliable inside/outside contrast. Set a raw threshold or use Density band.')
-  cut=(core+bg)/2;$('#ballCut').value=+cut.toPrecision(8)
- }
- return (mode==='auto'?core<bg:mode==='low')?[-Infinity,cut]:[cut,Infinity]
-}
+function ballSections(...args){return features.segmentation.ballSections(...args)}
+function contourField(...args){return features.segmentation.contourField(...args)}
+function ballLimits(...args){return features.segmentation.ballLimits(...args)}
 function invalidateBall(){
  clearTimeout(ball?.timer)
  $('#marginBox').hidden=$('#ballMargin').value!=='custom'
@@ -109,146 +64,7 @@ function invalidateBall(){
 }
 for(const id of ['ballMode','ballCut','ballMargin','marginValue','ballSmooth','ballFill'])$('#'+id).oninput=invalidateBall
 $('#ballRun').onclick=runBall
-async function runBall(){
- const b=ball
- clearTimeout(b?.timer)
- if(!b||!b.rings.length||drag)return
- const ticket=++b.ticket
- const live=()=>ball===b&&ticket===b.ticket&&activeLayer===b.m&&String(viewBox())===String(b.box)
- segBusy=true;segPreview=null;paintRevision++;$('#ballInfo').textContent='';render()
- try{
-  const [i,j,k]=b.a,[l,h]=b.box,mid=b.rings[Math.floor(b.rings.length/2)]
-  const sections=ballSections(b),[low,high]=ballLimits(b)
-  const limits=low===-Infinity?'≤ '+pretty(high):high===Infinity?'≥ '+pretty(low):pretty(low)+' … '+pretty(high)
-  $('#ballInfo').textContent='Raw density '+limits
-  const start=(axis,d)=>Math.max(l[d],Math.floor(Math.min(...sections.map(s=>s[axis]-s.r))))
-  const end=(axis,d)=>Math.min(h[d],Math.ceil(Math.max(...sections.map(s=>s[axis]+s.r))))
-  const x0=start('x',i),x1=end('x',i),y0=start('y',j),y1=end('y',j)
-  const w=x1-x0,height=y1-y0,n=w*height,d=sections.length
-  if(n*d>2147483647)throw Error('Use a smaller ROI for this volume.')
-  const bits=new Uint8Array(Math.ceil(n*d/8)),stride=volume.stride,src=volume
-  const smooth=$('#ballSmooth').checked
-  const fields=new Map(),pad=marginPercent()/100
-  let best=Infinity,seed=-1,time=performance.now()
-  const pause=async text=>{
-   segMsg(text);await new Promise(r=>setTimeout(r,0));time=performance.now()
-  }
-  for(let z=0;z<d;z++){
-   const s=sections[z]
-   if(s.s.points||s.t.points){
-    for(const key of fields.keys())if(key!==s.s&&key!==s.t)fields.delete(key)
-    for(const r of [s.s,s.t])if(!fields.has(r))fields.set(r,contourField(r,x0,y0,w,height))
-   }
-   const A=fields.get(s.s),B=fields.get(s.t)
-   for(let y=Math.max(y0,Math.floor(s.y-s.r));y<Math.min(y1,s.y+s.r);y++){
-    const span=Math.sqrt(s.r*s.r-(y+.5-s.y)**2)
-    const right=Math.min(x1,Math.floor(s.x+span-.5)+1)
-    let offset=y*stride[j]+s.z*stride[k]
-    for(let x=Math.max(x0,Math.ceil(s.x-span-.5));x<right;x++){
-     if(A&&B&&(s.s.points||s.t.points)){
-      const u=(y-y0)*w+x-x0
-      if((1-s.u)*A[u]+s.u*B[u]+s.r*pad/(1+pad)<=0)continue
-     }
-     const index=offset+x*stride[i]
-     let value=voxel(src,index)
-     if(!Number.isFinite(value))continue
-     if(smooth&&x>l[i]&&x+1<h[i]&&y>l[j]&&y+1<h[j]&&z>0&&z+1<d){
-      value=(2*value+voxel(src,index-stride[i])+voxel(src,index+stride[i])+voxel(src,index-stride[j])+voxel(src,index+stride[j])+voxel(src,index-stride[k])+voxel(src,index+stride[k]))/8
-     }
-     if(!(value>=low&&value<=high))continue
-     const idx=z*n+(y-y0)*w+x-x0
-     bits[idx>>3]|=1<<(idx&7)
-     if(s.z===mid.z){
-      const dist=(x+.5-mid.x)**2+(y+.5-mid.y)**2
-      if(dist<best){best=dist;seed=idx}
-     }
-    }
-    if((y&31)===0&&performance.now()-time>14){
-     await pause('Density · '+Math.round(100*z/d)+'%')
-     if(!live())return
-    }
-   }
-  }
-  if(seed<0||!mid.points&&best>Math.max(1,mid.r*.65)**2)throw Error('No matching density near the middle center. Adjust threshold or redraw.')
-  // Flood six-connected runs. Remove a run from the candidate bitset when queued.
-  const out=sections.map(s=>{
-   const [lo,hi]=copy(b.box)
-   lo[i]=x0;hi[i]=x1;lo[j]=y0;hi[j]=y1;lo[k]=s.z;hi[k]=s.z+1
-   return {kind:'Density',lo,hi,a:b.a,center:s.z,depth:1,w,clip:b.box,bits:new Uint8Array(Math.ceil(n/8))}
-  })
-  let count=0,top=0,stack=new Int32Array(8192),exterior=false
-  const has=t=>bits[t>>3]&(1<<(t&7))
-  function push(t){
-   let left=t,right=t,base=t-t%w
-   while(left>base&&has(left-1))left--
-   while(right+1<base+w&&has(right+1))right++
-   const z=Math.floor(t/n),dst=out[z].bits
-   for(let q=left;q<=right;q++){
-    bits[q>>3]&=~(1<<(q&7))
-    if(!exterior){const p=q-z*n;dst[p>>3]|=1<<(p&7)}
-   }
-   if(!exterior)count+=right-left+1
-   if(top===stack.length){const next=new Int32Array(top*2);next.set(stack);stack=next}
-   stack[top++]=left;stack[top++]=right
-   return right
-  }
-  function scan(a,c){for(let t=a;t<=c;t++)if(has(t))t=push(t)}
-  async function flood(){
-   let runs=0
-   while(top){
-    const right=stack[--top],left=stack[--top],pos=left%n
-    if(pos>=w)scan(left-w,right-w)
-    if(pos<n-w)scan(left+w,right+w)
-    if(left>=n)scan(left-n,right-n)
-    if(left<n*(d-1))scan(left+n,right+n)
-    if((++runs&2047)===0&&performance.now()-time>14){
-     await pause(exterior?'Checking enclosed gaps…':'Connected · '+count.toLocaleString()+' vox')
-     if(!live())return
-    }
-   }
-  }
-  push(seed);await flood()
-  if(!live())return
-  const fill=$('#ballFill').checked,rawCount=count
-  if(fill){
-   // Reuse candidate storage for the complement. All six faces lead outside.
-   exterior=true;bits.fill(255)
-   for(let z=0;z<d;z++){
-    const dst=out[z].bits
-    for(let p=0,t=z*n;p<n;p++,t++)if(dst[p>>3]&(1<<(p&7)))bits[t>>3]&=~(1<<(t&7))
-    if(performance.now()-time>14){await pause('Checking enclosed gaps…');if(!live())return}
-   }
-   for(let z=0;z<d;z++){
-    const base=z*n
-    if(z===0||z===d-1)scan(base,base+n-1)
-    else{
-     scan(base,base+w-1);scan(base+n-w,base+n-1)
-     for(let y=1;y<height-1;y++){
-      const t=base+y*w
-      if(has(t))push(t)
-      if(has(t+w-1))push(t+w-1)
-     }
-    }
-    await flood()
-    if(!live())return
-   }
-   for(let z=0;z<d;z++){
-    const dst=out[z].bits
-    for(let p=0,t=z*n;p<n;p++,t++)if(has(t)){dst[p>>3]|=1<<(p&7);count++}
-    if(performance.now()-time>14){await pause('Filling enclosed gaps…');if(!live())return}
-   }
-   $('#ballInfo').textContent+=' · filled '+(count-rawCount).toLocaleString()+' vox'
-  }
-  if(!live())return
-  const planes=out.filter(s=>s.bits.some(Boolean))
-  const note='Contours · '+axes[k]+' '+b.rings.map(r=>r.z).join('/')+' · density '+limits+' · margin '+marginPercent()+'%'+(smooth?' · smoothed':'')
-  for(const p of planes)p.note=note+(fill?' · fill enclosed gaps':'')
-  segPreview={m:b.m,out:planes};paintRevision++
-  if(!b.active&&b.rings.length===3){P[k]=mid.z;P[i]=clamp(Math.floor(mid.x),l[i],h[i]-1);P[j]=clamp(Math.floor(mid.y),l[j],h[j]-1)}
-  segMsg((planes.length<d?'Partial · check end slices. ':'Preview · ')+planes.length+'/'+d+' slices · '+count.toLocaleString()+' vox')
- }catch(err){if(live())segMsg(err.message)}
- finally{if(ball===b&&ticket===b.ticket){segBusy=false;render();$('#segMsg').scrollIntoView({block:'nearest'})}}
-}
+function runBall(...args){return features.segmentation.runBall(...args)}
 
 
 function clearGap(){
@@ -339,7 +155,7 @@ function brushCursor(v,e){
  v.ring.hidden=false
  Object.assign(v.ring.style,{left:e.offsetX+'px',top:(v.c.offsetTop+e.offsetY)+'px',width:2*r+'px',height:2*r+'px',borderColor:e.altKey||$('#eraseOn').classList.contains('on')?'#ff6486':activeLayer.color})
 }
-window.addEventListener('keydown',e=>{
+appState.tools.shortcut('segment',e=>{
  if(!segActive||e.target.closest('input:not([type=range]),textarea,select,[contenteditable=true]'))return
  if(e.key==='Escape'&&(segAnchor||ball)&&!drag){e.stopImmediatePropagation();e.preventDefault();cancelGap();return}
  if(e.code==='Space'&&!drag){
@@ -351,70 +167,15 @@ function releasePeek(){if(segPeek){segPeek=false;render()}}
 window.addEventListener('keyup',e=>{if(e.code==='Space')releasePeek()})
 window.addEventListener('blur',releasePeek)
 
-function segPlaneAt(a,z,box){
- const [l,u]=copy(box),k=a[2]
- l[k]=z;u[k]=z+1
- return selectionGrid(l,u,u.map((n,i)=>n-l[i]),activeLayer)
-}
-function planeStroke(mask,a,z,box,note){
- const [lo,hi]=copy(box),[i,j,k]=a,w=hi[i]-lo[i],bits=new Uint8Array(Math.ceil(mask.length/8))
- let n=0
- for(let q=0;q<mask.length;q++)if(mask[q]){bits[q>>3]|=1<<(q&7);n++}
- if(!n)return null
- lo[k]=z;hi[k]=z+1
- return {kind:'Plane',note,a,lo,hi,w,bits,clip:copy(box),depth:1,center:z}
-}
-function copyAdjacent(dir){
- if(!segActive||segAnchor||polygonDraft||drag)return
- const a=imageView.a,k=a[2],z=P[k]+dir,box=viewBox()
- if(z<box[0][k]||z>=box[1][k])return segMsg('Outside this region.')
- if(segPlaneAt(a,z,box).some(Boolean))return segMsg('Destination already marked. No change.')
- const s=planeStroke(segPlaneAt(a,P[k],box),a,z,box,'Copy '+axes[k]+' '+P[k]+' → '+z)
- if(!s)return segMsg('Current slice is empty.')
- const m=activeLayer
- m.strokes.push(s);P[k]=z;paintChange(()=>m.strokes.pop())
- segMsg('Copied to '+axes[k]+' '+z+'. Check the boundary.')
-}
+function segPlaneAt(...args){return features.segmentation.segPlaneAt(...args)}
+function planeStroke(...args){return features.segmentation.planeStroke(...args)}
+function copyAdjacent(...args){return features.segmentation.copyAdjacent(...args)}
 $('#segPrevious').onclick=()=>copyAdjacent(-1)
 $('#segNext').onclick=()=>copyAdjacent(1)
 
 // Squared Euclidean distance transform via the lower envelope of parabolas.
 // Keep the two in-plane spacings separate. The one-pixel rim is background.
-function signedField(mask,w,h,sx,sy){
- const W=w+2,H=h+2,N=W*H,L=Math.max(W,H)
- const v=new Int32Array(L),q=new Float64Array(L+1),line=new Float64Array(L)
- function pass(data,start,n,stride,d){
-  let top=-1
-  for(let i=0;i<n;i++){
-   const f=line[i]=data[start+i*stride]
-   if(!Number.isFinite(f))continue
-   let x=-Infinity
-   while(top>=0){
-    const j=v[top]
-    x=(i+j)/2+(f-line[j])/(2*d*(i-j))
-    if(x>q[top])break
-    top--
-   }
-   v[++top]=i;q[top]=top?x:-Infinity
-  }
-  if(top<0)return
-  for(let i=0,j=0;i<n;i++){
-   while(j<top&&q[j+1]<i)j++
-   data[start+i*stride]=line[v[j]]+d*(i-v[j])**2
-  }
- }
- const dist=new Float64Array(N),out=new Float32Array(w*h)
- for(const inside of [false,true]){
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-   const on=x>0&&x<=w&&y>0&&y<=h&&!!mask[(y-1)*w+x-1]
-   dist[y*W+x]=on===inside?0:Infinity
-  }
-  for(let y=0;y<H;y++)pass(dist,y*W,W,1,sx*sx)
-  for(let x=0;x<W;x++)pass(dist,x,H,W,sy*sy)
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++)out[y*w+x]+=(inside?-1:1)*Math.sqrt(dist[(y+1)*W+x+1])
- }
- return out
-}
+function signedField(...args){return features.segmentation.signedField(...args)}
 function cancelGap(){if(ball){$('#paintMode').value=ball.priorMode;painting=false}clearGap();segMsg('Preview cleared. Labels unchanged.');render()}
 $('#segCancel').onclick=cancelGap
 $('#segAnchor').onclick=async()=>{
@@ -469,9 +230,7 @@ function segEncode(bits){
  for(let i=0;i<bits.length;i+=16384)str+=String.fromCharCode(...bits.subarray(i,i+16384))
  return btoa(str)
 }
-function segIdentity(){
- return {source:source(),shape:D.slice(),spacing:metric().slice(),start:toParent([0,0,0]),origin:[49,50,51].map(i=>volume.header.getFloat32(i*4,volume.le))}
-}
+function segIdentity(...args){return features.segmentation.segIdentity(...args)}
 $('#segSave').onclick=async()=>{
  if(!volume||!layers.length||segBusy||segPreview)return
  try{
@@ -485,26 +244,7 @@ $('#segSave').onclick=async()=>{
   segMsg('Saved · '+name)
  }catch(e){segMsg(e.message)}
 }
-function unpackLabels(doc){
- const expected=segIdentity()
- if(doc?.format!=='TomoSpace-labels-1'||!doc.image||Object.keys(expected).some(k=>JSON.stringify(doc.image[k])!==JSON.stringify(expected[k])))throw Error('Check source, shape, spacing and origin.')
- if(!Array.isArray(doc.labels)||!doc.labels.length||doc.labels.length>32)throw Error('Invalid label count.')
- return doc.labels.map((m,index)=>{
-  if(typeof m.name!=='string'||typeof m.group!=='string'||!/^#[0-9a-f]{6}$/i.test(m.color)||!Array.isArray(m.strokes))throw Error('Invalid label.')
-  const strokes=m.strokes.map(s=>{
-   const {a,lo,hi,w,clip}=s
-   if(!Array.isArray(a)||!views.some(v=>v.a&&JSON.stringify(v.a)===JSON.stringify(a))||!validBounds([lo,hi])||!validBounds(clip)||
-    w!==hi[a[0]]-lo[a[0]]||lo.some((x,i)=>x<clip[0][i]||hi[i]>clip[1][i])||
-    (s.sphere&&(!Array.isArray(s.sphere)||s.sphere.length!==2||!s.sphere.every(Number.isFinite)||!Number.isFinite(s.radius)||s.radius<=0||!Number.isFinite(s.depth)||s.depth<=0||!Number.isFinite(s.center))))throw Error('Invalid stroke geometry.')
-   const bytes=Math.ceil(w*(hi[a[1]]-lo[a[1]])/8)
-   if(typeof s.bits!=='string'||s.bits.length!==4*Math.ceil(bytes/3))throw Error('Invalid raster size.')
-   const bits=Uint8Array.from(atob(s.bits),c=>c.charCodeAt(0))
-   if(bits.length!==bytes)throw Error('Invalid raster data.')
-   return {a,lo,hi,w,clip,bits,kind:'Imported',sphere:s.sphere,center:s.center,radius:s.radius,depth:s.depth,erase:!!s.erase,intersect:!!s.intersect}
-  })
-  return {name:m.name.slice(0,48),group:m.group.slice(0,48),serial:index+1,color:m.color,strokes}
- })
-}
+function unpackLabels(...args){return features.segmentation.unpackLabels(...args)}
 $('#segLoad').onclick=()=>$('#segFile').click()
 $('#segFile').onchange=async e=>{
  const f=e.target.files[0],src=volume;e.target.value=''

@@ -1,16 +1,17 @@
 {
   "name": "tomospace",
-  "version": "0.2.9",
+  "version": "0.3.0",
   "description": "",
   "directories": {
     "test": "tests"
   },
   "scripts": {
     "test": "node --test tests/unit/*.test.mjs",
-    "build": "node scripts/build.mjs",
+    "build": "npm run typecheck && node scripts/build.mjs",
     "dev": "npm run build && python TomoSpace.py",
     "audit:legacy": "node scripts/audit.mjs",
-    "e2e": "node scripts/e2e.mjs"
+    "e2e": "node scripts/e2e.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",
@@ -20,6 +21,7 @@
     "eslint-scope": "^9.1.3",
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
     "vite": "^7.3.8"
   },
   "engines": {

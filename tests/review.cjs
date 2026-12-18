@@ -93,6 +93,8 @@ const path=require('node:path'),{spawn,execFileSync}=require('node:child_process
  assert.match(await p.textContent('#rvThickness'),/4.2 nm/)
  assert.match(await p.textContent('#qcThickness'),/4.2 nm/)
  await p.click('#qcFields [data-key=thicknessRating][value=Good]')
+ await p.keyboard.press('Control+z');assert.notEqual(await p.evaluate(()=>reviewNow().thicknessRating),'Good')
+ await p.keyboard.press('Control+y');assert.equal(await p.evaluate(()=>reviewNow().thicknessRating),'Good')
  await p.click('#qcFields button[value="Marginal"]')
  await p.click('#qcFields button[value="Moderate"]')
  await p.click('#qcFields button[value="Revisit"]')

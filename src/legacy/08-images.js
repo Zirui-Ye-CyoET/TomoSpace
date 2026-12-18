@@ -38,27 +38,13 @@ function refreshHistory(){
   host.append(btn)
  }
 }
-function jump7(i){
- const h=logbook,entry=h?.entries[i]
- if(!entry||drag||pending||draw||exporting||switching||i===h.pos)return
- rewinding=true
- const keep=painting,manual=segActive
- try{
-  h.pos=i
-  imageStack=entry.rows.map(snapshot7)
-  const row=imageStack.find(r=>r.uid===entry.uid)
-  drawStack();useImage(row,false)
-  painting=keep&&!!activeLayer
-  segActive=manual&&painting
-  refreshHistory();render()
- }finally{rewinding=false}
-}
+function jump7(...args){return features.history.jump7(...args)}
 function historyKey(e){
  if(!(e.ctrlKey||e.metaKey)||e.altKey||modOn||drag||e.target.closest('dialog,textarea,input:not([type=range]),[contenteditable=true]'))return
  const key=e.key.toLowerCase()
- if(key==='y'||key==='z'&&e.shiftKey){e.stopImmediatePropagation();e.preventDefault();if(logbook)jump7(logbook.pos+1)}
+ if(Runtime.historyDirection(e)>0){e.stopImmediatePropagation();e.preventDefault();if(!pending&&!draw&&!Runtime.replayNext(items,sequence)&&logbook)jump7(logbook.pos+1)}
 }
-window.addEventListener('keydown',historyKey,true)
+appState.tools.shortcut('images',historyKey,true)
 window.addEventListener('pointerdown',()=>historyGesture++,true)
 $('#historyPanel').ontoggle=()=>{refreshHistory();if($('#historyPanel').open)$('#historyPanel').scrollIntoView({block:'nearest'})}
 $('#historyQuery').oninput=refreshHistory
@@ -236,10 +222,7 @@ $('#imageManager').onkeydown=e=>{
  e.stopPropagation();e.preventDefault()
 }
 
-function showTool(id){
- for(const el of document.querySelectorAll('aside details:not(#adjust)'))el.open=el.id===id
- $('#adjust').open=$('#pinImage').checked||!id
-}
+function showTool(id){appState.tools.panel(document,id)}
 for(const panel of document.querySelectorAll('aside details:not(#adjust)')){
  panel.querySelector('summary').addEventListener('click',e=>{
   e.preventDefault();showTool(panel.open?'':panel.id)
@@ -280,50 +263,13 @@ $('#world').textContent=volume?.offsetXYZ?'Crop XYZ '+P.join(' ')+'   ·   Paren
 $('#local').textContent='ROI voxel   '+(P.every((n,i)=>n>=R[0][i]&&n<R[1][i])?P.map((n,i)=>n-R[0][i]).join('   '):'outside')
 $('#state').textContent=crop?'VIRTUAL CROP':'PARENT VOLUME'
 updatePanel()}
-function remember(){historyROI.push({box:copy(R),stamp:++sequence,point:drag?.target?.translate?P.slice():null})}
+function remember(...args){return features.roi.remember(...args)}
 function face(t,d,n){
  const [lo,hi]=viewBox()
  R[t][d]=t?clamp(n,R[0][d]+1,hi[d]):clamp(n,lo[d],R[1][d]-1)
 }
-function hit(v,x,y){
- if(crop||!visible()||draw||(v.a&&!v.rect))return
- if(v.a){
-  if(crop)return
-  const [l,t,w,h]=v.rect
-  if(x<l-7||x>l+w+7||y<t-7||y>t+h+7)return
-  const faces=[]
-  if(Math.min(Math.abs(x-l),Math.abs(x-l-w))<=Math.min(7,w*.26)||x<l||x>l+w)faces.push([v.a[0],+(x>l+w/2)])
-  if(Math.min(Math.abs(y-t),Math.abs(y-t-h))<=Math.min(7,h*.26)||y<t||y>t+h)faces.push([v.a[1],+(y<t+h/2)])
-  if(faces.length)return {faces,scale:v.scale,cursor:faces.length===2?(faces[0][1]===faces[1][1]?'nesw-resize':'nwse-resize'):faces[0][0]===v.a[0]?'ew-resize':'ns-resize'}
-  if(insideROI(v,x,y))return {translate:true,scale:v.scale,cursor:'move'}
- }else{
-  if(!v.handles?.length)return
-  const cx=(v.handles[0].x+v.handles[1].x)/2,cy=(v.handles[0].y+v.handles[1].y)/2
-  if(Math.hypot(x-cx,y-cy)<5)return {translate:true,basis:v.basis,cursor:'move'}
-  const dot=v.handles.find(h=>Math.hypot(x-h.x,y-h.y)<9)
-  if(dot)return {dot,cursor:'grab'}
-  let best=7,result
-  for(const {p,q,faces} of v.edges){
-   const a=q[0]-p[0],b=q[1]-p[1],u=clamp(((x-p[0])*a+(y-p[1])*b)/(a*a+b*b),0,1)
-   const dist=Math.hypot(x-p[0]-a*u,y-p[1]-b*u)
-   if(dist<best){best=dist;result={faces,basis:v.basis,cursor:'move'}}
-  }
-  return result||(insideROI(v,x,y)&&!planeHit(v,x,y)?{translate:true,basis:v.basis,cursor:'move'}:null)
- }
-}
-function resize(v,target,x,y){
- const {faces,basis,scale,dot}=target
- const set=([d,t],delta)=>face(t,d,Math.round(drag.b[t][d]+delta))
- if(dot){const {a,b,d,t}=dot;if(a*a+b*b<1e-10)return;set([d,t],(x*a+y*b)/(a*a+b*b));return}
- if(v.a){for(const f of faces)set(f,(f[0]===v.a[0]?x:-y)/scale);return}
- const [[a,b],[c,d]]=faces.map(([i])=>basis[i])
- const det=a*d-b*c
- if(Math.abs(det)<.12*Math.hypot(a,b)*Math.hypot(c,d)){
-  const f=Math.hypot(a,b)>Math.hypot(c,d)?faces[0]:faces[1]
-  const [u,w]=basis[f[0]];set(f,(x*u+y*w)/(u*u+w*w));return
- }
- set(faces[0],(x*d-y*c)/det);set(faces[1],(a*y-b*x)/det)
-}
+function hit(...args){return features.roi.hit(...args)}
+function resize(...args){return features.roi.resize(...args)}
 function start(e,v){
 if(drag)return
  if(painting&&v.a&&e.button===0){document.activeElement?.blur();startPaint(e,v);return}
@@ -445,66 +391,19 @@ render()}
 for(let d=0;d<3;d++){$('#grid').insertAdjacentHTML('beforeend','<b>'+axes[d]+'</b>');for(let t=0;t<2;t++){let e=document.createElement('input');e.type='number';e.onchange=()=>{remember();face(t,d,Math.round(+e.value));render()};$('#grid').append(e)}}
 const cycle=[0,1,3,2]
 let pending=false,exporting=false,picked=false,removed=[],sequence=0
-function roiName(i){return 'ROI '+String(i+1).padStart(3,'0')}
-function storeDraft(){
- if(!pending)return
- items.push({folder:roiFolder,checked:false,bounds:R,history:historyROI,created:++sequence})
- current=items.length-1
- listItems()
- revealInstance('roi',items[current])
-}
-function saveNext(){
- if(!pending)return
- storeDraft();beginROI()
-}
+function roiName(...args){return features.roi.roiName(...args)}
+function storeDraft(...args){return features.roi.storeDraft(...args)}
+function saveNext(...args){return features.roi.saveNext(...args)}
 function exitPicking(){
  if(pending&&document.activeElement.closest('#grid'))document.activeElement.blur()
  storeDraft()
  cancelROI();enabled=false;picked=false
  render()
 }
-function insideROI(v,x,y){
- if(!visible()||draw||!overlapsSlab(R))return false
- if(v.a){
-  if(!v.rect)return false
-  const [l,t,w,h]=v.rect
-  return x>=l&&x<=l+w&&y>=t&&y<=t+h
- }
- // A projected box is the intersection of strips parallel to its three edge directions.
- return v.basis.every(([a,b])=>{
-  const offsets=v.edges.flatMap(({p,q})=>[p,q]).map(([u,w])=>a*(w-y)-b*(u-x))
-  return Math.min(...offsets)<=0&&Math.max(...offsets)>=0
- })
-}
-function removeROI(){
- if(pending){beginROI();return}
- if(!picked||!visible()||draw||current<0)return
- const [item]=items.splice(current,1)
- removed.push({item,index:current,stamp:++sequence})
- current=items.findIndex(m=>m.folder===roiFolder)
- picked=false;crop=false;enabled=current>=0
- cancelROI();listItems();render()
-}
+function insideROI(...args){return features.roi.insideROI(...args)}
+function removeROI(...args){return features.roi.removeROI(...args)}
 // Compare edit stamps across the active tomogram, even after a tool or folder switch.
-function latestUndo(){
- if(movePreview)return {type:'preview'}
- if(measuring&&ruler?.waiting)return {type:'point'}
- if(pending)return {type:historyROI.length?'draftEdit':'draft'}
- let latest={stamp:0}
- function consider(type,stamp,item){
-  if(stamp>latest.stamp)latest={type,stamp,item}
- }
- consider('manager',managerUndo.at(-1)?.stamp)
- if(logbook?.pos>0)consider('history',logbook.entries[logbook.pos].stamp)
- consider('spatial',paintUndo.at(-1)?.stamp)
- consider('measure',measureUndo.at(-1)?.stamp)
- consider('deleted',removed.at(-1)?.stamp)
- for(const m of items){
-  consider('create',m.created,m)
-  consider('geometry',m.history.at(-1)?.stamp,m)
- }
- return latest
-}
+function latestUndo(...args){return features.history.latestUndo(...args)}
 let items=[],current=-1,enabled=false,primary=0,selected=0
 const visible=()=>enabled&&(!draw?pending||current>=0:!!drag?.made)
 const metric=()=>volume?volume.spacing:[10,10,10]

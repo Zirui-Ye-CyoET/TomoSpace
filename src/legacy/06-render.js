@@ -5,122 +5,22 @@ function focusEndpoint(p){
 $('#endA').onclick=()=>focusEndpoint(ruler?.start)
 $('#endB').onclick=()=>focusEndpoint(ruler?.end)
 
-function packDensity(lo,hi,size){
- const data=new Float32Array(size[0]*size[1]*size[2]),masked=usingMask()
- const coord=size.map((n,i)=>Int32Array.from({length:n},(_,j)=>lo[i]+Math.floor((j+.5)*(hi[i]-lo[i])/n)))
- const [sx,sy,sz]=volume.stride
- let n=0
- for(const z of coord[2])for(const y of coord[1]){
-  const base=z*sz+y*sy
-  for(let i=0;i<size[0];i++){
-   const x=coord[0][i]
-   data[n++]=masked&&!maskAt(x,y,z)?NaN:voxel(volume,base+x*sx)
-  }
- }
- return data
+function packDensity(...args){return features.planes.packDensity(...args)}
+function makeRayRenderer(review=false){
+return Runtime.volume(document.createElement('canvas'),shaders,state=>{
+ if(review){reviewRay=state;if(gallery.open&&browsing>=0)queueView()}
+ else{rayRenderer=state;render()}
+},()=>({band,textureRevision,paintRevision,packDensity,selectionGrid,
+ opacity:+$('#rayOpacity').value/100,polarity:+$('#rayPolarity').value,
+ style:!review&&hasMarks()?['Off','Highlight','Isolate','Exclude'].indexOf($('#paintMode').value):0,
+ fade:+$('#paintFade').value/100,gate:$('#paintGate').checked,negative:$('#invert3D').checked,
+ color:displaySelection()?.color}))
 }
-function makeRayRenderer(){
- const canvas=document.createElement('canvas')
- const gl=canvas.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false,premultipliedAlpha:true})
- if(!gl)return null
- canvas.onwebglcontextlost=e=>{e.preventDefault();rayRenderer=null;render()}
- canvas.onwebglcontextrestored=()=>{rayRenderer=undefined;render()}
- const program=gl.createProgram()
- function compile(type,src){
-  const sh=gl.createShader(type)
-  gl.shaderSource(sh,src);gl.compileShader(sh)
-  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh))
-  gl.attachShader(program,sh);gl.deleteShader(sh)
- }
- compile(gl.VERTEX_SHADER,shaders['volume.vert'])
- compile(gl.FRAGMENT_SHADER,shaders['volume.frag'])
- gl.linkProgram(program)
- if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
- gl.useProgram(program)
- const loc=k=>gl.getUniformLocation(program,k)
- const target=gl.TEXTURE_3D
- gl.bindTexture(target,gl.createTexture())
- for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(target,k,gl.NEAREST)
- for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R])gl.texParameteri(target,k,gl.CLAMP_TO_EDGE)
- gl.disable(gl.DITHER)
- gl.uniform1i(loc('labels'),1)
- gl.activeTexture(gl.TEXTURE1)
- gl.bindTexture(target,gl.createTexture())
- for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(target,k,gl.NEAREST)
- for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R])gl.texParameteri(target,k,gl.CLAMP_TO_EDGE)
- gl.texImage3D(target,0,gl.R8UI,1,1,1,0,gl.RED_INTEGER,gl.UNSIGNED_BYTE,new Uint8Array(1))
- gl.activeTexture(gl.TEXTURE0)
- let uploadKey,frameKey,size,lastLabels
- return (v,w,h,lo,hi,units,m,right,down,toward,preview=null)=>{
-  const bandLocal=preview?[preview.low,preview.high]:band
-  const shape=hi.map((n,i)=>n-lo[i]),key=[preview?'review'+preview.id:textureRevision,...lo,...hi].join()
-  if(uploadKey!==key){
-   const limit=Math.min(512,gl.getParameter(gl.MAX_3D_TEXTURE_SIZE))
-   const factor=Math.max(1,Math.cbrt(shape[0]*shape[1]*shape[2]/16777216))
-   size=shape.map(n=>Math.min(limit,Math.max(1,Math.floor(n/factor))))
-   if(preview)size=[preview.w,preview.h,preview.d]
-   const field=preview?Float32Array.from(preview.samples):packDensity(lo,hi,size)
-   gl.texImage3D(target,0,gl.R32UI,...size,0,gl.RED_INTEGER,gl.UNSIGNED_INT,new Uint32Array(field.buffer))
-   if(gl.getError()!==gl.NO_ERROR)throw Error('Density texture unavailable')
-   uploadKey=key
-  }
-  const opacity=preview?preview.opacity/100:+$('#rayOpacity').value/100,polarity=preview?-1:+$('#rayPolarity').value
-  const style=!preview&&hasMarks()?['Off','Highlight','Isolate','Exclude'].indexOf($('#paintMode').value):0
-  const labelKey=[paintRevision,...lo,...hi,...size].join()
-  if(style&&labelKey!==lastLabels){
-   gl.activeTexture(gl.TEXTURE1)
-   gl.pixelStorei(gl.UNPACK_ALIGNMENT,1)
-   gl.texImage3D(target,0,gl.R8UI,...size,0,gl.RED_INTEGER,gl.UNSIGNED_BYTE,selectionGrid(lo,hi,size))
-   gl.activeTexture(gl.TEXTURE0)
-   if(gl.getError()!==gl.NO_ERROR)throw Error('Selection texture unavailable')
-   lastLabels=labelKey
-  }
-  const fade=+$('#paintFade').value/100,gate=$('#paintGate').checked
-  const negative=preview?preview.invert:$('#invert3D').checked
-  const frame=[key,negative,style,paintRevision,fade,gate,w,h,m,...units,...v.pan,...right,...down,...toward,...bandLocal,opacity,polarity].join()
-  const scale=Math.min(1,Math.sqrt(540000/(w*h)))
-  const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale))
-  // Reuse the same fragment program, pixel center and texture for depth picking.
-  // Encode a 27-bit grid index in RGBA8, reserving transparent black for a miss.
-  v.sampleAt=(x,y)=>{
-   const X=Math.floor(x*W/w),Y=H-1-Math.floor(y*H/h)
-   if(X<0||Y<0||X>=W||Y>=H||gl.isContextLost())return null
-   const bytes=new Uint8Array(4)
-   gl.enable(gl.SCISSOR_TEST);gl.scissor(X,Y,1,1)
-   gl.uniform1i(loc('picking'),1)
-   gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3)
-   gl.readPixels(X,Y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,bytes)
-   gl.uniform1i(loc('picking'),0)
-   gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST)
-   if(!bytes[3])return null
-   const n=bytes[0]+256*bytes[1]+65536*bytes[2]+16777216*(bytes[3]-128)
-   return [n%size[0],Math.floor(n/size[0])%size[1],Math.floor(n/(size[0]*size[1]))]
-    .map((a,i)=>lo[i]+Math.floor((a+.5)*shape[i]/size[i]))
-  }
-  if(frame!==frameKey){
-   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
-   gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)
-   gl.uniform2f(loc('center'),W*(.5+v.pan[0]/w),H*(.5-v.pan[1]/h))
-   for(const [name,dir,mul] of [['dx',right,w/W/m],['dy',down,h/H/m],['ray',toward,-1]]){
-    gl.uniform3fv(loc(name),dir.map((d,i)=>mul*d/(units[i]*shape[i])))
-   }
-   gl.uniform2f(loc('limits'),...bandLocal)
-   gl.uniform1f(loc('opacity'),opacity*opacity)
-   gl.uniform1i(loc('negative'),negative?1:0)
-   gl.uniform1f(loc('polarity'),polarity)
-   gl.uniform1i(loc('style'),style)
-   gl.uniform1i(loc('gate'),gate?1:0)
-   gl.uniform1f(loc('fade'),fade)
-   if(style)gl.uniform3fv(loc('palette[0]'),displaySelection().color.slice(1).match(/../g).map(v=>parseInt(v,16)/255))
-   gl.drawArrays(gl.TRIANGLES,0,3)
-   if(gl.getError()!==gl.NO_ERROR)throw Error('Volume rendering failed')
-   frameKey=frame
-  }
-  v.g.drawImage(canvas,0,0,w,h)
-  return size
- }
+function releaseRenderers(){
+ for(const fn of [planeRenderer,rayRenderer,reviewRay])fn?.dispose()
+ planeRenderer=rayRenderer=reviewRay=undefined
 }
-
+window.addEventListener('pagehide',e=>{if(!e.persisted){releaseRenderers();warmAbort?.abort()}})
 function resetScene(){
  const v=views[2]
  v.pan=[0,0];v.zoom=null;angle=.61;elevation=.51
@@ -135,20 +35,7 @@ $('#sceneShow').onclick=()=>{if(primary!==2)promote(2);else promote(0)}
 function scene(v,w,h){
  const g=v.g,[lo,hi]=viewBox(),center=P.map(n=>n+.5)
  const spacing=metric(),units=spacing.every(n=>n>0&&Number.isFinite(n))?spacing.map(n=>n/spacing[0]):[1,1,1]
- const span=Math.hypot(...hi.map((n,i)=>(n-lo[i])*units[i]))
- const m=v.zoom??(Math.max(1,Math.min(w,h)-20)/span)
- v.fit=Math.max(1,Math.min(w,h)-20)/span
- const c=Math.cos(angle),s=Math.sin(angle),ce=Math.cos(elevation),se=Math.sin(elevation)
- const right=[c,-s,0],down=[-s*se,-c*se,-ce],toward=[-s*ce,-c*ce,se]
- const basis=v.basis=units.map((u,i)=>[m*u*right[i],m*u*down[i]])
- const proj=p=>{
-  let x=w/2+v.pan[0],y=h/2+v.pan[1],z=0
-  for(let i=0;i<3;i++){
-   const t=p[i]-(lo[i]+hi[i])/2
-   x+=t*basis[i][0];y+=t*basis[i][1];z+=t*units[i]*toward[i]/span
-  }
-  return [x,y,z]
- }
+ const {right,down,toward,m,basis,proj}=Runtime.camera(v,w,h,lo,hi,units,angle,elevation)
  v.project=proj
  const faces=v.faces=[]
  v.sampleAt=null
@@ -157,7 +44,7 @@ function scene(v,w,h){
   try{
    if(rayRenderer===undefined)rayRenderer=makeRayRenderer()
    grid=rayRenderer?.(v,w,h,lo,hi,units,m,right,down,toward)
-  }catch(error){console.warn(error);rayRenderer=null}
+  }catch(error){console.warn(error);rayRenderer?.dispose();rayRenderer=null}
  }
  if(!grid)for(const [n,view] of views.filter(t=>t.a).entries()){
   if($('#plane'+planeNames[n]).getAttribute('aria-pressed')!=='true')continue
@@ -178,11 +65,11 @@ if(grid){
 }else{
 wire(viewBox(),'#536779')
 if(planeRenderer===undefined){
- try{planeRenderer=makePlaneRenderer()}catch(err){console.warn(err);planeRenderer=null}
+ try{planeRenderer=makePlaneRenderer()}catch(err){console.warn(err);planeRenderer?.dispose();planeRenderer=null}
 }
 let accelerated=false
 g.save();if($('#invert3D').checked)g.filter='invert(100%)'
-try{accelerated=!!planeRenderer?.(g,w,h,faces)}catch(err){console.warn(err);planeRenderer=null}
+try{accelerated=!!planeRenderer?.(g,w,h,faces)}catch(err){console.warn(err);planeRenderer?.dispose();planeRenderer=null}
 if(!accelerated)paintPlaneFallback(g,faces,basis,toward)
 g.restore()
 v.backend=accelerated?'WebGL2':'Canvas'
