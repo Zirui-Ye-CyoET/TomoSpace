@@ -77,7 +77,7 @@ export function createGallery(ctx) {
         }
         tile.disabled = false;
       }
-      ctx.$("#summaryTab").hidden = !ctx.tomos.some((t) => t.cover);
+      ctx.$("#summaryTab").disabled = !ctx.tomos.some((t) => t.cover);
       ctx.syncGallerySelection();
       if (
         !ctx.binEdited &&
@@ -205,11 +205,7 @@ export function createGallery(ctx) {
   async function entryFile(entry, signal, onProgress) {
     let f;
     if (entry.index != null) {
-      const result = await fetch("/input/" + entry.index, {
-        method: "POST",
-        signal,
-        headers: { "X-TomoSpace": ctx.local.key },
-      });
+      const result = await new window.VolumeAPI(ctx.local.key).full(entry.index,signal);
       if (!result.ok)
         throw Error("Cannot read " + entry.name + " (" + result.status + ")");
       let stream = result.body;
@@ -241,11 +237,7 @@ export function createGallery(ctx) {
     const file = {
       slice: (a, b) => ({
         arrayBuffer: async () => {
-          const res = await fetch("/input/" + entry.index + "/" + a + "/" + b, {
-            method: "POST",
-            signal,
-            headers: { "X-TomoSpace": ctx.local.key },
-          });
+          const res = await new window.VolumeAPI(ctx.local.key).range(entry.index,a,b,signal);
           if (!res.ok) throw Error("Cannot read slice");
           file.size = Number(res.headers.get("X-File-Size"));
           const stamp = [file.size, res.headers.get("X-Modified")].join();

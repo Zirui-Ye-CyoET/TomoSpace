@@ -23,7 +23,7 @@ const path=require('node:path'),{spawn,execFileSync}=require('node:child_process
  let release
  const gate=new Promise(resolve=>{release=resolve})
  await p.route('**/input/0',async route=>{await gate;await route.continue()})
- await p.goto('http://'+host+'/')
+ await p.goto('http://'+host+'/');await p.click("#resume");await p.waitForSelector("#resume",{state:"detached"})
  const at=i=>p.waitForFunction(i=>!switching&&tomos.indexOf(currentTomo)===i,i)
  await p.waitForFunction(()=>document.querySelectorAll('#galleryGrid canvas').length===2)
  assert(await p.isVisible('#startPage'))
@@ -32,7 +32,7 @@ const path=require('node:path'),{spawn,execFileSync}=require('node:child_process
  await p.click('#summaryTab')
  assert(await p.isDisabled('#viewTab'))
  await p.waitForFunction(()=>document.querySelectorAll('#sumCards canvas').length===2)
- await p.fill('#sumTitle','样本 A & B')
+ await p.fill('#sumTitle','Sample A & B')
  await p.selectOption('#sumLayout','1')
  await p.selectOption('#sumUnits','nm');await p.fill('#sumLength','5')
  await p.waitForFunction(()=>!document.querySelector('#sumExport').disabled)
@@ -53,7 +53,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
   else:assert z.read(n).startswith(b'\\x89PNG')
  root=E.fromstring(z.read('word/document.xml'))
  text=''.join(root.itertext())
- assert text.count('same.mrc')==2 and text.count('Bar 5 nm')==2 and '样本 A & B' in text
+ assert text.count('same.mrc')==2 and text.count('Bar 5 nm')==2 and 'Sample A & B' in text
  assert len(root.findall('.//{*}drawing'))==2 and len(root.findall('.//{*}pageBreakBefore'))==1
 `,doc])
  if(process.env.GALLERY_CHECK)fs.copyFileSync(doc,'work/check-1.docx')
@@ -189,7 +189,11 @@ with zipfile.ZipFile(sys.argv[1]) as z:
  await key('2');assert.equal(await p.evaluate(()=>browsing),2)
  assert(await p.isDisabled('#galleryNext'))
  await key('Escape');await p.waitForSelector('#galleryGrid')
- await cards.nth(2).dblclick();await at(2)
+ await cards.nth(2).dblclick();await p.waitForSelector('#viewXY')
+ assert.deepEqual(await p.evaluate(()=>chosenViews()),[0,2])
+ await key('Escape');await cards.nth(2).locator('.cardNav').click();await at(2)
+ await p.keyboard.press('Control+t');assert(await p.evaluate(()=>guidesHidden()))
+ await p.keyboard.press('t');assert(!await p.evaluate(()=>guidesHidden()))
  assert.deepEqual(await p.evaluate(()=>chosenViews()),[0,2])
  assert.equal(await p.evaluate(()=>modOn),false)
  await p.click('#modToggle')
@@ -218,7 +222,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
   return [matchMdoc(t).spacing,matchMdoc({...t,originalName:'prefix_same2.mrc'})?.input||0]
  }),[[2,2,2],0])
  await rows.first().click()
- await p.fill('#setupX','4');await p.click('#setVoxel')
+ await p.fill('#setupX','4');await p.click('#setVoxel');await p.waitForFunction(()=>!applyingStart)
  assert.equal(await p.inputValue('#setupInput'),'8')
  await p.click('#startReset')
  await p.click('#mdocClear')
@@ -233,21 +237,21 @@ with zipfile.ZipFile(sys.argv[1]) as z:
  assert.equal(await p.evaluate(()=>startDraft(tomos[0]).name),'s__ame.mrc')
  await p.selectOption('#nameMode',{index:1});await p.fill('#nameFind','__');await p.click('#editNames')
  assert.equal(await p.evaluate(()=>startDraft(tomos[1]).name),'c.mrc')
- await p.fill('#setupX','3.5');await p.click('#setVoxel')
- await p.fill('#setupBase','组 A');await p.click('#setNames')
+ await p.fill('#setupX','3.5');await p.click('#stageVoxel')
+ await p.fill('#setupBase','Grüppe A');await p.click('#setNames')
  await rows.nth(1).dblclick()
  await p.fill('#startRows input','Solo.mrc');await p.press('#startRows input','Enter')
  await rows.first().click()
  await p.fill('#setupInput','4');await p.fill('#setupTarget','8')
  const out=path.join(root,'custom');fs.mkdirSync(out)
- await p.fill('#startPath',out)
+ await p.dblclick('#startPath');await p.fill('#startPath',out)
  if(process.env.GALLERY_CHECK)await p.screenshot({path:'work/start.png'})
  await p.click('#startConfirm')
  await p.waitForFunction(()=>!applyingStart&&!warming&&document.querySelector('#startPage').hidden)
  assert.deepEqual(await p.evaluate(()=>tomos[0].stack.shape),[64,64,16])
- const saved=fs.readFileSync(path.join(out,'Volume','组 A_001_bin8.mrc'))
- for(const [bin,source] of [[4,path.join(root,'a','same.mrc')],[8,path.join(out,'Volume','组 A_001_bin8.mrc')]]){
-  const link=path.join(out,'Volume','bin'+bin,'组 A_001_bin'+bin+'.mrc')
+ const saved=fs.readFileSync(path.join(out,'Volume','Grüppe A_001_bin8.mrc'))
+ for(const [bin,source] of [[4,path.join(root,'a','same.mrc')],[8,path.join(out,'Volume','Grüppe A_001_bin8.mrc')]]){
+  const link=path.join(out,'Volume','bin'+bin,'Grüppe A_001_bin'+bin+'.mrc')
   assert(fs.existsSync(link),await p.evaluate(()=>linkStatus.title))
   assert.equal(fs.statSync(link,{bigint:true}).ino,fs.statSync(source,{bigint:true}).ino)
  }
@@ -265,9 +269,9 @@ with zipfile.ZipFile(sys.argv[1]) as z:
  await p.waitForSelector('#viewXY')
  assert.equal(await p.evaluate(()=>window.viewTransitions),1)
  assert.equal(await p.textContent('#galleryIndex'),'1 / 1')
- await key('Escape');await cards.first().dblclick();await at(0)
+ await key('Escape');await cards.first().locator('.cardNav').click();await at(0)
  assert(await p.isHidden('#gallery'))
- assert.deepEqual(await p.evaluate(()=>[D,metric(),volume.name]),[[64,64,16],[7,7,7],'组 A_001_bin8.mrc'])
+ assert.deepEqual(await p.evaluate(()=>[D,metric(),volume.name]),[[64,64,16],[7,7,7],'Grüppe A_001_bin8.mrc'])
  assert(await p.evaluate(()=>{
   const v=views[0],g=v.g,old=g.fillRect,box=[]
   $('#barOn').checked=true;$('#barSize').value=10;$('#barUnit').selectedIndex=0
@@ -295,7 +299,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
  await p.click('#galleryTab')
  await p.waitForFunction(()=>!applyingStart&&!warming&&document.querySelector('#startPage').hidden)
  assert.deepEqual(await p.evaluate(()=>[D,volume.name,tomos[0].stack.shape]),[[64,64,16],'same_bin8.mrc',[64,64,16]])
- await cards.first().dblclick();await p.waitForSelector('#gallery',{state:'hidden'})
+ await cards.first().locator('.cardNav').click();await p.waitForSelector('#gallery',{state:'hidden'})
  assert.equal(await p.evaluate(()=>window.viewTransitions),1)
  assert.deepEqual(errors,[])
  console.log('CLI glob, duplicate names, annotation isolation, autosave, multi-select, failed switch and removal passed')

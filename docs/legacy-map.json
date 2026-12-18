@@ -1,6 +1,7 @@
 {
   "01-startup.js": {
     "functions": [
+      "lockWorkspace",
       "setDestination",
       "downloadBlob",
       "postLocal",
@@ -38,6 +39,7 @@
       "chosen",
       "offline",
       "writing",
+      "pathReady",
       "serverActive",
       "$",
       "D",
@@ -218,6 +220,7 @@
         "drawStartRow",
         "binEdited",
         "refreshStart",
+        "startDirectory",
         "applyDirectory",
         "chosenViews",
         "syncGallerySelection",
@@ -262,35 +265,38 @@
         "modProject",
         "modVertex",
         "touchProject"
+      ],
+      "20-workbench.js": [
+        "workbenchKey"
       ]
     },
     "events": [
       [
-        247,
+        267,
         "onclick"
       ],
       [
-        358,
+        378,
         "onclick"
       ],
       [
-        362,
+        382,
         "onclick"
       ],
       [
-        383,
+        403,
         "oninput"
       ],
       [
-        384,
+        404,
         "onclick"
       ],
       [
-        385,
+        405,
         "onkeydown"
       ],
       [
-        390,
+        410,
         "onblur"
       ]
     ]
@@ -482,6 +488,9 @@
         "obj",
         "instance",
         "pinTarget"
+      ],
+      "20-workbench.js": [
+        "guidesHidden"
       ]
     },
     "events": [
@@ -614,55 +623,55 @@
         "onchange"
       ],
       [
-        514,
+        521,
         "onclick"
       ],
       [
-        514,
+        521,
         "ondblclick"
       ],
       [
-        516,
+        523,
         "onpointerdown"
       ],
       [
-        516,
+        523,
         "ondblclick"
       ],
       [
-        516,
+        523,
         "onpointermove"
       ],
       [
-        516,
+        523,
         "onpointerup"
       ],
       [
-        516,
+        523,
         "onpointercancel"
       ],
       [
-        516,
+        523,
         "onlostpointercapture"
       ],
       [
-        517,
+        524,
         "pointerdown"
       ],
       [
-        518,
+        525,
         "onauxclick"
       ],
       [
-        519,
+        526,
         "onpointerleave"
       ],
       [
-        520,
+        527,
         "onmousedown"
       ],
       [
-        521,
+        528,
         "onwheel"
       ]
     ]
@@ -1436,6 +1445,9 @@
         "modOn",
         "obj",
         "instance"
+      ],
+      "20-workbench.js": [
+        "guidesHidden"
       ]
     },
     "events": [
@@ -1464,23 +1476,23 @@
         "onclick"
       ],
       [
-        116,
+        118,
         "ondblclick"
       ],
       [
-        117,
+        119,
         "onclick"
       ],
       [
-        144,
+        146,
         "onpointerdown"
       ],
       [
-        148,
+        150,
         "onlostpointercapture"
       ],
       [
-        149,
+        151,
         "onpointermove"
       ]
     ]
@@ -1492,6 +1504,7 @@
       "measureFrame",
       "updateScopeBar",
       "setSlice",
+      "setMargin",
       "zProfile",
       "densityProfile",
       "drawSlabs",
@@ -1513,6 +1526,7 @@
       "record7"
     ],
     "bindings": [
+      "slabMargin",
       "cutDrag",
       "guideColors",
       "imageStack",
@@ -1602,11 +1616,21 @@
       "11-display.js": [
         "currentTomo"
       ],
+      "12-gallery.js": [
+        "lockedReview"
+      ],
       "13-review.js": [
-        "reviewOf"
+        "reviewOf",
+        "reviewNow"
       ],
       "15-export.js": [
         "resetZoom"
+      ],
+      "16-model.js": [
+        "touchProject"
+      ],
+      "18-library.js": [
+        "syncRecord"
       ]
     },
     "events": [
@@ -1631,43 +1655,47 @@
         "onpointerup"
       ],
       [
-        128,
-        "ontoggle"
-      ],
-      [
-        129,
-        "onclick"
-      ],
-      [
-        134,
-        "onclick"
-      ],
-      [
-        135,
-        "onclick"
-      ],
-      [
-        136,
+        59,
         "onchange"
       ],
       [
-        144,
-        "onpointerdown"
-      ],
-      [
-        145,
-        "onpointermove"
-      ],
-      [
-        146,
-        "onlostpointercapture"
-      ],
-      [
-        215,
+        150,
         "ontoggle"
       ],
       [
-        228,
+        151,
+        "onclick"
+      ],
+      [
+        156,
+        "onclick"
+      ],
+      [
+        157,
+        "onclick"
+      ],
+      [
+        158,
+        "onchange"
+      ],
+      [
+        166,
+        "onpointerdown"
+      ],
+      [
+        167,
+        "onpointermove"
+      ],
+      [
+        168,
+        "onlostpointercapture"
+      ],
+      [
+        237,
+        "ontoggle"
+      ],
+      [
+        250,
         "onchange"
       ]
     ]
@@ -2363,6 +2391,9 @@
         "modProject",
         "modelOverlay",
         "modClick"
+      ],
+      "20-workbench.js": [
+        "guidesHidden"
       ]
     },
     "events": [
@@ -2744,6 +2775,7 @@
       "drawVolumeGuides",
       "guidePoint",
       "pickGuide",
+      "endFaceXZ",
       "miniImage",
       "slabMini",
       "paintView",
@@ -2767,6 +2799,7 @@
       "refreshStart",
       "editStartName",
       "startDirectory",
+      "startWorkspace",
       "openStart",
       "stageStart",
       "flushBin",
@@ -2820,6 +2853,7 @@
       "slabCamera",
       "guideDrag",
       "guideEdges",
+      "faceReturn",
       "warmTask",
       "applyingStart",
       "startAnchor",
@@ -2856,6 +2890,8 @@
         "directoryKey",
         "chosen",
         "offline",
+        "pathReady",
+        "lockWorkspace",
         "setDestination",
         "serverActive",
         "postLocal",
@@ -2977,215 +3013,235 @@
         "modSelection",
         "modAnchor",
         "modelMode"
+      ],
+      "17-project.js": [
+        "projectMenu"
+      ],
+      "18-library.js": [
+        "registerSources",
+        "syncRecord",
+        "flushRecords",
+        "importTarget",
+        "updateStartTarget"
+      ],
+      "21-review-image.js": [
+        "reviewCurve",
+        "reviewTone",
+        "viewRaw",
+        "reviewPixels"
       ]
     },
     "events": [
       [
-        180,
+        190,
         "ontoggle"
       ],
       [
-        181,
+        203,
         "onclick"
       ],
       [
-        184,
+        212,
         "oninput"
       ],
       [
-        221,
+        249,
         "oninput"
       ],
       [
-        278,
+        311,
         "onclick"
-      ],
-      [
-        286,
-        "oninput"
-      ],
-      [
-        290,
-        "onwheel"
-      ],
-      [
-        290,
-        "onwheel"
-      ],
-      [
-        299,
-        "onpointerdown"
-      ],
-      [
-        307,
-        "onpointermove"
       ],
       [
         319,
-        "onlostpointercapture"
-      ],
-      [
-        320,
-        "resize"
-      ],
-      [
-        357,
-        "onclick"
-      ],
-      [
-        358,
-        "onkeydown"
-      ],
-      [
-        359,
-        "onclick"
-      ],
-      [
-        360,
-        "onclick"
-      ],
-      [
-        434,
-        "onclick"
-      ],
-      [
-        434,
-        "ondblclick"
-      ],
-      [
-        435,
-        "onkeydown"
-      ],
-      [
-        440,
-        "onblur"
-      ],
-      [
-        464,
-        "onclick"
-      ],
-      [
-        469,
-        "onclick"
-      ],
-      [
-        470,
-        "onclick"
-      ],
-      [
-        475,
-        "onclick"
-      ],
-      [
-        476,
-        "onclick"
-      ],
-      [
-        477,
-        "onclick"
-      ],
-      [
-        478,
         "oninput"
       ],
       [
-        494,
+        323,
+        "onwheel"
+      ],
+      [
+        323,
+        "onwheel"
+      ],
+      [
+        332,
+        "onpointerdown"
+      ],
+      [
+        340,
+        "onpointermove"
+      ],
+      [
+        352,
+        "onlostpointercapture"
+      ],
+      [
+        353,
+        "resize"
+      ],
+      [
+        390,
         "onclick"
       ],
       [
-        499,
+        391,
+        "onkeydown"
+      ],
+      [
+        392,
         "onclick"
       ],
       [
-        503,
+        393,
         "onclick"
       ],
       [
-        504,
-        "onchange"
+        467,
+        "onclick"
+      ],
+      [
+        467,
+        "ondblclick"
+      ],
+      [
+        468,
+        "onkeydown"
+      ],
+      [
+        473,
+        "onblur"
+      ],
+      [
+        489,
+        "onclick"
       ],
       [
         508,
         "onclick"
       ],
       [
+        513,
+        "onclick"
+      ],
+      [
+        514,
+        "onclick"
+      ],
+      [
+        519,
+        "onclick"
+      ],
+      [
+        520,
+        "onclick"
+      ],
+      [
+        521,
+        "onclick"
+      ],
+      [
         522,
-        "onclick"
-      ],
-      [
-        527,
-        "onclick"
-      ],
-      [
-        536,
-        "onclick"
-      ],
-      [
-        546,
-        "onkeydown"
-      ],
-      [
-        588,
-        "onclick"
-      ],
-      [
-        687,
-        "onclick"
-      ],
-      [
-        688,
-        "onclick"
-      ],
-      [
-        692,
-        "onclick"
-      ],
-      [
-        693,
-        "ondblclick"
-      ],
-      [
-        694,
-        "onkeydown"
-      ],
-      [
-        699,
-        "onclick"
-      ],
-      [
-        712,
-        "ondblclick"
-      ],
-      [
-        933,
-        "onclick"
-      ],
-      [
-        961,
-        "onfocus"
-      ],
-      [
-        961,
-        "onfocus"
-      ],
-      [
-        962,
         "oninput"
       ],
       [
-        962,
+        538,
+        "onclick"
+      ],
+      [
+        543,
+        "onclick"
+      ],
+      [
+        547,
+        "onclick"
+      ],
+      [
+        548,
+        "onchange"
+      ],
+      [
+        552,
+        "onclick"
+      ],
+      [
+        566,
+        "onclick"
+      ],
+      [
+        571,
+        "onclick"
+      ],
+      [
+        580,
+        "onclick"
+      ],
+      [
+        590,
+        "onkeydown"
+      ],
+      [
+        636,
+        "onclick"
+      ],
+      [
+        737,
+        "onclick"
+      ],
+      [
+        738,
+        "onclick"
+      ],
+      [
+        742,
+        "onclick"
+      ],
+      [
+        743,
+        "ondblclick"
+      ],
+      [
+        744,
+        "onkeydown"
+      ],
+      [
+        749,
+        "onclick"
+      ],
+      [
+        762,
+        "ondblclick"
+      ],
+      [
+        988,
+        "onclick"
+      ],
+      [
+        1016,
+        "onfocus"
+      ],
+      [
+        1016,
+        "onfocus"
+      ],
+      [
+        1017,
         "oninput"
       ],
       [
-        963,
+        1017,
+        "oninput"
+      ],
+      [
+        1018,
         "onblur"
       ],
       [
-        964,
+        1019,
         "wheel"
       ],
       [
-        965,
+        1020,
         "ondblclick"
       ]
     ]
@@ -3209,6 +3265,7 @@
       "slabText",
       "drawReviewSlab",
       "setReviewCut",
+      "syncSlabFromReview",
       "rvCutEvent",
       "rvState",
       "rvTitle",
@@ -3250,10 +3307,22 @@
         "downloadBlob",
         "saveLocal",
         "$",
-        "clamp"
+        "clamp",
+        "P",
+        "crop"
+      ],
+      "06-render.js": [
+        "zRange",
+        "profile",
+        "slabIndex"
       ],
       "07-regions.js": [
-        "densityProfile"
+        "slabMargin",
+        "densityProfile",
+        "drawSlabs"
+      ],
+      "08-images.js": [
+        "render"
       ],
       "09-workspace.js": [
         "voxel"
@@ -3263,7 +3332,8 @@
       ],
       "11-display.js": [
         "saveSnapshot",
-        "tomos"
+        "tomos",
+        "currentTomo"
       ],
       "12-gallery.js": [
         "gridXY",
@@ -3307,6 +3377,17 @@
       "17-project.js": [
         "projectTask",
         "writeProject"
+      ],
+      "18-library.js": [
+        "syncRecord",
+        "flushRecords"
+      ],
+      "21-review-image.js": [
+        "reviewCurve",
+        "saveReceipt",
+        "reviewTone",
+        "initReviewImage",
+        "reviewPixels"
       ]
     },
     "events": [
@@ -3339,115 +3420,115 @@
         "onclick"
       ],
       [
-        136,
+        138,
         "onclick"
       ],
       [
-        142,
+        144,
         "onclick"
       ],
       [
-        181,
+        183,
         "oncontextmenu"
       ],
       [
-        209,
+        231,
         "onclick"
       ],
       [
-        210,
+        232,
         "onchange"
       ],
       [
-        211,
+        233,
         "onchange"
       ],
       [
-        223,
+        245,
         "onpointerdown"
       ],
       [
-        223,
+        245,
         "onpointermove"
-      ],
-      [
-        224,
-        "onpointerdown"
-      ],
-      [
-        224,
-        "onpointermove"
-      ],
-      [
-        242,
-        "oninput"
-      ],
-      [
-        243,
-        "onkeydown"
-      ],
-      [
-        244,
-        "onclick"
       ],
       [
         246,
+        "onpointerdown"
+      ],
+      [
+        246,
+        "onpointermove"
+      ],
+      [
+        264,
+        "oninput"
+      ],
+      [
+        265,
+        "onkeydown"
+      ],
+      [
+        266,
         "onclick"
       ],
       [
-        250,
+        268,
         "onclick"
       ],
       [
-        259,
+        272,
         "onclick"
       ],
       [
-        293,
+        281,
         "onclick"
       ],
       [
-        311,
+        316,
         "onclick"
       ],
       [
-        323,
+        334,
         "onclick"
       ],
       [
-        353,
+        351,
+        "onclick"
+      ],
+      [
+        382,
         "onchange"
       ],
       [
-        357,
+        386,
         "onload"
       ],
       [
-        357,
+        386,
         "onerror"
       ],
       [
-        447,
+        476,
         "onclick"
       ],
       [
-        455,
+        484,
         "onclick"
       ],
       [
-        456,
+        485,
         "onclick"
       ],
       [
-        457,
+        486,
         "onclick"
       ],
       [
-        457,
+        486,
         "onclick"
       ],
       [
-        461,
+        490,
         "oninput"
       ]
     ]
@@ -3467,6 +3548,7 @@
       "01-startup.js": [
         "appState",
         "local",
+        "directoryKey",
         "capturing",
         "chosen",
         "writing",
@@ -3619,6 +3701,13 @@
         "modelMode",
         "folded",
         "modVertex"
+      ],
+      "18-library.js": [
+        "registerSources",
+        "importTarget"
+      ],
+      "20-workbench.js": [
+        "setReviewDock"
       ]
     },
     "events": [
@@ -3675,63 +3764,67 @@
         "onclick"
       ],
       [
-        98,
-        "onclick"
-      ],
-      [
         99,
         "onclick"
       ],
       [
-        110,
+        100,
         "onclick"
       ],
       [
-        123,
+        101,
+        "onclick"
+      ],
+      [
+        114,
+        "onclick"
+      ],
+      [
+        135,
         "onchange"
       ],
       [
-        127,
+        139,
         "onclick"
       ],
       [
-        128,
+        140,
         "onchange"
       ],
       [
-        129,
+        141,
         "onclick"
       ],
       [
-        130,
+        142,
         "onclick"
       ],
       [
-        131,
+        143,
         "onclick"
-      ],
-      [
-        205,
-        "onclick"
-      ],
-      [
-        217,
-        "onchange"
       ],
       [
         218,
+        "onclick"
+      ],
+      [
+        230,
         "onchange"
       ],
       [
-        225,
+        231,
+        "onchange"
+      ],
+      [
+        238,
         "onclick"
       ],
       [
-        244,
+        257,
         "onclick"
       ],
       [
-        262,
+        275,
         "onclick"
       ]
     ]
@@ -4376,11 +4469,13 @@
       "projectTask",
       "projectTitle",
       "writeProject",
+      "decodeTsp",
       "readProject",
       "matchSources",
       "resumeProject",
       "recoverTick",
-      "modelFromHash"
+      "modelFromHash",
+      "loadInitialVolumes"
     ],
     "bindings": [],
     "dependsOn": {
@@ -4402,6 +4497,8 @@
         "listItems"
       ],
       "07-regions.js": [
+        "slabMargin",
+        "setMargin",
         "layerSerial"
       ],
       "08-images.js": [
@@ -4435,7 +4532,8 @@
         "warming",
         "warmTask",
         "showGallery",
-        "showXY"
+        "showXY",
+        "closeGallery"
       ],
       "14-summary.js": [
         "addTomos",
@@ -4462,6 +4560,13 @@
         "touchProject",
         "projectAllowed",
         "fingerprint"
+      ],
+      "18-library.js": [
+        "registerSources",
+        "flushRecords"
+      ],
+      "21-review-image.js": [
+        "saveReceipt"
       ]
     },
     "events": [
@@ -4490,84 +4595,588 @@
         "onclick"
       ],
       [
-        178,
+        200,
         "onclick"
       ],
       [
-        179,
+        201,
         "onchange"
       ],
       [
-        184,
+        206,
         "onclick"
       ],
       [
-        187,
+        209,
         "onclick"
       ],
       [
-        191,
+        213,
         "onclick"
       ],
       [
-        192,
+        214,
+        "onclick"
+      ],
+      [
+        215,
+        "onclick"
+      ],
+      [
+        216,
+        "onclick"
+      ],
+      [
+        217,
+        "onchange"
+      ],
+      [
+        221,
+        "onclick"
+      ],
+      [
+        222,
+        "onclick"
+      ],
+      [
+        226,
+        "onclick"
+      ],
+      [
+        227,
+        "oninput"
+      ],
+      [
+        228,
+        "change"
+      ],
+      [
+        229,
+        "click"
+      ],
+      [
+        230,
+        "click"
+      ],
+      [
+        242,
+        "pointerdown"
+      ],
+      [
+        254,
+        "visibilitychange"
+      ],
+      [
+        263,
+        "onresize"
+      ],
+      [
+        266,
+        "hashchange"
+      ]
+    ]
+  },
+  "18-library.js": {
+    "functions": [
+      "catalogCall",
+      "libraryNotice",
+      "attachRecord",
+      "registerSources",
+      "syncRecord",
+      "flushRecords",
+      "libNode",
+      "drawGroups",
+      "libControls",
+      "drawLibrary",
+      "snapshotMode",
+      "refreshLibrary",
+      "libRun",
+      "clearLibrary",
+      "assignment",
+      "targets",
+      "loadLibrary",
+      "useDiskHeader",
+      "commitHeader",
+      "updateStartTarget"
+    ],
+    "bindings": [
+      "libraryDialog",
+      "libraryDesktop",
+      "catalogRoots",
+      "recordQueue",
+      "pendingRecordSave",
+      "recordTimer",
+      "libraryError",
+      "libQ",
+      "folderNames",
+      "importTarget",
+      "libRows",
+      "libShown",
+      "libProject",
+      "libDate",
+      "libSelection",
+      "libLoaded",
+      "libSnapshot"
+    ],
+    "dependsOn": {
+      "01-startup.js": [
+        "appState",
+        "local",
+        "directoryKey",
+        "downloadBlob",
+        "postLocal",
+        "browse",
+        "$",
+        "volume"
+      ],
+      "08-images.js": [
+        "render"
+      ],
+      "11-display.js": [
+        "showVoxel",
+        "tomos",
+        "currentTomo",
+        "switching",
+        "listTomos"
+      ],
+      "12-gallery.js": [
+        "gallery",
+        "browsing",
+        "warmAbort",
+        "warming",
+        "warmTask",
+        "applyingStart",
+        "startSelection",
+        "changes",
+        "mdocs",
+        "matchMdoc",
+        "setupAxes",
+        "binEdited",
+        "refreshStart",
+        "startWorkspace",
+        "openStart",
+        "applyDirectory",
+        "chosenViews",
+        "syncGallerySelection",
+        "showGallery",
+        "showXY",
+        "qcChoices"
+      ],
+      "13-review.js": [
+        "rvBusy",
+        "rvFlush"
+      ],
+      "16-model.js": [
+        "projectBusy",
+        "projectPanel",
+        "projectField",
+        "touchProject"
+      ],
+      "17-project.js": [
+        "recentProjects",
+        "decodeTsp"
+      ]
+    },
+    "events": [
+      [
+        102,
+        "oninput"
+      ],
+      [
+        109,
+        "onkeydown"
+      ],
+      [
+        122,
+        "onchange"
+      ],
+      [
+        150,
+        "onclick"
+      ],
+      [
+        229,
+        "onclick"
+      ],
+      [
+        249,
+        "onchange"
+      ],
+      [
+        255,
+        "onclick"
+      ],
+      [
+        371,
+        "onclick"
+      ],
+      [
+        371,
+        "onclick"
+      ],
+      [
+        386,
+        "onclick"
+      ],
+      [
+        387,
+        "onclick"
+      ],
+      [
+        391,
+        "onclick"
+      ],
+      [
+        395,
+        "onclick"
+      ],
+      [
+        396,
+        "onchange"
+      ],
+      [
+        420,
+        "onclick"
+      ],
+      [
+        428,
+        "onchange"
+      ],
+      [
+        433,
+        "oninput"
+      ],
+      [
+        442,
+        "onclick"
+      ],
+      [
+        449,
+        "onclick"
+      ],
+      [
+        474,
+        "onclick"
+      ],
+      [
+        498,
+        "onclick"
+      ],
+      [
+        565,
+        "onclick"
+      ],
+      [
+        566,
+        "onclick"
+      ],
+      [
+        567,
+        "onclick"
+      ],
+      [
+        712,
+        "onclick"
+      ],
+      [
+        713,
+        "onclick"
+      ],
+      [
+        720,
+        "onclick"
+      ],
+      [
+        721,
+        "onclick"
+      ],
+      [
+        731,
+        "onclick"
+      ],
+      [
+        738,
+        "onclick"
+      ]
+    ]
+  },
+  "19-workspace.js": {
+    "functions": [
+      "editWorkspace"
+    ],
+    "bindings": [],
+    "dependsOn": {
+      "01-startup.js": [
+        "appState",
+        "local",
+        "directoryKey",
+        "capturing",
+        "chosen",
+        "offline",
+        "writing",
+        "pathReady",
+        "setDestination",
+        "browse",
+        "$",
+        "D",
+        "clamp",
+        "P",
+        "crop"
+      ],
+      "06-render.js": [
+        "zRange"
+      ],
+      "08-images.js": [
+        "render",
+        "exporting"
+      ],
+      "11-display.js": [
+        "tomos",
+        "tomoNote",
+        "currentTomo",
+        "switching",
+        "listTomos"
+      ],
+      "12-gallery.js": [
+        "gallery",
+        "warming",
+        "applyingStart",
+        "startMessage",
+        "startDirectory",
+        "startWorkspace",
+        "applyDirectory",
+        "closeGallery"
+      ],
+      "14-summary.js": [
+        "addTomos",
+        "switchTomo"
+      ],
+      "16-model.js": [
+        "projectBusy",
+        "projectPanel",
+        "projectField"
+      ],
+      "17-project.js": [
+        "projectMenu",
+        "readProject",
+        "loadInitialVolumes"
+      ],
+      "18-library.js": [
+        "libraryDesktop",
+        "catalogRoots",
+        "attachRecord",
+        "flushRecords",
+        "importTarget"
+      ]
+    },
+    "events": [
+      [
+        95,
+        "ondblclick"
+      ],
+      [
+        96,
+        "onkeydown"
+      ],
+      [
+        97,
+        "keydown"
+      ]
+    ]
+  },
+  "20-workbench.js": {
+    "functions": [
+      "guidesHidden",
+      "setReviewDock",
+      "workbenchKey",
+      "fromNavigate"
+    ],
+    "bindings": [],
+    "dependsOn": {
+      "01-startup.js": [
+        "$"
+      ],
+      "08-images.js": [
+        "render"
+      ],
+      "11-display.js": [
+        "tomos",
+        "currentTomo"
+      ],
+      "12-gallery.js": [
+        "gallery",
+        "browsing",
+        "queueView",
+        "warmTask",
+        "startWorkspace",
+        "chosenViews",
+        "syncGallerySelection",
+        "showGallery",
+        "showXY"
+      ],
+      "16-model.js": [
+        "projectPanel"
+      ],
+      "17-project.js": [
+        "projectMenu"
+      ],
+      "18-library.js": [
+        "libraryDialog",
+        "libProject",
+        "libSnapshot"
+      ]
+    },
+    "events": [
+      [
+        8,
+        "onclick"
+      ],
+      [
+        9,
+        "onclick"
+      ],
+      [
+        23,
+        "onclick"
+      ],
+      [
+        24,
+        "close"
+      ],
+      [
+        28,
+        "onclick"
+      ],
+      [
+        45,
+        "onclick"
+      ],
+      [
+        46,
+        "onclick"
+      ],
+      [
+        47,
+        "onclick"
+      ]
+    ]
+  },
+  "21-review-image.js": {
+    "functions": [
+      "reviewCurve",
+      "saveReceipt",
+      "defaultReviewImage",
+      "reviewTone",
+      "initReviewImage",
+      "syncReviewInputs",
+      "setReviewTone",
+      "limitReviewValue",
+      "reviewQuantile",
+      "slideReviewMarker",
+      "reviewPixels",
+      "reviewFilterFields"
+    ],
+    "bindings": [
+      "imageCtl",
+      "viewBins",
+      "viewHistDrag",
+      "viewRaw",
+      "viewHist"
+    ],
+    "dependsOn": {
+      "01-startup.js": [
+        "$",
+        "clamp"
+      ],
+      "09-workspace.js": [
+        "filterFields"
+      ],
+      "10-slicer.js": [
+        "filterPlane"
+      ],
+      "11-display.js": [
+        "snapshotTIFF",
+        "saveSnapshot",
+        "tomos"
+      ],
+      "12-gallery.js": [
+        "viewXY",
+        "browsing",
+        "viewMode",
+        "queueView",
+        "startDirectory"
+      ],
+      "13-review.js": [
+        "reviewNow",
+        "rvState",
+        "rvFlush",
+        "pngWithMeta",
+        "rvCapture"
+      ],
+      "16-model.js": [
+        "touchProject"
+      ]
+    },
+    "events": [
+      [
+        72,
+        "oninput"
+      ],
+      [
+        73,
+        "onchange"
+      ],
+      [
+        74,
+        "onkeydown"
+      ],
+      [
+        76,
+        "onchange"
+      ],
+      [
+        77,
+        "onclick"
+      ],
+      [
+        78,
+        "onclick"
+      ],
+      [
+        85,
+        "onclick"
+      ],
+      [
+        101,
+        "onpointerdown"
+      ],
+      [
+        102,
+        "onpointermove"
+      ],
+      [
+        103,
+        "onlostpointercapture"
+      ],
+      [
+        170,
+        "onchange"
+      ],
+      [
+        171,
+        "onclick"
+      ],
+      [
+        172,
+        "onclick"
+      ],
+      [
+        181,
         "onclick"
       ],
       [
         193,
         "onclick"
-      ],
-      [
-        194,
-        "onclick"
-      ],
-      [
-        195,
-        "onchange"
-      ],
-      [
-        199,
-        "onclick"
-      ],
-      [
-        200,
-        "onclick"
-      ],
-      [
-        204,
-        "onclick"
-      ],
-      [
-        205,
-        "oninput"
-      ],
-      [
-        206,
-        "change"
-      ],
-      [
-        207,
-        "click"
-      ],
-      [
-        208,
-        "click"
-      ],
-      [
-        220,
-        "pointerdown"
-      ],
-      [
-        232,
-        "visibilitychange"
-      ],
-      [
-        241,
-        "onresize"
-      ],
-      [
-        244,
-        "hashchange"
       ]
     ]
   }

@@ -108,7 +108,7 @@ $('#maskFile').onchange=async e=>{
   maskData=result;textureRevision++
   $('#applyMask').disabled=$('#clearMask').disabled=false
   $('#applyMask').checked=true
-  $('#maskInfo').textContent=file.name+' · '+result.inside.toLocaleString()+' vox'+(result.uncalibrated?' · spacing unknown, indexed by XYZ':'')
+  $('#maskInfo').textContent=file.name+' · '+result.inside.toLocaleString('en-GB')+' vox'+(result.uncalibrated?' · spacing unknown, indexed by XYZ':'')
   $('#maskError').textContent=''
   render()
  }catch(err){if(id===maskRequest)$('#maskError').textContent=err.message}

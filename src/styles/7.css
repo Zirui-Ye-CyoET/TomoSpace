@@ -1,0 +1,345 @@
+.marginPair {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 7px 0;
+  font-size: 11px;
+  justify-content: space-between;
+}
+.marginPair label {
+  white-space: nowrap;
+}
+#slabPanel .marginPair input,
+#rvSlab .marginPair input,
+.marginPair input[type="number"] {
+  width: 49px;
+  min-width: 0;
+  padding: 4px;
+}
+#diskNote {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ui-soft, #a5bacb);
+  overflow-wrap: anywhere;
+}
+#diskNote.bad,
+#libNote.bad {
+  color: #f68d85;
+}
+#rvTags {
+  width: 100%;
+  min-height: 27px;
+  margin: 4px 0;
+  padding: 5px;
+}
+#library {
+  width: min(1540px, 96vw);
+  height: 90vh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  background: var(--ui-bg, #0d131b);
+  overflow: hidden;
+  box-shadow: 0 22px 80px #0009;
+}
+#library[open] {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+}
+#library :is(input, select, button) {
+  font: inherit;
+  min-width: 0;
+  letter-spacing: normal;
+}
+#library input:not([type="checkbox"]),
+#library select {
+  padding: 8px;
+  border: 1px solid var(--ui-line, #394452);
+  background: var(--ui-bg, #0d131b);
+  color: inherit;
+  border-radius: 5px;
+}
+#library button {
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 8px 11px;
+}
+#library button.on {
+  color: #0b2824;
+  background: #64dec8;
+}
+.libHead,
+.libImport,
+.libFilters,
+.libStats,
+.libBulk,
+#libQC {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.libHead,
+.libImport,
+.libBulk {
+  padding: 14px 18px;
+  background: var(--ui-panel, #191f27);
+  border-bottom: 1px solid var(--ui-line, #303a46);
+}
+.libHead strong {
+  white-space: nowrap;
+}
+#libRoot {
+  flex: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: var(--ui-soft, #a9bbc9);
+  font-size: 12px;
+}
+.libImport label {
+  font-size: 10px;
+  letter-spacing: 1px;
+  display: grid;
+  gap: 5px;
+}
+.libImport input {
+  font-size: 13px !important;
+  width: 160px;
+}
+.libImport button {
+  align-self: end;
+}
+#libNote {
+  margin-left: 8px;
+  max-height: 54px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: var(--ui-accent, #71dcca);
+}
+.libBody {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  min-height: 0;
+}
+.libTree {
+  border-right: 1px solid var(--ui-line, #303a46);
+  overflow: auto;
+  padding: 12px 8px;
+}
+#libGroups button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  background: transparent;
+  border-color: transparent;
+  text-align: left;
+  gap: 5px;
+}
+#libGroups button span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#libGroups button.active,
+#libGroups button:hover {
+  background: #64dec822;
+  color: var(--ui-accent, #73ead5);
+}
+#libGroups button.day {
+  padding: 5px 12px 5px 23px;
+  color: var(--ui-soft, #a9bbc9);
+}
+#libGroups button:not(.day) {
+  margin-top: 6px;
+  font-weight: 600;
+}
+.libMain {
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto auto auto auto 1fr auto;
+}
+.libFilters,
+#libQC,
+.libStats {
+  padding: 10px 14px 0;
+  min-width: 0;
+}
+#libSearch,
+#libTags,
+#libQC select {
+  flex: 1;
+}
+#libChips {
+  display: flex;
+  gap: 5px;
+  overflow: auto;
+  flex: 1;
+}
+#library #libChips button {
+  padding: 4px 9px;
+  border-radius: 15px;
+}
+.libStats {
+  padding-bottom: 10px;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.libStats span {
+  color: var(--ui-soft, #a9bbc9);
+}
+.libScroll {
+  overflow: auto;
+}
+#library table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 12px;
+}
+#library th {
+  position: sticky;
+  top: 0;
+  background: var(--ui-panel, #1a222e);
+  z-index: 1;
+  color: var(--ui-soft, #a9bbc9);
+  font-weight: 500;
+}
+#library :is(td, th) {
+  padding: 10px 7px;
+  border-bottom: 1px solid var(--ui-line, #263341);
+  max-width: 215px;
+  overflow-wrap: anywhere;
+}
+#library tr[data-picked="true"] {
+  background: #64dec818;
+}
+#library tbody tr {
+  cursor: pointer;
+}
+#library tbody tr:hover {
+  background: #7eaff720;
+}
+#library td small {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--ui-soft, #99a9bb);
+  white-space: normal;
+  max-height: 3em;
+  overflow: hidden;
+}
+#library td.ok {
+  color: var(--ui-accent, #62debf);
+}
+#library td.warn {
+  color: #ed966e;
+}
+#libEmpty {
+  text-align: center;
+  padding: 28px;
+  color: var(--ui-soft, #aabac6);
+}
+#libEmpty:empty {
+  display: none;
+}
+.libBulk {
+  border-top: 1px solid var(--ui-line, #303a46);
+  padding: 12px;
+}
+@media (max-width: 1150px) {
+  .libBody {
+    grid-template-columns: 152px 1fr;
+  }
+  #library button {
+    padding: 7px;
+  }
+  #galleryTop strong {
+    display: none;
+  }
+  #galleryTop {
+    gap: 5px;
+    padding-inline: 8px;
+  }
+}
+#library #libFilter {
+  flex: 0 1 290px;
+  width: 290px;
+}
+#library #libLogic {
+  flex: 0 0 144px;
+}
+#library #libChips {
+  min-width: 0;
+  flex: 1;
+  scrollbar-width: thin;
+}
+#library .libMain {
+  grid-template-columns: minmax(0, 1fr);
+}
+#library .libMain > div {
+  max-width: 100%;
+  min-width: 0;
+}
+#library #libQC select {
+  flex-basis: 0;
+}
+#library #libSearch,
+#library #libTags {
+  width: auto;
+}
+#library input[hidden] {
+  display: none !important;
+}
+body{padding-top:54px}
+#navTop{position:fixed;inset:0 0 auto;z-index:15}
+#gallery[open]{grid-template-rows:54px minmax(0,1fr) 52px}
+#gallery[open]:has(#gallerySelect:not([hidden])){grid-template-rows:54px auto minmax(0,1fr) 52px}
+#gallerySelect{padding:10px 24px;border-bottom:1px solid var(--ui-line,#2c3844);background:var(--ui-panel,#151e29)}
+#gallerySelect #galleryAdd{margin-left:0;background:#76dfcc;color:#0a1c22}
+#gallerySelect #linkStatus{margin-left:auto}
+#galleryTop.tsTop,#navTop.tsTop{display:flex;align-items:center;gap:12px;padding:0 14px;height:54px;background:var(--ui-panel,#131b25);border-bottom:1px solid var(--ui-line,#283644)}
+.tsTop strong,#galleryTop.tsTop strong{display:block;font-size:16px;letter-spacing:-.4px;white-space:nowrap}
+.tsTop nav,#galleryTop.tsTop nav{display:flex;background:#090f16;padding:3px;border-radius:8px}
+#navTop nav button,#galleryTop.tsTop nav button{width:78px;border:none;padding:7px 0;margin:0;font-size:12px;font-weight:500;color:#b1bdce;background:transparent}
+#galleryTop.tsTop nav button.on,#navTop nav button:hover,#galleryTop.tsTop nav button:hover{color:white;background:#24333f}
+#galleryTop.tsTop #galleryLibrary,#navTop #openLibrary{background:#73dec9;color:#102523;font-weight:700}
+#toggleGuides,#galleryClose{margin-left:auto}
+#toggleGuides[aria-pressed=true],#toggleDock[aria-pressed=true]{color:#7fe2cd}
+#projectMenu{top:54px;max-height:calc(100vh - 60px)}
+#gallery #projectMenu{position:fixed;z-index:100}
+#galleryView.viewFocus:not(.hideDock){grid-template-columns:minmax(0,1fr) clamp(248px,21vw,310px)}
+#galleryView.viewFocus:not(.hideDock) #reviewDock:not([hidden]){display:flex!important}
+#galleryView.hideDock #reviewDock{display:none!important}
+#galleryView.hideDock:not(.viewFocus){grid-template-columns:minmax(0,1fr) clamp(255px,22vw,335px)}
+.noGuides .zGuide{display:none!important}
+#projectReceipt,#qcReceipt{color:#81dfbc;overflow-wrap:anywhere;user-select:text;font-size:12px;line-height:1.5}
+#projectReceipt:not(:empty),#qcReceipt:not(:empty){margin:8px 0}
+#folderTools{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px}
+#folderTools input,#folderStart{grid-column:1/-1;width:100%}
+#library #folderTools button{padding:6px 3px}
+@media(max-width:1220px){#galleryTop.tsTop,#navTop.tsTop{gap:6px;padding:0 8px}#navTop nav button,#galleryTop.tsTop nav button{width:63px}#galleryTop.tsTop strong,#navTop.tsTop strong{font-size:14px}#galleryTop #viewDepth{min-width:40px;width:8vw}}
+#viewImage #vihist{position:static;display:block;width:100%;height:83px;background:#0c121a;border-radius:5px;cursor:ew-resize;touch-action:none;margin:8px 0 3px}
+#vihistAxis{display:flex;justify-content:space-between;color:#a6b6c8;font:11px monospace}
+#reviewPanel #viewImage .pair{display:flex;align-items:center;gap:6px;margin-top:6px}
+#reviewPanel #viewImage .pair>*{flex:1;min-width:0;margin:0}
+#reviewPanel #viewImage .level{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px;align-items:center}
+#reviewPanel #viewImage label{display:flex;margin:0;align-items:center;font-size:11px;gap:4px}
+#reviewPanel #viewImage input[type=range]{grid-column:1/-1;width:100%;margin:3px 0}
+#reviewPanel #viewImage input[type=number]{min-width:0;width:100%;padding:4px;font:11px monospace}
+#reviewPanel #viewImage input[type=checkbox]{width:auto}
+#reviewPanel #vifilters{padding:6px 0}
+#vifilterParams label{justify-content:space-between}
+#vifilterMode{width:100%}
+#reviewPanel #vifilterParams input[type=number]{width:78px}
+#viewImage p:empty{display:none}
+#startTarget{max-width:30%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#80dfcd}
+#library[open]{width:100vw;height:100vh;margin:0;border:none;border-radius:0;grid-template-rows:54px auto auto minmax(0,1fr)}
+#libraryTop{display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--ui-panel,#131b25);border-bottom:1px solid var(--ui-line,#283644)}
+#libraryTop nav button{width:78px;border:none;padding:7px 0;margin:0;font-size:12px;font-weight:500;color:#b1bdce;background:transparent}
+#libraryTop nav button:hover{background:#24333f}
+#libraryTop nav button[aria-current]{background:#73dec9;color:#102523;font-weight:700}
+@media(max-width:1220px){#libraryTop{gap:6px;padding:0 8px}#libraryTop nav button{width:63px}#libraryTop strong{font-size:14px}}
+article .bar #toggleGuides[aria-pressed=true]{background:#163632;border-color:#3e8178;color:#85efde}
+article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(--ui-soft,#a6b4c4)}

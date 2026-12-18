@@ -266,8 +266,6 @@ section.tri article:not(.primaryPlane) .bar{font-size:11px}
 #galleryView.rotating canvas:active{cursor:grabbing}
 #galleryGrid button:disabled{opacity:.8;cursor:wait}
 #goNavigate{white-space:nowrap;padding:7px 14px}
-#galleryTop #startTab{border:1px solid var(--accent);color:var(--accent);font-weight:600;width:100px}
-#galleryTop #startTab.on{background:var(--accent);color:#0e2927}
 #galleryTop #galleryTotal{white-space:nowrap}
 #summaryWorkspace{display:grid;grid-template-columns:285px minmax(0,1fr);min-height:0}
 #summaryTools{padding:16px 18px;overflow:auto;background:#161e28;border-right:1px solid #2c3948}

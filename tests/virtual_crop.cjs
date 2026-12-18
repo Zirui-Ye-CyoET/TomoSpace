@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  const p=await browser.newPage({viewport:{width:1500,height:850}})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(5000)
- await p.goto((process.env.TOMO_PAGE||require('url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href))
+ await p.goto((process.env.TOMO_PAGE||require('url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href));await p.click("#resume");await p.waitForSelector("#resume",{state:"detached"})
  const data=Buffer.alloc(1024+128**3)
  for(const [i,n] of [[0,128],[1,128],[2,128],[7,128],[8,128],[9,128],[16,1],[17,2],[18,3]])data.writeInt32LE(n,4*i)
  for(let i=10;i<13;i++)data.writeFloatLE(256,i*4)

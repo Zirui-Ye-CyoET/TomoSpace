@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  try{
  const p=await b.newPage({viewport:{width:1280,height:800}}),errors=[]
  p.on('pageerror',e=>errors.push(e.message))
- await p.goto((process.env.TOMO_PAGE||require('node:url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href)+'#model')
+ await p.goto((process.env.TOMO_PAGE||require('node:url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href)+'#model');await p.click("#resume");await p.waitForSelector("#resume",{state:"detached"})
  p.setDefaultTimeout(3000)
  const rows=p.locator('#modTree .instance'),chosen=p.locator('.instance.chosen')
  const planes=()=>p.locator('article:visible').count()

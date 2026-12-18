@@ -1,8 +1,8 @@
-<!doctype html><meta charset="utf-8"><title>TomoSpace · v0.3.0</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.5.8</title>
 <style>/*CSS1*/</style><style>/*CSS2*/</style>
 
 <style>/*CSS3*/</style>
-<style>/*CSS4*/</style><style>/*CSS5*/</style><style>/*CSS6*/</style><header><strong><b>◈</b> TomoSpace</strong><button class="on" id="open" title="Shift-click for browser file access and header editing">Open MRC</button><button id="projectsBtn">Project ▾</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small> / &nbsp; TS_001 &nbsp; / &nbsp; Synthetic volume · bin 4</small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><div id="layoutBtns"><button id="leftBtn" title="Left panel">◧</button><button id="focusAll" title="Toggle panels (F)">Focus</button><button id="rightBtn" title="Right panel">◨</button></div><button id="galleryBtn" title="Gallery (G)">Gallery</button><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure · D</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header><div id="projectMenu" hidden role="region" aria-label="Project">
+<style>/*CSS4*/</style><style>/*CSS5*/</style><style>/*CSS6*/</style><style>/*CSS7*/</style><div id="navTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong><nav><button id="projectsBtn">Project</button><button id="openLibrary">Library</button><button id="navStart">Start</button><button id="galleryBtn">Gallery</button><button id="navView">View</button><button id="navSummary">Summary</button></nav></div><header><button class="on" id="open" title="Use desktop picker for Library and original header updates. Shift-click for browser files.">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small></small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><div id="layoutBtns"><button id="leftBtn" title="Left panel">◧</button><button id="focusAll" title="Toggle panels (F)">Focus</button><button id="rightBtn" title="Right panel">◨</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure · D</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header><div id="projectMenu" hidden role="region" aria-label="Project">
 <h3>Project <button id="closeProject" title="Close">×</button></h3>
 <label>Project name<input id="projectName" type="text" maxlength="64" placeholder="My project"></label>
 <div class="prRow"><button id="openProject">Open…</button><button id="saveProject" class="on">Save</button><button id="saveProjectAs">Save As…</button></div>
@@ -19,7 +19,7 @@
 </div>
 
 <main>
-<div id="modTools"><b id="modActive"></b><button id="modPin" aria-pressed="false" title="Center selected particle in all planes"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h8l-1 6 3 3v1H4v-1l3-3zM10 12v6"/></svg>Pin</button><button id="modSelect">Select</button><button id="modAdd">＋ Pick</button><button id="modFinish">Finish</button><button id="modBack" title="Undo last demo edit">↶ Undo</button><button id="modFocus">Focus</button></div>
+<div id="modTools"><b id="modActive"></b><button id="modPin" aria-pressed="false" title="Center selected particle in all planes"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h8l-1 6 3 3v1H4v-1l3-3zM10 12v6"/></svg>Pin</button><button id="modSelect">Select</button><button id="modAdd">+ Pick</button><button id="modFinish">Finish</button><button id="modBack" title="Undo last demo edit">↶ Undo</button><button id="modFocus">Focus</button></div>
 <div id="modManager">
 <div class="modHead"><strong>Model Manager</strong><span id="modelAuto">Auto</span></div>
 <div id="modelFiles"><button id="modelOpen">Open</button><button id="modelSave" class="on">Save</button><button id="modelExport" aria-expanded="false">Export ▾</button><button id="modelRecover" hidden>Recover</button></div>
@@ -33,12 +33,12 @@
 <input type="file" hidden id="modelFile" accept=".mod,.json,.star"><div id="modelStatus" role="status"></div>
 <input id="modSearch" type="search" placeholder="Search objects or instances" aria-label="Search model">
 <div id="modTree"></div>
-<div id="modNotice"><div id="modActions"><button id="modNew">＋ New object</button><button id="modDel">Del object</button></div></div>
+<div id="modNotice"><div id="modActions"><button id="modNew">+ New object</button><button id="modDel">Del object</button></div></div>
 </div>
 <section></section><div id="sliceViewport" hidden>
 <div class="bar"><b>SLICER</b><span id="sliceTitle"></span><button id="sliceMap" class="on" aria-pressed="true" title="Toggle slice overview">Map</button><button id="sliceClose">Exit · Esc</button></div>
 <canvas tabindex="-1" id="sliceCanvas"></canvas></div><aside><details id="outputSettings"><summary>WORKING DIRECTORY</summary>
-<div id="destination"></div><button id="browse">Browse…</button><button id="defaultPath" hidden>Use default path</button><div id="pathNote" role="status"></div></details>
+<div id="destination" tabindex="0"></div><input hidden id="navPath" aria-label="Working directory" spellcheck="false"><button id="browse">Browse…</button><button id="defaultPath" hidden>Use default path</button><div id="pathNote" role="status"></div></details>
 <details id="tomoPanel" hidden><summary>TOMOGRAMS <span id="tomoCount"></span></summary>
 <button id="tomoGallery">Gallery</button><select id="tomoList" size="4" aria-label="Tomograms"></select>
 <div id="tomoActions"><button id="tomoAdd">Add</button><button id="tomoPrev" title="Previous volume">‹</button><button id="tomoNext" title="Next volume">›</button><button id="tomoRemove">Remove</button></div>
@@ -101,7 +101,7 @@
 <div class="pair" id="zCuts"><label>Start Z · 2<input type="number" id="cut0"></label><label>Start Z · 3<input type="number" id="cut1"></label></div>
 <p id="zNote"></p>
 <div id="zRows"><button></button><button></button><button></button></div>
-<div class="pair"><button id="zAuto">Estimate</button><button id="zFull">Full depth</button></div>
+<div class="marginPair" title="Percent of the raw thickness added to each end, rounded outward"><span>Margin %</span><label>−Z <input type="number" min="0" max="100" step="1" id="zBefore" value="15"></label><label>+Z <input type="number" min="0" max="100" step="1" id="zAfter" value="15"></label></div><div class="pair"><button id="zAuto">Estimate</button><button id="zFull">Full depth</button></div>
 </details>
 <details id="scenePanel"><summary>3D · DENSITY</summary>
 <div class="sceneRow"><button id="sceneShow">Main 3D</button><button id="sceneHome">Reset 3D</button></div>
@@ -228,7 +228,7 @@
  <div id="instanceTree">
   <details id="layerGroup" open hidden><summary>SELECTIONS</summary>
    <button id="selectionFolder">+ Selection folder</button><div id="selectionMove" hidden><button id="selectionOK" style="color:#41df98">✓</button><button id="selectionBack" style="color:#ffbf57">↶</button></div>
-<div class="layerRow"><input id="layerFolder" list="layerNames" maxlength="48" aria-label="Selection group" placeholder="Group"><button id="rightAdd" title="Add selection">＋</button></div>
+<div class="layerRow"><input id="layerFolder" list="layerNames" maxlength="48" aria-label="Selection group" placeholder="Group"><button id="rightAdd" title="Add selection">+</button></div>
    <datalist id="layerNames"></datalist><div id="layerRows"></div></details>
   <details open id="roiGroup"><summary>ROI <small id="roiTotal"></small></summary><div id="roiFolders"></div></details>
   <details open id="measureGroup"><summary>MEASURE <small id="measureTotal"></small></summary><div id="measureFolders"></div></details>
@@ -242,20 +242,26 @@
 <footer><b id="modeBadge"></b><span id="projectBadge"></span><span id="world"></span><span id="local"></span><span id="scopeRead"></span><button id="scopeBack" hidden>Parent view</button><b id="state"></b>
 <select id="themeMenu" title="Interface theme" aria-label="Interface theme">
 <option value="classic">Classic</option><option value="polar">Polar Blue</option><option value="iris">Iris</option><option value="ember">Amber</option><option value="paper">Daylight</option></select></footer>
+<div id="noVolume"><button id="backStart">Open Start</button><span>Choose a tomogram before navigating.</span></div>
 <dialog id="gallery" aria-label="Tomogram gallery">
-<div id="galleryTop"><strong><b>◈</b> TomoSpace</strong>
-<nav><button id="startTab">Start</button><button id="galleryTab">Gallery</button><button id="viewTab">View</button><button id="summaryTab" hidden>Summary</button></nav>
-<span id="galleryTotal"></span><div id="viewTools" hidden><button>XY</button><button>XZ</button><button>YZ</button><button title="Volume rendering">3D</button><button id="viewSlicer">Slicer</button><input type="range" id="viewDepth" min="0" step="1" aria-label="Slice"></div><button id="galleryAdd">＋ Add</button><button id="galleryClose" aria-label="Close gallery">✕</button></div>
-<div id="startPage" hidden>
-<div id="startPathRow"><label for="startPath">Working Directory</label><input id="startPath" spellcheck="false"><button id="startBrowse">Browse…</button></div>
+<div id="galleryTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong>
+<nav><button id="galleryProject">Project</button><button id="galleryLibrary">Library</button><button id="startTab">Start</button><button id="galleryTab">Gallery</button><button id="viewTab">View</button><button id="summaryTab" disabled>Summary</button></nav>
+<span id="galleryTotal"></span><div id="viewTools" hidden><button>XY</button><button>XZ</button><button>YZ</button><button title="Volume rendering">3D</button><button id="viewSlicer">Slicer</button><input type="range" id="viewDepth" min="0" step="1" aria-label="Slice"></div><button id="galleryAdd">+Tomo</button><button id="galleryClose" aria-label="Close gallery">✕</button></div>
+<div id="gallerySelect"><button id="galleryAll">Select all</button><button id="galleryNone">Deselect all</button><span id="gallerySelected"></span><span id="linkStatus" role="status"></span></div><div id="startPage" hidden>
+<div id="startPathRow"><label for="startPath">Working Directory</label><input id="startPath" spellcheck="false"><b id="startCheck" hidden>✓</b><button id="startBrowse">Browse…</button></div>
 <div id="mdocRow"><label for="mdocPath">MDOC · Optional</label><input id="mdocPath" placeholder="Folder or .mdoc file" spellcheck="false"><button id="mdocBrowse">Browse…</button><button id="mdocMatch">Match</button><button id="mdocClear">Clear</button></div>
 <div id="startBody"><div id="startCenter">
-<div class="startLine"><strong>Tomograms</strong><span id="startCount"></span><button id="startAll">Select all</button><button id="startNone">Deselect all</button></div>
-<div id="startTable"><div class="startCols" id="startHead"><span>#</span><span>Name</span><span>XYZ · vox</span><span>Voxel · Å</span><span>Bin</span></div><div id="startRows"></div></div>
+<div class="startLine"><strong>Tomograms</strong><span id="startCount"></span><button id="startTarget" hidden title="Change destination in Library"></button><button id="startAll">Select all</button><button id="startNone">Deselect all</button></div>
+<div id="startEmpty" hidden><button id="addFirst">
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 36L32 50L59 36M5 44L32 58L59 44" opacity=".5"/><path d="M5 28L32 14L59 28L32 42Z" fill="currentColor" fill-opacity=".08"/><path d="M25 28H39M32 21V35"/></svg>
+<strong>Add tomograms</strong><span>Use +Tomo to add one or more volumes</span><small>.mrc  .rec  .map  .st</small>
+</button></div><div id="startTable"><div class="startCols" id="startHead"><span>#</span><span>Name</span><span>XYZ · vox</span><span>Voxel · Å</span><span>Bin</span></div><div id="startRows"></div></div>
 </div><div id="startTools">
 <details open><summary>VOXEL SIZE · Å</summary>
 <div class="startLine"><label>X<input id="setupX" type="number" step="any" min="0"></label><label>Y<input id="setupY" type="number" step="any" min="0"></label><label>Z<input id="setupZ" type="number" step="any" min="0"></label></div>
-<div class="startLine"><label><input type="checkbox" id="setupLink" checked> Link XYZ</label><button id="setVoxel">Set voxel size</button></div></details>
+<div class="startLine"><label><input type="checkbox" id="setupLink" checked> Link XYZ</label><button id="setVoxel">Write original</button></div>
+<div class="startLine"><button id="restoreVoxel">Undo header</button><button id="stageVoxel">Session only</button></div>
+<div id="diskNote" role="status">Write original updates selected MRC headers immediately. Reset affects drafts only.</div></details>
 <details open><summary>RENAME</summary><div class="startLine"><label>Basename<input id="setupBase" placeholder="Tomo" maxlength="84"></label><label style="max-width:65px">From<input id="setupFrom" type="number" min="0" value="1"></label></div>
 <div class="startLine"><span id="setupPreview"></span><button id="setNames">Rename</button></div></details>
 <details><summary>EDIT NAMES</summary>
@@ -271,15 +277,16 @@
 <div id="galleryView" hidden>
 <div id="reviewStage"><canvas id="viewXY"></canvas><canvas id="rvMarks"></canvas><div id="galleryMessage" role="status"></div>
 <canvas id="rvGuide" hidden></canvas><button class="paging" id="galleryPrev" title="Previous · 1">‹</button><button class="paging" id="galleryNext" title="Next · 2">›</button></div><div id="reviewDock">
-<details id="bookmarkBox" open><summary>Bookmarks</summary><button id="rvBookmark">＋ Bookmark · B</button><div id="rvMarksList"></div></details>
+<details id="bookmarkBox" open><summary>Bookmarks</summary><button id="rvBookmark">+ Bookmark · B</button><div id="rvMarksList"></div></details>
 <details id="qcBox" open><summary>Quality</summary>
 <div id="qcBody" title="Double-click to edit a completed review">
 <div id="qcFields"></div><small id="oldIce" hidden>Legacy ice rating · Mild</small>
-<textarea id="rvNote" rows="2" maxlength="2000" placeholder="Notes on this tomogram…" aria-label="Review notes"></textarea>
+<input type="text" id="rvTags" maxlength="1500" aria-label="Tags" placeholder="Tags · ribosome, microtubule"><textarea id="rvNote" rows="2" maxlength="2000" placeholder="Notes on this tomogram…" aria-label="Review notes"></textarea>
 </div></details>
 <div id="rvLock" hidden></div>
 <div id="gradeBar"><button data-grade="Bad">Bad</button><button data-grade="Medium">Medium</button><button data-grade="Good">Good</button><button id="rvDone">Done</button></div>
 </div><div id="reviewPanel">
+<details id="viewImage" open><summary>IMAGE</summary></details>
 <div id="rvStatus" role="status"></div>
 <details open><summary>Slicer · View</summary>
 <div class="line"><button onclick="zoomReview(-1)">−</button><span id="rvMag"></span><button onclick="zoomReview(1)">+</button><button onclick="zoomReview(0)">Fit</button></div>
@@ -290,15 +297,15 @@
 <div id="rvHelp"></div>
 </details>
 <details id="rvSlab" open><summary>Z slab · XZ</summary><canvas id="rvXZ" title="Drag slab boundaries · Z increases upward"></canvas>
-<label>Contrast<input id="rvContrast" type="range" min=".1" max="5" step=".05" value="1"></label><button id="rvFace">3D · Face XZ</button>
-<div class="line"><span id="rvThickness" style="flex:3"></span><button id="rvAuto">Auto</button></div>
+<label>XZ only<input id="rvContrast" type="range" min=".1" max="5" step=".05" value="1"></label><button id="rvFace">3D · Face XZ</button>
+<div class="marginPair" title="Percent of the raw thickness added to each end, rounded outward"><span>Margin %</span><label>−Z <input type="number" min="0" max="100" step="1" id="rvBefore" value="15"></label><label>+Z <input type="number" min="0" max="100" step="1" id="rvAfter" value="15"></label></div><div class="line"><span id="rvThickness" style="flex:3"></span><button id="rvAuto">Auto</button></div>
 <canvas width="560" height="106" id="rvChart" title="Drag either edge of the central slab"></canvas>
 <div class="line">Z <input type="number" id="rvLo" min="0" step="1" aria-label="First Z"> to <input type="number" id="rvHi" step="1" aria-label="Last Z"> incl.</div>
 </details><details open><summary>Captures</summary><div class="line"><button id="rvShot" class="on">PNG · S</button></div>
 <div class="line"><label style="flex:2"><input type="checkbox" id="rvScale" checked>Scale bar</label><input type="number" min="0" step="any" id="rvLength" placeholder="Auto" aria-label="Scale bar length"><span style="flex:0 0 auto" id="rvUnit">nm</span></div>
 
 </details>
-<details open><summary>Session</summary><div class="line"><button id="rvSave">Save project</button><button id="rvExport">Export QC JSON</button></div></details>
+<details open><summary>Session</summary><div class="line"><button id="rvSave">Save project</button><button id="rvExport">Export QC JSON</button></div><div id="projectReceipt" role="status"></div><div id="qcReceipt" role="status"></div></details>
 </div>
 </div>
 <div id="summaryWorkspace" hidden>
@@ -324,7 +331,7 @@
 <div id="summaryDesk"><div id="sumPage"><h2 id="sumHeading"></h2><div id="sumSubtitle"></div><div id="sumCards"></div></div></div>
 </div>
 <div id="galleryBottom"><div id="startFooter" hidden><span id="startMessage" role="status"></span><button id="startReset">Reset</button><button id="startConfirm">Confirm → Gallery</button></div>
-<div id="gallerySelect"><button id="galleryAll">Select all</button><button id="galleryNone">Deselect all</button><span id="gallerySelected"></span><span id="linkStatus" role="status"></span></div><div id="summaryFooter" hidden><button id="sumPrev">‹</button><span id="sumPageNumber"></span><button id="sumNext">›</button><span id="sumCount"></span><span id="sumStatus" role="status"></span><button id="sumExport">Export .docx</button></div><span id="galleryIndex"></span><div class="galleryName" id="viewName"></div><span id="galleryPlane"></span><button id="viewFocus" hidden title="Focus (F)">Focus</button><button id="goNavigate" class="on" title="Enter × 2">Navigate ↵↵</button></div>
+<div id="summaryFooter" hidden><button id="sumPrev">‹</button><span id="sumPageNumber"></span><button id="sumNext">›</button><span id="sumCount"></span><span id="sumStatus" role="status"></span><button id="sumExport">Export .docx</button></div><span id="galleryIndex"></span><div class="galleryName" id="viewName"></div><span id="galleryPlane"></span><button id="toggleDock" hidden title="Ctrl+T / T" aria-pressed="true">QC · T</button><button id="viewFocus" hidden title="Focus (F)">Focus</button><button id="goNavigate" class="on" title="Enter × 2">Navigate ↵↵</button></div>
 </dialog>
 <dialog id="question"><h2>Confirm action</h2><p id="questionText"></p><div class="row"><button id="decline">Cancel</button><button class="on" id="proceed">Confirm</button></div></dialog>
 <dialog id="editor">
@@ -336,6 +343,22 @@
 <p id="message"></p>
 <div class="row"><button id="cancel">Cancel</button><button id="apply">Session only</button></div>
 <button id="download" hidden>Download edited copy</button>
+</dialog>
+<dialog id="library" aria-labelledby="libTitle">
+<div id="libraryTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong><nav><button>Project</button><button aria-current="page">Library</button><button>Start</button><button>Gallery</button><button>View</button><button>Summary</button></nav></div>
+<div class="libHead"><strong id="libTitle">Project library</strong><span id="libRoot"></span><input id="libTspFile" type="file" accept=".tsp" hidden><button id="libTsp">QC from .tsp…</button><button id="libPin" title="Use this working directory on the next startup">Pin workspace</button><button id="libFolder">Workspace…</button><button id="libRefresh">Refresh</button><button id="libClose" aria-label="Close library">✕</button></div>
+<div class="libImport"><label>PROJECT<input id="libName" list="libNames" placeholder="Virus" maxlength="72"></label><datalist id="libNames"></datalist>
+<label>ACQUIRED<input id="libDay" type="date"></label><button id="libAdd" class="on">+ Link MRC files…</button><button id="libMove">Move links here</button><span id="libNote" role="status"></span></div>
+<div class="libBody"><div class="libTree"><div id="folderTools"><input id="libFolderName" maxlength="64" placeholder="Project folder" aria-label="Project folder name"><button id="newFolder">+ Folder</button><button id="renameFolder">Rename</button><button id="folderStart">Open in Start →</button></div><div id="libGroups"></div></div><div class="libMain">
+<div class="libFilters"><input id="libSearch" type="search" placeholder="Search name, path or notes" aria-label="Search library">
+<select id="libStatus" aria-label="Review status"><option value="">All status</option><option value="pending">To review</option><option value="done">Done</option><option value="offline">Missing links</option></select>
+<button id="libClear">Clear filters</button><button id="libCsv">Export CSV</button></div>
+<div id="libQC"></div>
+<div class="libFilters"><input id="libFilter" placeholder="Tags · microtubule, mitochondria" aria-label="Filter tags"><select id="libLogic" aria-label="Tag matching"><option value="every">All tags · AND</option><option value="some">Any tag · OR</option></select><div id="libChips"></div></div>
+<div class="libStats"><b id="libCount"></b><span id="libBreakdown"></span></div>
+<div class="libScroll"><table><thead><tr><th><input type="checkbox" id="libAll" aria-label="Select results"></th><th>Tomogram / project</th><th>Date</th><th>Thickness</th><th>Alignment</th><th>Ice</th><th>Decision</th><th>Grade</th><th>Tags / notes</th><th>Source</th></tr></thead><tbody id="libRows"></tbody></table><div id="libEmpty"></div></div>
+<div class="libBulk"><input id="libTags" placeholder="Tags separated by commas" aria-label="Edit tags"><button id="libTagAdd">+ Tags</button><button id="libTagRemove">− Tags</button><button id="libRepair">Repair links</button><button id="libLoad">Gallery</button><button class="on" id="libView">Review →</button></div>
+</div></div>
 </dialog>
 <script>/*SETUP*/</script>
 <script id="science">/*CORE*/</script>

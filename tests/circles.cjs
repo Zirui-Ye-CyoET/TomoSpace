@@ -17,7 +17,7 @@ function file(name,nx=64,mask=false,offset=0){
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,300))})
  page.setDefaultTimeout(6000)
- await page.goto((process.env.TOMO_PAGE||require('url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href))
+ await page.goto((process.env.TOMO_PAGE||require('url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href));await page.click("#resume");await page.waitForSelector("#resume",{state:"detached"})
  const p=page
  const first=file('two-spheres.mrc')
  // One isolated voxel beyond the ball but inside the search margin.
@@ -92,7 +92,7 @@ function file(name,nx=64,mask=false,offset=0){
   if(voidHere)voids++
   data.writeFloatLE((on?4:-1)+.3*Math.sin(x*3+y+5*z),1024+4*(x+W*(y+H*z)))
  }
- await p.reload()
+ await p.reload();await p.click("#resume");await p.waitForSelector("#resume",{state:"detached"})
  await p.setInputFiles('#file',{name:'bright.mrc',buffer:data,mimeType:'application/octet-stream'},{timeout:30000});await require('./open-gallery.js')(p)
  await p.waitForFunction(()=>volume?.name==='bright.mrc')
  await p.click('#segmentPanel summary');await p.click('#ballStart')

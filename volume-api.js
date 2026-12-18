@@ -1,0 +1,238 @@
+/* Same adapter for local and remote sessions. Only opaque input indices cross the API. */
+(function () {
+  class VolumeAPI {
+    constructor(key, dir = "") {
+      this.key = key;
+      this.dir = dir;
+    }
+    async request(path, body, signal) {
+      const res = await fetch(path, {
+        method: "POST",
+        headers: { "X-TomoSpace": this.key, "X-Directory": this.dir },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal,
+      });
+      if (!res.ok)
+        throw Error((await res.text()).slice(0, 300) || String(res.status));
+      return res;
+    }
+    range(index, a, b, signal) {
+      return this.request(
+        "/input/" + index + "/" + a + "/" + b,
+        undefined,
+        signal,
+      );
+    }
+    full(index, signal) {
+      return this.request("/input/" + index, undefined, signal);
+    }
+    slice(spec, signal) {
+      return this.request("/stream/slice", spec, signal);
+    }
+    async meta(index) {
+      return (await this.request("/stream/meta", { index })).json();
+    }
+  }
+  class ReadQueue {
+    constructor() {
+      this.wait = [];
+      this.active = 0;
+      this.cancelled = 0;
+    }
+    schedule(run, signal, background = false) {
+      return new Promise((resolve, reject) => {
+        let job = { run, resolve, reject, signal, background };
+        signal.addEventListener(
+          "abort",
+          () => {
+            this.cancelled++;
+            const i = this.wait.indexOf(job);
+            if (i >= 0) {
+              this.wait.splice(i, 1);
+              reject(new DOMException("Cancelled", "AbortError"));
+            }
+          },
+          { once: true },
+        );
+        this.wait.push(job);
+        this.wait.sort((a, b) => Number(a.background) - Number(b.background));
+        this.pump();
+      });
+    }
+    pump() {
+      while (this.wait.length && this.active < 2) {
+        if (this.wait[0].background && this.active) return;
+        const j = this.wait.shift();
+        this.active++;
+        Promise.resolve()
+          .then(j.run)
+          .then(j.resolve, j.reject)
+          .finally(() => {
+            this.active--;
+            this.pump();
+          });
+      }
+    }
+  }
+  window.VolumeAPI = VolumeAPI;
+  window.ReadQueue = ReadQueue;
+})();
+
+// Shared startup screen. Keep styles isolated from both workbenches.
+window.welcomeProject = function (cfg, enter) {
+  const host = document.createElement('div');
+  host.id='workspaceWelcome';
+  document.body.append(host);
+  const root = host.attachShadow({mode:'open'});
+  const q = s => root.querySelector(s);
+  root.innerHTML = `
+  <style>
+  *{box-sizing:border-box}
+  dialog{border:0;color:#e5edf1;background:radial-gradient(ellipse at 68% 48%,#122932 0%,transparent 51%),#090f16;margin:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;font:14px/1.55 system-ui,sans-serif;color-scheme:dark}
+  dialog::backdrop{background:#090f16}
+  main{position:relative;min-height:100%;display:grid;align-items:center;grid-template-columns:1fr 1fr;max-width:1240px;margin:auto;padding:80px 6%}
+  section{position:relative;z-index:1;max-width:440px}
+  small,footer,header{font:11px ui-monospace,monospace;letter-spacing:2px;color:#84acae}
+  header,footer{position:absolute;left:6%;right:6%;display:flex;align-items:center;justify-content:space-between}
+  header{top:34px}footer{bottom:34px;color:#698591}
+  h1{font-size:clamp(44px,6vw,82px);letter-spacing:-.06em;font-weight:550;line-height:1.1;margin:0 0 14px}
+  h2{font-size:33px;letter-spacing:-1px;font-weight:500;margin:14px 0}
+  b{color:#79dbc8;font-weight:400}
+  p,label{display:block;color:#9baebd;margin:12px 0}
+  button,input,select{font:inherit;color:inherit;border:1px solid #354755;border-radius:7px;background:#121e29;padding:12px 15px;min-width:0}
+  input,select{width:100%}button{cursor:pointer;white-space:nowrap;font-weight:500}
+  button:hover{border-color:#85e2d1;color:white;background:#203539}
+  button:disabled{opacity:.55;cursor:wait}
+  :focus-visible{outline:2px solid #7dd6c8;outline-offset:3px}
+  .actions{display:flex;gap:12px;margin:36px 0 22px;flex-wrap:wrap}
+  .primary{background:#87e1ce;color:#092122;border-color:transparent}
+  .primary:hover{background:#aff9e9;color:#051717}
+  .link{padding:6px 0;color:#9eb8c2;border:0;background:none;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .line{display:flex;align-items:center;gap:8px;margin-top:6px}
+  #preview{font:12px/1.7 monospace;overflow-wrap:anywhere;color:#88b9b4}
+  #error{color:#ffb593;overflow-wrap:anywhere}
+  svg{width:100%;overflow:visible}
+  [hidden]{display:none!important}
+  @media(max-width:850px){main{grid-template-columns:1fr}svg{position:absolute;right:6%;top:12%;width:48%;opacity:.18}footer,header{letter-spacing:1px}section{max-width:100%;min-width:0}}
+  </style>
+  <dialog aria-label="Welcome to TomoSpace"><main>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.5.8</span></header>
+    <section>
+      <div id="home">
+        <h1>Tomo<b>Space</b></h1>
+        <small>CRYO-ET  /  VOLUME EXPLORER</small>
+        <div class="actions"><button class="primary" id="newProject">+ New Project</button><button id="importProject">↗ Import Project</button></div>
+        <button class="link" id="resume"></button>
+      </div>
+      <form hidden>
+        <button type="button" class="link" id="welcomeBack">← Back</button>
+        <h2></h2>
+        <label id="nlabel">Project name<input id="name" maxlength="64" placeholder="e.g. Zooxanthellae" autocomplete="off"></label>
+        <label><span id="pathLabel"></span><span class="line"><input id="path" spellcheck="false"><button id="pick" type="button">Browse…</button></span></label>
+        <div id="preview"></div>
+        <div id="sources">
+          <label>Project file (.tsp, optional)<input type="file" accept=".tsp" id="welcomeFile"></label>
+          <p>You can also open a workspace, then select a saved project or browse the Library.</p>
+        </div>
+        <button type="submit" class="primary" id="go"></button>
+      </form>
+      <div role="alert" id="error"></div>
+    </section>
+    <svg viewBox="0 0 500 500" aria-hidden="true">
+      <g fill="none" stroke="#507982" stroke-width=".7" opacity=".5">
+      <circle cx="250" cy="250" r="219" stroke-dasharray="1 7"/>
+      <path d="M20 250H480M250 20V480M93 93L407 407" stroke-dasharray="2 7"/></g>
+      <g id="shell" transform="rotate(-23 250 250)" fill="none" stroke="#7de5cb"></g>
+      <path d="M34 70h18M43 61v18M445 432h18M454 423v18" stroke="#659b9e"/>
+    </svg>
+    <footer><span>WORKSPACE</span><span>XY / XZ / YZ</span></footer>
+  </main></dialog>`;
+  // Contour stack with a highlighted central section.
+  for(let i=-22;i<=22;i++){
+    const z=i/23,scale=Math.sqrt(1-z*z);
+    let d='';
+    for(let j=0;j<192;j++){
+      const t=j*Math.PI/96,r=scale*(1+.087*Math.sin(3*t+z*3)+.038*Math.cos(5*t-2*z)+.02*Math.sin(9*t+z));
+      d+=(j?'L':'M')+(250+175*r*Math.cos(t)).toFixed(1)+' '+(250+158*z+67*r*Math.sin(t)).toFixed(1);
+    }
+    const line=document.createElementNS('http://www.w3.org/2000/svg','path');
+    line.setAttribute('d',d+'Z');
+    line.setAttribute('stroke-opacity',i? .47-.29*Math.abs(z):1);
+    line.setAttribute('stroke-width',i? .85:2);
+    if(!i)line.setAttribute('fill','#72ead918');
+    q('#shell').append(line);
+  }
+  const dialog=q('dialog'),path=q('#path'),name=q('#name'),file=q('#welcomeFile');
+  let mode,handle,busy=false;
+  const resume=q('#resume');
+  resume.textContent=cfg?'Continue in '+cfg.path+' →':'Continue with browser downloads →';
+  resume.title=cfg?.path||'';
+  const preview=()=>{
+    const base=path.value.trim(),sep=base.includes('\\')?'\\':'/';
+    q('#preview').textContent=mode==='new'?
+      (base+(base.endsWith(sep)?'':sep)+(name.value.trim()||'Project name')+' · Creates Project, Library, Volume, Image, Measure, ROI, Model, Selection and Summary. Save a .tsp after adding data.'):'';
+  };
+  function screen(next){
+    mode=next;
+    q('#home').hidden=!!mode;q('form').hidden=!mode;
+    q('#error').textContent='';
+    if(!mode){q('#newProject').focus();return}
+    const create=mode==='new';
+    q('h2').textContent=create?'New Project':'Import Project';
+    q('#nlabel').hidden=!create;q('#sources').hidden=create;
+    q('#pathLabel').textContent=create?'Workspace · Choose a parent folder':'Workspace · Choose the project root';
+    q('#go').textContent=create?'Create project →':'Open project →';
+    path.value=cfg?.path||'';path.readOnly=!cfg;handle=null;file.value='';
+    q('#pick').hidden=cfg?.desktop===false;
+    preview();(create?name:path).focus();
+  }
+  q('#newProject').onclick=()=>screen('new');
+  q('#importProject').onclick=()=>screen('import');
+  q('#welcomeBack').onclick=()=>screen('');
+  path.oninput=name.oninput=preview;
+  dialog.oncancel=e=>{e.preventDefault();if(!busy)screen('')};
+  dialog.onkeydown=e=>e.stopPropagation();
+  async function run(fn){
+    if(busy)return;
+    busy=true;q('#error').textContent='';
+    const controls=root.querySelectorAll('button,input');
+    controls.forEach(el=>el.disabled=true);
+    try{await fn()}catch(e){if(e.name!=='AbortError')q('#error').textContent=e.message}
+    finally{busy=false;controls.forEach(el=>el.disabled=false)}
+  }
+  const api=cfg&&new VolumeAPI(cfg.key,cfg.dir||cfg.directory);
+  q('#pick').onclick=()=>run(async()=>{
+    if(cfg){
+      const res=await fetch('/pick/output',{method:'POST',headers:{'X-TomoSpace':cfg.key,'X-Directory':api.dir},body:''});
+      if(!res.ok)throw Error('Folder picker unavailable. Enter the full path.');
+      const value=await res.text();if(value)path.value=value;
+    }else{
+      if(!window.showDirectoryPicker)throw Error('Use the desktop launcher, Chrome or Edge to select a folder.');
+      handle=await showDirectoryPicker({mode:'readwrite'});path.value=handle.name;
+    }
+    preview();
+  });
+  async function start(){
+    const title=mode==='new'?name.value.trim():'',source=mode==='import'?file.files[0]:null;
+    if(mode==='new'&&(!/^[\p{L}\p{N}_(). -]{1,64}$/u.test(title)||title.endsWith('.')||title.startsWith('.')))throw Error('Enter a valid project name.');
+    if(source&&!/^TSP2[a-f0-9]{32}\n$/.test(await source.slice(0,37).text()))throw Error('Choose a valid TomoSpace .tsp file.');
+    let dest={};
+    if(cfg){
+      dest=await (await api.request('/workspace/prepare',{path:mode?path.value.trim():cfg.path,name:title,remember:!!mode})).json();
+    }else if(mode){
+      if(!handle)throw Error('Choose a workspace first.');
+      let dir=handle;
+      if(title){
+        for await(const key of dir.keys())if(key.toLowerCase()===title.toLowerCase())throw Error('Folder already exists.');
+        dir=await dir.getDirectoryHandle(title,{create:true});
+      }
+      for(const key of 'Project Library Volume Image Measure ROI Model Selection Summary'.split(' '))await dir.getDirectoryHandle(key,{create:true});
+      dest.handle=dir;
+    }
+    await enter({...dest,title,source,importing:mode==='import'});
+    dialog.close();host.remove();
+  }
+  q('form').onsubmit=e=>{e.preventDefault();run(start)};
+  resume.onclick=()=>run(start);
+  dialog.showModal();
+};

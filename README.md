@@ -1,13 +1,19 @@
-# TomoSpace v0.3.0 · Windows
+# TomoSpace v0.5.8
 
-[下载 Windows 压缩包](packages/TomoSpace-v0.3.0-Windows.zip) · [中文操作手册](outputs/Manual.zh-CN.md) · [开发与验证](docs/ARCHITECTURE.md)
+A personal cryo-ET workspace for MRC browsing, multi-volume review, QC and detailed inspection. Start with the [field guide](outputs/Manual.md).
 
-将整个 ZIP 解压到可写目录。安装 Python 3（推荐 3.11+），双击 Start_TomoSpace.bat。保留终端窗口，用新版 Edge 访问终端显示的本机地址。保存项目后按 Ctrl+C 停止。使用预构建版无需 Node.js。
+## Windows
 
-本分支从 Windows v0.2.9 继续开发，合并交付 v0.2.10 的渲染模块、v0.2.11 的工具和功能模块及 v0.3.0 的项目与历史管理。HPC 没有更新。仓库中的旧部署文件不用于这个 Windows 包。
+Extract the Desktop ZIP to a writable folder. Install 64-bit Python 3.11 or 3.12 and use a current Edge or Chrome browser. Run Start_TomoSpace.cmd. If NumPy is missing, the launcher offers an isolated environment. Try_Demo.cmd uses synthetic data in the Desktop ZIP. In a source checkout, first run python scripts/demo.py to generate examples.
 
-### 使用变化
+## Linux
 
-- Ctrl+Z 撤销。Ctrl+Y 或 Ctrl+Shift+Z 重做。Model 编辑、View 评分、Navigate 的测量及已保存 ROI 分别按当前上下文处理。文本输入保留原生键盘操作。
-- 旧版 TSP2 项目可以直接打开。建议先另存副本，再用已知距离与导出区域做一次实验数据核对。
-- 已在 Linux Chromium 使用合成数据验证。Windows Edge、物理显卡及实验室大体积数据仍需实测。
+For a local desktop, run sh install.sh from the source tree and launch ~/.local/bin/tomospace. Use Python 3.11 with NumPy. No root access is needed.
+
+For remote use, extract the Server archive into an empty private directory. Run bash setup.sh /absolute/path/to/data and then sh start.sh 8765. From your computer, forward the port using ssh -N -L 127.0.0.1:8765:127.0.0.1:8765 user@server. Open the printed session URL locally. Keep both terminals open. Do not publish the port or share session links. Choose only data roots you intend to browse.
+
+## Development
+
+Use Node 22.12+ and Python with NumPy. Edit src and build the current standalone client with npm ci and npm run build. Run npm test, npm run audit:legacy and python -m unittest discover -s tests. For integration checks set TOMO_CHROMIUM to a Chromium binary and run node -r ./scripts/browser.cjs tests/workbench.cjs after generating examples. See [architecture](docs/ARCHITECTURE.md) in the source package.
+
+Use a single writer per workspace. The catalog references original files. Explicit calibration writes can modify source headers. Keep independent backups. This release is intended for lab evaluation.

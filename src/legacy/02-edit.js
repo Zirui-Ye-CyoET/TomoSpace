@@ -507,6 +507,13 @@ if(!a){
  $('#invert3D').onchange=e=>{e.target.blur();render()}
 }
 if(i===0){
+ const guides=document.createElement('button')
+ guides.id='toggleGuides';guides.type='button';guides.textContent='T'
+ guides.title='Toggle navigation guides (T or Ctrl+T)'
+ guides.setAttribute('aria-label','Navigation guides')
+ guides.setAttribute('aria-pressed','true')
+ guides.setAttribute('aria-keyshortcuts','T Control+T')
+ t.firstChild.append(guides)
  const slider=document.createElement('input')
  slider.id='xyZ';slider.type='range';slider.step=1;slider.setAttribute('aria-label','XY Z slice')
  t.firstChild.insertBefore(slider,t.firstChild.querySelector('span'))
@@ -548,8 +555,8 @@ v.s.textContent=axes[k]+'  '+P[k]+' / '+(D[k]-1)
 g.save();g.beginPath();g.rect(x(l[i]),y(u[j]),dx*s,dy*s);g.clip()
 paintPlane(g,v,x(l[i]),y(u[j]),s)
 const cx=Math.floor(x(P[i]+.5))+.5,cy=Math.floor(y(P[j]+.5))+.5
-g.strokeStyle='#71ffe7';g.lineWidth=1;g.beginPath()
-g.moveTo(cx,0);g.lineTo(cx,h);g.moveTo(0,cy);g.lineTo(w,cy);g.stroke()
+if(!guidesHidden()){g.strokeStyle='#71ffe7';g.lineWidth=1;g.beginPath()
+g.moveTo(cx,0);g.lineTo(cx,h);g.moveTo(0,cy);g.lineTo(w,cy);g.stroke()}
 v.rect=null
 if(crop||!visible()||P[k]<R[0][k]||P[k]>=R[1][k]){g.restore();return}
 g.strokeStyle=picked?'#ffb360':'#b8c6d2';g.lineWidth=picked?2:1;let rect=[x(R[0][i]),y(R[1][j]),(R[1][i]-R[0][i])*s,(R[1][j]-R[0][j])*s];g.strokeRect(...rect);g.fillStyle='#ffaf5618';g.fillRect(...rect);g.restore()

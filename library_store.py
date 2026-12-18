@@ -1,0 +1,407 @@
+"""Linux desktop catalog. Only launcher-authorized sources may be indexed or calibrated."""
+import datetime as dt
+import hashlib
+import json
+import math
+import os
+import re
+import secrets
+import sqlite3
+import struct
+from contextlib import closing
+from pathlib import Path
+
+FORMATS = ('.mrc', '.rec', '.map', '.st')
+QC = ('thicknessRating', 'quality', 'ice', 'decision', 'grade', 'note', 'done', 'slab')
+
+
+def safe_dir(parent, name):
+    folder = parent / name
+    folder.mkdir(exist_ok=True)
+    if folder.is_symlink() or folder.resolve() != folder:
+        raise ValueError('Unsafe library directory')
+    return folder
+
+
+def group(project, date):
+    if not isinstance(project, str) or not re.fullmatch(r'[\w .()\-]{1,72}', project) or project.strip(' .') != project or re.fullmatch(r'(?i)(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?', project):
+        raise ValueError('Invalid project name')
+    if not isinstance(date, str) or not re.fullmatch(r'[0-9]{8}', date):
+        raise ValueError('Use YYYYMMDD')
+    dt.datetime.strptime(date, '%Y%m%d')
+    return project, date
+
+
+def infer_date(path):
+    for part in (path.stem, *reversed(path.parent.parts)):
+        for s in re.findall(r'(?<!\d)(20\d\d[-_]?\d\d[-_]?\d\d)(?!\d)', part):
+            try:
+                return group('X', re.sub('[-_]', '', s))[1]
+            except ValueError:
+                pass
+    return dt.datetime.fromtimestamp(path.stat().st_mtime).strftime('%Y%m%d')
+
+
+def stamp(stat):
+    return f'{stat.st_size},{stat.st_mtime_ns//1000000}'
+
+
+def input_path(server, index):
+    if type(index) is not int or not 0 <= index < len(server.inputs):
+        raise ValueError('Invalid input')
+    path = server.inputs[index]
+    if path.suffix.lower() not in FORMATS or path.resolve() != path or not path.is_file():
+        raise ValueError('Source unavailable or replaced')
+    return path
+
+
+def read_path(server, index):
+    original = server.inputs[index]
+    alias = server.library_links.get(index)
+    if not alias:
+        return original
+    if alias.suffix==".tslink":
+        if alias.is_symlink() or alias.read_text(encoding="utf8")!=str(original):raise ValueError("Reference changed")
+        if original.resolve()!=original:raise ValueError('Original path changed')
+        return original
+    if alias.resolve() != original or not alias.is_symlink():
+        raise ValueError('Link missing or changed. Repair it in Library.')
+    return alias.resolve()
+
+
+def identity(stat):
+    return f'{stat.st_dev}:{stat.st_ino}:{stat.st_size}:{stat.st_mtime_ns}'
+
+
+def write_spacing(path, expected, values, root, restore=False, observed=None):
+    """Patch only CELLA. Never replace a file or write a stale header."""
+    with path.open('r+b', buffering=0) as f:
+        stat = os.fstat(f.fileno())
+        if expected != stamp(stat) or (observed and identity(stat)!=observed) or not os.path.samestat(stat, path.stat()):
+            raise ValueError('File changed. Reopen the source before writing.')
+        head = f.read(1024)
+        if len(head) != 1024:
+            raise ValueError('Truncated MRC')
+        endian = '>' if head[212] == 17 else '<'
+        nx, ny, nz, mode = struct.unpack_from(endian+'4i', head)
+        grid = struct.unpack_from(endian+'3i', head, 28)
+        axes = struct.unpack_from(endian+'3i', head, 64)
+        extra = struct.unpack_from(endian+'i', head, 92)[0]
+        width = {0:1, 1:2, 2:4, 6:2, 12:2}.get(mode)
+        if not width or min(nx,ny,nz,*grid)<1 or max(nx,ny,nz)>16384 or extra<0 or 1024+extra+nx*ny*nz*width>stat.st_size or sorted(axes) not in ([0,0,0],[1,2,3]):
+            raise ValueError('Invalid MRC grid, mode or axis order')
+        key = hashlib.sha256(str(path).encode()).hexdigest()
+        backups = safe_dir(safe_dir(root,'HeaderBackups'), key)
+        if restore:
+            candidates = sorted(backups.glob('*.json'),reverse=True)
+            if not candidates or candidates[0].is_symlink():
+                raise ValueError('No backup in this working directory')
+            last = json.loads(candidates[0].read_text(encoding='utf8'))
+            if last['after'] != head.hex() or last['file'] != [stat.st_dev,stat.st_ino,stat.st_size]:
+                raise ValueError('Header or source has changed since backup')
+            replacement = bytes.fromhex(last['before'])[40:52]
+            if len(replacement)!=12:
+                raise ValueError('Invalid backup')
+        else:
+            if not isinstance(values,list) or len(values)!=3 or any(type(x) not in (float,int) or not 0<x<1e9 for x in values):
+                raise ValueError('Invalid spacing')
+            replacement = struct.pack(endian+'3f',*(a*n for a,n in zip(values,grid)))
+            if min(struct.unpack(endian+'3f',replacement))<=0:
+                raise ValueError('Spacing too small')
+        after=head[:40]+replacement+head[52:]
+        if after!=head:
+            name=dt.datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'-'+secrets.token_hex(4)+'.json'
+            with (backups/name).open('x',encoding='utf8') as out:
+                json.dump(dict(path=str(path),file=[stat.st_dev,stat.st_ino,stat.st_size],before=head.hex(),after=after.hex()),out)
+                out.flush()
+                os.fsync(out.fileno())
+            f.seek(0)
+            if identity(os.fstat(f.fileno()))!=identity(stat) or f.read(1024)!=head:
+                raise ValueError('Concurrent change. Aborted.')
+            try:
+                f.seek(40)
+                if f.write(replacement)!=12:
+                    raise IOError('Short write')
+                os.fsync(f.fileno())
+                f.seek(0)
+                if f.read(1024)!=after:
+                    raise IOError('Header verification failed')
+            except OSError:
+                f.seek(40)
+                if f.write(head[40:52])!=12:
+                    raise IOError('Header recovery required: '+str(backups))
+                os.fsync(f.fileno())
+                raise
+    spacing=[a/n for a,n in zip(struct.unpack(endian+'3f',replacement),grid)]
+    return dict(stamp=stamp(path.stat()),spacing=[x if math.isfinite(x) else 0 for x in spacing],header=after.hex(),backup=str(backups))
+
+
+def link_file(folder, path, uid):
+    stem = path.stem[:52].rstrip(' .')+'__'+uid[:12]+path.suffix
+    link=folder/stem
+    if not os.path.lexists(link):
+        try:
+            link.symlink_to(path)
+        except OSError:
+            fallback=folder/(stem+'.tslink')
+            if not fallback.exists() and not fallback.is_symlink():
+                with fallback.open('x',encoding='utf8') as f:
+                    f.write(str(path))
+            if fallback.is_symlink() or fallback.read_text(encoding='utf8')!=str(path):
+                raise ValueError('Unexpected link file')
+            return fallback
+    if not link.is_symlink() or link.resolve()!=path:
+        raise ValueError('Conflicting link')
+    return link
+
+
+def authorized(base,path,register=False):
+    tag=hashlib.sha256(str(path).encode()).hexdigest()
+    ref=safe_dir(safe_dir(base,'Project'),'.links')/tag
+    if register and not ref.exists():
+        with ref.open('x',encoding='utf8') as f:
+            f.write(str(path))
+    return not ref.is_symlink() and ref.is_file() and ref.read_text(encoding='utf8')==str(path)
+
+
+def project_changes(work, old, new, ids):
+    """Update only TSP2 library nodes, never user notes, paths or source volumes."""
+    import gzip
+    files=safe_dir(work,'Project')
+    for path in files.glob('*.tsp'):
+        if path.is_symlink() or not path.is_file():continue
+        with path.open('rb') as f:
+            marker=f.read(37)
+            if not re.fullmatch(rb'TSP2[a-f0-9]{32}\n',marker):continue
+            with gzip.GzipFile(fileobj=f) as src:
+                raw=src.read(512*1024**2+1)
+            if len(raw)>512*1024**2:raise ValueError('Project too large')
+            doc=json.loads(raw)
+        if doc.get('format')!='TomoSpace/2' or doc.get('schema')!=1:
+            raise ValueError('Unsupported project: '+path.name)
+        changed=False
+        for kind,fields in doc['data']:
+            if kind!='obj':continue
+            values=dict(fields)
+            if values.get('id') not in ids or values.get('project')!=old:continue
+            for pair in fields:
+                if pair[0]=='project':pair[1]=new
+            changed=True
+        target=path
+        if doc['name']==old and (changed or path.name==old+'.tsp'):
+            doc['name']=new
+            changed=True
+            if path.name.startswith(old+'.'):target=files/(new+path.name[len(old):])
+        if not changed:continue
+        packed=json.dumps(doc,ensure_ascii=False,separators=(',',':')).encode()
+        if len(packed)>512*1024**2:raise ValueError('Renamed project too large')
+        yield path,target,marker+gzip.compress(packed,compresslevel=3)
+    for path in safe_dir(work,'Summary').glob('Review*.json'):
+        if path.is_symlink() or not path.is_file():continue
+        doc=json.loads(path.read_text(encoding='utf8'))
+        if not isinstance(doc,dict) or doc.get('format')!='TomoSpace-QC-1':continue
+        changed=False
+        for row in doc['rows']:
+            ref=row.get('library') or {}
+            if ref.get('id') in ids and ref.get('project')==old:
+                ref['project']=new
+                changed=True
+        if changed:yield path,path,json.dumps(doc,ensure_ascii=False,indent=2).encode()
+
+
+def manage_groups(server,work,root,con,action,data):
+    con.execute('CREATE TABLE IF NOT EXISTS folders (name TEXT PRIMARY KEY)')
+    names={r[0] for r in con.execute('SELECT name FROM folders UNION SELECT project FROM volumes')}
+    if action=='folders':return sorted(names)
+    name=group(data['name'],'20000101')[0]
+    if len(name)>64:raise ValueError('Use up to 64 characters')
+    target=root/name
+    if name.casefold() in {p.casefold() for p in names} or target.exists() or target.is_symlink():
+        raise ValueError('Folder already exists')
+    if action=='createFolder':
+        target.mkdir()
+        try:
+            con.execute('INSERT INTO folders VALUES (?)',(name,))
+            con.commit()
+        except Exception:
+            target.rmdir()
+            raise
+        return name
+    old=group(data['old'],'20000101')[0]
+    origin=root/old
+    if old not in names or not origin.is_dir() or origin.resolve()!=origin:
+        raise ValueError('Select an existing project folder')
+    # A directory containing original data must never be moved.
+    rows=list(con.execute('SELECT * FROM volumes WHERE project=?',(old,)))
+    expected={origin/r['day']/r['link'] for r in rows}
+    for folder in origin.iterdir():
+        if folder.is_symlink() or not folder.is_dir() or not re.fullmatch('[0-9]{8}',folder.name):
+            raise ValueError('Unmanaged file inside Library folder')
+        for entry in folder.iterdir():
+            if entry not in expected or not (entry.is_symlink() or entry.suffix=='.tslink'):
+                raise ValueError('Unmanaged file inside Library folder')
+    ids={r['id'] for r in rows}
+    staged=[]
+    backups=[]
+    moved=False
+    try:
+        for src,dst,content in project_changes(work,old,name,ids):
+            if dst!=src and (dst.exists() or dst.is_symlink()):
+                raise ValueError('Project file already exists: '+dst.name)
+            tmp=src.with_name(secrets.token_hex(16)+'.tmp')
+            staged.append((src,dst,tmp))
+            with tmp.open('xb') as out:
+                out.write(content)
+                out.flush()
+                os.fsync(out.fileno())
+        con.execute('UPDATE volumes SET project=? WHERE project=?',(name,old))
+        con.execute('DELETE FROM folders WHERE name=?',(old,))
+        con.execute('INSERT INTO folders VALUES (?)',(name,))
+        origin.rename(target)
+        moved=True
+        for src,dst,tmp in staged:
+            bak=src.with_name(secrets.token_hex(16)+'.bak')
+            src.rename(bak)
+            backups.append((src,dst,bak))
+            tmp.replace(dst)
+        con.commit()
+    except Exception:
+        con.rollback()
+        for src,dst,bak in reversed(backups):
+            if dst!=src:dst.unlink(missing_ok=True)
+            bak.replace(src)
+        if moved:target.rename(origin)
+        raise
+    finally:
+        for _,_,tmp in staged:tmp.unlink(missing_ok=True)
+    with server.input_lock:
+        for index,alias in server.library_links.items():
+            if alias.is_relative_to(origin):server.library_links[index]=target/alias.relative_to(origin)
+    for _,_,bak in backups:
+        try:bak.unlink()
+        except OSError:pass
+    return dict(name=name,files=len(staged),volumes=len(rows))
+
+
+def catalog(server,base,work,action,data):
+    if server.guard or not isinstance(data,dict):
+        raise ValueError('Local desktop only')
+    if action=='pin':
+        folder=safe_dir(base,'Project')
+        marker=folder/'.workspace.json'
+        tmp=folder/(secrets.token_hex(12)+'.tmp')
+        with tmp.open('x',encoding='utf8') as out:
+            json.dump(dict(path=str(work)),out)
+        tmp.replace(marker)
+        server.pinned=next(k for k,v in server.destinations.items() if v==work)
+        return True
+    if action in ('spacing','restore'):
+        path=input_path(server,data['index'])
+        observed=server.library_identity.get(data['index'])
+        if not observed or read_path(server,data['index'])!=path:raise ValueError('Preview the original file first')
+        info=write_spacing(path,data['stamp'],data.get('spacing'),work,action=='restore',observed)
+        server.library_identity[data['index']]=identity(path.stat())
+        return info
+    root=safe_dir(work,'Library')
+    db=root/'catalog.sqlite3'
+    if db.is_symlink() or db.resolve()!=db:
+        raise ValueError('Invalid catalog')
+    with closing(sqlite3.connect(db,timeout=10)) as con, con:
+        con.row_factory=sqlite3.Row
+        con.execute('CREATE TABLE IF NOT EXISTS volumes (id TEXT PRIMARY KEY, path TEXT UNIQUE, project TEXT, day TEXT, link TEXT, meta TEXT, updated TEXT)')
+        if action in ('folders','createFolder','renameFolder'):
+            return manage_groups(server,work,root,con,action,data)
+        def describe(r,check=False):
+            project,day=group(r['project'],r['day'])
+            link=root/project/day/r['link']
+            path=Path(r['path'])
+            info=dict(id=r['id'],project=project,date=day,link=str(link),name=path.name,label=str(path),kind='Reference' if link.suffix=='.tslink' else 'Symlink',updated=r['updated'],**json.loads(r['meta']))
+            if check:
+                info['status']=('Offline' if not path.is_file() else 'Ready' if valid(link,path) else 'Repair')
+            return info
+        def valid(link,path):
+            if link.parent.resolve()!=link.parent or path.resolve()!=path:
+                return False
+            if link.suffix=='.tslink':
+                return not link.is_symlink() and link.is_file() and link.read_text(encoding='utf8')==str(path)
+            return link.is_symlink() and link.resolve()==path
+        def lookup(key):
+            r=con.execute('SELECT * FROM volumes WHERE id=?',(key,)).fetchone()
+            if not r:
+                raise ValueError('Unknown record. Check working directory.')
+            if Path(r['link']).name!=r['link'] or r['link'] in ('.','..'):
+                raise ValueError('Invalid link')
+            group(r['project'],r['day'])
+            return r
+        if action=='list':
+            return [describe(r,not data.get('lazy')) for r in con.execute('SELECT * FROM volumes ORDER BY day DESC, path')]
+        result=[]
+        retired=[]
+        active={}
+        for item in data['items']:
+            now=dt.datetime.now().isoformat(timespec='seconds')
+            if action=='register':
+                index=item['index']
+                path=input_path(server,index)
+                if not authorized(base,path,True):
+                    raise ValueError('Source authorization failed')
+                row=con.execute('SELECT * FROM volumes WHERE path=?',(str(path),)).fetchone()
+                uid=row['id'] if row else secrets.token_hex(16)
+                if not row and isinstance(item.get('hint'),dict) and not item.get('project'):
+                    hint=item['hint']
+                    try:
+                        item['project'],item['date']=group(hint.get('project'),hint.get('date'))
+                    except ValueError:
+                        pass
+            else:
+                uid=item['id']
+                row=lookup(uid)
+                path=Path(row['path'])
+            if action in ('register','move','repair','open'):
+                if not authorized(base,path) or path.suffix.lower() not in FORMATS or not path.is_file() or path.resolve()!=path:
+                    raise ValueError('Offline or unrecognized source: '+path.name)
+                project,day=group(item.get('project') or (row['project'] if row else 'Inbox'),item.get('date') or (row['day'] if row else infer_date(path))) if action in ('register','move') else group(row['project'],row['day'])
+                folder=safe_dir(safe_dir(root,project),day)
+                link=link_file(folder,path,uid)
+                if not valid(link,path):
+                    raise ValueError('Link mismatch')
+                if not row:
+                    con.execute('INSERT INTO volumes VALUES (?,?,?,?,?,?,?)',(uid,str(path),project,day,link.name,'{}',now))
+                elif (project,day,link.name)!=(row['project'],row['day'],row['link']):
+                    old=root/row['project']/row['day']/row['link']
+                    con.execute('UPDATE volumes SET project=?,day=?,link=?,updated=? WHERE id=?',(project,day,link.name,now,uid))
+                    if old!=link and ('__'+uid[:12]+path.suffix) in old.name:
+                        retired.append((old,path))
+                with server.input_lock:
+                    if path not in server.inputs:server.inputs+=(path,)
+                    index=server.inputs.index(path)
+                    active[path]=link
+                result.append(dict(describe(lookup(uid)),index=index))
+            elif action=='update':
+                meta=json.loads(row['meta'])
+                if 'tags' in item:
+                    tags=item['tags']
+                    if not isinstance(tags,list) or len(tags)>200 or any(not isinstance(s,str) or not 0<len(s)<=100 for s in tags):
+                        raise ValueError('Use up to 200 tags, 100 characters each')
+                    meta['tags']=tags
+                if 'review' in item:
+                    meta['review']={k:v for k,v in item['review'].items() if k in QC}
+                if 'alias' in item:meta['alias']=str(item['alias'])[:150]
+                con.execute('UPDATE volumes SET meta=?,updated=? WHERE id=?',(json.dumps(meta),now,uid))
+                result.append(describe(lookup(uid)))
+            else:
+                raise ValueError('Unknown operation')
+        # Publish the new mapping only after all rows have been committed.
+        con.commit()
+        if active:
+            with server.input_lock:
+                for index,source in enumerate(server.inputs):
+                    if source in active:server.library_links[index]=active[source]
+            for old,path in retired:
+                try:
+                    if old!=active[path] and valid(old,path):
+                        old.unlink()
+                except OSError:
+                    # An open Explorer window can delay cleanup of an old shortcut.
+                    pass
+        return result

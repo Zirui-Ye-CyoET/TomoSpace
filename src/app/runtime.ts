@@ -41,7 +41,12 @@ export class ToolManager {
       host.addEventListener(
         "keydown",
         (e) => {
-          if (e.isComposing) return;
+          if (
+            e.isComposing ||
+            host.document?.getElementById("workspaceWelcome") ||
+            host.document?.getElementById("library")?.hasAttribute("open")
+          )
+            return;
           for (const callback of handlers.values()) {
             callback(e);
             if (e.cancelBubble) break;

@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('assert')
 try{
 const p=await browser.newPage(),errors=[]
 p.on('pageerror',e=>{console.error(e);errors.push(e)})
-await p.goto((process.env.TOMO_PAGE||require('url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href))
+await p.goto((process.env.TOMO_PAGE||require('url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href));await p.click("#resume");await p.waitForSelector("#resume",{state:"detached"})
 await p.click('#volumePanel > summary')
 p.setDefaultTimeout(4000)
 console.log(await p.locator('article').evaluateAll(a=>a.map(e=>[e.offsetLeft,e.offsetTop,e.clientWidth,e.clientHeight])))

@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>TomoSpace · v0.3.0</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.5.8</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--ui-bg,#0a0d11);color:var(--ui-text,#dce2ea);font:13px "Segoe UI",sans-serif;min-width:970px;display:grid;grid-template-rows:54px 1fr 36px;height:100vh;min-height:660px}header,footer,.bar{display:flex;align-items:center;gap:12px;background:var(--ui-panel,#191f27);padding:0 16px}strong{font-size:18px;letter-spacing:-.6px}b,em{color:var(--ui-accent,#64dec8);font-style:normal}small,label{color:var(--ui-soft,#99a9bb);font-size:12px}small{margin-right:auto}button,input{font:inherit;color:inherit;background:var(--ui-raised,#262f3a);border:1px solid var(--ui-line,#394452);border-radius:5px;padding:7px;cursor:pointer}button:hover{border-color:var(--ui-accent,#64dec8)}.on{color:var(--ui-accent,#64dec8);background:var(--ui-active,#173939);border-color:var(--ui-accent,#31766c)}main{display:grid;grid-template-columns:1fr 252px;gap:4px;min-height:0}section{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:1fr 1fr;gap:4px;min-height:0}article{position:relative;background:#10151c;overflow:hidden}canvas{position:absolute;top:33px;left:0;width:100%;height:calc(100% - 33px);cursor:crosshair;touch-action:none}.bar{height:33px;padding:0 12px;font:12px Consolas,monospace;justify-content:space-between}.bar span{color:var(--ui-soft,#a6b6c8)}aside{padding:16px;background:var(--ui-panel,#191f27);overflow:auto}h3{font-size:11px;color:var(--ui-soft,#a7b7ca);letter-spacing:1.5px;margin:0 0 12px}hr{border:none;border-top:1px solid var(--ui-line,#303844);margin:18px 0}p{line-height:1.55;color:var(--ui-soft,#adbaca);font-size:12px}aside button{width:100%;margin-top:8px}#focus{background:var(--ui-accent,#63dcc5);color:var(--ui-ink,#102823);font-weight:600}#grid{display:grid;grid-template-columns:20px 1fr 1fr;align-items:center;gap:6px}input{width:100%;min-width:0;accent-color:var(--ui-accent,#64dec8)}output,footer{font:12px Consolas,monospace}output{display:block;margin-top:12px;color:#ffbd76}footer{justify-content:space-between}#note{color:#ffbd76}
 section{grid-template-columns:3fr 2fr;grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -267,8 +267,6 @@ section.tri article:not(.primaryPlane) .bar{font-size:11px}
 #galleryView.rotating canvas:active{cursor:grabbing}
 #galleryGrid button:disabled{opacity:.8;cursor:wait}
 #goNavigate{white-space:nowrap;padding:7px 14px}
-#galleryTop #startTab{border:1px solid var(--accent);color:var(--accent);font-weight:600;width:100px}
-#galleryTop #startTab.on{background:var(--accent);color:#0e2927}
 #galleryTop #galleryTotal{white-space:nowrap}
 #summaryWorkspace{display:grid;grid-template-columns:285px minmax(0,1fr);min-height:0}
 #summaryTools{padding:16px 18px;overflow:auto;background:#161e28;border-right:1px solid #2c3948}
@@ -685,6 +683,34 @@ section.tri .splitGrip:last-child{display:none}
 #reviewPanel #rvContrast{width:65%}
 #galleryGrid .qcCheck em{color:#65e2ae;font:700 15px sans-serif}
 @media(max-width:1200px){#galleryView{grid-template-columns:minmax(0,1fr) 248px 244px}}
+
+#startCenter #galleryAdd{background:var(--accent);color:#102425;font-weight:700;white-space:nowrap}
+#galleryClose{margin-left:auto}
+#galleryAdd + #galleryClose{margin-left:0}
+#rvFace[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+#startCheck,#outputSettings.lockedPath:has(#browse) summary::after{color:#55db94}
+#outputSettings.lockedPath:has(#browse) summary::after{content:' ✓'}
+#startPath:read-only,#outputSettings.lockedPath #destination{background:#202932;color:#94a2ae;border:1px solid #34404b;cursor:text}
+#destination,#navPath{padding:6px;width:100%;overflow-wrap:anywhere;border-radius:4px}
+#outputSettings.lockedPath #destination::before{content:'✓  ';color:#55db94}
+#startBrowse:disabled{opacity:.48}
+/* Navigation stays behind the project controls until an actual volume is ready. */
+html:not(.hasTomo) body>main,html:not(.hasTomo) body>footer,
+html:not(.hasTomo) body>header>:not(strong,#open,#openLibrary,#projectsBtn,#file){visibility:hidden}
+#noVolume{position:fixed;inset:25% 0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#93adbb}
+.hasTomo #noVolume{display:none}
+#backStart{background:#88e0cf;color:#0a2126;padding:10px 22px}
+#startBody:has(#startEmpty:not([hidden])){grid-template-columns:1fr}
+#startBody:has(#startEmpty:not([hidden])) :is(#startTable,#startTools){display:none}
+#startEmpty{flex:1;min-height:190px;display:flex;justify-content:center;align-items:center;flex-direction:column;gap:10px;border-top:1px solid #2b3a47;color:#99adbd;font-size:14px}
+#startEmpty strong{color:#ddeaf0;font-size:19px;font-weight:500}
+#startEmpty svg{color:var(--accent)}
+#startEmpty small{color:#8298a8;font:12px monospace}
+#galleryTop nav button:disabled{opacity:.45}
+#startEmpty small{margin:0}
+#startCenter #startAll{margin-left:0}
+#startEmpty #addFirst{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 30px;color:inherit;background:none;border:1px solid transparent}
+#startEmpty #addFirst:hover{border-color:#365754;background:#172b33}
 </style><style>
 #galleryGrid .plate canvas{opacity:var(--alpha);filter:grayscale(calc(1 - var(--alpha)));transition:opacity .16s}
 #galleryGrid .plate{background:#42474d}
@@ -700,7 +726,352 @@ section.tri .splitGrip:last-child{display:none}
 #galleryGrid .qcCheck{bottom:54px}
 #qcThickness{float:right;color:var(--ui-accent,#84dbcd)}
 @media(max-width:1350px){header small{display:none}header button{padding-inline:4px}}
-</style><header><strong><b>◈</b> TomoSpace</strong><button class="on" id="open" title="Shift-click for browser file access and header editing">Open MRC</button><button id="projectsBtn">Project ▾</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small> / &nbsp; TS_001 &nbsp; / &nbsp; Synthetic volume · bin 4</small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><div id="layoutBtns"><button id="leftBtn" title="Left panel">◧</button><button id="focusAll" title="Toggle panels (F)">Focus</button><button id="rightBtn" title="Right panel">◨</button></div><button id="galleryBtn" title="Gallery (G)">Gallery</button><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure · D</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header><div id="projectMenu" hidden role="region" aria-label="Project">
+</style><style>.marginPair {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 7px 0;
+  font-size: 11px;
+  justify-content: space-between;
+}
+.marginPair label {
+  white-space: nowrap;
+}
+#slabPanel .marginPair input,
+#rvSlab .marginPair input,
+.marginPair input[type="number"] {
+  width: 49px;
+  min-width: 0;
+  padding: 4px;
+}
+#diskNote {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ui-soft, #a5bacb);
+  overflow-wrap: anywhere;
+}
+#diskNote.bad,
+#libNote.bad {
+  color: #f68d85;
+}
+#rvTags {
+  width: 100%;
+  min-height: 27px;
+  margin: 4px 0;
+  padding: 5px;
+}
+#library {
+  width: min(1540px, 96vw);
+  height: 90vh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  background: var(--ui-bg, #0d131b);
+  overflow: hidden;
+  box-shadow: 0 22px 80px #0009;
+}
+#library[open] {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+}
+#library :is(input, select, button) {
+  font: inherit;
+  min-width: 0;
+  letter-spacing: normal;
+}
+#library input:not([type="checkbox"]),
+#library select {
+  padding: 8px;
+  border: 1px solid var(--ui-line, #394452);
+  background: var(--ui-bg, #0d131b);
+  color: inherit;
+  border-radius: 5px;
+}
+#library button {
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 8px 11px;
+}
+#library button.on {
+  color: #0b2824;
+  background: #64dec8;
+}
+.libHead,
+.libImport,
+.libFilters,
+.libStats,
+.libBulk,
+#libQC {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.libHead,
+.libImport,
+.libBulk {
+  padding: 14px 18px;
+  background: var(--ui-panel, #191f27);
+  border-bottom: 1px solid var(--ui-line, #303a46);
+}
+.libHead strong {
+  white-space: nowrap;
+}
+#libRoot {
+  flex: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: var(--ui-soft, #a9bbc9);
+  font-size: 12px;
+}
+.libImport label {
+  font-size: 10px;
+  letter-spacing: 1px;
+  display: grid;
+  gap: 5px;
+}
+.libImport input {
+  font-size: 13px !important;
+  width: 160px;
+}
+.libImport button {
+  align-self: end;
+}
+#libNote {
+  margin-left: 8px;
+  max-height: 54px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: var(--ui-accent, #71dcca);
+}
+.libBody {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  min-height: 0;
+}
+.libTree {
+  border-right: 1px solid var(--ui-line, #303a46);
+  overflow: auto;
+  padding: 12px 8px;
+}
+#libGroups button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  background: transparent;
+  border-color: transparent;
+  text-align: left;
+  gap: 5px;
+}
+#libGroups button span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#libGroups button.active,
+#libGroups button:hover {
+  background: #64dec822;
+  color: var(--ui-accent, #73ead5);
+}
+#libGroups button.day {
+  padding: 5px 12px 5px 23px;
+  color: var(--ui-soft, #a9bbc9);
+}
+#libGroups button:not(.day) {
+  margin-top: 6px;
+  font-weight: 600;
+}
+.libMain {
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto auto auto auto 1fr auto;
+}
+.libFilters,
+#libQC,
+.libStats {
+  padding: 10px 14px 0;
+  min-width: 0;
+}
+#libSearch,
+#libTags,
+#libQC select {
+  flex: 1;
+}
+#libChips {
+  display: flex;
+  gap: 5px;
+  overflow: auto;
+  flex: 1;
+}
+#library #libChips button {
+  padding: 4px 9px;
+  border-radius: 15px;
+}
+.libStats {
+  padding-bottom: 10px;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.libStats span {
+  color: var(--ui-soft, #a9bbc9);
+}
+.libScroll {
+  overflow: auto;
+}
+#library table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 12px;
+}
+#library th {
+  position: sticky;
+  top: 0;
+  background: var(--ui-panel, #1a222e);
+  z-index: 1;
+  color: var(--ui-soft, #a9bbc9);
+  font-weight: 500;
+}
+#library :is(td, th) {
+  padding: 10px 7px;
+  border-bottom: 1px solid var(--ui-line, #263341);
+  max-width: 215px;
+  overflow-wrap: anywhere;
+}
+#library tr[data-picked="true"] {
+  background: #64dec818;
+}
+#library tbody tr {
+  cursor: pointer;
+}
+#library tbody tr:hover {
+  background: #7eaff720;
+}
+#library td small {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--ui-soft, #99a9bb);
+  white-space: normal;
+  max-height: 3em;
+  overflow: hidden;
+}
+#library td.ok {
+  color: var(--ui-accent, #62debf);
+}
+#library td.warn {
+  color: #ed966e;
+}
+#libEmpty {
+  text-align: center;
+  padding: 28px;
+  color: var(--ui-soft, #aabac6);
+}
+#libEmpty:empty {
+  display: none;
+}
+.libBulk {
+  border-top: 1px solid var(--ui-line, #303a46);
+  padding: 12px;
+}
+@media (max-width: 1150px) {
+  .libBody {
+    grid-template-columns: 152px 1fr;
+  }
+  #library button {
+    padding: 7px;
+  }
+  #galleryTop strong {
+    display: none;
+  }
+  #galleryTop {
+    gap: 5px;
+    padding-inline: 8px;
+  }
+}
+#library #libFilter {
+  flex: 0 1 290px;
+  width: 290px;
+}
+#library #libLogic {
+  flex: 0 0 144px;
+}
+#library #libChips {
+  min-width: 0;
+  flex: 1;
+  scrollbar-width: thin;
+}
+#library .libMain {
+  grid-template-columns: minmax(0, 1fr);
+}
+#library .libMain > div {
+  max-width: 100%;
+  min-width: 0;
+}
+#library #libQC select {
+  flex-basis: 0;
+}
+#library #libSearch,
+#library #libTags {
+  width: auto;
+}
+#library input[hidden] {
+  display: none !important;
+}
+body{padding-top:54px}
+#navTop{position:fixed;inset:0 0 auto;z-index:15}
+#gallery[open]{grid-template-rows:54px minmax(0,1fr) 52px}
+#gallery[open]:has(#gallerySelect:not([hidden])){grid-template-rows:54px auto minmax(0,1fr) 52px}
+#gallerySelect{padding:10px 24px;border-bottom:1px solid var(--ui-line,#2c3844);background:var(--ui-panel,#151e29)}
+#gallerySelect #galleryAdd{margin-left:0;background:#76dfcc;color:#0a1c22}
+#gallerySelect #linkStatus{margin-left:auto}
+#galleryTop.tsTop,#navTop.tsTop{display:flex;align-items:center;gap:12px;padding:0 14px;height:54px;background:var(--ui-panel,#131b25);border-bottom:1px solid var(--ui-line,#283644)}
+.tsTop strong,#galleryTop.tsTop strong{display:block;font-size:16px;letter-spacing:-.4px;white-space:nowrap}
+.tsTop nav,#galleryTop.tsTop nav{display:flex;background:#090f16;padding:3px;border-radius:8px}
+#navTop nav button,#galleryTop.tsTop nav button{width:78px;border:none;padding:7px 0;margin:0;font-size:12px;font-weight:500;color:#b1bdce;background:transparent}
+#galleryTop.tsTop nav button.on,#navTop nav button:hover,#galleryTop.tsTop nav button:hover{color:white;background:#24333f}
+#galleryTop.tsTop #galleryLibrary,#navTop #openLibrary{background:#73dec9;color:#102523;font-weight:700}
+#toggleGuides,#galleryClose{margin-left:auto}
+#toggleGuides[aria-pressed=true],#toggleDock[aria-pressed=true]{color:#7fe2cd}
+#projectMenu{top:54px;max-height:calc(100vh - 60px)}
+#gallery #projectMenu{position:fixed;z-index:100}
+#galleryView.viewFocus:not(.hideDock){grid-template-columns:minmax(0,1fr) clamp(248px,21vw,310px)}
+#galleryView.viewFocus:not(.hideDock) #reviewDock:not([hidden]){display:flex!important}
+#galleryView.hideDock #reviewDock{display:none!important}
+#galleryView.hideDock:not(.viewFocus){grid-template-columns:minmax(0,1fr) clamp(255px,22vw,335px)}
+.noGuides .zGuide{display:none!important}
+#projectReceipt,#qcReceipt{color:#81dfbc;overflow-wrap:anywhere;user-select:text;font-size:12px;line-height:1.5}
+#projectReceipt:not(:empty),#qcReceipt:not(:empty){margin:8px 0}
+#folderTools{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px}
+#folderTools input,#folderStart{grid-column:1/-1;width:100%}
+#library #folderTools button{padding:6px 3px}
+@media(max-width:1220px){#galleryTop.tsTop,#navTop.tsTop{gap:6px;padding:0 8px}#navTop nav button,#galleryTop.tsTop nav button{width:63px}#galleryTop.tsTop strong,#navTop.tsTop strong{font-size:14px}#galleryTop #viewDepth{min-width:40px;width:8vw}}
+#viewImage #vihist{position:static;display:block;width:100%;height:83px;background:#0c121a;border-radius:5px;cursor:ew-resize;touch-action:none;margin:8px 0 3px}
+#vihistAxis{display:flex;justify-content:space-between;color:#a6b6c8;font:11px monospace}
+#reviewPanel #viewImage .pair{display:flex;align-items:center;gap:6px;margin-top:6px}
+#reviewPanel #viewImage .pair>*{flex:1;min-width:0;margin:0}
+#reviewPanel #viewImage .level{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px;align-items:center}
+#reviewPanel #viewImage label{display:flex;margin:0;align-items:center;font-size:11px;gap:4px}
+#reviewPanel #viewImage input[type=range]{grid-column:1/-1;width:100%;margin:3px 0}
+#reviewPanel #viewImage input[type=number]{min-width:0;width:100%;padding:4px;font:11px monospace}
+#reviewPanel #viewImage input[type=checkbox]{width:auto}
+#reviewPanel #vifilters{padding:6px 0}
+#vifilterParams label{justify-content:space-between}
+#vifilterMode{width:100%}
+#reviewPanel #vifilterParams input[type=number]{width:78px}
+#viewImage p:empty{display:none}
+#startTarget{max-width:30%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#80dfcd}
+#library[open]{width:100vw;height:100vh;margin:0;border:none;border-radius:0;grid-template-rows:54px auto auto minmax(0,1fr)}
+#libraryTop{display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--ui-panel,#131b25);border-bottom:1px solid var(--ui-line,#283644)}
+#libraryTop nav button{width:78px;border:none;padding:7px 0;margin:0;font-size:12px;font-weight:500;color:#b1bdce;background:transparent}
+#libraryTop nav button:hover{background:#24333f}
+#libraryTop nav button[aria-current]{background:#73dec9;color:#102523;font-weight:700}
+@media(max-width:1220px){#libraryTop{gap:6px;padding:0 8px}#libraryTop nav button{width:63px}#libraryTop strong{font-size:14px}}
+article .bar #toggleGuides[aria-pressed=true]{background:#163632;border-color:#3e8178;color:#85efde}
+article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(--ui-soft,#a6b4c4)}
+</style><div id="navTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong><nav><button id="projectsBtn">Project</button><button id="openLibrary">Library</button><button id="navStart">Start</button><button id="galleryBtn">Gallery</button><button id="navView">View</button><button id="navSummary">Summary</button></nav></div><header><button class="on" id="open" title="Use desktop picker for Library and original header updates. Shift-click for browser files.">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small></small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><div id="layoutBtns"><button id="leftBtn" title="Left panel">◧</button><button id="focusAll" title="Toggle panels (F)">Focus</button><button id="rightBtn" title="Right panel">◨</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure · D</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header><div id="projectMenu" hidden role="region" aria-label="Project">
 <h3>Project <button id="closeProject" title="Close">×</button></h3>
 <label>Project name<input id="projectName" type="text" maxlength="64" placeholder="My project"></label>
 <div class="prRow"><button id="openProject">Open…</button><button id="saveProject" class="on">Save</button><button id="saveProjectAs">Save As…</button></div>
@@ -717,7 +1088,7 @@ section.tri .splitGrip:last-child{display:none}
 </div>
 
 <main>
-<div id="modTools"><b id="modActive"></b><button id="modPin" aria-pressed="false" title="Center selected particle in all planes"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h8l-1 6 3 3v1H4v-1l3-3zM10 12v6"/></svg>Pin</button><button id="modSelect">Select</button><button id="modAdd">＋ Pick</button><button id="modFinish">Finish</button><button id="modBack" title="Undo last demo edit">↶ Undo</button><button id="modFocus">Focus</button></div>
+<div id="modTools"><b id="modActive"></b><button id="modPin" aria-pressed="false" title="Center selected particle in all planes"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h8l-1 6 3 3v1H4v-1l3-3zM10 12v6"/></svg>Pin</button><button id="modSelect">Select</button><button id="modAdd">+ Pick</button><button id="modFinish">Finish</button><button id="modBack" title="Undo last demo edit">↶ Undo</button><button id="modFocus">Focus</button></div>
 <div id="modManager">
 <div class="modHead"><strong>Model Manager</strong><span id="modelAuto">Auto</span></div>
 <div id="modelFiles"><button id="modelOpen">Open</button><button id="modelSave" class="on">Save</button><button id="modelExport" aria-expanded="false">Export ▾</button><button id="modelRecover" hidden>Recover</button></div>
@@ -731,12 +1102,12 @@ section.tri .splitGrip:last-child{display:none}
 <input type="file" hidden id="modelFile" accept=".mod,.json,.star"><div id="modelStatus" role="status"></div>
 <input id="modSearch" type="search" placeholder="Search objects or instances" aria-label="Search model">
 <div id="modTree"></div>
-<div id="modNotice"><div id="modActions"><button id="modNew">＋ New object</button><button id="modDel">Del object</button></div></div>
+<div id="modNotice"><div id="modActions"><button id="modNew">+ New object</button><button id="modDel">Del object</button></div></div>
 </div>
 <section></section><div id="sliceViewport" hidden>
 <div class="bar"><b>SLICER</b><span id="sliceTitle"></span><button id="sliceMap" class="on" aria-pressed="true" title="Toggle slice overview">Map</button><button id="sliceClose">Exit · Esc</button></div>
 <canvas tabindex="-1" id="sliceCanvas"></canvas></div><aside><details id="outputSettings"><summary>WORKING DIRECTORY</summary>
-<div id="destination"></div><button id="browse">Browse…</button><button id="defaultPath" hidden>Use default path</button><div id="pathNote" role="status"></div></details>
+<div id="destination" tabindex="0"></div><input hidden id="navPath" aria-label="Working directory" spellcheck="false"><button id="browse">Browse…</button><button id="defaultPath" hidden>Use default path</button><div id="pathNote" role="status"></div></details>
 <details id="tomoPanel" hidden><summary>TOMOGRAMS <span id="tomoCount"></span></summary>
 <button id="tomoGallery">Gallery</button><select id="tomoList" size="4" aria-label="Tomograms"></select>
 <div id="tomoActions"><button id="tomoAdd">Add</button><button id="tomoPrev" title="Previous volume">‹</button><button id="tomoNext" title="Next volume">›</button><button id="tomoRemove">Remove</button></div>
@@ -799,7 +1170,7 @@ section.tri .splitGrip:last-child{display:none}
 <div class="pair" id="zCuts"><label>Start Z · 2<input type="number" id="cut0"></label><label>Start Z · 3<input type="number" id="cut1"></label></div>
 <p id="zNote"></p>
 <div id="zRows"><button></button><button></button><button></button></div>
-<div class="pair"><button id="zAuto">Estimate</button><button id="zFull">Full depth</button></div>
+<div class="marginPair" title="Percent of the raw thickness added to each end, rounded outward"><span>Margin %</span><label>−Z <input type="number" min="0" max="100" step="1" id="zBefore" value="15"></label><label>+Z <input type="number" min="0" max="100" step="1" id="zAfter" value="15"></label></div><div class="pair"><button id="zAuto">Estimate</button><button id="zFull">Full depth</button></div>
 </details>
 <details id="scenePanel"><summary>3D · DENSITY</summary>
 <div class="sceneRow"><button id="sceneShow">Main 3D</button><button id="sceneHome">Reset 3D</button></div>
@@ -926,7 +1297,7 @@ section.tri .splitGrip:last-child{display:none}
  <div id="instanceTree">
   <details id="layerGroup" open hidden><summary>SELECTIONS</summary>
    <button id="selectionFolder">+ Selection folder</button><div id="selectionMove" hidden><button id="selectionOK" style="color:#41df98">✓</button><button id="selectionBack" style="color:#ffbf57">↶</button></div>
-<div class="layerRow"><input id="layerFolder" list="layerNames" maxlength="48" aria-label="Selection group" placeholder="Group"><button id="rightAdd" title="Add selection">＋</button></div>
+<div class="layerRow"><input id="layerFolder" list="layerNames" maxlength="48" aria-label="Selection group" placeholder="Group"><button id="rightAdd" title="Add selection">+</button></div>
    <datalist id="layerNames"></datalist><div id="layerRows"></div></details>
   <details open id="roiGroup"><summary>ROI <small id="roiTotal"></small></summary><div id="roiFolders"></div></details>
   <details open id="measureGroup"><summary>MEASURE <small id="measureTotal"></small></summary><div id="measureFolders"></div></details>
@@ -940,20 +1311,26 @@ section.tri .splitGrip:last-child{display:none}
 <footer><b id="modeBadge"></b><span id="projectBadge"></span><span id="world"></span><span id="local"></span><span id="scopeRead"></span><button id="scopeBack" hidden>Parent view</button><b id="state"></b>
 <select id="themeMenu" title="Interface theme" aria-label="Interface theme">
 <option value="classic">Classic</option><option value="polar">Polar Blue</option><option value="iris">Iris</option><option value="ember">Amber</option><option value="paper">Daylight</option></select></footer>
+<div id="noVolume"><button id="backStart">Open Start</button><span>Choose a tomogram before navigating.</span></div>
 <dialog id="gallery" aria-label="Tomogram gallery">
-<div id="galleryTop"><strong><b>◈</b> TomoSpace</strong>
-<nav><button id="startTab">Start</button><button id="galleryTab">Gallery</button><button id="viewTab">View</button><button id="summaryTab" hidden>Summary</button></nav>
-<span id="galleryTotal"></span><div id="viewTools" hidden><button>XY</button><button>XZ</button><button>YZ</button><button title="Volume rendering">3D</button><button id="viewSlicer">Slicer</button><input type="range" id="viewDepth" min="0" step="1" aria-label="Slice"></div><button id="galleryAdd">＋ Add</button><button id="galleryClose" aria-label="Close gallery">✕</button></div>
-<div id="startPage" hidden>
-<div id="startPathRow"><label for="startPath">Working Directory</label><input id="startPath" spellcheck="false"><button id="startBrowse">Browse…</button></div>
+<div id="galleryTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong>
+<nav><button id="galleryProject">Project</button><button id="galleryLibrary">Library</button><button id="startTab">Start</button><button id="galleryTab">Gallery</button><button id="viewTab">View</button><button id="summaryTab" disabled>Summary</button></nav>
+<span id="galleryTotal"></span><div id="viewTools" hidden><button>XY</button><button>XZ</button><button>YZ</button><button title="Volume rendering">3D</button><button id="viewSlicer">Slicer</button><input type="range" id="viewDepth" min="0" step="1" aria-label="Slice"></div><button id="galleryAdd">+Tomo</button><button id="galleryClose" aria-label="Close gallery">✕</button></div>
+<div id="gallerySelect"><button id="galleryAll">Select all</button><button id="galleryNone">Deselect all</button><span id="gallerySelected"></span><span id="linkStatus" role="status"></span></div><div id="startPage" hidden>
+<div id="startPathRow"><label for="startPath">Working Directory</label><input id="startPath" spellcheck="false"><b id="startCheck" hidden>✓</b><button id="startBrowse">Browse…</button></div>
 <div id="mdocRow"><label for="mdocPath">MDOC · Optional</label><input id="mdocPath" placeholder="Folder or .mdoc file" spellcheck="false"><button id="mdocBrowse">Browse…</button><button id="mdocMatch">Match</button><button id="mdocClear">Clear</button></div>
 <div id="startBody"><div id="startCenter">
-<div class="startLine"><strong>Tomograms</strong><span id="startCount"></span><button id="startAll">Select all</button><button id="startNone">Deselect all</button></div>
-<div id="startTable"><div class="startCols" id="startHead"><span>#</span><span>Name</span><span>XYZ · vox</span><span>Voxel · Å</span><span>Bin</span></div><div id="startRows"></div></div>
+<div class="startLine"><strong>Tomograms</strong><span id="startCount"></span><button id="startTarget" hidden title="Change destination in Library"></button><button id="startAll">Select all</button><button id="startNone">Deselect all</button></div>
+<div id="startEmpty" hidden><button id="addFirst">
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 36L32 50L59 36M5 44L32 58L59 44" opacity=".5"/><path d="M5 28L32 14L59 28L32 42Z" fill="currentColor" fill-opacity=".08"/><path d="M25 28H39M32 21V35"/></svg>
+<strong>Add tomograms</strong><span>Use +Tomo to add one or more volumes</span><small>.mrc  .rec  .map  .st</small>
+</button></div><div id="startTable"><div class="startCols" id="startHead"><span>#</span><span>Name</span><span>XYZ · vox</span><span>Voxel · Å</span><span>Bin</span></div><div id="startRows"></div></div>
 </div><div id="startTools">
 <details open><summary>VOXEL SIZE · Å</summary>
 <div class="startLine"><label>X<input id="setupX" type="number" step="any" min="0"></label><label>Y<input id="setupY" type="number" step="any" min="0"></label><label>Z<input id="setupZ" type="number" step="any" min="0"></label></div>
-<div class="startLine"><label><input type="checkbox" id="setupLink" checked> Link XYZ</label><button id="setVoxel">Set voxel size</button></div></details>
+<div class="startLine"><label><input type="checkbox" id="setupLink" checked> Link XYZ</label><button id="setVoxel">Write original</button></div>
+<div class="startLine"><button id="restoreVoxel">Undo header</button><button id="stageVoxel">Session only</button></div>
+<div id="diskNote" role="status">Write original updates selected MRC headers immediately. Reset affects drafts only.</div></details>
 <details open><summary>RENAME</summary><div class="startLine"><label>Basename<input id="setupBase" placeholder="Tomo" maxlength="84"></label><label style="max-width:65px">From<input id="setupFrom" type="number" min="0" value="1"></label></div>
 <div class="startLine"><span id="setupPreview"></span><button id="setNames">Rename</button></div></details>
 <details><summary>EDIT NAMES</summary>
@@ -969,15 +1346,16 @@ section.tri .splitGrip:last-child{display:none}
 <div id="galleryView" hidden>
 <div id="reviewStage"><canvas id="viewXY"></canvas><canvas id="rvMarks"></canvas><div id="galleryMessage" role="status"></div>
 <canvas id="rvGuide" hidden></canvas><button class="paging" id="galleryPrev" title="Previous · 1">‹</button><button class="paging" id="galleryNext" title="Next · 2">›</button></div><div id="reviewDock">
-<details id="bookmarkBox" open><summary>Bookmarks</summary><button id="rvBookmark">＋ Bookmark · B</button><div id="rvMarksList"></div></details>
+<details id="bookmarkBox" open><summary>Bookmarks</summary><button id="rvBookmark">+ Bookmark · B</button><div id="rvMarksList"></div></details>
 <details id="qcBox" open><summary>Quality</summary>
 <div id="qcBody" title="Double-click to edit a completed review">
 <div id="qcFields"></div><small id="oldIce" hidden>Legacy ice rating · Mild</small>
-<textarea id="rvNote" rows="2" maxlength="2000" placeholder="Notes on this tomogram…" aria-label="Review notes"></textarea>
+<input type="text" id="rvTags" maxlength="1500" aria-label="Tags" placeholder="Tags · ribosome, microtubule"><textarea id="rvNote" rows="2" maxlength="2000" placeholder="Notes on this tomogram…" aria-label="Review notes"></textarea>
 </div></details>
 <div id="rvLock" hidden></div>
 <div id="gradeBar"><button data-grade="Bad">Bad</button><button data-grade="Medium">Medium</button><button data-grade="Good">Good</button><button id="rvDone">Done</button></div>
 </div><div id="reviewPanel">
+<details id="viewImage" open><summary>IMAGE</summary></details>
 <div id="rvStatus" role="status"></div>
 <details open><summary>Slicer · View</summary>
 <div class="line"><button onclick="zoomReview(-1)">−</button><span id="rvMag"></span><button onclick="zoomReview(1)">+</button><button onclick="zoomReview(0)">Fit</button></div>
@@ -988,15 +1366,15 @@ section.tri .splitGrip:last-child{display:none}
 <div id="rvHelp"></div>
 </details>
 <details id="rvSlab" open><summary>Z slab · XZ</summary><canvas id="rvXZ" title="Drag slab boundaries · Z increases upward"></canvas>
-<label>Contrast<input id="rvContrast" type="range" min=".1" max="5" step=".05" value="1"></label><button id="rvFace">3D · Face XZ</button>
-<div class="line"><span id="rvThickness" style="flex:3"></span><button id="rvAuto">Auto</button></div>
+<label>XZ only<input id="rvContrast" type="range" min=".1" max="5" step=".05" value="1"></label><button id="rvFace">3D · Face XZ</button>
+<div class="marginPair" title="Percent of the raw thickness added to each end, rounded outward"><span>Margin %</span><label>−Z <input type="number" min="0" max="100" step="1" id="rvBefore" value="15"></label><label>+Z <input type="number" min="0" max="100" step="1" id="rvAfter" value="15"></label></div><div class="line"><span id="rvThickness" style="flex:3"></span><button id="rvAuto">Auto</button></div>
 <canvas width="560" height="106" id="rvChart" title="Drag either edge of the central slab"></canvas>
 <div class="line">Z <input type="number" id="rvLo" min="0" step="1" aria-label="First Z"> to <input type="number" id="rvHi" step="1" aria-label="Last Z"> incl.</div>
 </details><details open><summary>Captures</summary><div class="line"><button id="rvShot" class="on">PNG · S</button></div>
 <div class="line"><label style="flex:2"><input type="checkbox" id="rvScale" checked>Scale bar</label><input type="number" min="0" step="any" id="rvLength" placeholder="Auto" aria-label="Scale bar length"><span style="flex:0 0 auto" id="rvUnit">nm</span></div>
 
 </details>
-<details open><summary>Session</summary><div class="line"><button id="rvSave">Save project</button><button id="rvExport">Export QC JSON</button></div></details>
+<details open><summary>Session</summary><div class="line"><button id="rvSave">Save project</button><button id="rvExport">Export QC JSON</button></div><div id="projectReceipt" role="status"></div><div id="qcReceipt" role="status"></div></details>
 </div>
 </div>
 <div id="summaryWorkspace" hidden>
@@ -1022,7 +1400,7 @@ section.tri .splitGrip:last-child{display:none}
 <div id="summaryDesk"><div id="sumPage"><h2 id="sumHeading"></h2><div id="sumSubtitle"></div><div id="sumCards"></div></div></div>
 </div>
 <div id="galleryBottom"><div id="startFooter" hidden><span id="startMessage" role="status"></span><button id="startReset">Reset</button><button id="startConfirm">Confirm → Gallery</button></div>
-<div id="gallerySelect"><button id="galleryAll">Select all</button><button id="galleryNone">Deselect all</button><span id="gallerySelected"></span><span id="linkStatus" role="status"></span></div><div id="summaryFooter" hidden><button id="sumPrev">‹</button><span id="sumPageNumber"></span><button id="sumNext">›</button><span id="sumCount"></span><span id="sumStatus" role="status"></span><button id="sumExport">Export .docx</button></div><span id="galleryIndex"></span><div class="galleryName" id="viewName"></div><span id="galleryPlane"></span><button id="viewFocus" hidden title="Focus (F)">Focus</button><button id="goNavigate" class="on" title="Enter × 2">Navigate ↵↵</button></div>
+<div id="summaryFooter" hidden><button id="sumPrev">‹</button><span id="sumPageNumber"></span><button id="sumNext">›</button><span id="sumCount"></span><span id="sumStatus" role="status"></span><button id="sumExport">Export .docx</button></div><span id="galleryIndex"></span><div class="galleryName" id="viewName"></div><span id="galleryPlane"></span><button id="toggleDock" hidden title="Ctrl+T / T" aria-pressed="true">QC · T</button><button id="viewFocus" hidden title="Focus (F)">Focus</button><button id="goNavigate" class="on" title="Enter × 2">Navigate ↵↵</button></div>
 </dialog>
 <dialog id="question"><h2>Confirm action</h2><p id="questionText"></p><div class="row"><button id="decline">Cancel</button><button class="on" id="proceed">Confirm</button></div></dialog>
 <dialog id="editor">
@@ -1034,6 +1412,22 @@ section.tri .splitGrip:last-child{display:none}
 <p id="message"></p>
 <div class="row"><button id="cancel">Cancel</button><button id="apply">Session only</button></div>
 <button id="download" hidden>Download edited copy</button>
+</dialog>
+<dialog id="library" aria-labelledby="libTitle">
+<div id="libraryTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong><nav><button>Project</button><button aria-current="page">Library</button><button>Start</button><button>Gallery</button><button>View</button><button>Summary</button></nav></div>
+<div class="libHead"><strong id="libTitle">Project library</strong><span id="libRoot"></span><input id="libTspFile" type="file" accept=".tsp" hidden><button id="libTsp">QC from .tsp…</button><button id="libPin" title="Use this working directory on the next startup">Pin workspace</button><button id="libFolder">Workspace…</button><button id="libRefresh">Refresh</button><button id="libClose" aria-label="Close library">✕</button></div>
+<div class="libImport"><label>PROJECT<input id="libName" list="libNames" placeholder="Virus" maxlength="72"></label><datalist id="libNames"></datalist>
+<label>ACQUIRED<input id="libDay" type="date"></label><button id="libAdd" class="on">+ Link MRC files…</button><button id="libMove">Move links here</button><span id="libNote" role="status"></span></div>
+<div class="libBody"><div class="libTree"><div id="folderTools"><input id="libFolderName" maxlength="64" placeholder="Project folder" aria-label="Project folder name"><button id="newFolder">+ Folder</button><button id="renameFolder">Rename</button><button id="folderStart">Open in Start →</button></div><div id="libGroups"></div></div><div class="libMain">
+<div class="libFilters"><input id="libSearch" type="search" placeholder="Search name, path or notes" aria-label="Search library">
+<select id="libStatus" aria-label="Review status"><option value="">All status</option><option value="pending">To review</option><option value="done">Done</option><option value="offline">Missing links</option></select>
+<button id="libClear">Clear filters</button><button id="libCsv">Export CSV</button></div>
+<div id="libQC"></div>
+<div class="libFilters"><input id="libFilter" placeholder="Tags · microtubule, mitochondria" aria-label="Filter tags"><select id="libLogic" aria-label="Tag matching"><option value="every">All tags · AND</option><option value="some">Any tag · OR</option></select><div id="libChips"></div></div>
+<div class="libStats"><b id="libCount"></b><span id="libBreakdown"></span></div>
+<div class="libScroll"><table><thead><tr><th><input type="checkbox" id="libAll" aria-label="Select results"></th><th>Tomogram / project</th><th>Date</th><th>Thickness</th><th>Alignment</th><th>Ice</th><th>Decision</th><th>Grade</th><th>Tags / notes</th><th>Source</th></tr></thead><tbody id="libRows"></tbody></table><div id="libEmpty"></div></div>
+<div class="libBulk"><input id="libTags" placeholder="Tags separated by commas" aria-label="Edit tags"><button id="libTagAdd">+ Tags</button><button id="libTagRemove">− Tags</button><button id="libRepair">Repair links</button><button id="libLoad">Gallery</button><button class="on" id="libView">Review →</button></div>
+</div></div>
 </dialog>
 <script>/*SETUP*/</script>
 <script id="science">var Science = (function(exports) {
@@ -1534,7 +1928,246 @@ section.tri .splitGrip:last-child{display:none}
   return exports;
 })({});
 </script>
-<script>var Runtime = (function(exports) {
+<script>/* Same adapter for local and remote sessions. Only opaque input indices cross the API. */
+(function () {
+  class VolumeAPI {
+    constructor(key, dir = "") {
+      this.key = key;
+      this.dir = dir;
+    }
+    async request(path, body, signal) {
+      const res = await fetch(path, {
+        method: "POST",
+        headers: { "X-TomoSpace": this.key, "X-Directory": this.dir },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal,
+      });
+      if (!res.ok)
+        throw Error((await res.text()).slice(0, 300) || String(res.status));
+      return res;
+    }
+    range(index, a, b, signal) {
+      return this.request(
+        "/input/" + index + "/" + a + "/" + b,
+        undefined,
+        signal,
+      );
+    }
+    full(index, signal) {
+      return this.request("/input/" + index, undefined, signal);
+    }
+    slice(spec, signal) {
+      return this.request("/stream/slice", spec, signal);
+    }
+    async meta(index) {
+      return (await this.request("/stream/meta", { index })).json();
+    }
+  }
+  class ReadQueue {
+    constructor() {
+      this.wait = [];
+      this.active = 0;
+      this.cancelled = 0;
+    }
+    schedule(run, signal, background = false) {
+      return new Promise((resolve, reject) => {
+        let job = { run, resolve, reject, signal, background };
+        signal.addEventListener(
+          "abort",
+          () => {
+            this.cancelled++;
+            const i = this.wait.indexOf(job);
+            if (i >= 0) {
+              this.wait.splice(i, 1);
+              reject(new DOMException("Cancelled", "AbortError"));
+            }
+          },
+          { once: true },
+        );
+        this.wait.push(job);
+        this.wait.sort((a, b) => Number(a.background) - Number(b.background));
+        this.pump();
+      });
+    }
+    pump() {
+      while (this.wait.length && this.active < 2) {
+        if (this.wait[0].background && this.active) return;
+        const j = this.wait.shift();
+        this.active++;
+        Promise.resolve()
+          .then(j.run)
+          .then(j.resolve, j.reject)
+          .finally(() => {
+            this.active--;
+            this.pump();
+          });
+      }
+    }
+  }
+  window.VolumeAPI = VolumeAPI;
+  window.ReadQueue = ReadQueue;
+})();
+
+// Shared startup screen. Keep styles isolated from both workbenches.
+window.welcomeProject = function (cfg, enter) {
+  const host = document.createElement('div');
+  host.id='workspaceWelcome';
+  document.body.append(host);
+  const root = host.attachShadow({mode:'open'});
+  const q = s => root.querySelector(s);
+  root.innerHTML = `
+  <style>
+  *{box-sizing:border-box}
+  dialog{border:0;color:#e5edf1;background:radial-gradient(ellipse at 68% 48%,#122932 0%,transparent 51%),#090f16;margin:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;font:14px/1.55 system-ui,sans-serif;color-scheme:dark}
+  dialog::backdrop{background:#090f16}
+  main{position:relative;min-height:100%;display:grid;align-items:center;grid-template-columns:1fr 1fr;max-width:1240px;margin:auto;padding:80px 6%}
+  section{position:relative;z-index:1;max-width:440px}
+  small,footer,header{font:11px ui-monospace,monospace;letter-spacing:2px;color:#84acae}
+  header,footer{position:absolute;left:6%;right:6%;display:flex;align-items:center;justify-content:space-between}
+  header{top:34px}footer{bottom:34px;color:#698591}
+  h1{font-size:clamp(44px,6vw,82px);letter-spacing:-.06em;font-weight:550;line-height:1.1;margin:0 0 14px}
+  h2{font-size:33px;letter-spacing:-1px;font-weight:500;margin:14px 0}
+  b{color:#79dbc8;font-weight:400}
+  p,label{display:block;color:#9baebd;margin:12px 0}
+  button,input,select{font:inherit;color:inherit;border:1px solid #354755;border-radius:7px;background:#121e29;padding:12px 15px;min-width:0}
+  input,select{width:100%}button{cursor:pointer;white-space:nowrap;font-weight:500}
+  button:hover{border-color:#85e2d1;color:white;background:#203539}
+  button:disabled{opacity:.55;cursor:wait}
+  :focus-visible{outline:2px solid #7dd6c8;outline-offset:3px}
+  .actions{display:flex;gap:12px;margin:36px 0 22px;flex-wrap:wrap}
+  .primary{background:#87e1ce;color:#092122;border-color:transparent}
+  .primary:hover{background:#aff9e9;color:#051717}
+  .link{padding:6px 0;color:#9eb8c2;border:0;background:none;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .line{display:flex;align-items:center;gap:8px;margin-top:6px}
+  #preview{font:12px/1.7 monospace;overflow-wrap:anywhere;color:#88b9b4}
+  #error{color:#ffb593;overflow-wrap:anywhere}
+  svg{width:100%;overflow:visible}
+  [hidden]{display:none!important}
+  @media(max-width:850px){main{grid-template-columns:1fr}svg{position:absolute;right:6%;top:12%;width:48%;opacity:.18}footer,header{letter-spacing:1px}section{max-width:100%;min-width:0}}
+  </style>
+  <dialog aria-label="Welcome to TomoSpace"><main>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.5.8</span></header>
+    <section>
+      <div id="home">
+        <h1>Tomo<b>Space</b></h1>
+        <small>CRYO-ET  /  VOLUME EXPLORER</small>
+        <div class="actions"><button class="primary" id="newProject">+ New Project</button><button id="importProject">↗ Import Project</button></div>
+        <button class="link" id="resume"></button>
+      </div>
+      <form hidden>
+        <button type="button" class="link" id="welcomeBack">← Back</button>
+        <h2></h2>
+        <label id="nlabel">Project name<input id="name" maxlength="64" placeholder="e.g. Zooxanthellae" autocomplete="off"></label>
+        <label><span id="pathLabel"></span><span class="line"><input id="path" spellcheck="false"><button id="pick" type="button">Browse…</button></span></label>
+        <div id="preview"></div>
+        <div id="sources">
+          <label>Project file (.tsp, optional)<input type="file" accept=".tsp" id="welcomeFile"></label>
+          <p>You can also open a workspace, then select a saved project or browse the Library.</p>
+        </div>
+        <button type="submit" class="primary" id="go"></button>
+      </form>
+      <div role="alert" id="error"></div>
+    </section>
+    <svg viewBox="0 0 500 500" aria-hidden="true">
+      <g fill="none" stroke="#507982" stroke-width=".7" opacity=".5">
+      <circle cx="250" cy="250" r="219" stroke-dasharray="1 7"/>
+      <path d="M20 250H480M250 20V480M93 93L407 407" stroke-dasharray="2 7"/></g>
+      <g id="shell" transform="rotate(-23 250 250)" fill="none" stroke="#7de5cb"></g>
+      <path d="M34 70h18M43 61v18M445 432h18M454 423v18" stroke="#659b9e"/>
+    </svg>
+    <footer><span>WORKSPACE</span><span>XY / XZ / YZ</span></footer>
+  </main></dialog>`;
+  // Contour stack with a highlighted central section.
+  for(let i=-22;i<=22;i++){
+    const z=i/23,scale=Math.sqrt(1-z*z);
+    let d='';
+    for(let j=0;j<192;j++){
+      const t=j*Math.PI/96,r=scale*(1+.087*Math.sin(3*t+z*3)+.038*Math.cos(5*t-2*z)+.02*Math.sin(9*t+z));
+      d+=(j?'L':'M')+(250+175*r*Math.cos(t)).toFixed(1)+' '+(250+158*z+67*r*Math.sin(t)).toFixed(1);
+    }
+    const line=document.createElementNS('http://www.w3.org/2000/svg','path');
+    line.setAttribute('d',d+'Z');
+    line.setAttribute('stroke-opacity',i? .47-.29*Math.abs(z):1);
+    line.setAttribute('stroke-width',i? .85:2);
+    if(!i)line.setAttribute('fill','#72ead918');
+    q('#shell').append(line);
+  }
+  const dialog=q('dialog'),path=q('#path'),name=q('#name'),file=q('#welcomeFile');
+  let mode,handle,busy=false;
+  const resume=q('#resume');
+  resume.textContent=cfg?'Continue in '+cfg.path+' →':'Continue with browser downloads →';
+  resume.title=cfg?.path||'';
+  const preview=()=>{
+    const base=path.value.trim(),sep=base.includes('\\')?'\\':'/';
+    q('#preview').textContent=mode==='new'?
+      (base+(base.endsWith(sep)?'':sep)+(name.value.trim()||'Project name')+' · Creates Project, Library, Volume, Image, Measure, ROI, Model, Selection and Summary. Save a .tsp after adding data.'):'';
+  };
+  function screen(next){
+    mode=next;
+    q('#home').hidden=!!mode;q('form').hidden=!mode;
+    q('#error').textContent='';
+    if(!mode){q('#newProject').focus();return}
+    const create=mode==='new';
+    q('h2').textContent=create?'New Project':'Import Project';
+    q('#nlabel').hidden=!create;q('#sources').hidden=create;
+    q('#pathLabel').textContent=create?'Workspace · Choose a parent folder':'Workspace · Choose the project root';
+    q('#go').textContent=create?'Create project →':'Open project →';
+    path.value=cfg?.path||'';path.readOnly=!cfg;handle=null;file.value='';
+    q('#pick').hidden=cfg?.desktop===false;
+    preview();(create?name:path).focus();
+  }
+  q('#newProject').onclick=()=>screen('new');
+  q('#importProject').onclick=()=>screen('import');
+  q('#welcomeBack').onclick=()=>screen('');
+  path.oninput=name.oninput=preview;
+  dialog.oncancel=e=>{e.preventDefault();if(!busy)screen('')};
+  dialog.onkeydown=e=>e.stopPropagation();
+  async function run(fn){
+    if(busy)return;
+    busy=true;q('#error').textContent='';
+    const controls=root.querySelectorAll('button,input');
+    controls.forEach(el=>el.disabled=true);
+    try{await fn()}catch(e){if(e.name!=='AbortError')q('#error').textContent=e.message}
+    finally{busy=false;controls.forEach(el=>el.disabled=false)}
+  }
+  const api=cfg&&new VolumeAPI(cfg.key,cfg.dir||cfg.directory);
+  q('#pick').onclick=()=>run(async()=>{
+    if(cfg){
+      const res=await fetch('/pick/output',{method:'POST',headers:{'X-TomoSpace':cfg.key,'X-Directory':api.dir},body:''});
+      if(!res.ok)throw Error('Folder picker unavailable. Enter the full path.');
+      const value=await res.text();if(value)path.value=value;
+    }else{
+      if(!window.showDirectoryPicker)throw Error('Use the desktop launcher, Chrome or Edge to select a folder.');
+      handle=await showDirectoryPicker({mode:'readwrite'});path.value=handle.name;
+    }
+    preview();
+  });
+  async function start(){
+    const title=mode==='new'?name.value.trim():'',source=mode==='import'?file.files[0]:null;
+    if(mode==='new'&&(!/^[\p{L}\p{N}_(). -]{1,64}$/u.test(title)||title.endsWith('.')||title.startsWith('.')))throw Error('Enter a valid project name.');
+    if(source&&!/^TSP2[a-f0-9]{32}\n$/.test(await source.slice(0,37).text()))throw Error('Choose a valid TomoSpace .tsp file.');
+    let dest={};
+    if(cfg){
+      dest=await (await api.request('/workspace/prepare',{path:mode?path.value.trim():cfg.path,name:title,remember:!!mode})).json();
+    }else if(mode){
+      if(!handle)throw Error('Choose a workspace first.');
+      let dir=handle;
+      if(title){
+        for await(const key of dir.keys())if(key.toLowerCase()===title.toLowerCase())throw Error('Folder already exists.');
+        dir=await dir.getDirectoryHandle(title,{create:true});
+      }
+      for(const key of 'Project Library Volume Image Measure ROI Model Selection Summary'.split(' '))await dir.getDirectoryHandle(key,{create:true});
+      dest.handle=dir;
+    }
+    await enter({...dest,title,source,importing:mode==='import'});
+    dialog.close();host.remove();
+  }
+  q('form').onsubmit=e=>{e.preventDefault();run(start)};
+  resume.onclick=()=>run(start);
+  dialog.showModal();
+};
+
+var Runtime = (function(exports) {
   "use strict";
   function modeLabel(s) {
     return s.model ? s.adding ? "MODEL · ADD" : "MODEL · SELECT" : s.preview ? "PREVIEW" : s.contour || (s.paint ? "PAINT" : s.measure ? "MEASURE" : s.draw ? "ROI · DRAW" : s.draft ? "ROI · DRAFT" : s.slice ? "SLICER" : s.crop ? "VIRTUAL CROP" : "NAVIGATE");
@@ -1548,7 +2181,8 @@ section.tri .splitGrip:last-child{display:none}
         host.addEventListener(
           "keydown",
           (e) => {
-            if (e.isComposing) return;
+            if (e.isComposing || host.document?.getElementById("workspaceWelcome") || host.document?.getElementById("library")?.hasAttribute("open"))
+              return;
             for (const callback of handlers.values()) {
               callback(e);
               if (e.cancelBubble) break;
@@ -2963,7 +3597,7 @@ section.tri .splitGrip:last-child{display:none}
             if (left < n * (d - 1)) scan(left + n, right + n);
             if ((++runs & 2047) === 0 && performance.now() - time > 14) {
               await pause(
-                exterior ? "Checking enclosed gaps…" : "Connected · " + count.toLocaleString() + " vox"
+                exterior ? "Checking enclosed gaps…" : "Connected · " + count.toLocaleString("en-GB") + " vox"
               );
               if (!live()) return;
             }
@@ -3012,7 +3646,7 @@ section.tri .splitGrip:last-child{display:none}
               if (!live()) return;
             }
           }
-          ctx.$("#ballInfo").textContent += " · filled " + (count - rawCount).toLocaleString() + " vox";
+          ctx.$("#ballInfo").textContent += " · filled " + (count - rawCount).toLocaleString("en-GB") + " vox";
         }
         if (!live()) return;
         const planes2 = out.filter((s) => s.bits.some(Boolean));
@@ -3027,7 +3661,7 @@ section.tri .splitGrip:last-child{display:none}
           ctx.P[j] = ctx.clamp(Math.floor(mid.y), l[j], h[j] - 1);
         }
         ctx.segMsg(
-          (planes2.length < d ? "Partial · check end slices. " : "Preview · ") + planes2.length + "/" + d + " slices · " + count.toLocaleString() + " vox"
+          (planes2.length < d ? "Partial · check end slices. " : "Preview · ") + planes2.length + "/" + d + " slices · " + count.toLocaleString("en-GB") + " vox"
         );
       } catch (err) {
         if (live()) ctx.segMsg(err.message);
@@ -3752,6 +4386,43 @@ section.tri .splitGrip:last-child{display:none}
       modHit
     };
   }
+  function expandSlab(profile, margins = [15, 15]) {
+    const {
+      lo,
+      hi,
+      cuts: [a, b]
+    } = profile;
+    const pad = (i) => Math.ceil((b - a) * margins[i] / 100);
+    return [Math.max(lo, a - pad(0)), Math.min(hi, b + pad(1))];
+  }
+  function parseTags(text) {
+    const tags = /* @__PURE__ */ new Map();
+    for (const x of String(text).split(/[,\uFF0C;\uFF1B\u3001\n]/)) {
+      const s = x.trim().normalize("NFC");
+      if (s) tags.set(s.toLowerCase(), s);
+    }
+    return [...tags.values()];
+  }
+  function matchRecord(row, query) {
+    const qc = row.review || {};
+    if (query.project && row.project !== query.project || query.date && row.date !== query.date)
+      return false;
+    if (query.status === "done" && !qc.done || query.status === "pending" && qc.done || query.status === "offline" && row.status === "Ready")
+      return false;
+    if (query.text && ![row.name, row.alias, row.label, qc.note, ...row.tags || []].join(" ").toLowerCase().includes(query.text.toLowerCase()))
+      return false;
+    for (const [key, value] of Object.entries(query.qc || {}))
+      if (value && (qc[key] || "—") !== value) return false;
+    const tags = new Set((row.tags || []).map((x) => x.toLowerCase()));
+    return !query.tags?.length || query.tags[query.any ? "some" : "every"]((x) => tags.has(x.toLowerCase()));
+  }
+  function csvRecord(values) {
+    return values.map((value) => {
+      let s = String(value ?? "");
+      if (/^\s*[=+@-]/.test(s)) s = "'" + s;
+      return '"' + s.replaceAll('"', '""') + '"';
+    }).join(",");
+  }
   function createReview(ctx) {
     function changeReview() {
       const r = ctx.reviewNow();
@@ -3823,9 +4494,9 @@ section.tri .splitGrip:last-child{display:none}
       if (!r.pose && t.stack) r.pose = freshPose(t.stack);
       return r;
     }
-    function autoSlab(t) {
+    function autoSlab(t, margin) {
       const p = t.qProfile;
-      reviewOf(t).slab = p ? { cuts: p.cuts.slice(), method: p.weak ? "Check" : "Auto" } : null;
+      reviewOf(t).slab = p ? { cuts: expandSlab(p, margin), method: p.weak ? "Check" : "Auto" } : null;
     }
     function slabText(t) {
       const slab = t.review?.slab;
@@ -4002,7 +4673,7 @@ section.tri .splitGrip:last-child{display:none}
           }
           tile.disabled = false;
         }
-        ctx.$("#summaryTab").hidden = !ctx.tomos.some((t) => t.cover);
+        ctx.$("#summaryTab").disabled = !ctx.tomos.some((t) => t.cover);
         ctx.syncGallerySelection();
         if (!ctx.binEdited && !ctx.$("#startPage").hidden && !ctx.$("#startTools").contains(document.activeElement))
           ctx.refreshStart();
@@ -4105,11 +4776,7 @@ section.tri .splitGrip:last-child{display:none}
     async function entryFile(entry, signal, onProgress) {
       let f;
       if (entry.index != null) {
-        const result = await fetch("/input/" + entry.index, {
-          method: "POST",
-          signal,
-          headers: { "X-TomoSpace": ctx.local.key }
-        });
+        const result = await new window.VolumeAPI(ctx.local.key).full(entry.index, signal);
         if (!result.ok)
           throw Error("Cannot read " + entry.name + " (" + result.status + ")");
         let stream = result.body;
@@ -4141,11 +4808,7 @@ section.tri .splitGrip:last-child{display:none}
       const file = {
         slice: (a, b) => ({
           arrayBuffer: async () => {
-            const res = await fetch("/input/" + entry.index + "/" + a + "/" + b, {
-              method: "POST",
-              signal,
-              headers: { "X-TomoSpace": ctx.local.key }
-            });
+            const res = await new window.VolumeAPI(ctx.local.key).range(entry.index, a, b, signal);
             if (!res.ok) throw Error("Cannot read slice");
             file.size = Number(res.headers.get("X-File-Size"));
             const stamp = [file.size, res.headers.get("X-Modified")].join();
@@ -4569,6 +5232,7 @@ section.tri .splitGrip:last-child{display:none}
       ].entries()) {
         const on = i === ctx.slabIndex;
         btn.classList.toggle("on", on);
+        btn.disabled = edges[i] === edges[i + 1];
         const nm = (edges[i + 1] - edges[i]) * ctx.metric()[2] / 10;
         btn.textContent = "Slab " + (i + 1) + " · Z " + edges[i] + "–" + (edges[i + 1] - 1) + " · " + (nm > 0 && Number.isFinite(nm) ? Number(nm.toPrecision(4)) + " nm" : "— nm");
         g.fillStyle = on ? "#205348" : ["#172637", "#111923", "#172637"][i];
@@ -4590,8 +5254,8 @@ section.tri .splitGrip:last-child{display:none}
       cuts.forEach((z, i) => {
         const el = ctx.$("#cut" + i);
         el.value = z;
-        el.min = i ? cuts[0] + 1 : lo + 1;
-        el.max = i ? hi - 1 : cuts[1] - 1;
+        el.min = i ? cuts[0] + 1 : lo;
+        el.max = i ? hi : cuts[1] - 1;
         g.fillStyle = ctx.guideColors[i];
         g.fillRect(X(z) - 1, 0, 2, 164);
         g.fillRect(X(z) - 6, 0, 12, 8);
@@ -4932,10 +5596,14 @@ section.tri .splitGrip:last-child{display:none}
   exports.createReview = createReview;
   exports.createRoi = createRoi;
   exports.createSegmentation = createSegmentation;
+  exports.csvRecord = csvRecord;
+  exports.expandSlab = expandSlab;
   exports.historyDirection = historyDirection;
+  exports.matchRecord = matchRecord;
   exports.migrateProject = migrateProject;
   exports.modeLabel = modeLabel;
   exports.packSession = packSession;
+  exports.parseTags = parseTags;
   exports.planes = planes;
   exports.rememberRedo = rememberRedo;
   exports.replayNext = replayNext;
@@ -5140,12 +5808,31 @@ planes:Runtime.createPlanes(bindings),
 history:Runtime.createHistory(bindings)
 }
 const local=window.localOutput
-const defaultRoot=local?.path
-let directoryKey=''
+const defaultRoot=local?.defaultPath||local?.path
+let directoryKey=local?.directory||''
 appState.tools.shortcut('startup',e=>{
+ if(workbenchKey(e))return
+ if(e.target.closest('#projectMenu'))return
+ if(e.target.id==='startPath'||e.target.id==='navPath')return
  if(document.getElementById('gallery').open){e.stopImmediatePropagation();galleryKeys(e)}
 },true)
 let capturing=false,chosen=null,offline=false,writing=false
+let pathReady=false
+function lockWorkspace(){
+ const ready=pathReady&&!offline
+ $('#startPath').value=startDirectory()
+ $('#startPath').readOnly=ready||!local
+ $('#startPath').title=$('#destination').title=ready?'Double-click to edit. Enter to confirm, Esc to cancel.':''
+ $('#startCheck').hidden=!ready
+ $('#startBrowse').disabled=ready
+ $('#destination').hidden=false
+ $('#navPath').hidden=true
+ $('#outputSettings').classList.toggle('lockedPath',ready)
+ if(ready){
+  $('#defaultPath').hidden=true
+  $('#browse').hidden=true
+ }else $('#browse').hidden=false
+}
 function setDestination(){
  document.querySelector('#modelRecover').hidden=!!(chosen||local&&!offline)
  const label=document.querySelector('#destination')
@@ -5154,6 +5841,7 @@ function setDestination(){
  label.textContent=chosen?chosen.name:local&&!offline?local.path:offline?'Service offline · Choose a folder':'Browser downloads'
  document.querySelector('#defaultPath').hidden=!chosen&&!offline&&!directoryKey
  document.querySelector('#defaultPath').textContent=local?'Use default path':'Use downloads'
+ lockWorkspace()
 }
 const serverActive=()=>local&&!chosen&&!offline
 function downloadBlob(name,blob){
@@ -5203,14 +5891,14 @@ async function localCopy(name,blob,area,feature){
 async function browse(event){
  if(exporting||writing||capturing)return
  const report=document.querySelector('#pathNote')
- if(local&&!offline&&!event?.shiftKey){
+ if(local&&!offline){
   try{
    const path=await postLocal('/pick/output','')
    if(!path)return
    $('#startPath').value=path;await applyDirectory()
    report.textContent='Ready · '+local.path
    return
-  }catch(err){report.textContent=err.message}
+  }catch(err){report.textContent=err.message;return}
  }
  if(!window.showDirectoryPicker){
   report.textContent='Folder selection requires desktop Chrome or Edge. Use browser downloads instead.'
@@ -5870,6 +6558,13 @@ if(!a){
  $('#invert3D').onchange=e=>{e.target.blur();render()}
 }
 if(i===0){
+ const guides=document.createElement('button')
+ guides.id='toggleGuides';guides.type='button';guides.textContent='T'
+ guides.title='Toggle navigation guides (T or Ctrl+T)'
+ guides.setAttribute('aria-label','Navigation guides')
+ guides.setAttribute('aria-pressed','true')
+ guides.setAttribute('aria-keyshortcuts','T Control+T')
+ t.firstChild.append(guides)
  const slider=document.createElement('input')
  slider.id='xyZ';slider.type='range';slider.step=1;slider.setAttribute('aria-label','XY Z slice')
  t.firstChild.insertBefore(slider,t.firstChild.querySelector('span'))
@@ -5911,8 +6606,8 @@ v.s.textContent=axes[k]+'  '+P[k]+' / '+(D[k]-1)
 g.save();g.beginPath();g.rect(x(l[i]),y(u[j]),dx*s,dy*s);g.clip()
 paintPlane(g,v,x(l[i]),y(u[j]),s)
 const cx=Math.floor(x(P[i]+.5))+.5,cy=Math.floor(y(P[j]+.5))+.5
-g.strokeStyle='#71ffe7';g.lineWidth=1;g.beginPath()
-g.moveTo(cx,0);g.lineTo(cx,h);g.moveTo(0,cy);g.lineTo(w,cy);g.stroke()
+if(!guidesHidden()){g.strokeStyle='#71ffe7';g.lineWidth=1;g.beginPath()
+g.moveTo(cx,0);g.lineTo(cx,h);g.moveTo(0,cy);g.lineTo(w,cy);g.stroke()}
 v.rect=null
 if(crop||!visible()||P[k]<R[0][k]||P[k]>=R[1][k]){g.restore();return}
 g.strokeStyle=picked?'#ffb360':'#b8c6d2';g.lineWidth=picked?2:1;let rect=[x(R[0][i]),y(R[1][j]),(R[1][i]-R[0][i])*s,(R[1][j]-R[0][j])*s];g.strokeRect(...rect);g.fillStyle='#ffaf5618';g.fillRect(...rect);g.restore()
@@ -6040,7 +6735,7 @@ $('#maskFile').onchange=async e=>{
   maskData=result;textureRevision++
   $('#applyMask').disabled=$('#clearMask').disabled=false
   $('#applyMask').checked=true
-  $('#maskInfo').textContent=file.name+' · '+result.inside.toLocaleString()+' vox'+(result.uncalibrated?' · spacing unknown, indexed by XYZ':'')
+  $('#maskInfo').textContent=file.name+' · '+result.inside.toLocaleString('en-GB')+' vox'+(result.uncalibrated?' · spacing unknown, indexed by XYZ':'')
   $('#maskError').textContent=''
   render()
  }catch(err){if(id===maskRequest)$('#maskError').textContent=err.message}
@@ -6850,7 +7545,7 @@ if(grid){
  v.backend='WebGL2'
  $('#sceneEngine').textContent=(grid.some((n,i)=>n!==hi[i]-lo[i])?'Sampled · ':'Volume · ')+grid.join('×')+(crop?' · ROI':'')+(usingMask()?' · Mask':'')
 }else{
-wire(viewBox(),'#536779')
+if(!guidesHidden())wire(viewBox(),'#536779')
 if(planeRenderer===undefined){
  try{planeRenderer=makePlaneRenderer()}catch(err){console.warn(err);planeRenderer?.dispose();planeRenderer=null}
 }
@@ -6861,6 +7556,7 @@ if(!accelerated)paintPlaneFallback(g,faces,basis,toward)
 g.restore()
 v.backend=accelerated?'WebGL2':'Canvas'
 $('#sceneEngine').textContent=(densityActive()?'Volume unavailable · Orthoslices · ':'')+v.backend+' · '+(crop?'Virtual crop':'Full volume')
+if(!guidesHidden()){
 for(const f of faces){
  g.strokeStyle=f.color;g.lineWidth=v.hoverAxis===f.k?2.8:1.2
  g.beginPath();for(const p of f.corners)g.lineTo(...proj(p))
@@ -6879,7 +7575,8 @@ const [cx,cy]=proj(center)
 g.lineWidth=1.4;g.strokeStyle='#101820';g.fillStyle='#ffffff'
 g.beginPath();g.arc(cx,cy,3,0,2*Math.PI);g.fill();g.stroke()
 }
-if(w>140&&h>108){
+}
+if(!guidesHidden()&&w>140&&h>108){
  for(const i of [0,1,2]){
   const x=34+right[i]*20,y=h-34+down[i]*20
   g.strokeStyle=g.fillStyle=['#ff9393','#87e9bb','#94baff'][i]
@@ -7066,10 +7763,27 @@ $('#xyZ').onwheel=e=>{
 $('#xyZ').ondblclick=e=>e.stopPropagation()
 $('#xyZ').onpointerup=e=>e.target.blur()
 
+let slabMargin=[15,15]
+function setMargin(pair){
+ if(!Array.isArray(pair)||pair.length!==2||!pair.every(n=>Number.isFinite(n)&&n>=0&&n<=100))pair=[15,15]
+ slabMargin=pair.slice()
+ for(const prefix of ['z','rv'])['Before','After'].forEach((s,i)=>$('#'+prefix+s).value=pair[i])
+}
+for(const prefix of ['z','rv'])['Before','After'].forEach((s,i)=>{
+ $('#'+prefix+s).onchange=e=>{
+  const next=slabMargin.slice(),v=e.target.valueAsNumber
+  if(!Number.isFinite(v))return setMargin(next)
+  next[i]=clamp(v,0,100);setMargin(next);touchProject()
+  if(prefix==='rv'){if(!lockedReview()&&reviewNow().slab?.method!=='Manual')$('#rvAuto').click()}
+  else if(!profile?.manual)$('#zAuto').click()
+ }
+})
 function zProfile(){
  if(!volume)return null
  const [sx,sy,sz]=volume.stride
- return densityProfile(...baseBox(),(x,y,z)=>voxel(volume,x*sx+y*sy+z*sz))
+ const p=densityProfile(...baseBox(),(x,y,z)=>voxel(volume,x*sx+y*sy+z*sz))
+ if(p){p.rawCuts=p.cuts.slice();p.cuts=Runtime.expandSlab(p,slabMargin)}
+ return p
 }
 function densityProfile(l,h,read){
  const n=h[2]-l[2],mean=[],spread=[]
@@ -7110,6 +7824,10 @@ function syncSlabs(force=false){
  $('#slabPanel').hidden=!volume||oblique.on
  if($('#slabPanel').open&&volume&&(force||!profile)){
   profile=zProfile()
+  const reviewed=currentTomo?.review?.slab
+  if(profile&&!crop&&reviewed&&reviewed.cuts[1]<=profile.hi){
+   profile.cuts=reviewed.cuts.slice();profile.manual=reviewed.method==='Manual'
+  }
   if(zRange&&profile&&zRange.scope===scope){profile.cuts=zRange.cuts.slice();profile.manual=zRange.manual;slabIndex=zRange.index}
   drawSlabs()
  }
@@ -7120,6 +7838,7 @@ function selectSlab(index,refit=true){
  else{
   const {scope,lo,hi,cuts,manual}=profile,edges=[lo,...cuts,hi]
   const box=baseBox()
+  if(edges[index]>=edges[index+1]){slabIndex=-1;zRange=null;drawSlabs();render();return}
   if(edges[index]>=box[1][2]||edges[index+1]<=box[0][2]){
    $('#zNote').textContent='Outside ROI · exit Virtual Crop first'
    if(zRange){profile.cuts=zRange.cuts.slice();drawSlabs()}
@@ -7137,7 +7856,7 @@ function editCut(i,z){
  const el=$('#cut'+i)
  profile.cuts[i]=clamp(Math.round(z),+el.min,+el.max);profile.manual=true
  if(currentTomo&&!currentTomo.review?.done&&!crop&&profile.lo===0&&profile.hi===D[2]){
-  reviewOf(currentTomo).slab={cuts:profile.cuts.slice(),method:'Manual'}
+  reviewOf(currentTomo).slab={cuts:profile.cuts.slice(),method:'Manual'};syncRecord(currentTomo)
  }
  if(slabIndex>=0&&cutDrag===null)selectSlab(slabIndex,false)
  else drawSlabs()
@@ -7145,7 +7864,7 @@ function editCut(i,z){
 $('#slabPanel').ontoggle=()=>{if($('#slabPanel').open){angle=0;elevation=0;views[2].pan=[0,0];views[2].zoom=null;layout3[layoutMode()]=false;syncSlabs();render();drawSlabs()}else drawGuides()}
 $('#zAuto').onclick=()=>{
  profile=zProfile()
- if(currentTomo&&!currentTomo.review?.done&&!crop&&profile)reviewOf(currentTomo).slab={cuts:profile.cuts.slice(),method:profile.weak?'Check':'Auto'}
+ if(currentTomo&&!currentTomo.review?.done&&!crop&&profile){reviewOf(currentTomo).slab={cuts:profile.cuts.slice(),method:profile.weak?'Check':'Auto'};syncRecord(currentTomo)}
  selectSlab(slabIndex)
 }
 $('#zFull').onclick=()=>selectSlab(-1)
@@ -8665,7 +9384,7 @@ function paintSlicer(panning=false){
  if(!$('#sliceOverview').hidden)sliceOverview(v)
  g.fillStyle='#64dec8'
  const mx=cx+v.cursor[0]*s,my=cy-v.cursor[1]*s
- for(const d of [-15,5]){g.fillRect(mx+d,my,10,1);g.fillRect(mx,my+d,1,10)}
+ if(!guidesHidden())for(const d of [-15,5]){g.fillRect(mx+d,my,10,1);g.fillRect(mx,my+d,1,10)}
  $('#sliceTitle').textContent=v.angles.map((a,i)=>axes[i]+' '+a.toFixed(2)+'°').join('   ')+'   ·   '+v.offset.toFixed(2)+' vox'
  $('#world').textContent='Cursor XYZ   '+cursorXYZ(v).map(n=>n.toFixed(2)).join('   ')
  $('#local').textContent=W+' × '+H+(v.interactive?' · Preview':'')+' · Img '+v.count
@@ -9656,19 +10375,29 @@ function planeImage(canvas,s,mode,limit,thumb=false){
  if(canvas.width!==W)canvas.width=W
  if(canvas.height!==H)canvas.height=H
  const ctx=canvas.getContext('2d'),im=ctx.createImageData(W,H),a=im.data
+ const raw=thumb?null:new Float32Array(W*H)
  const v=s.full,stride=v?v.stride:[1,s.w,s.w*s.h]
  const pos=thumb?s.shape[k]>>1:s.position[k]
  const origin=Math.min(dims[k]-1,Math.floor((pos+.5)*dims[k]/s.shape[k]))*stride[k]
  const dx=stride[i],dy=stride[j]
+ const hq=!thumb&&reviewTone().high&&(W!==w||H!==h)
+ const read=n=>v?(voxel(v,n)-s.lo)*s.gain:s.data[n]
  for(let y=0,p=0;y<H;y++){
   const base=origin+(h-1-Math.floor((y+.5)*h/H))*dy
   for(let x=0;x<W;x++){
-   const n=base+Math.floor((x+.5)*w/W)*dx
-   const gray=v?(voxel(v,n)-s.lo)*s.gain:s.data[n]
+   const xx=(x+.5)*w/W,ix=Math.floor(xx),n=base+ix*dx
+   const mid=read(n)
+   let gray=mid
+   if(hq){
+    const yy=(y+.5)*h/H,iy=Math.floor(yy)
+    gray+=reviewCurve(ix?read(n-dx):mid,mid,ix+1<w?read(n+dx):mid,xx-ix-.5)
+    gray+=reviewCurve(iy?read(n+dy):mid,mid,iy+1<h?read(n-dy):mid,yy-iy-.5)
+   }
+   if(raw)raw[p>>2]=gray
    a[p++]=gray;a[p++]=gray;a[p++]=gray;a[p++]=255
   }
  }
- ctx.putImageData(im,0,0)
+ if(raw)reviewPixels(raw,im);else ctx.putImageData(im,0,0)
 }
 function buildProjection(s,budget){
  const extent=Math.max(...s.shape),scale=Math.min(1,180/extent,Math.cbrt(budget/(s.w*s.h*s.shape[2])))
@@ -9754,8 +10483,26 @@ function pickGuide(e){
  return hit
 }
 $('#rvSlab').ontoggle=()=>{if(browsing>=0)drawVolumeGuides()}
+let faceReturn=null
+function endFaceXZ(){
+ const saved=faceReturn
+ if(!saved)return
+ saved.stack.angles=saved.angles
+ saved.stack.position=saved.position
+ saved.review.magnification=saved.zoom
+ faceReturn=null
+ $('#rvFace').textContent='3D · Face XZ'
+ $('#rvFace').setAttribute('aria-pressed','false')
+ return saved
+}
 $('#rvFace').onclick=()=>{
- tomos[browsing].stack.angles=[-90,0,0];reviewNow().magnification=1;chooseView(3)
+ const saved=endFaceXZ()
+ if(saved){chooseView(saved.mode);return}
+ const stack=tomos[browsing].stack,review=reviewNow()
+ faceReturn={stack,review,mode:viewMode,position:stack.position.slice(),angles:stack.angles.slice(),zoom:review.magnification??1}
+ stack.angles=[-90,0,0];review.magnification=1;chooseView(3)
+ $('#rvFace').textContent='↩ Return to '+['XY','XZ','YZ','3D','Slicer'][faceReturn.mode]
+ $('#rvFace').setAttribute('aria-pressed','true')
 }
 $('#rvContrast').oninput=e=>{reviewNow().contrast=+e.target.value;slabMini()}
 function miniImage(c,r){
@@ -9827,7 +10574,11 @@ function paintView(){
  $('#rvUnit').textContent=projection?'—':rvState(tomos[browsing]).unit
  depthBar.min=0;depthBar.step=1
  if(projection){
-  reviewVolume(s,viewXY);drawVolumeGuides();$('#galleryPlane').textContent='3D · Volume';return
+  reviewVolume(s,viewXY)
+  const im=viewXY.getContext('2d').getImageData(0,0,viewXY.width,viewXY.height)
+  const raw=new Float32Array(im.width*im.height)
+  for(let i=0;i<raw.length;i++)raw[i]=im.data[4*i+1]
+  reviewPixels(raw,im);drawVolumeGuides();$('#galleryPlane').textContent='3D · Volume';return
  }
  const [i,j,k]=viewPlanes[viewMode]
  depthBar.max=s.shape[k]-1;depthBar.value=s.position[k]
@@ -9839,12 +10590,13 @@ function paintView(){
  if(zoom!==1){
   const tmp=document.createElement('canvas'),W=tmp.width=viewXY.width,H=tmp.height=viewXY.height
   tmp.getContext('2d').drawImage(viewXY,0,0)
-  const g=viewXY.getContext('2d');g.clearRect(0,0,W,H);g.drawImage(tmp,W*(1-zoom)/2,H*(1-zoom)/2,W*zoom,H*zoom)
+  const g=viewXY.getContext('2d');g.clearRect(0,0,W,H);g.imageSmoothingEnabled=reviewTone().high;g.imageSmoothingQuality='high';g.drawImage(tmp,W*(1-zoom)/2,H*(1-zoom)/2,W*zoom,H*zoom)
  }
  $('#galleryPlane').textContent=axes[i]+axes[j]+' · '+axes[k]+' '+s.position[k]+' / '+(s.shape[k]-1)+(s.w<s.shape[0]?' · Preview '+s.w+'×'+s.h:'')
 }
 function queueView(){if(!viewFrame)viewFrame=requestAnimationFrame(paintView)}
 function chooseView(mode){
+ if(mode!==3)endFaceXZ()
  pointFit=rvDrag=null;alignHint()
  viewXY.style.cursor='';viewMode=mode;guideDrag=orbit=null
  document.querySelectorAll('#viewTools button').forEach((b,i)=>b.classList.toggle('on',i===mode))
@@ -9970,7 +10722,7 @@ function syncStart(){
  $('#priorBin').hidden=![...startSelection].some(t=>t.previous)
  $('#startCount').textContent=startSelection.size+' / '+tomos.length
  $('#singleEdit').disabled=startSelection.size!==1
- for(const id of ['setNames','setBin','setVoxel','editNames','originalNames'])$('#'+id).disabled=!startSelection.size
+ for(const id of ['setNames','setBin','setVoxel','stageVoxel','restoreVoxel','editNames','originalNames'])$('#'+id).disabled=!startSelection.size
  const first=tomos.find(t=>startSelection.has(t))
  if(first){
   const d=startDraft(first),sp=d.spacing||inferredSpacing(first,d)||startSpacing(first)
@@ -10025,12 +10777,23 @@ function editStartName(t,i){
 }
 const validTomoName=name=>!!name&&!/[<>:"/\\|?*\x00-\x1f]|[. ]$/.test(name)
 function startDirectory(){return chosen?.name||local?.path||''}
+function startWorkspace(){
+ if(!gallery.open)gallery.showModal()
+ openStart()
+}
+$('#backStart').onclick=()=>tomos.length?showGallery():startWorkspace()
 function openStart(){
  if(applyingStart||savingSummary||opening)return
  galleryMode(-1);gridXY.hidden=true
  $('#galleryTab').classList.remove('on');$('#startTab').classList.add('on')
- $('#startPage').hidden=$('#startFooter').hidden=false
- $('#startPath').value=startDirectory();$('#startPath').readOnly=!local
+ $('#gallerySelect').hidden=true;$('#startPage').hidden=$('#startFooter').hidden=false
+ $('#startAll').before($('#galleryAdd'))
+ updateStartTarget()
+ const empty=!tomos.length
+ $('#startEmpty').hidden=!empty
+ for(const id of ['startAll','startNone','startReset','startConfirm','galleryTab'])$('#'+id).disabled=empty
+ if(empty)$('#galleryAdd').focus()
+ lockWorkspace()
  $('#mdocRow').hidden=!local
  for(const t of changes.keys())if(!tomos.includes(t))changes.delete(t)
  startMessage.textContent=changes.size?changes.size+' pending':''
@@ -10045,7 +10808,7 @@ function openStart(){
 $('#startTab').onclick=()=>{if($('#startPage').hidden)openStart()}
 $('#startBrowse').onclick=async()=>{
  await browse()
- $('#startPath').value=startDirectory()
+ setDestination()
  startMessage.textContent=$('#pathNote').textContent
 }
 $('#startAll').onclick=()=>{if(!flushBin())return;tomos.forEach(t=>startSelection.add(t));refreshStart()}
@@ -10067,7 +10830,7 @@ function stageStart(fn){
   return true
  }catch(err){startMessage.textContent=err.message;return false}
 }
-$('#setVoxel').onclick=()=>stageStart(()=>{
+$('#stageVoxel').onclick=()=>stageStart(()=>{
  const spacing=setupAxes.map(el=>($('#setupLink').checked?setupAxes[0]:el).valueAsNumber)
  if(!spacing.every(x=>Number.isFinite(x)&&x>0&&x<1e9))throw Error('Enter positive voxel sizes')
  return {spacing}
@@ -10122,12 +10885,16 @@ for(const [input,button] of [[binOut,'setBin'],[$('#setupBase'),'setNames'],...s
  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#'+button).click()}}
 }
 async function applyDirectory(){
+ await flushRecords()
  const path=$('#startPath').value.trim()
- if(path===startDirectory())return
+ if(path===startDirectory()){lockWorkspace();return}
  if(!local||!path)throw Error('Choose a working directory')
- const result=JSON.parse(await postLocal('/working-directory',new Blob([path])))
+ const result=JSON.parse(await postLocal('/workspace/prepare',JSON.stringify({path})))
+ importTarget=null;updateStartTarget();local.directory=result.key;pathReady=true
+ $('#projectReceipt').textContent=$('#qcReceipt').textContent=''
  chosen=null;offline=false;local.path=result.path;directoryKey=result.key;setDestination()
- $('#startPath').value=local.path;$('#outputSettings').open=false
+ $('#startPath').value=local.path
+ await registerSources(tomos)
  if(modSource===volume)changedModel()
 }
 const linkStatus=$('#linkStatus')
@@ -10163,7 +10930,7 @@ async function createBinned(t,d){
 }
 $('#startConfirm').onclick=confirmStart
 async function confirmStart(){
- if(applyingStart||mdocBusy)return false
+ if(!tomos.length||applyingStart||mdocBusy)return false
  if($('#mdocPath').value.trim()!==mdocPath){
   if(!await loadMdocs())return false
  }
@@ -10179,6 +10946,7 @@ async function confirmStart(){
  $('#galleryTop').inert=$('#startPage').inert=$('#startFooter').inert=true
  try{
   await applyDirectory()
+  await registerSources(tomos)
   linkStatus.title=linkStatus.textContent=''
   if([...changes.values()].some(d=>d.target||d.restore)){
    startMessage.textContent='Preparing volumes…'
@@ -10222,6 +10990,7 @@ async function confirmStart(){
     }
     if(d.name&&t.state)t.state.star=''
    }
+   if(d.name)syncRecord(t)
    changes.delete(t)
   }
   listTomos();tomos.forEach((t,i)=>galleryTitle(gridXY.children[i].querySelector('.galleryName'),i))
@@ -10270,7 +11039,7 @@ function bindGalleryTile(tile,i){
  nav.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();nav.click()}}
  tile.append(progress,nav)
  const mark=document.createElement('i');mark.className='pickMark';tile.append(mark)
- tile.title='Click to toggle selection · Double-click to navigate'
+ tile.title='Click to toggle selection · Double-click to review selection'
  let before
  tile.onclick=e=>{
   if(e.detail>1)return
@@ -10290,10 +11059,14 @@ function bindGalleryTile(tile,i){
   // The first click toggled the card. Restore the selection and include the target.
   for(const t of tomos)t.selected=t===tile.entry||!!before?.has(t)
   syncGallerySelection()
-  navigateXY(i)
+  showXY(i)
  }
 }
 function galleryMode(i){
+ viewRaw=null
+ $('#galleryTab').disabled=!tomos.length;$('#viewTab').disabled=!chosenViews().length
+ endFaceXZ()
+ if(i<0)$('#galleryAll').before($('#galleryAdd'));else $('#galleryClose').before($('#galleryAdd'))
  $('#startPage').hidden=$('#startFooter').hidden=true
  $('#startTab').classList.remove('on')
  $('#gallerySelect').hidden=i>=0
@@ -10304,7 +11077,7 @@ function galleryMode(i){
  $('#galleryTab').classList.toggle('on',!view);$('#viewTab').classList.toggle('on',view)
  if(!warming)$('#galleryTotal').textContent=tomos.length+' tomograms'
  gridXY.hidden=view;$('#galleryView').hidden=!view
- $('#viewFocus').hidden=!view;$('#goNavigate').hidden=!view;$('#galleryPlane').textContent=view?'XY':'XY · Middle slice'
+ $('#toggleDock').hidden=$('#viewFocus').hidden=!view;$('#goNavigate').hidden=!view;$('#galleryPlane').textContent=view?'XY':'XY · Middle slice'
  $('#galleryIndex').textContent=view?(i+1)+' / '+tomos.length:''
  $('#viewName').replaceChildren()
  $('#viewTools').hidden=!view
@@ -10369,7 +11142,7 @@ function closeGallery(){
  if(opening||savingSummary||applyingStart)return
  if(warming)warmAbort.abort()
  pointFit=rvDrag=null;alignHint();cancelAnimationFrame(viewFrame);viewFrame=0;browsing=-1;viewXY.width=1
- gallery.close()
+ viewRaw=null;endFaceXZ();projectMenu(false);gallery.close()
 }
 async function navigateXY(i=browsing){
  if(opening||i<0||switching)return
@@ -10397,6 +11170,7 @@ function stepGallery(delta){
  showXY(list[list.indexOf(browsing)+delta])
 }
 function galleryKeys(e){
+ if(e.target.id==='rvTags'||e.target.closest('.marginPair'))return
  const direction=Runtime.historyDirection(e)
  if(direction&&browsing>=0&&!lockedReview()&&!e.target.closest('input,textarea,select,[contenteditable=true]')&&$('#summaryWorkspace').hidden){
   e.preventDefault()
@@ -10572,7 +11346,7 @@ const qcChoices=[
  ['decision','Decision',['Exclude','Revisit','Keep']]
 ]
 
-function changeReview(...args){return features.review.changeReview(...args)}
+function changeReview(...args){features.review.changeReview(...args);syncRecord(tomos[browsing])}
 function syncReviewLock(){
  const r=reviewNow(),locked=lockedReview()
  $('#reviewDock').classList.toggle('locked',!!locked)
@@ -10613,7 +11387,7 @@ $('#qcBody').ondblclick=$('#rvLock').ondblclick=editCompleted
 $('#qcBox summary').ondblclick=()=>{$('#qcBox').open=true;editCompleted()}
 $('#rvDone').onclick=e=>{
  if(e.detail>1||reviewNow().done||rvBusy)return
- reviewNow().done=true;editReview=null;touchProject();syncReviewLock()
+ reviewNow().done=true;syncRecord(tomos[browsing]);flushRecords().catch(err=>$('#rvStatus').textContent=err.message);editReview=null;touchProject();syncReviewLock()
  const list=chosenViews(),i=list.indexOf(browsing)
  if(i>=0&&i+1<list.length)showXY(list[i+1])
 }
@@ -10633,7 +11407,9 @@ const rvRound=n=>+n.toFixed(3)
 function reviewInit(t){
  const r=reviewOf(t)
  editReview=null
+ $('#rvTags').value=(t.tags||[]).join(', ')
  $('#rvNote').value=r.note||''
+ initReviewImage()
  $('#rvContrast').value=r.contrast??1
  $('#rvStatus').textContent=''
  reviewGrade()
@@ -10663,6 +11439,7 @@ function rvRender(s){
   c.width=W;c.height=H;c.style.width=width+'px';c.style.height=width*h/w+'px'
  }
  const g=viewXY.getContext('2d'),image=g.createImageData(W,H),data=image.data
+ const raw=new Float32Array(W*H),high=reviewTone().high
  const full=s.full,[sx,sy,sz]=full?full.stride:[1,s.w,s.w*s.h]
  const sample=full?i=>(voxel(full,i)-s.lo)*s.gain:i=>s.data[i]
  const dx=u[0]*fx,dy=u[1]*fx,dz=u[2]*fx
@@ -10671,27 +11448,26 @@ function rvRender(s){
   let [X,Y,Z]=point(0,y)
   for(let x=0;x<W;x++,X+=dx,Y+=dy,Z+=dz,k+=4){
    data[k+3]=255
-   if(count>1){
-    let sum=0,total=0
-    for(let j=0;j<count;j++){
-     const t=j-(count-1)/2,a=Math.floor((X+n[0]*t+.5)*s.w/w),b=Math.floor((Y+n[1]*t+.5)*s.h/h),c=Math.round(Z+n[2]*t)
-     if(a>=0&&a<s.w&&b>=0&&b<s.h&&c>=0&&c<d){sum+=sample(a*sx+b*sy+c*sz);total++}
+   let total=0,sum=0
+   for(let l=0;l<count;l++){
+    const t=l-(count-1)/2,px=X+n[0]*t,py=Y+n[1]*t,pz=Z+n[2]*t
+    if(px<-.5||py<-.5||pz<-.5||px>=w-.5||py>=h-.5||pz>=d-.5)continue
+    const a=clamp((px+.5)*s.w/w-.5,0,s.w-1),b=clamp((py+.5)*s.h/h-.5,0,s.h-1),c=clamp(pz,0,d-1)
+    const i=Math.round(a),j=Math.round(b),z=Math.round(c),base=i*sx+j*sy+z*sz
+    const mid=sample(base)
+    if(!Number.isFinite(mid))continue
+    let gray=mid
+    if(high){
+     if(i!==a)gray+=reviewCurve(i?sample(base-sx):mid,mid,i+1<s.w?sample(base+sx):mid,a-i)
+     if(j!==b)gray+=reviewCurve(j?sample(base-sy):mid,mid,j+1<s.h?sample(base+sy):mid,b-j)
+     if(z!==c)gray+=reviewCurve(z?sample(base-sz):mid,mid,z+1<d?sample(base+sz):mid,c-z)
     }
-    data[k]=data[k+1]=data[k+2]=sum/(total||1);continue
+    sum+=gray;total++
    }
-   if(X<-.5||Y<-.5||Z<-.5||X>=w-.5||Y>=h-.5||Z>=d-.5)continue
-   const a=clamp((X+.5)*s.w/w-.5,0,s.w-1),b=clamp((Y+.5)*s.h/h-.5,0,s.h-1),c=clamp(Z,0,d-1)
-   const i=a|0,j=b|0,l=c|0,base=i*sx+j*sy+l*sz,A=a-i,B=b-j,C=c-l
-   const I=i+1<s.w?sx:0,J=j+1<s.h?sy:0,K=l+1<d?sz:0
-   let gray=sample(base)
-   if(A||B||C){
-    gray=((1-B)*((1-A)*gray+A*sample(base+I))+B*((1-A)*sample(base+J)+A*sample(base+J+I)))*(1-C)
-    if(C)gray+=C*((1-B)*((1-A)*sample(base+K)+A*sample(base+K+I))+B*((1-A)*sample(base+K+J)+A*sample(base+K+J+I)))
-   }
-   data[k]=data[k+1]=data[k+2]=gray
+   raw[k>>2]=total?sum/total:NaN
   }
  }
- g.putImageData(image,0,0)
+ reviewPixels(raw,image)
  const overlay=$('#rvMarks').getContext('2d')
  fitMarkers(true,overlay,p=>[cx+.5+qdot(qminus(p,center),u)/fx,cy+.5-qdot(qminus(p,center),v)/fy])
  s.position=center.map((a,i)=>clamp(Math.round(a),0,s.shape[i]-1))
@@ -10759,7 +11535,7 @@ function reviewProfile(s){
  const v=s.full,[sx,sy,sz]=v?v.stride:[1,s.w,s.w*s.h]
  return densityProfile([0,0,0],s.shape,(x,y,z)=>v?voxel(v,x*sx+y*sy+z*sz):s.data[Math.floor((x+.5)*s.w/w)+s.w*Math.floor((y+.5)*s.h/h)+z*sz])
 }
-function autoSlab(...args){return features.review.autoSlab(...args)}
+function autoSlab(t){return features.review.autoSlab(t,slabMargin)}
 function slabText(...args){return features.review.slabText(...args)}
 function drawReviewSlab(){
  const t=tomos[browsing],p=t.qProfile,r=reviewOf(t),c=$('#rvChart'),g=c.getContext('2d')
@@ -10779,8 +11555,28 @@ function drawReviewSlab(){
  g.fillStyle='#ffb764'
  for(const x of [a,b])g.fillRect(x*k-2,0,4,c.height)
 }
-function setReviewCut(...args){return features.review.setReviewCut(...args)}
-$('#rvAuto').onclick=()=>{if(lockedReview())return;const prev=JSON.stringify(reviewNow().slab);autoSlab(tomos[browsing]);if(prev!==JSON.stringify(reviewNow().slab))changeReview();drawReviewSlab()}
+function setReviewCut(...args){features.review.setReviewCut(...args);syncSlabFromReview(tomos[browsing])}
+function syncSlabFromReview(t){
+ const slab=t?.review?.slab
+ if(!slab)return
+ const active=t===currentTomo, state=t.state
+ const pr=active?profile:state?.profile
+ if(!pr||pr.lo!==0||pr.hi!==t.stack?.shape[2]||(active?crop:state.crop))return
+ pr.cuts=slab.cuts.slice();pr.manual=slab.method==='Manual'
+ const range=active?zRange:state.zRange
+ if(range&&range.scope===pr.scope){
+  const edges=[pr.lo,...pr.cuts,pr.hi],i=range.index
+  if(edges[i]>=edges[i+1]){
+   if(active){slabIndex=-1;zRange=null}else{state.slabIndex=-1;state.zRange=null}
+  }else{
+   Object.assign(range,{cuts:pr.cuts.slice(),start:edges[i],end:edges[i+1],manual:pr.manual})
+   const point=active?P:state.P
+   point[2]=clamp(point[2],range.start,range.end-1)
+  }
+ }
+ if(active){drawSlabs();render()}
+}
+$('#rvAuto').onclick=()=>{if(lockedReview())return;const prev=JSON.stringify(reviewNow().slab);autoSlab(tomos[browsing]);if(prev!==JSON.stringify(reviewNow().slab)){changeReview();syncSlabFromReview(tomos[browsing])}drawReviewSlab()}
 $('#rvLo').onchange=e=>setReviewCut(0,e.target.valueAsNumber)
 $('#rvHi').onchange=e=>setReviewCut(1,e.target.valueAsNumber+1)
 let rvCut=null
@@ -10847,7 +11643,8 @@ function rvCapture(m){
  const fs=Math.ceil(w/60),line=fs+7
  c.height=h+3*line+14
  g.fillStyle='#111922';g.fillRect(0,0,w,c.height)
- g.drawImage(viewXY,0,0,w,h)
+ m.image=structuredClone(reviewTone())
+ g.save();g.filter=viewXY.style.filter||'none';g.drawImage(viewXY,0,0,w,h);g.restore()
  if($('#rvScale').checked&&m.unitsPerPixel){
   const total=m.unitsPerPixel*viewXY.width,target=total*.24,step=10**Math.floor(Math.log10(target))
   const length=$('#rvLength').value===''?+([5,2,1].find(x=>x*step<=target)*step).toPrecision(5):$('#rvLength').valueAsNumber
@@ -10883,22 +11680,28 @@ $('#rvShot').onclick=async()=>{
 }
 function qcText(...args){return features.review.qcText(...args)}
 $('#rvExport').onclick=async()=>{
+ $('#qcReceipt').textContent='Saving…'
+ $('#rvExport').disabled=true
  try{
   const rows=tomos.map((t,i)=>{
    const r=t.review||{},z=startSpacing(t)?.[2],s=r.slab
-   return {index:i+1,tomo:t.name,source:t.originalName,spacing:startSpacing(t),slab:s,thicknessNm:s&&s.method!=='Check'&&z>0?(s.cuts[1]-s.cuts[0])*z/10:null,
+   return {tags:t.tags,library:t.library,index:i+1,tomo:t.name,source:t.originalName,spacing:startSpacing(t),slab:s,thicknessNm:s&&s.method!=='Check'&&z>0?(s.cuts[1]-s.cuts[0])*z/10:null,
     done:!!r.done,grade:r.grade,thicknessRating:r.thicknessRating,alignment:r.quality,iceDamage:r.ice,decision:r.decision,note:r.note,bookmarks:r.marks,snapshots:r.shots?.map(({name,meta})=>({name,meta}))}
   })
   const blob=new Blob([JSON.stringify({format:'TomoSpace-QC-1',coordinates:'0-based XYZ voxel centers, cuts end exclusive',rows},null,2)],{type:'application/json'})
-  if(serverActive()||chosen)$('#rvStatus').textContent='Saved · Summary/'+await saveLocal('Review.json',blob,'Summary')
-  else downloadBlob('Review.json',blob)
- }catch(e){$('#rvStatus').textContent=e.message}
+  let result
+  if(serverActive()||chosen)result=saveReceipt('Summary',await saveLocal('Review.json',blob,'Summary'))
+  else{downloadBlob('Review.json',blob);result='Browser download · Review.json'}
+  $('#qcReceipt').textContent=$('#rvStatus').textContent=result
+ }catch(e){$('#qcReceipt').textContent=$('#rvStatus').textContent=e.message}
+ finally{$('#rvExport').disabled=false}
 }
 $('#rvSave').onclick=async()=>{
  if(projectBusy)return
  if(!projectField.value&&!appState.project.name)projectField.value='Review '+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')
- $('#rvStatus').textContent='Saving…'
- await projectTask(()=>writeProject(),true)
+ $('#projectReceipt').textContent=$('#rvStatus').textContent='Saving…'
+ const ok=await projectTask(()=>writeProject(),true)
+ if(!ok)$('#projectReceipt').textContent=$('#projectStatus').textContent
  $('#rvStatus').textContent=$('#projectStatus').textContent
 }
 
@@ -11023,7 +11826,7 @@ $('#summaryTab').onclick=async()=>{
  if(!$('#startPage').hidden&&!await confirmStart())return
  galleryMode(-1);gridXY.hidden=true
  $('#galleryTab').classList.remove('on');$('#summaryTab').classList.add('on')
- $('#summaryWorkspace').hidden=$('#summaryFooter').hidden=false
+ $('#gallerySelect').hidden=true;$('#summaryWorkspace').hidden=$('#summaryFooter').hidden=false
  sumPageIndex=0;sumList();previewSummary()
 }
 $('#sumPrev').onclick=()=>{sumPageIndex--;previewSummary()}
@@ -11134,27 +11937,39 @@ $('#galleryNext').onclick=()=>stepGallery(1)
 $('#galleryPrev').onclick=()=>stepGallery(-1)
 $('#galleryClose').onclick=closeGallery
 $('#viewFocus').onclick=()=>{
+ setReviewDock(true)
  const on=$('#galleryView').classList.toggle('viewFocus')
  $('#viewFocus').textContent=on?'Panels':'Focus';queueView()
 }
 $('#goNavigate').onclick=()=>navigateXY()
 $('#galleryAdd').onclick=()=>{if(!opening)$('#open').click()}
+$('#addFirst').onclick=()=>$("#galleryAdd").click()
 async function addTomos(entries){
  if(!entries.length||switching)return
+ const inStart=gallery.open&&!$('#startPage').hidden
  if(warming){warmAbort.abort();await warmTask}
- for(const t of entries)t.originalName=t.name
+ for(const t of entries)t.originalName??=t.name
+ await registerSources(entries,inStart&&importTarget?importTarget:{})
  tomos.push(...entries)
  if(entries.length>1)showTool('')
  listTomos()
  showGallery()
- if(entries.length>1)openStart()
+ if(inStart||entries.length>1)openStart()
 }
 $('#open').onclick=async e=>{
+ if(local?.desktop===false&&window!==window.top&&window.parent.pickForStart){
+  window.parent.pickForStart(directoryKey,importTarget);return
+ }
  if(local&&!e.shiftKey){
   try{
    const entries=JSON.parse(await postLocal('/pick/volumes',''))
    await addTomos(entries);return
-  }catch(err){tomoNote.textContent=err.message}
+  }catch(err){
+   tomoNote.textContent=err.message
+   if(window!==window.top&&window.parent.pickForStart){
+    window.parent.pickForStart(directoryKey,importTarget);return
+   }
+  }
  }
  if(!window.showOpenFilePicker)return $('#file').click()
  try{
@@ -11235,6 +12050,7 @@ async function switchTomo(entry,navigate=false){
   if(keepModel)modelMode(true)
   if(state)views.forEach((v,i)=>Object.assign(v,state.planes[i]))
   render()
+  document.documentElement.classList.add('hasTomo')
   tomoNote.textContent=''
   return true
  }catch(err){
@@ -12001,7 +12817,7 @@ function modProperties(){
  $('#modActive').title=$('#modActive').textContent
  $('#modSelect').classList.toggle('on',!adding)
  $('#modAdd').classList.toggle('on',adding)
- $('#modAdd').textContent=['＋ Pick','＋ Trace','＋ Outline'][obj.type]
+ $('#modAdd').textContent=['+ Pick','+ Trace','+ Outline'][obj.type]
  $('#modAdd').disabled=blocked
  $('#modFinish').hidden=!obj.type
  $('#modFinish').disabled=!drawingModel
@@ -12395,13 +13211,24 @@ async function fingerprint(t){
  }
  const chunk=8*1024*1024,hashes=new Uint8Array(32*Math.ceil(f.size/chunk))
  const sha=async bytes=>new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))
+ let first
+ const hex=buffer=>Array.from(buffer,x=>x.toString(16).padStart(2,'0')).join('')
  for(let i=0;i<f.size;i+=chunk){
   const end=Math.min(f.size,i+chunk),bytes=await f.slice(i,end).arrayBuffer()
   if(bytes.byteLength!==end-i)throw Error('Incomplete source · '+t.name)
   hashes.set(await sha(bytes),i/chunk*32)
+  // A second digest ignores only MRC CELLA, retaining every density and axis byte.
+  if(i===0&&bytes.byteLength>=1024){
+   const header=new DataView(bytes,0,1024)
+   t.fileSpacing=Science.parseHeader(header,f.size).spacing
+   new Uint8Array(bytes,40,12).fill(0)
+   first=await sha(bytes)
+  }
  }
+ t.digest=hex(await sha(hashes))
+ if(first){hashes.set(first);t.contentHash=hex(await sha(hashes))}
  t.digestStamp=t.stamp
- return t.digest=Array.from(await sha(hashes),x=>x.toString(16).padStart(2,'0')).join('')
+ return t.digest
 }
 
 async function projectRequest(action,body,name=''){
@@ -12431,7 +13258,7 @@ async function recentProjects(){
    const btn=document.createElement('button')
    btn.textContent=name
    if(time){
-    const when=document.createElement('time');when.textContent=new Date(time).toLocaleString()
+    const when=document.createElement('time');when.textContent=new Date(time).toLocaleString('en-GB')
     btn.append(when)
    }
    if(name.includes('.recovery.'))btn.classList.add('recovery')
@@ -12441,6 +13268,7 @@ async function recentProjects(){
  }catch(e){list.textContent=e.message}
 }
 function projectMenu(on){
+ if(on)(gallery.open?gallery:document.body).append(projectPanel)
  if(!on&&projectPanel.contains(document.activeElement))$('#projectsBtn').focus()
  projectPanel.hidden=!on;$('#projectsBtn').classList.toggle('on',on)
  if(on){
@@ -12465,19 +13293,20 @@ async function writeProject(auto=false,copy=false){
  const name=projectTitle(copy?$('#projectAs').value:projectField.value||appState.project.name||'Untitled')
  if(copy&&name===appState.project.name)throw Error('Choose a different name.')
  const id=copy?projectID():appState.project.id,queue=tomos.slice(),dest=directoryKey
+ await flushRecords()
  const entries=[]
  for(const t of queue){
   if(!t.digest)projectNote('Checking · '+t.name)
   const hash=await fingerprint(t)
   const ref=local&&t.index!=null?await postLocal('/project/ref',String(t.index)):null
-  entries.push({hash,ref})
+  entries.push({hash,ref,contentHash:t.contentHash})
  }
  if(!projectAllowed()||currentTomo&&!queue.includes(currentTomo)||queue.length!==tomos.length||queue.some((t,i)=>t!==tomos[i]))throw Error('Workspace changed. Retry save.')
  rememberTomo()
- queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,originalName:t.originalName,calibration:t.calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,review:t.review}))
+ queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,library:t.library,tags:t.tags,originalName:t.originalName,calibration:t.calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,review:t.review}))
  const slice=oblique.on?Object.fromEntries(['axis','pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'].map(k=>[k,oblique[k]])):null
  if(slice){slice.depth=$('#slImg').value;slice.mode=$('#slMode').value}
- const rev=appState.project.revision,data=packSession({entries,active:currentTomo?queue.indexOf(currentTomo):Math.max(0,browsing),reviewOnly:!currentTomo,reviewIndex:browsing,layerSerial,sequence,layout:layoutData(),model:modOn,slice,measuring,ruler})
+ const rev=appState.project.revision,data=packSession({entries,slabMargin,active:currentTomo?queue.indexOf(currentTomo):Math.max(0,browsing),reviewOnly:!currentTomo,reviewIndex:browsing,layerSerial,sequence,layout:layoutData(),model:modOn,slice,measuring,ruler})
  const raw=new Blob([JSON.stringify({format:'TomoSpace/2',schema:1,id,name,data})])
  if(raw.size>512*1024*1024)throw Error('Project exceeds 512 MiB. Reduce labels or history.')
  const zip=await new Response(raw.stream().pipeThrough(new CompressionStream('gzip'))).blob()
@@ -12489,20 +13318,16 @@ async function writeProject(auto=false,copy=false){
  else if(chosen)file=await saveLocal(file,blob,'Project')
  else downloadBlob(file,blob)
  if(!auto){
+  $('#projectReceipt').textContent=serverActive()||chosen?saveReceipt('Project',file):'Browser download · '+file
   appState.project.saved(id,name,rev);projectField.value=name
   $('#saveNameRow').hidden=true
  }
  appState.project.recoveryRevision=rev
- projectNote((auto?'Recovery · ':'Saved · ')+file+' · '+new Date().toLocaleTimeString())
+ projectNote((auto?'Recovery · ':'Saved · ')+file+' · '+new Date().toLocaleTimeString('en-GB'))
  if(!projectPanel.hidden)recentProjects()
 }
 
-async function readProject(read){
- await projectTask(async()=>{
-  if(appState.project.pending||!projectAllowed())throw Error('Finish edits or relinking first.')
-  const startRev=appState.project.revision
-  projectNote('Reading project…')
-  const blob=await read()
+async function decodeTsp(blob){
   if(!blob||blob.size>512*1024*1024)throw Error('Invalid project size.')
   const marker=await blob.slice(0,37).text()
   if(!/^TSP2[a-f0-9]{32}\n$/.test(marker))throw Error('Unsupported project file.')
@@ -12514,18 +13339,28 @@ async function readProject(read){
   }}))
   const raw=Runtime.migrateProject(await new Response(bounded).json(),marker)
   const name=projectTitle(raw.name),doc=unpackSession(raw.data)
+  return {name,doc,raw}
+}
+async function readProject(read){
+ await projectTask(async()=>{
+  if(appState.project.pending||!projectAllowed())throw Error('Finish edits or relinking first.')
+  const startRev=appState.project.revision
+  projectNote('Reading project…')
+  const blob=await read()
+  const {name,doc,raw}=await decodeTsp(blob)
   if(startRev!==appState.project.revision)throw Error('Workspace changed. Reopen the project.')
   if(currentTomo&&appState.project.dirty&&appState.project.recoveryRevision!==appState.project.revision)await writeProject(true)
-  const task=appState.project.pending={doc,name,id:raw.id,matches:new Map(),rev:appState.project.revision}
+  const task=appState.project.pending={doc,name,id:raw.id,matches:new Map(),byEntry:new Map(),rev:appState.project.revision}
   $('#relinkBox').hidden=false
   for(const src of doc.entries){
-   if(task.matches.has(src.hash))continue
+   if(!src.ref&&task.matches.has(src.hash))continue
    projectNote('Checking · '+src.name)
    const candidates=tomos.filter(t=>t.digest===src.hash||t.name===src.name)
    if(local&&src.ref){
     try{const t=JSON.parse(await postLocal('/project/resolve',src.ref));if(t)candidates.unshift(t)}catch{}
    }
    await matchSources(candidates,src.hash)
+   if(task.matches.has(src.hash))task.byEntry.set(src,task.matches.get(src.hash))
   }
   await resumeProject()
  })
@@ -12537,6 +13372,13 @@ async function matchSources(candidates,wanted){
    const hash=await fingerprint(t)
    if(task.doc.entries.some(s=>s.hash===hash))task.matches.set(hash,t)
    if(wanted===hash)return
+   if(t.contentHash&&t.fileSpacing?.every(Science.validSpacing)){
+    for(const src of task.doc.entries){
+     if(src.contentHash!==t.contentHash||src.hash===hash)continue
+     if(!task.matches.has(src.hash)||wanted===src.hash)task.matches.set(src.hash,t)
+     if(wanted===src.hash)return
+    }
+   }
   }catch{}
  }
 }
@@ -12549,15 +13391,22 @@ async function resumeProject(){
   projectMenu(true);return
  }
  if(appState.project.revision!==rev||!projectAllowed())throw Error('Workspace changed. Cancel and reopen.')
- const entries=doc.entries.map(({name,originalName,state,calibration,hash,selected,include,factor,review})=>{
-  const {index,file,handle,label,stamp,digest,digestStamp}=matches.get(hash)
-  return {name,originalName,state,calibration,selected,include,factor,review,index,file,handle,label,stamp,digest,digestStamp}
+ const entries=doc.entries.map(src=>{
+  const {name,originalName,state,calibration,hash,selected,include,factor,review,library,tags}=src
+  const {index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing}=appState.project.pending.byEntry.get(src)||matches.get(hash)
+  const recalibrated=digest!==hash
+  if(recalibrated&&state)state.spacing=fileSpacing.slice()
+  return {name,originalName,state,calibration:recalibrated?null:calibration,selected,include,factor,review,library,tags,index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing,recalibrated}
  })
+ if(gallery.open)closeGallery()
  const prev=tomos.slice(),entry=entries[doc.active],state=entry.state
+ const oldMargin=slabMargin
+ setMargin(doc.slabMargin)
+ await registerSources(entries,{},true)
  projectNote('Restoring · '+name)
  tomos.splice(0,tomos.length,...entries)
  if(!await switchTomo(entry,true)){
-  tomos.splice(0,tomos.length,...prev);listTomos()
+  setMargin(oldMargin);tomos.splice(0,tomos.length,...prev);listTomos()
   throw Error('Could not restore project · '+tomoNote.textContent)
  }
  layerSerial=Math.max(layerSerial,doc.layerSerial);sequence=Math.max(sequence,doc.sequence)
@@ -12575,7 +13424,7 @@ async function resumeProject(){
  updatePanel();render()
  appState.project.saved(id,name,appState.project.revision);projectField.value=name;appState.project.recoveryRevision=appState.project.revision
  appState.project.pending=null;$('#relinkBox').hidden=$('#saveNameRow').hidden=true
- projectNote('Opened · '+name);projectMenu(false)
+ projectNote('Opened · '+name+(entries.some(t=>t.recalibrated)?' · Updated MRC calibration':''));projectMenu(false)
  if(doc.reviewIndex>=0&&entries[doc.reviewIndex]){
   showGallery();await warmTask
   if(gallery.open&&browsing<0)showXY(doc.reviewIndex)
@@ -12613,7 +13462,7 @@ $('#pinImage').addEventListener('change',touchProject)
 $('#layoutReset').addEventListener('click',touchProject)
 $('#layoutAnalysis').addEventListener('click',touchProject)
 appState.tools.shortcut('project',e=>{
- if(gallery.open||document.querySelector('dialog[open]'))return
+ if((gallery.open||document.querySelector('dialog[open]'))&&projectPanel.hidden)return
  if(e.key==='Escape'&&!projectPanel.hidden){projectMenu(false)}
  else if(e.key==='Enter'&&projectPanel.contains(e.target)&&e.target.tagName==='INPUT')$(e.target.id==='projectAs'?'#confirmAs':'#saveProject').click()
  else if((e.ctrlKey||e.metaKey)&&e.code==='KeyS')$(e.shiftKey?'#saveProjectAs':'#saveProject').click()
@@ -12624,10 +13473,10 @@ appState.tools.shortcut('project',e=>{
  e.preventDefault();e.stopImmediatePropagation()
 },true)
 document.addEventListener('pointerdown',e=>{
- if(!projectPanel.hidden&&!appState.project.pending&&!e.target.closest('#projectMenu,#projectsBtn'))projectMenu(false)
+ if(!projectPanel.hidden&&!appState.project.pending&&!e.target.closest('#projectMenu,#projectsBtn,#galleryProject'))projectMenu(false)
 },true)
 for(const event of ['pointerup','change','keydown','wheel','input'])document.addEventListener(event,e=>{
- if(!e.isTrusted||e.target.closest?.('#projectMenu,#projectsBtn')||['Control','Shift','Alt','Meta'].includes(e.key))return
+ if(!e.isTrusted||e.target.closest?.('#projectMenu,#projectsBtn,#galleryProject,#library,#openLibrary,#galleryLibrary')||['Control','Shift','Alt','Meta'].includes(e.key))return
  touchProject()
 },true)
 async function recoverTick(){
@@ -12649,6 +13498,1145 @@ initStack()
 function modelFromHash(){if(location.hash==='#model')modelMode(true)}
 window.addEventListener('hashchange',modelFromHash)
 modelFromHash()
-if(local?.inputCount)postLocal('/inputs','').then(raw=>addTomos(JSON.parse(raw).map((item,index)=>({...item,index}))))
+function loadInitialVolumes(){if(local?.inputCount)return postLocal('/inputs','').then(raw=>addTomos(JSON.parse(raw).map((item,index)=>({...item,index}))))
  .catch(err=>{showTool('volumePanel');$('#status').textContent=err.message})
+
+}
+
+// Workspace catalog. The SQLite index stores review summaries, not density or image buffers.
+const libraryDialog = $("#library"),
+  libraryDesktop = !!(local && !local.remote);
+const catalogRoots = new WeakMap(),
+  recordQueue = new Map();
+let pendingRecordSave = Promise.resolve(),
+  recordTimer,
+  libraryError = "";
+function catalogCall(action, data) {
+  return postLocal("/library/" + action, JSON.stringify(data)).then(JSON.parse);
+}
+function libraryNotice(text, error = false) {
+  $("#libNote").textContent = text;
+  $("#libNote").classList.toggle("bad", error);
+}
+function attachRecord(t, r) {
+  t.library = { id: r.id, project: r.project, date: r.date };
+  catalogRoots.set(t, directoryKey);
+}
+async function registerSources(entries, assignment = {}, restore = false) {
+  if (!libraryDesktop) return;
+  const rows = entries.filter(
+    (t) => t.index != null && catalogRoots.get(t) !== directoryKey,
+  );
+  if (!rows.length) return;
+  try {
+    const result = await catalogCall("register", {
+      items: rows.map((t) => ({
+        index: t.index,
+        ...assignment,
+        hint: t.library,
+      })),
+    });
+    rows.forEach((t, i) => {
+      const r = result[i];
+      attachRecord(t, r);
+      if (assignment.project)
+        for (const live of tomos)
+          if (
+            live.library?.id === r.id &&
+            catalogRoots.get(live) === directoryKey
+          )
+            attachRecord(live, r);
+      if (!restore && !t.review && r.review)
+        t.review = { marks: [], shots: [], ...r.review };
+      t.tags ??= r.tags || [];
+      if (!restore && r.alias && t.name === t.originalName) t.name = r.alias;
+    });
+  } catch (err) {
+    libraryError = "Library: " + err.message;
+    $("#status").textContent = libraryError;
+    if (assignment.project) throw err;
+  }
+}
+function syncRecord(t) {
+  if (!t?.library || catalogRoots.get(t) !== directoryKey) return;
+  const { grade, quality, ice, decision, thicknessRating, note, slab, done } =
+    t.review || {};
+  recordQueue.set(t.library.id, {
+    id: t.library.id,
+    alias: t.name,
+    tags: t.tags || [],
+    review: {
+      grade,
+      quality,
+      ice,
+      decision,
+      thicknessRating,
+      note,
+      slab,
+      done,
+    },
+  });
+  clearTimeout(recordTimer);
+  recordTimer = setTimeout(
+    () => flushRecords().catch((e) => ($("#rvStatus").textContent = e.message)),
+    250,
+  );
+}
+async function flushRecords() {
+  clearTimeout(recordTimer);
+  if (recordQueue.size) {
+    const batch = [...recordQueue.values()],
+      key = directoryKey;
+    recordQueue.clear();
+    pendingRecordSave = pendingRecordSave
+      .catch(() => {})
+      .then(async () => {
+        if (key !== directoryKey)
+          throw Error("Workspace changed before library sync");
+        try {
+          await catalogCall("update", { items: batch });
+        } catch (err) {
+          for (const item of batch)
+            if (!recordQueue.has(item.id)) recordQueue.set(item.id, item);
+          throw err;
+        }
+      });
+  }
+  await pendingRecordSave;
+}
+$("#rvTags").oninput = (e) => {
+  const t = tomos[browsing];
+  if (!t) return;
+  t.tags = Runtime.parseTags(e.target.value);
+  touchProject();
+  syncRecord(t);
+};
+$("#rvTags").onkeydown = (e) => {
+  e.stopPropagation();
+  if (e.key === "Enter") e.target.blur();
+};
+const libQ = [...qcChoices, ["grade", "Grade", ["Good", "Medium", "Bad"]]];
+for (const [key, title, options] of libQ) {
+  const select = document.createElement("select");
+  select.dataset.q = key;
+  select.ariaLabel = title;
+  select.title = title;
+  select.add(new Option(title + " · All", ""));
+  for (const name of options) select.add(new Option(name, name));
+  select.add(new Option("Unrated", "—"));
+  select.onchange = drawLibrary;
+  $("#libQC").append(select);
+}
+let folderNames=[],importTarget=null;
+let libRows = [],
+  libShown = [],
+  libProject = "",
+  libDate = "",
+  libSelection = new Set();
+const libLoaded = (r) =>
+  tomos.find(
+    (t) => t.library?.id === r.id && catalogRoots.get(t) === directoryKey,
+  ) || r.live;
+function libNode(type, text, klass = "") {
+  const el = document.createElement(type);
+  el.textContent = text;
+  el.className = klass;
+  return el;
+}
+function drawGroups() {
+  const tree = $("#libGroups"),
+    names = $("#libNames");
+  tree.replaceChildren();
+  names.replaceChildren();
+  function button(label, n, project = "", date = "") {
+    const b = libNode("button", "", date ? "day" : "");
+    b.append(libNode("span", label), libNode("span", n));
+    b.classList.toggle("active", project === libProject && date === libDate);
+    b.onclick = () => {
+      libProject = project;
+      libDate = date;
+      if (project) $("#libName").value = project;
+      $("#libFolderName").value=project;
+      if(!date)$("#libDay").value="";
+      if (date)
+        $("#libDay").value = date.replace(/^(....)(..)(..)$/, "$1-$2-$3");
+      drawLibrary();
+    };
+    tree.append(b);
+  }
+  button("All projects", libRows.length);
+  $("#folderTools").hidden=libSnapshot||!libraryDesktop;
+  $("#renameFolder").disabled=$("#folderStart").disabled=!libProject||!folderNames.includes(libProject);
+  const groups = new Map((libSnapshot?[]:folderNames).map(name=>[name,new Map()]));
+  for (const r of libRows) {
+    if (!groups.has(r.project)) groups.set(r.project, new Map());
+    const dates = groups.get(r.project);
+    dates.set(r.date, (dates.get(r.date) || 0) + 1);
+  }
+  for (const [project, dates] of [...groups].sort(([a], [b]) =>
+    a.localeCompare(b),
+  )) {
+    names.append(new Option(project, project));
+    button(
+      project,
+      [...dates.values()].reduce((a, b) => a + b, 0),
+      project,
+    );
+    if (!libProject || project === libProject)
+      for (const [day, n] of [...dates].sort().reverse())
+        button(day, n, project, day);
+  }
+}
+function libControls() {
+  const n = libSelection.size;
+  $("#libAll").disabled = !libShown.length;
+  $("#libAll").checked = !!n && n === libShown.length;
+  $("#libAll").indeterminate = n > 0 && n < libShown.length;
+  $("#libCount").textContent =
+    libShown.length + " of " + libRows.length + " volumes · " + n + " selected";
+  for (const id of ["libMove", "libTagAdd", "libTagRemove", "libRepair"])
+    $("#" + id).disabled =
+      libSnapshot ||
+      !n ||
+      (!libraryDesktop && ["libMove", "libRepair"].includes(id));
+  for (const id of ["libView", "libLoad", "libCsv"])
+    $("#" + id).disabled = !libShown.length || (libSnapshot && id !== "libCsv");
+}
+function drawLibrary() {
+  const query = {
+    project: libProject,
+    date: libDate,
+    text: $("#libSearch").value.trim(),
+    tags: Runtime.parseTags($("#libFilter").value),
+    any: $("#libLogic").value === "some",
+    status: $("#libStatus").value,
+    qc: Object.fromEntries(
+      [...$("#libQC").children].map((s) => [s.dataset.q, s.value]),
+    ),
+  };
+  libShown = libRows.filter((r) => Runtime.matchRecord(r, query));
+  libSelection = new Set(
+    libShown.filter((r) => libSelection.has(r.id)).map((r) => r.id),
+  );
+  drawGroups();
+  const chips = $("#libChips");
+  chips.replaceChildren();
+  for (const tag of Runtime.parseTags(
+    libRows
+      .filter((r) => !libProject || r.project === libProject)
+      .flatMap((r) => r.tags || [])
+      .join(","),
+  )) {
+    const active = query.tags.some(
+      (t) => t.toLowerCase() === tag.toLowerCase(),
+    );
+    const b = libNode("button", tag, active ? "on" : "");
+    b.onclick = () => {
+      $("#libFilter").value = (
+        active
+          ? query.tags.filter((t) => t.toLowerCase() !== tag.toLowerCase())
+          : [...query.tags, tag]
+      ).join(", ");
+      drawLibrary();
+    };
+    chips.append(b);
+  }
+  const body = $("#libRows");
+  body.replaceChildren();
+  for (const r of libShown) {
+    const tr = document.createElement("tr"),
+      check = document.createElement("input"),
+      qc = r.review || {};
+    check.type = "checkbox";
+    check.checked = libSelection.has(r.id);
+    check.ariaLabel = "Select " + r.name;
+    tr.dataset.picked = check.checked;
+    check.onchange = () => {
+      if (check.checked) libSelection.add(r.id);
+      else libSelection.delete(r.id);
+      tr.dataset.picked = check.checked;
+      libControls();
+    };
+    tr.onclick = (e) => {
+      if (e.target !== check) check.click();
+    };
+    const td = libNode("td", "");
+    td.append(check);
+    const name = libNode("td", (qc.done ? "✓ " : "") + (r.alias || r.name));
+    name.title = r.label || r.name;
+    name.append(libNode("small", r.project));
+    tr.append(td, name, libNode("td", r.date));
+    for (const [key] of libQ) {
+      const v = qc[key] || "—";
+      tr.append(
+        libNode(
+          "td",
+          v,
+          ["Keep", "Satisfactory", "Good", "Not visible"].includes(v)
+            ? "ok"
+            : ["Exclude", "Bad", "Severe", "Unsatisfactory"].includes(v)
+              ? "warn"
+              : "",
+        ),
+      );
+    }
+    const tags = libNode("td", (r.tags || []).join(" · ") || "—");
+    tags.append(libNode("small", qc.note || ""));
+    tags.title = qc.note || "";
+    const status = libNode(
+      "td",
+      r.status === "Ready" ? r.kind : r.status,
+      r.status !== "Ready" ? "warn" : "",
+    );
+    status.title = r.link || r.label || "";
+    tr.append(tags, status);
+    body.append(tr);
+  }
+  $("#libBreakdown").textContent = [
+    ["Done", (r) => r.review?.done],
+    ["Keep", (r) => r.review?.decision === "Keep"],
+    ["Revisit", (r) => r.review?.decision === "Revisit"],
+    ["Missing", (r) => r.status !== "Ready" && r.status !== "Snapshot"],
+  ]
+    .map(([s, f]) => s + " " + libShown.filter(f).length)
+    .join("   ·   ");
+  $("#libEmpty").textContent = libShown.length
+    ? ""
+    : libRows.length
+      ? "No matches. Try clearing filters."
+      : "Choose a project and date, then link MRC files. Originals stay in place.";
+  libControls();
+}
+let libSnapshot = false;
+function snapshotMode(on) {
+  libSnapshot = on;
+  for (const id of [
+    "libAdd",
+    "libFolder",
+    "libPin",
+    "libName",
+    "libDay",
+    "libTags",
+  ])
+    $("#" + id).disabled = on || !libraryDesktop;
+  $("#libRefresh").textContent = on ? "Back to library" : "Refresh";
+}
+async function refreshLibrary() {
+  snapshotMode(false);
+  $("#libRoot").textContent = libraryDesktop
+    ? local.path + " / Library"
+    : "Session data · use desktop launcher to create links";
+  await flushRecords();
+  folderNames=libraryDesktop?await catalogCall("folders",{}):[];
+  libRows = libraryDesktop ? await catalogCall("list", {}) : [];
+  const byId = new Map(libRows.map((r) => [r.id, r]));
+  tomos.forEach((t, i) => {
+    const record =
+      catalogRoots.get(t) === directoryKey && byId.get(t.library?.id);
+    if (record) {
+      attachRecord(t,record)
+      record.review = t.review || record.review;
+      record.tags = t.tags || record.tags;
+      record.alias = t.name;
+      return;
+    }
+    libRows.push({
+      live: t,
+      id: "local-" + i,
+      name: t.name,
+      date: t.library?.date || "—",
+      project: t.library?.project || "Session",
+      tags: t.tags,
+      review: t.review,
+      kind: "Session",
+      status: "Ready",
+    });
+  });
+  if (
+    !(folderNames.includes(libProject)&&!libDate)&&!libRows.some(
+      (r) => r.project === libProject && (!libDate || r.date === libDate),
+    )
+  )
+    libProject = libDate = "";
+  drawLibrary();
+}
+function libRun(fn) {
+  return async () => {
+    if (libraryDialog.inert) return;
+    libraryDialog.inert = true;
+    try {
+      await fn();
+    } catch (err) {
+      libraryNotice(err.message, true);
+    } finally {
+      libraryDialog.inert = false;
+    }
+  };
+}
+$("#galleryLibrary").onclick = $("#openLibrary").onclick = libRun(async () => {
+  if (switching || projectBusy || applyingStart) return;
+  if (gallery.open && browsing >= 0) rvFlush();
+  $("#libFolderName").value=libProject;
+  libraryDialog.showModal();
+  $("#libAdd").disabled = $("#libFolder").disabled = !libraryDesktop;
+  $("#libName").value =
+    libProject || $("#libName").value || appState.project.name || "Inbox";
+  libraryNotice(
+    libraryError ||
+      "Select rows or review all filtered results. Blank date uses path or file date.",
+    !!libraryError,
+  );
+  await refreshLibrary();
+});
+$("#libClose").onclick = () => libraryDialog.close();
+$("#libRefresh").onclick = libRun(async () => {
+  await refreshLibrary();
+  libraryNotice("Workspace loaded.");
+});
+$("#libPin").onclick = libRun(async () => {
+  await catalogCall("pin", {});
+  libraryNotice("Pinned for next startup · " + local.path);
+});
+$("#libTsp").onclick = () => $("#libTspFile").click();
+$("#libTspFile").onchange = libRun(async () => {
+  const input = $("#libTspFile"),
+    file = input.files[0];
+  input.value = "";
+  if (!file) return;
+  const { doc, name } = await decodeTsp(file);
+  const rows = doc.entries.map((t, i) => ({
+    id: "snapshot-" + i,
+    name: t.name,
+    project: t.library?.project || name,
+    date: t.library?.date || "—",
+    review: t.review,
+    tags: t.tags || [],
+    kind: "TSP",
+    status: "Snapshot",
+  }));
+  snapshotMode(true);
+  libRows = rows;
+  clearLibrary();
+  $("#libRoot").textContent = file.name + " · QC snapshot";
+  libraryNotice(
+    "Read only · no MRC reads. Use Project → Open to restore for editing.",
+  );
+});
+$("#libFolder").onclick = libRun(async () => {
+  await flushRecords();
+  const previous = directoryKey;
+  await browse();
+  if (previous === directoryKey) return;
+  await registerSources(tomos);
+  await refreshLibrary();
+});
+$("#libAll").onchange = (e) => {
+  libSelection = new Set(e.target.checked ? libShown.map((r) => r.id) : []);
+  drawLibrary();
+};
+for (const id of ["libFilter", "libSearch", "libLogic", "libStatus"])
+  $("#" + id).oninput = drawLibrary;
+function clearLibrary() {
+  libProject = libDate = "";
+  for (const id of ["libFilter", "libSearch", "libStatus"])
+    $("#" + id).value = "";
+  for (const s of $("#libQC").children) s.value = "";
+  libSelection.clear();
+  drawLibrary();
+}
+$("#libClear").onclick = clearLibrary;
+function assignment() {
+  const project = $("#libName").value.trim(),
+    date = $("#libDay").value.replaceAll("-", "");
+  if (!project) throw Error("Enter a project name");
+  return { project, date };
+}
+$("#libAdd").onclick = libRun(async () => {
+  const target = assignment(),
+    files = JSON.parse(await postLocal("/pick/volumes", ""));
+  if (!files.length) return;
+  await registerSources(files, target);
+  clearLibrary();
+  libProject = target.project;
+  libDate = target.date;
+  libSelection = new Set(files.map((t) => t.library.id));
+  await refreshLibrary();
+  libraryNotice(
+    "Indexed " + files.length + " sources. Select Review to load densities.",
+  );
+});
+function targets(all = false) {
+  const rows = libShown.filter(
+    (r) => libSelection.has(r.id) || (all && !libSelection.size),
+  );
+  if (!rows.length) throw Error("Select at least one row");
+  return rows;
+}
+for (const [id, action] of [
+  ["libMove", "move"],
+  ["libRepair", "repair"],
+])
+  $("#" + id).onclick = libRun(async () => {
+    const rows = targets(),
+      group = action === "move" ? assignment() : {};
+    if (rows.some((r) => r.live))
+      throw Error("Use desktop Open MRC for persistent links");
+    const result = await catalogCall(action, {
+      items: rows.map((r) => ({ id: r.id, ...group })),
+    });
+    result.forEach((r, i) => {
+      const t = libLoaded(rows[i]);
+      if (t) attachRecord(t, r);
+    });
+    if (action === "move") {
+      libProject = group.project;
+      libDate = group.date;
+    }
+    touchProject();
+    await refreshLibrary();
+    libraryNotice("Updated " + rows.length + " links.");
+  });
+for (const [id, remove] of [
+  ["libTagAdd", false],
+  ["libTagRemove", true],
+])
+  $("#" + id).onclick = libRun(async () => {
+    const rows = targets(),
+      tags = Runtime.parseTags($("#libTags").value);
+    if (!tags.length) throw Error("Enter tags first");
+    const drop = new Set(tags.map((t) => t.toLowerCase()));
+    const edits = rows.map((r) => ({
+      id: r.id,
+      tags: remove
+        ? (r.tags || []).filter((x) => !drop.has(x.toLowerCase()))
+        : Runtime.parseTags([...(r.tags || []), ...tags].join(",")),
+    }));
+    const saved = edits.filter((_, i) => !rows[i].live);
+    if (saved.length) await catalogCall("update", { items: saved });
+    rows.forEach((r, i) => {
+      r.tags = edits[i].tags;
+      const t = libLoaded(r);
+      if (t) t.tags = r.tags;
+    });
+    if (browsing >= 0)
+      $("#rvTags").value = (tomos[browsing].tags || []).join(", ");
+    touchProject();
+    drawLibrary();
+    libraryNotice("Tagged " + rows.length + " volumes.");
+  });
+async function loadLibrary(review) {
+  const fromStart=gallery.open&&!$("#startPage").hidden;
+  const rows = targets(true);
+  if (rows.some((r) => r.status !== "Ready"))
+    throw Error(
+      "Offline or missing link. Reconnect the drive or repair first.",
+    );
+  if (applyingStart || changes.size || binEdited)
+    throw Error("Confirm or reset Start edits first.");
+  const missing = rows.filter((r) => !libLoaded(r));
+  const open = missing.length
+    ? await catalogCall("open", { items: missing.map((r) => ({ id: r.id })) })
+    : [];
+  if (warming) {
+    warmAbort.abort();
+    await warmTask;
+  }
+  for (const r of open) {
+    const t = {
+      name: r.alias || r.name,
+      originalName: r.name,
+      index: r.index,
+      label: r.label,
+      tags: r.tags || [],
+      review: { marks: [], shots: [], ...r.review },
+    };
+    attachRecord(t, r);
+    tomos.push(t);
+  }
+  const selected = new Set(rows.map(libLoaded));
+  tomos.forEach((t) => (t.selected = selected.has(t)));
+  listTomos();
+  touchProject();
+  libraryDialog.close();
+  showGallery();
+  if(fromStart&&!review)openStart();
+  syncGallerySelection();
+  if (review) {
+    await warmTask;
+    if (gallery.open && browsing < 0 && chosenViews().length)
+      showXY(chosenViews()[0]);
+  }
+}
+$("#libLoad").onclick = libRun(() => loadLibrary(false));
+$("#libView").onclick = libRun(() => loadLibrary(true));
+$("#libCsv").onclick = libRun(() => {
+  const rows = targets(true);
+  const csv = [
+    [
+      "Project",
+      "Date",
+      "Tomogram",
+      ...libQ.map((x) => x[1]),
+      "Done",
+      "Tags",
+      "Notes",
+      "Path",
+      "Link",
+      "Status",
+    ],
+    ...rows.map((r) => [
+      r.project,
+      r.date,
+      r.alias || r.name,
+      ...libQ.map(([key]) => r.review?.[key]),
+      !!r.review?.done,
+      (r.tags || []).join("; "),
+      r.review?.note,
+      r.label,
+      r.link,
+      r.status,
+    ]),
+  ];
+  downloadBlob(
+    "TomoSpace-QC.csv",
+    new Blob(["\uFEFF", csv.map(Runtime.csvRecord).join("\r\n")], {
+      type: "text/csv;charset=utf-8",
+    }),
+  );
+});
+
+function useDiskHeader(t, info) {
+  t.stamp = info.stamp;
+  delete t.digest;
+  delete t.digestStamp;
+  delete t.contentHash;
+  delete t.calibration;
+  if (t.state) t.state.spacing = info.spacing.slice();
+  if (t.cover) t.cover.spacing = info.spacing.slice();
+  const bytes = Uint8Array.from(info.header.match(/../g), (s) =>
+    parseInt(s, 16),
+  );
+  for (const v of new Set([t.stack?.full, t === currentTomo ? volume : null])) {
+    if (!v) continue;
+    v.spacing = info.spacing.slice();
+    v.disk = info.spacing.slice();
+    v.sessionCalibration = false;
+    v.header = new DataView(bytes.buffer);
+    if (v.file instanceof Blob)
+      v.file = new File([bytes, v.file.slice(1024)], v.file.name, {
+        lastModified: +info.stamp.split(",")[1],
+      });
+  }
+  const draft = changes.get(t);
+  if (draft) {
+    delete draft.spacing;
+    delete draft.disk;
+  }
+  if (mdocs.length) t.mdoc = matchMdoc(t);
+  if (t.mdoc) delete t.mdoc.spacing;
+  if (t === currentTomo) {
+    showVoxel();
+    $("#status").textContent = "Mode " + volume.mode + " · File header";
+    render();
+  }
+}
+async function commitHeader(restore) {
+  const note = $("#diskNote"),
+    selected = [...startSelection];
+  if (!selected.length || applyingStart || projectBusy) return;
+  const spacing = setupAxes.map(
+    (input) => ($("#setupLink").checked ? setupAxes[0] : input).valueAsNumber,
+  );
+  note.classList.remove("bad");
+  if (
+    !restore &&
+    !spacing.every((x) => Number.isFinite(x) && x > 0 && x < 1e9)
+  ) {
+    note.textContent = "Enter positive values in Å.";
+    note.classList.add("bad");
+    return;
+  }
+  if (!libraryDesktop || selected.some((t) => t.index == null)) {
+    note.textContent =
+      "Write unavailable. Reopen files via desktop Open MRC or choose Session only.";
+    note.classList.add("bad");
+    return;
+  }
+  applyingStart = true;
+  $("#galleryTop").inert =
+    $("#startPage").inert =
+    $("#startFooter").inert =
+      true;
+  note.textContent = "Waiting for reads to finish…";
+  const errors = [];
+  let count = 0;
+  try {
+    if (warming) await warmTask;
+    await applyDirectory();
+    await registerSources(tomos);
+    const done = new Set();
+    for (const t of selected) {
+      const key = t.label || t.index;
+      if (done.has(key)) continue;
+      done.add(key);
+      try {
+        if (!t.stamp || !t.cover) throw Error("Wait for a valid preview");
+        const info = await catalogCall(restore ? "restore" : "spacing", {
+          index: t.index,
+          stamp: t.stamp,
+          spacing,
+        });
+        for (const other of tomos)
+          if (other.index === t.index || (t.label && other.label === t.label))
+            useDiskHeader(other, info);
+        count++;
+        note.title = info.backup;
+        touchProject();
+      } catch (e) {
+        errors.push(t.name + " · " + e.message);
+      }
+    }
+    refreshStart();
+  } catch (e) {
+    errors.push(e.message);
+  } finally {
+    applyingStart = false;
+    $("#galleryTop").inert =
+      $("#startPage").inert =
+      $("#startFooter").inert =
+        false;
+    note.classList.toggle("bad", !!errors.length);
+    note.textContent =
+      count +
+      " headers verified · " +
+      (errors.length
+        ? errors.join(" / ")
+        : "Backup in HeaderBackups. Save .tsp again.");
+  }
+}
+$("#setVoxel").onclick = () => commitHeader(false);
+$("#restoreVoxel").onclick = () => commitHeader(true);
+
+function updateStartTarget(){
+ const button=$('#startTarget')
+ button.hidden=!importTarget
+ button.textContent=importTarget?'Library / '+importTarget.project+(importTarget.date?' / '+importTarget.date:''):''
+}
+$('#startTarget').onclick=()=>$('#galleryLibrary').click()
+$('#newFolder').onclick=libRun(async()=>{
+ const name=$('#libFolderName').value.trim()
+ if(!name)throw Error('Enter a folder name first.')
+ await catalogCall('createFolder',{name})
+ clearLibrary()
+ libProject=$('#libName').value=name
+ $('#libDay').value=''
+ await refreshLibrary()
+ libraryNotice('Created '+name+' · Open in Start to add tomograms.')
+})
+$('#folderStart').onclick=()=>{
+ if(!libProject||libSnapshot||switching||applyingStart)return
+ importTarget={project:libProject,date:libDate}
+ libraryDialog.close()
+ if(!gallery.open&&tomos.length)showGallery()
+ startWorkspace()
+}
+$('#renameFolder').onclick=libRun(async()=>{
+ const name=$('#libFolderName').value.trim(),old=libProject
+ if(!name||!old||name===old)throw Error('Edit the selected project name first.')
+ if(projectBusy||applyingStart||warming||rvBusy||$('#rvExport').disabled||appState.project.pending)throw Error('Finish current operations before renaming.')
+ if(!confirm('Rename “'+old+'” to “'+name+'”? Update Library links, saved projects, recovery copies and QC JSON in this workspace. Original volumes stay in place.'))return
+ projectBusy=true
+ try{
+  await flushRecords()
+  const result=await catalogCall('renameFolder',{old,name})
+  for(const t of tomos)if(catalogRoots.get(t)===directoryKey&&t.library?.project===old)t.library.project=name
+  if(importTarget?.project===old)importTarget.project=name
+  if(projectField.value===old)projectField.value=name
+  if(appState.project.name===old)appState.project.name=name
+  if(window!==window.top)window.parent.workspaceRenamed?.(old,name)
+  $('#projectReceipt').textContent=''
+  $('#rvStatus').textContent=''
+  libProject=$('#libName').value=name
+  updateStartTarget()
+  await refreshLibrary()
+  if(!projectPanel.hidden)await recentProjects()
+  libraryNotice('Renamed · '+result.volumes+' tomograms · '+result.files+' files updated')
+ }finally{projectBusy=false}
+})
+
+// Keep the full analysis model alive while the user is browsing other records.
+window.analysisSession = {
+  async setup(ws) {
+    if(local){local.path=ws.path;local.directory=directoryKey=ws.key}
+    chosen=ws.handle||null
+    pathReady=!!(local||chosen)
+    setDestination()
+    if(ws.title){
+      projectField.value=$('#libName').value=ws.title
+      if(libraryDesktop)importTarget={project:ws.title,date:''}
+    }
+    if(ws.source)await readProject(()=>ws.source)
+    else if(ws.importing)projectMenu(true)
+    else if(ws.title)startWorkspace()
+    else if(local?.inputCount)await loadInitialVolumes()
+  },
+  async addRecords(records){
+    const fresh=[]
+    for(const r of records){
+      if(tomos.some(t=>t.library?.id===r.id&&catalogRoots.get(t)===directoryKey))continue
+      const t={name:r.alias||r.name,originalName:r.name,index:r.index,label:r.label,tags:r.tags||[]}
+      if(r.review)t.review={marks:[],shots:[],...r.review}
+      attachRecord(t,r);fresh.push(t)
+    }
+    if(fresh.length)await addTomos(fresh)
+    else startMessage.textContent='Already added'
+  },
+  async open(r, xyz) {
+    if (!r){
+      if(window!==window.top&&!gallery.open&&!tomos.length&&projectPanel.hidden&&!appState.project.pending)startWorkspace()
+      return
+    }
+    if (directoryKey !== local.directory)
+      throw Error("Workspace changed. Save the project and refresh.");
+    let entry = tomos.find((t) => t.library?.id === r.id);
+    const fresh = !entry;
+    if (fresh) {
+      entry = {
+        name: r.alias || r.name,
+        originalName: r.name,
+        index: r.index,
+        label: r.label,
+      };
+      attachRecord(entry, r);
+      tomos.push(entry);
+    }
+    entry.tags = r.tags || [];
+    if (r.review)
+      entry.review = { marks: [], shots: [], ...entry.review, ...r.review };
+    if (currentTomo !== entry) {
+      if (gallery.open) closeGallery();
+      if (!(await switchTomo(entry, true))) {
+        if (fresh) tomos.splice(tomos.indexOf(entry), 1);
+        listTomos();
+        throw Error(tomoNote.textContent || "Finish the active edit before switching volumes.");
+      }
+    }
+    if (xyz?.length === 3 && !crop && !zRange) {
+      for (let k = 0; k < 3; k++) P[k] = clamp(xyz[k], 0, D[k] - 1);
+      render();
+    }
+    listTomos();
+  },
+  async leave() {
+    if (switching || applyingStart || writing || warming)
+      throw Error("Wait for the current task to finish.");
+    await flushRecords();
+    return {
+      directory:directoryKey,path:local.path,id: currentTomo?.library?.id,
+      xyz: currentTomo ? P.slice() : null,
+    };
+  },
+};
+
+function editWorkspace(nav){
+ if(exporting||writing||capturing||applyingStart||projectBusy)return
+ if(!local||offline){browse();return}
+ const field=$(nav?'#navPath':'#startPath')
+ if(nav){
+  $('#destination').hidden=true
+  $('#navPath').hidden=false
+  $('#browse').hidden=false
+  $('#browse').textContent='Browse…'
+  $('#browse').classList.remove('on')
+  $('#outputSettings').classList.remove('lockedPath')
+ }else{
+  $('#startCheck').hidden=true
+  $('#startBrowse').disabled=false
+ }
+ field.value=startDirectory()
+ field.readOnly=false;field.focus();field.select()
+}
+for(const nav of [false,true]){
+ const label=$(nav?'#destination':'#startPath'),field=$(nav?'#navPath':'#startPath')
+ label.ondblclick=()=>editWorkspace(nav)
+ if(nav)label.onkeydown=e=>{if(e.key==='Enter')editWorkspace(true)}
+ field.addEventListener('keydown',async e=>{
+  if(e.key==='F2'){editWorkspace(nav);return}
+  if(!['Enter','Escape'].includes(e.key))return
+  e.stopPropagation();e.preventDefault()
+  const status=nav?$('#pathNote'):startMessage
+  if(e.key==='Escape'){setDestination();status.textContent='';return}
+  if(field.readOnly)return
+  $('#startPath').value=field.value
+  try{await applyDirectory();setDestination();status.textContent='✓ '+startDirectory()}
+  catch(err){status.textContent=err.message;if(nav)$('#startPath').value=startDirectory()}
+ })
+}
+if(window===window.top)window.welcomeProject(local,ws=>window.analysisSession.setup(ws))
+
+function guidesHidden(){return document.documentElement.classList.contains('noGuides')}
+function setReviewDock(show){
+ $('#galleryView').classList.toggle('hideDock',!show)
+ $('#toggleDock').setAttribute('aria-pressed',show)
+ $('#toggleDock').textContent=show?'QC · T':'Show QC · T'
+ queueView()
+}
+$('#toggleDock').onclick=()=>setReviewDock($('#galleryView').classList.contains('hideDock'))
+$('#toggleGuides').onclick=()=>{
+ const off=document.documentElement.classList.toggle('noGuides')
+ $('#toggleGuides').setAttribute('aria-pressed',!off)
+ $('#toggleGuides').title=(off?'Show':'Hide')+' navigation guides (T or Ctrl+T)'
+ render()
+}
+function workbenchKey(e){
+ if(e.code!=='KeyT'||e.altKey||e.shiftKey||e.target.closest('textarea,input:not([type=range]),[contenteditable],select')||!projectPanel.hidden)return false
+ const button=gallery.open?(browsing>=0?'#toggleDock':null):currentTomo?'#toggleGuides':null
+ if(!button)return false
+ e.preventDefault();e.stopImmediatePropagation()
+ if(!e.repeat)$(button).click()
+ return true
+}
+$('#galleryProject').onclick=()=>projectMenu(projectPanel.hidden)
+gallery.addEventListener('close',()=>{
+ if(gallery.open)return
+ if(gallery.contains(projectPanel)){projectPanel.hidden=true;document.body.append(projectPanel)}
+})
+$('#navStart').onclick=()=>{
+ if(tomos.length)showGallery()
+ startWorkspace()
+}
+async function fromNavigate(tab){
+ if(!tomos.length)return startWorkspace()
+ showGallery()
+ await warmTask
+ if(!gallery.open||!tomos.some(t=>t.stack))return
+ if(tab==='summary')return $('#summaryTab').click()
+ const i=tomos.indexOf(currentTomo)
+ if(!chosenViews().length){
+  const target=tomos[i]?.stack?i:tomos.findIndex(t=>t.stack)
+  tomos[target].selected=true;syncGallerySelection()
+ }
+ showXY(chosenViews().includes(i)?i:chosenViews()[0])
+}
+$('#navView').onclick=()=>fromNavigate('view')
+$('#navSummary').onclick=()=>fromNavigate('summary')
+for(const button of $('#libraryTop nav').children)button.onclick=()=>{
+ const tab=button.textContent
+ if(tab==='Library')return
+ if(tab==='Start'&&libProject&&!$('#folderStart').disabled&&!libSnapshot){
+  $('#folderStart').click();return
+ }
+ libraryDialog.close()
+ if(tab==='Project'){projectMenu(true);return}
+ if(tab==='Start')return $('#navStart').click()
+ if(tab==='Gallery')return tomos.length?showGallery():startWorkspace()
+ if(gallery.open){
+  const next=$(tab==='View'?'#viewTab':'#summaryTab')
+  if(!next.disabled)return next.click()
+ }
+ fromNavigate(tab.toLowerCase())
+}
+
+// Review intensities are in the stack's display coordinates, before clamping.
+function reviewCurve(a,b,c,d){return .5*d*((c-a)+d*(a+c-2*b))}
+function saveReceipt(folder,file){
+ const root=startDirectory(),sep=root.includes('\\')?'\\':'/'
+ return 'Saved · '+[root.replace(/[\\/]+$/,''),folder,file].join(sep)
+}
+function defaultReviewImage(){
+ return {black:0,white:255,gamma:1,bright:0,invert:false,high:true,filter:null}
+}
+function reviewTone(){
+ const r=reviewNow()
+ if(!r.image){
+  r.image=defaultReviewImage()
+  const gain=r.imageContrast||1
+  r.image.black=127.5-127.5/gain;r.image.white=127.5+127.5/gain
+ }
+ return r.image
+}
+const imageCtl=id=>$('#vi'+id)
+let viewBins,viewHistDrag,viewRaw
+// Share the exact Navigate controls without sharing the current volume's state.
+for(let source=$('#hist');source&&source.id!=='levelNote';source=source.nextElementSibling){
+ const el=source.cloneNode(true)
+ for(const node of [el,...el.querySelectorAll('[id]')])if(node.id)node.id='vi'+node.id
+ for(const label of el.querySelectorAll('label[for]'))label.htmlFor='vi'+label.htmlFor
+ $('#viewImage').append(el)
+}
+function initReviewImage(){
+ const t=reviewTone()
+ if(t.filter){
+  const fields=Object.hasOwn(filterFields,t.filter.mode)?filterFields[t.filter.mode]:null
+  if(!fields||fields.some(([,value,min,max],i)=>{
+   const n=t.filter[i?'b':'a']
+   return !Number.isFinite(n)||n<min||n>max
+  }))t.filter=null
+  else t.filter.angstrom=false
+ }
+ viewHistDrag=null
+ imageCtl('filterMode').value=t.filter?.mode||'low'
+ reviewFilterFields(t.filter)
+ imageCtl('filterState').textContent=t.filter?imageCtl('filterMode').selectedOptions[0].text:''
+ imageCtl('pngNote').textContent=''
+ syncReviewInputs(0,255)
+}
+function syncReviewInputs(lo,hi){
+ const t=reviewTone()
+ for(const k of ['black','white','gamma','bright']){
+  const slider=imageCtl(k),number=imageCtl(k+'Read')
+  if(k==='black'||k==='white'){slider.min=Math.min(0,lo,t.black);slider.max=Math.max(255,hi,t.white)}
+  slider.value=t[k]
+  if(document.activeElement!==number)number.value=Number(t[k].toPrecision(7))
+ }
+ imageCtl('invert').checked=t.invert
+ imageCtl('pseudoHR').classList.toggle('on',t.high)
+ imageCtl('pseudoHR').setAttribute('aria-pressed',t.high)
+ imageCtl('pseudoHR').disabled=viewMode===3
+ viewXY.style.imageRendering=t.high?'auto':'pixelated'
+}
+function setReviewTone(patch){
+ Object.assign(reviewTone(),patch);touchProject();queueView()
+}
+function limitReviewValue(k,v){
+ const t=reviewTone()
+ if(!Number.isFinite(v))return
+ if(k==='black')v=Math.min(t.white-.000001,v)
+ else if(k==='white')v=Math.max(t.black+.000001,v)
+ else v=clamp(v,+imageCtl(k).min,+imageCtl(k).max)
+ setReviewTone({[k]:v})
+}
+for(const k of ['black','white','gamma','bright']){
+ const number=imageCtl(k+'Read')
+ imageCtl(k).oninput=e=>limitReviewValue(k,e.target.valueAsNumber)
+ number.onchange=()=>{limitReviewValue(k,number.valueAsNumber);number.value=reviewTone()[k]}
+ number.onkeydown=e=>{if(e.key==='Enter')number.blur()}
+}
+imageCtl('invert').onchange=e=>setReviewTone({invert:e.target.checked})
+imageCtl('pseudoHR').onclick=()=>setReviewTone({high:!reviewTone().high})
+imageCtl('resetLevels').onclick=()=>setReviewTone({...defaultReviewImage(),filter:reviewTone().filter})
+function reviewQuantile(f){
+ const {bins,count,min,max}=viewBins
+ let sum=0
+ for(let i=0;i<256;i++)if((sum+=bins[i])>=f*count)return min+(max-min)*i/255
+ return max
+}
+imageCtl('autoLevels').onclick=()=>{
+ const a=reviewQuantile(.005),b=reviewQuantile(.995)
+ if(b>a)setReviewTone({black:a,white:b,gamma:1,bright:0})
+}
+const viewHist=imageCtl('hist')
+function slideReviewMarker(e){
+ const {lo,hi}=viewHistDrag||viewBins
+ const x=(e.clientX-viewHist.getBoundingClientRect().left)/viewHist.clientWidth
+ const v=lo+(hi-lo)*clamp((x*448-12)/424,0,1)
+ if(!viewHistDrag){
+  const t=reviewTone()
+  viewHistDrag={lo,hi,k:Math.abs(v-t.black)<Math.abs(v-t.white)?'black':'white'}
+  viewHist.setPointerCapture(e.pointerId)
+ }
+ limitReviewValue(viewHistDrag.k,v)
+}
+viewHist.onpointerdown=slideReviewMarker
+viewHist.onpointermove=e=>{if(viewHistDrag)slideReviewMarker(e)}
+viewHist.onlostpointercapture=()=>{viewHistDrag=null;queueView()}
+function reviewPixels(raw,im){
+ const t=reviewTone(),w=im.width,h=im.height
+ viewRaw=raw
+ let values=raw
+ if(t.filter){
+  values=filterPlane(raw,w,h,t.filter)
+  if(['high','band'].includes(t.filter.mode))for(let i=0;i<values.length;i++)values[i]+=127.5
+ }
+ let min=Infinity,max=-Infinity,count=0
+ for(let i=0;i<values.length;i++){
+  const v=values[i]
+  if(!Number.isFinite(v)||!Number.isFinite(raw[i]))continue
+  if(v<min)min=v
+  if(v>max)max=v
+  count++
+ }
+ if(!count){min=0;max=255}
+ const lo=viewHistDrag?.lo??Math.min(min,t.black),hi=viewHistDrag?.hi??Math.max(max,t.white)
+ const bins=new Uint32Array(256),scale=255/(max-min||1)
+ viewBins={bins,lo,hi,min,max,count}
+ const pixels=im.data,span=t.white-t.black,power=1/t.gamma
+ function map(v){
+  let f=clamp((v-t.black)/span,0,1)
+  if(power!==1)f=Math.pow(f,power)
+  return clamp(t.bright+255*(t.invert?1-f:f),0,255)
+ }
+ for(let i=0,p=0;i<values.length;i++,p+=4){
+  const v=values[i],valid=Number.isFinite(v)&&Number.isFinite(raw[i])
+  if(valid)bins[Math.round((v-min)*scale)]++
+  pixels[p]=pixels[p+1]=pixels[p+2]=valid?map(v):0
+  pixels[p+3]=255
+ }
+ viewXY.getContext('2d').putImageData(im,0,0)
+ syncReviewInputs(lo,hi)
+ const g=viewHist.getContext('2d'),peak=Math.sqrt(Math.max(1,...bins)),X=v=>12+424*(v-lo)/(hi-lo)
+ g.clearRect(0,0,448,166)
+ g.fillStyle='#557889'
+ for(let i=0;i<256;i++){
+  const height=108*Math.sqrt(bins[i])/peak
+  g.fillRect(X(min+(max-min)*i/255),124-height,2,height)
+ }
+ g.beginPath()
+ for(let x=0;x<=424;x++){
+  const v=map(lo+(hi-lo)*x/424)
+  g.fillStyle='rgb('+v+','+v+','+v+')';g.fillRect(12+x,130,1,16);g.lineTo(12+x,123-v*105/255)
+ }
+ g.strokeStyle='#67dcc6';g.lineWidth=2;g.stroke()
+ for(const [value,color] of [[t.black,'#ffb669'],[t.white,'#f6f9ff']]){
+  const x=X(value);g.fillStyle=color;g.fillRect(x-1,8,2,144)
+  g.beginPath();g.moveTo(x,141);g.lineTo(x-10,160);g.lineTo(x+10,160);g.fill()
+ }
+ imageCtl('histAxis').firstChild.textContent=+lo.toPrecision(5)
+ imageCtl('histAxis').lastChild.textContent=+hi.toPrecision(5)
+ imageCtl('autoLevels').disabled=!count||max===min
+ viewHist.title='View display intensity · '+count+' pixels · drag black / white'
+}
+function reviewFilterFields(config){
+ const mode=imageCtl('filterMode').value
+ imageCtl('filterError').textContent=''
+ imageCtl('filterParams').replaceChildren(...filterFields[mode].map(([caption,value,min,max,step],i)=>{
+  const label=document.createElement('label'),input=document.createElement('input')
+  label.textContent=caption
+  Object.assign(input,{type:'number',min,max,step,value:config?.[i?'b':'a']??value})
+  label.append(input);return label
+ }))
+}
+imageCtl('filterMode').onchange=()=>reviewFilterFields()
+imageCtl('clearFilter').onclick=()=>{imageCtl('filterState').textContent='';setReviewTone({filter:null})}
+imageCtl('runFilter').onclick=()=>{
+ const mode=imageCtl('filterMode'),inputs=[...imageCtl('filterParams').querySelectorAll('input')]
+ if(inputs.some(el=>!Number.isFinite(el.valueAsNumber)||!el.validity.valid))return imageCtl('filterError').textContent='Check filter range and step.'
+ const [a,b]=inputs.map(el=>el.valueAsNumber)
+ if(mode.value==='band'&&a>=b)return imageCtl('filterError').textContent='Low must be below high.'
+ imageCtl('filterState').textContent=mode.selectedOptions[0].text
+ imageCtl('filterError').textContent=''
+ setReviewTone({filter:{mode:mode.value,a,b}})
+}
+imageCtl('autoFilter').onclick=()=>{
+ const span=reviewQuantile(.95)-reviewQuantile(.05)||1,diffs=[]
+ for(let i=1;i<viewRaw.length;i+=Math.max(1,Math.ceil(viewRaw.length/60000))){
+  const d=Math.abs(viewRaw[i]-viewRaw[i-1]);if(Number.isFinite(d))diffs.push(d)
+ }
+ diffs.sort((a,b)=>a-b)
+ const noise=clamp((diffs[diffs.length>>1]||0)*3.5/span,0,1)
+ const low=.34-.2*noise,high=.025+.035*noise
+ const values={low:[low],high:[high],band:[high,low],gaussian:[.4+.9*noise],wiener:[3+2*Math.round(3*noise),25+5*Math.round(13*noise)]}[imageCtl('filterMode').value]
+ imageCtl('filterParams').querySelectorAll('input').forEach((el,i)=>el.value=+(Math.round(values[i]/el.step)*el.step).toFixed(4))
+ imageCtl('runFilter').click()
+}
+imageCtl('png').onclick=async()=>{
+ const note=imageCtl('pngNote'),fmt=imageCtl('snapFormat').value
+ try{
+  rvFlush()
+  const meta=rvState(tomos[browsing]),c=rvCapture(meta)
+  const blob=fmt==='PNG'?await pngWithMeta(c,meta):fmt==='TIFF'?snapshotTIFF(c):await new Promise(resolve=>c.toBlob(resolve,'image/'+fmt.toLowerCase(),.96))
+  if(!blob||blob.type!=='image/'+fmt.toLowerCase())throw Error('Format unavailable')
+  await saveSnapshot(blob,note,fmt)
+ }catch(err){note.textContent=err.message}
+}
 </script>

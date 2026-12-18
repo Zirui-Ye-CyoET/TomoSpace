@@ -1,4 +1,5 @@
 // Live dependencies: browsing, clamp, drawReviewSlab, editReview, lockedReview, reviewNow, reviewZoom, rvFrame, rvRound, startSpacing, syncReviewLock, tomos, touchProject, viewMode, viewPlanes, viewXY, volumeOptions
+import { expandSlab } from "./library.mjs";
 export function createReview(ctx) {
   function changeReview() {
     const r = ctx.reviewNow();
@@ -76,10 +77,10 @@ export function createReview(ctx) {
     if (!r.pose && t.stack) r.pose = freshPose(t.stack);
     return r;
   }
-  function autoSlab(t) {
+  function autoSlab(t, margin) {
     const p = t.qProfile;
     reviewOf(t).slab = p
-      ? { cuts: p.cuts.slice(), method: p.weak ? "Check" : "Auto" }
+      ? { cuts: expandSlab(p, margin), method: p.weak ? "Check" : "Auto" }
       : null;
   }
   function slabText(t) {

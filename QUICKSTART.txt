@@ -1,0 +1,10 @@
+TomoSpace 0.5.8
+
+1. Extract the Desktop ZIP. Run Start_TomoSpace.cmd with Python 3.11 or 3.12 installed.
+2. Keep the terminal open. Choose New Project and a writable folder, or Import Project for a saved .tsp.
+3. In Start use +Tomo. To group data first, use Library > + Folder > Open in Start.
+4. Click Gallery cards to toggle selection. Double-click for View or use Navigate for one volume.
+5. In View press F for Focus and T for the QC panel. In Navigate use T in the XY toolbar for guides.
+6. Save from Session and verify the displayed path. Keep raw files available.
+
+See outputs/Manual.md for calibration, recovery and more shortcuts.

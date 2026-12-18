@@ -1,4 +1,5 @@
-# Proposed milestones
-1. Establish reproducible Windows setup and automated regression checks before modularizing the client.
-2. Validate IMOD and RELION 5 transforms against paired landmarks. Add particle picking and cleanup.
-3. Benchmark remote Linux use over SSH and develop spatial analysis for organelles, ribosomes and cytoskeleton.
+# Evaluation milestones
+
+1. Measure first preview, scrolling, switching and peak memory on Windows integrated graphics and an Ubuntu SSH session. Compare cold and warm starts.
+2. Verify project recovery after disconnects, stale links, read-only sources and failed writes. Exercise repeat imports and QC round trips at scale.
+3. Check IMOD and RELION coordinates against paired landmarks before extending particle workflows. Design multi-user locking before concurrent writes.

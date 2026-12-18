@@ -454,7 +454,7 @@ function modProperties(){
  $('#modActive').title=$('#modActive').textContent
  $('#modSelect').classList.toggle('on',!adding)
  $('#modAdd').classList.toggle('on',adding)
- $('#modAdd').textContent=['＋ Pick','＋ Trace','＋ Outline'][obj.type]
+ $('#modAdd').textContent=['+ Pick','+ Trace','+ Outline'][obj.type]
  $('#modAdd').disabled=blocked
  $('#modFinish').hidden=!obj.type
  $('#modFinish').disabled=!drawingModel
@@ -848,11 +848,22 @@ async function fingerprint(t){
  }
  const chunk=8*1024*1024,hashes=new Uint8Array(32*Math.ceil(f.size/chunk))
  const sha=async bytes=>new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))
+ let first
+ const hex=buffer=>Array.from(buffer,x=>x.toString(16).padStart(2,'0')).join('')
  for(let i=0;i<f.size;i+=chunk){
   const end=Math.min(f.size,i+chunk),bytes=await f.slice(i,end).arrayBuffer()
   if(bytes.byteLength!==end-i)throw Error('Incomplete source · '+t.name)
   hashes.set(await sha(bytes),i/chunk*32)
+  // A second digest ignores only MRC CELLA, retaining every density and axis byte.
+  if(i===0&&bytes.byteLength>=1024){
+   const header=new DataView(bytes,0,1024)
+   t.fileSpacing=Science.parseHeader(header,f.size).spacing
+   new Uint8Array(bytes,40,12).fill(0)
+   first=await sha(bytes)
+  }
  }
+ t.digest=hex(await sha(hashes))
+ if(first){hashes.set(first);t.contentHash=hex(await sha(hashes))}
  t.digestStamp=t.stamp
- return t.digest=Array.from(await sha(hashes),x=>x.toString(16).padStart(2,'0')).join('')
+ return t.digest
 }

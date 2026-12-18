@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
 ;(async()=>{const b=await chromium.launch({channel:'msedge'})
 try{
  const p=await b.newPage();p.on('pageerror',console.error)
- await p.goto((process.env.TOMO_PAGE||require('url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href))
+ await p.goto((process.env.TOMO_PAGE||require('url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href));await p.click("#resume");await p.waitForSelector("#resume",{state:"detached"})
  const m=Buffer.alloc(1024+512*512*96)
  for(const [i,n] of [[0,512],[1,512],[2,96],[7,512],[8,512],[9,96],[16,1],[17,2],[18,3]])m.writeInt32LE(n,i*4)
  for(let i=1024;i<m.length;i++)m[i]=((i>>18)+(i%17))%125

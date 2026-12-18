@@ -1,4 +1,4 @@
-function changeReview(...args){return features.review.changeReview(...args)}
+function changeReview(...args){features.review.changeReview(...args);syncRecord(tomos[browsing])}
 function syncReviewLock(){
  const r=reviewNow(),locked=lockedReview()
  $('#reviewDock').classList.toggle('locked',!!locked)
@@ -39,7 +39,7 @@ $('#qcBody').ondblclick=$('#rvLock').ondblclick=editCompleted
 $('#qcBox summary').ondblclick=()=>{$('#qcBox').open=true;editCompleted()}
 $('#rvDone').onclick=e=>{
  if(e.detail>1||reviewNow().done||rvBusy)return
- reviewNow().done=true;editReview=null;touchProject();syncReviewLock()
+ reviewNow().done=true;syncRecord(tomos[browsing]);flushRecords().catch(err=>$('#rvStatus').textContent=err.message);editReview=null;touchProject();syncReviewLock()
  const list=chosenViews(),i=list.indexOf(browsing)
  if(i>=0&&i+1<list.length)showXY(list[i+1])
 }
@@ -59,7 +59,9 @@ const rvRound=n=>+n.toFixed(3)
 function reviewInit(t){
  const r=reviewOf(t)
  editReview=null
+ $('#rvTags').value=(t.tags||[]).join(', ')
  $('#rvNote').value=r.note||''
+ initReviewImage()
  $('#rvContrast').value=r.contrast??1
  $('#rvStatus').textContent=''
  reviewGrade()
@@ -89,6 +91,7 @@ function rvRender(s){
   c.width=W;c.height=H;c.style.width=width+'px';c.style.height=width*h/w+'px'
  }
  const g=viewXY.getContext('2d'),image=g.createImageData(W,H),data=image.data
+ const raw=new Float32Array(W*H),high=reviewTone().high
  const full=s.full,[sx,sy,sz]=full?full.stride:[1,s.w,s.w*s.h]
  const sample=full?i=>(voxel(full,i)-s.lo)*s.gain:i=>s.data[i]
  const dx=u[0]*fx,dy=u[1]*fx,dz=u[2]*fx
@@ -97,27 +100,26 @@ function rvRender(s){
   let [X,Y,Z]=point(0,y)
   for(let x=0;x<W;x++,X+=dx,Y+=dy,Z+=dz,k+=4){
    data[k+3]=255
-   if(count>1){
-    let sum=0,total=0
-    for(let j=0;j<count;j++){
-     const t=j-(count-1)/2,a=Math.floor((X+n[0]*t+.5)*s.w/w),b=Math.floor((Y+n[1]*t+.5)*s.h/h),c=Math.round(Z+n[2]*t)
-     if(a>=0&&a<s.w&&b>=0&&b<s.h&&c>=0&&c<d){sum+=sample(a*sx+b*sy+c*sz);total++}
+   let total=0,sum=0
+   for(let l=0;l<count;l++){
+    const t=l-(count-1)/2,px=X+n[0]*t,py=Y+n[1]*t,pz=Z+n[2]*t
+    if(px<-.5||py<-.5||pz<-.5||px>=w-.5||py>=h-.5||pz>=d-.5)continue
+    const a=clamp((px+.5)*s.w/w-.5,0,s.w-1),b=clamp((py+.5)*s.h/h-.5,0,s.h-1),c=clamp(pz,0,d-1)
+    const i=Math.round(a),j=Math.round(b),z=Math.round(c),base=i*sx+j*sy+z*sz
+    const mid=sample(base)
+    if(!Number.isFinite(mid))continue
+    let gray=mid
+    if(high){
+     if(i!==a)gray+=reviewCurve(i?sample(base-sx):mid,mid,i+1<s.w?sample(base+sx):mid,a-i)
+     if(j!==b)gray+=reviewCurve(j?sample(base-sy):mid,mid,j+1<s.h?sample(base+sy):mid,b-j)
+     if(z!==c)gray+=reviewCurve(z?sample(base-sz):mid,mid,z+1<d?sample(base+sz):mid,c-z)
     }
-    data[k]=data[k+1]=data[k+2]=sum/(total||1);continue
+    sum+=gray;total++
    }
-   if(X<-.5||Y<-.5||Z<-.5||X>=w-.5||Y>=h-.5||Z>=d-.5)continue
-   const a=clamp((X+.5)*s.w/w-.5,0,s.w-1),b=clamp((Y+.5)*s.h/h-.5,0,s.h-1),c=clamp(Z,0,d-1)
-   const i=a|0,j=b|0,l=c|0,base=i*sx+j*sy+l*sz,A=a-i,B=b-j,C=c-l
-   const I=i+1<s.w?sx:0,J=j+1<s.h?sy:0,K=l+1<d?sz:0
-   let gray=sample(base)
-   if(A||B||C){
-    gray=((1-B)*((1-A)*gray+A*sample(base+I))+B*((1-A)*sample(base+J)+A*sample(base+J+I)))*(1-C)
-    if(C)gray+=C*((1-B)*((1-A)*sample(base+K)+A*sample(base+K+I))+B*((1-A)*sample(base+K+J)+A*sample(base+K+J+I)))
-   }
-   data[k]=data[k+1]=data[k+2]=gray
+   raw[k>>2]=total?sum/total:NaN
   }
  }
- g.putImageData(image,0,0)
+ reviewPixels(raw,image)
  const overlay=$('#rvMarks').getContext('2d')
  fitMarkers(true,overlay,p=>[cx+.5+qdot(qminus(p,center),u)/fx,cy+.5-qdot(qminus(p,center),v)/fy])
  s.position=center.map((a,i)=>clamp(Math.round(a),0,s.shape[i]-1))
@@ -185,7 +187,7 @@ function reviewProfile(s){
  const v=s.full,[sx,sy,sz]=v?v.stride:[1,s.w,s.w*s.h]
  return densityProfile([0,0,0],s.shape,(x,y,z)=>v?voxel(v,x*sx+y*sy+z*sz):s.data[Math.floor((x+.5)*s.w/w)+s.w*Math.floor((y+.5)*s.h/h)+z*sz])
 }
-function autoSlab(...args){return features.review.autoSlab(...args)}
+function autoSlab(t){return features.review.autoSlab(t,slabMargin)}
 function slabText(...args){return features.review.slabText(...args)}
 function drawReviewSlab(){
  const t=tomos[browsing],p=t.qProfile,r=reviewOf(t),c=$('#rvChart'),g=c.getContext('2d')
@@ -205,8 +207,28 @@ function drawReviewSlab(){
  g.fillStyle='#ffb764'
  for(const x of [a,b])g.fillRect(x*k-2,0,4,c.height)
 }
-function setReviewCut(...args){return features.review.setReviewCut(...args)}
-$('#rvAuto').onclick=()=>{if(lockedReview())return;const prev=JSON.stringify(reviewNow().slab);autoSlab(tomos[browsing]);if(prev!==JSON.stringify(reviewNow().slab))changeReview();drawReviewSlab()}
+function setReviewCut(...args){features.review.setReviewCut(...args);syncSlabFromReview(tomos[browsing])}
+function syncSlabFromReview(t){
+ const slab=t?.review?.slab
+ if(!slab)return
+ const active=t===currentTomo, state=t.state
+ const pr=active?profile:state?.profile
+ if(!pr||pr.lo!==0||pr.hi!==t.stack?.shape[2]||(active?crop:state.crop))return
+ pr.cuts=slab.cuts.slice();pr.manual=slab.method==='Manual'
+ const range=active?zRange:state.zRange
+ if(range&&range.scope===pr.scope){
+  const edges=[pr.lo,...pr.cuts,pr.hi],i=range.index
+  if(edges[i]>=edges[i+1]){
+   if(active){slabIndex=-1;zRange=null}else{state.slabIndex=-1;state.zRange=null}
+  }else{
+   Object.assign(range,{cuts:pr.cuts.slice(),start:edges[i],end:edges[i+1],manual:pr.manual})
+   const point=active?P:state.P
+   point[2]=clamp(point[2],range.start,range.end-1)
+  }
+ }
+ if(active){drawSlabs();render()}
+}
+$('#rvAuto').onclick=()=>{if(lockedReview())return;const prev=JSON.stringify(reviewNow().slab);autoSlab(tomos[browsing]);if(prev!==JSON.stringify(reviewNow().slab)){changeReview();syncSlabFromReview(tomos[browsing])}drawReviewSlab()}
 $('#rvLo').onchange=e=>setReviewCut(0,e.target.valueAsNumber)
 $('#rvHi').onchange=e=>setReviewCut(1,e.target.valueAsNumber+1)
 let rvCut=null
@@ -273,7 +295,8 @@ function rvCapture(m){
  const fs=Math.ceil(w/60),line=fs+7
  c.height=h+3*line+14
  g.fillStyle='#111922';g.fillRect(0,0,w,c.height)
- g.drawImage(viewXY,0,0,w,h)
+ m.image=structuredClone(reviewTone())
+ g.save();g.filter=viewXY.style.filter||'none';g.drawImage(viewXY,0,0,w,h);g.restore()
  if($('#rvScale').checked&&m.unitsPerPixel){
   const total=m.unitsPerPixel*viewXY.width,target=total*.24,step=10**Math.floor(Math.log10(target))
   const length=$('#rvLength').value===''?+([5,2,1].find(x=>x*step<=target)*step).toPrecision(5):$('#rvLength').valueAsNumber
@@ -309,22 +332,28 @@ $('#rvShot').onclick=async()=>{
 }
 function qcText(...args){return features.review.qcText(...args)}
 $('#rvExport').onclick=async()=>{
+ $('#qcReceipt').textContent='Saving…'
+ $('#rvExport').disabled=true
  try{
   const rows=tomos.map((t,i)=>{
    const r=t.review||{},z=startSpacing(t)?.[2],s=r.slab
-   return {index:i+1,tomo:t.name,source:t.originalName,spacing:startSpacing(t),slab:s,thicknessNm:s&&s.method!=='Check'&&z>0?(s.cuts[1]-s.cuts[0])*z/10:null,
+   return {tags:t.tags,library:t.library,index:i+1,tomo:t.name,source:t.originalName,spacing:startSpacing(t),slab:s,thicknessNm:s&&s.method!=='Check'&&z>0?(s.cuts[1]-s.cuts[0])*z/10:null,
     done:!!r.done,grade:r.grade,thicknessRating:r.thicknessRating,alignment:r.quality,iceDamage:r.ice,decision:r.decision,note:r.note,bookmarks:r.marks,snapshots:r.shots?.map(({name,meta})=>({name,meta}))}
   })
   const blob=new Blob([JSON.stringify({format:'TomoSpace-QC-1',coordinates:'0-based XYZ voxel centers, cuts end exclusive',rows},null,2)],{type:'application/json'})
-  if(serverActive()||chosen)$('#rvStatus').textContent='Saved · Summary/'+await saveLocal('Review.json',blob,'Summary')
-  else downloadBlob('Review.json',blob)
- }catch(e){$('#rvStatus').textContent=e.message}
+  let result
+  if(serverActive()||chosen)result=saveReceipt('Summary',await saveLocal('Review.json',blob,'Summary'))
+  else{downloadBlob('Review.json',blob);result='Browser download · Review.json'}
+  $('#qcReceipt').textContent=$('#rvStatus').textContent=result
+ }catch(e){$('#qcReceipt').textContent=$('#rvStatus').textContent=e.message}
+ finally{$('#rvExport').disabled=false}
 }
 $('#rvSave').onclick=async()=>{
  if(projectBusy)return
  if(!projectField.value&&!appState.project.name)projectField.value='Review '+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')
- $('#rvStatus').textContent='Saving…'
- await projectTask(()=>writeProject(),true)
+ $('#projectReceipt').textContent=$('#rvStatus').textContent='Saving…'
+ const ok=await projectTask(()=>writeProject(),true)
+ if(!ok)$('#projectReceipt').textContent=$('#projectStatus').textContent
  $('#rvStatus').textContent=$('#projectStatus').textContent
 }
 
@@ -449,7 +478,7 @@ $('#summaryTab').onclick=async()=>{
  if(!$('#startPage').hidden&&!await confirmStart())return
  galleryMode(-1);gridXY.hidden=true
  $('#galleryTab').classList.remove('on');$('#summaryTab').classList.add('on')
- $('#summaryWorkspace').hidden=$('#summaryFooter').hidden=false
+ $('#gallerySelect').hidden=true;$('#summaryWorkspace').hidden=$('#summaryFooter').hidden=false
  sumPageIndex=0;sumList();previewSummary()
 }
 $('#sumPrev').onclick=()=>{sumPageIndex--;previewSummary()}

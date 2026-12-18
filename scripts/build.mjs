@@ -27,6 +27,7 @@ const runtime = await build({
   },
 });
 const app =
+  (await readFileSync("volume-api.js","utf8")) + "\n" +
   runtime[0].output[0].code +
   "\nconst shaders=" +
   JSON.stringify(shaders) +

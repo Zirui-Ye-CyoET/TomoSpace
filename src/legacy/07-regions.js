@@ -49,10 +49,27 @@ $('#xyZ').onwheel=e=>{
 $('#xyZ').ondblclick=e=>e.stopPropagation()
 $('#xyZ').onpointerup=e=>e.target.blur()
 
+let slabMargin=[15,15]
+function setMargin(pair){
+ if(!Array.isArray(pair)||pair.length!==2||!pair.every(n=>Number.isFinite(n)&&n>=0&&n<=100))pair=[15,15]
+ slabMargin=pair.slice()
+ for(const prefix of ['z','rv'])['Before','After'].forEach((s,i)=>$('#'+prefix+s).value=pair[i])
+}
+for(const prefix of ['z','rv'])['Before','After'].forEach((s,i)=>{
+ $('#'+prefix+s).onchange=e=>{
+  const next=slabMargin.slice(),v=e.target.valueAsNumber
+  if(!Number.isFinite(v))return setMargin(next)
+  next[i]=clamp(v,0,100);setMargin(next);touchProject()
+  if(prefix==='rv'){if(!lockedReview()&&reviewNow().slab?.method!=='Manual')$('#rvAuto').click()}
+  else if(!profile?.manual)$('#zAuto').click()
+ }
+})
 function zProfile(){
  if(!volume)return null
  const [sx,sy,sz]=volume.stride
- return densityProfile(...baseBox(),(x,y,z)=>voxel(volume,x*sx+y*sy+z*sz))
+ const p=densityProfile(...baseBox(),(x,y,z)=>voxel(volume,x*sx+y*sy+z*sz))
+ if(p){p.rawCuts=p.cuts.slice();p.cuts=Runtime.expandSlab(p,slabMargin)}
+ return p
 }
 function densityProfile(l,h,read){
  const n=h[2]-l[2],mean=[],spread=[]
@@ -93,6 +110,10 @@ function syncSlabs(force=false){
  $('#slabPanel').hidden=!volume||oblique.on
  if($('#slabPanel').open&&volume&&(force||!profile)){
   profile=zProfile()
+  const reviewed=currentTomo?.review?.slab
+  if(profile&&!crop&&reviewed&&reviewed.cuts[1]<=profile.hi){
+   profile.cuts=reviewed.cuts.slice();profile.manual=reviewed.method==='Manual'
+  }
   if(zRange&&profile&&zRange.scope===scope){profile.cuts=zRange.cuts.slice();profile.manual=zRange.manual;slabIndex=zRange.index}
   drawSlabs()
  }
@@ -103,6 +124,7 @@ function selectSlab(index,refit=true){
  else{
   const {scope,lo,hi,cuts,manual}=profile,edges=[lo,...cuts,hi]
   const box=baseBox()
+  if(edges[index]>=edges[index+1]){slabIndex=-1;zRange=null;drawSlabs();render();return}
   if(edges[index]>=box[1][2]||edges[index+1]<=box[0][2]){
    $('#zNote').textContent='Outside ROI · exit Virtual Crop first'
    if(zRange){profile.cuts=zRange.cuts.slice();drawSlabs()}
@@ -120,7 +142,7 @@ function editCut(i,z){
  const el=$('#cut'+i)
  profile.cuts[i]=clamp(Math.round(z),+el.min,+el.max);profile.manual=true
  if(currentTomo&&!currentTomo.review?.done&&!crop&&profile.lo===0&&profile.hi===D[2]){
-  reviewOf(currentTomo).slab={cuts:profile.cuts.slice(),method:'Manual'}
+  reviewOf(currentTomo).slab={cuts:profile.cuts.slice(),method:'Manual'};syncRecord(currentTomo)
  }
  if(slabIndex>=0&&cutDrag===null)selectSlab(slabIndex,false)
  else drawSlabs()
@@ -128,7 +150,7 @@ function editCut(i,z){
 $('#slabPanel').ontoggle=()=>{if($('#slabPanel').open){angle=0;elevation=0;views[2].pan=[0,0];views[2].zoom=null;layout3[layoutMode()]=false;syncSlabs();render();drawSlabs()}else drawGuides()}
 $('#zAuto').onclick=()=>{
  profile=zProfile()
- if(currentTomo&&!currentTomo.review?.done&&!crop&&profile)reviewOf(currentTomo).slab={cuts:profile.cuts.slice(),method:profile.weak?'Check':'Auto'}
+ if(currentTomo&&!currentTomo.review?.done&&!crop&&profile){reviewOf(currentTomo).slab={cuts:profile.cuts.slice(),method:profile.weak?'Check':'Auto'};syncRecord(currentTomo)}
  selectSlab(slabIndex)
 }
 $('#zFull').onclick=()=>selectSlab(-1)

@@ -1,5 +1,17 @@
 # Release history
 
+## v0.5.8
+
+- Move the navigation guide switch into the XY toolbar. Keep the review dock independent.
+- Use English for the shipped interface, messages, launch instructions and field guide. Add a text regression check. Preserve user-entered names and tags.
+- Handle canceled volume reads without trying to write an error response to a disconnected browser.
+
+## Included since the v0.3.0 Windows branch
+
+- Add personal workspaces, streaming previews, local analysis and Linux setup.
+- Add Library folders, reference links, date and tag filters, calibration backups and QC persistence.
+- Connect New Project to Start, Gallery selection to View, and individual cards to Navigate. Add histogram controls, Focus scoring, project rename and save receipts.
+
 ## v0.2.6 · Linux HPC preview · 2026-12-17
 
 Added opt-in headless service, remote file picker, node-side project hashing, SSH session helper, SLURM launch and self-test. Browser rendering and Windows entry point unchanged.

@@ -17,7 +17,7 @@ function file(name,nx=64,mask=false,offset=0){
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,300))})
  page.setDefaultTimeout(6000)
- await page.goto((process.env.TOMO_PAGE||require('url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href))
+ await page.goto((process.env.TOMO_PAGE||require('url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href));await page.click("#resume");await page.waitForSelector("#resume",{state:"detached"})
  await page.setInputFiles('#file',file('spheres.mrc'));await require('./open-gallery.js')(page)
  await page.waitForFunction(()=>volume?.name==='spheres.mrc')
  const p=page

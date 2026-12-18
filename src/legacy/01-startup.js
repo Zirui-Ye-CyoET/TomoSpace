@@ -188,12 +188,31 @@ planes:Runtime.createPlanes(bindings),
 history:Runtime.createHistory(bindings)
 }
 const local=window.localOutput
-const defaultRoot=local?.path
-let directoryKey=''
+const defaultRoot=local?.defaultPath||local?.path
+let directoryKey=local?.directory||''
 appState.tools.shortcut('startup',e=>{
+ if(workbenchKey(e))return
+ if(e.target.closest('#projectMenu'))return
+ if(e.target.id==='startPath'||e.target.id==='navPath')return
  if(document.getElementById('gallery').open){e.stopImmediatePropagation();galleryKeys(e)}
 },true)
 let capturing=false,chosen=null,offline=false,writing=false
+let pathReady=false
+function lockWorkspace(){
+ const ready=pathReady&&!offline
+ $('#startPath').value=startDirectory()
+ $('#startPath').readOnly=ready||!local
+ $('#startPath').title=$('#destination').title=ready?'Double-click to edit. Enter to confirm, Esc to cancel.':''
+ $('#startCheck').hidden=!ready
+ $('#startBrowse').disabled=ready
+ $('#destination').hidden=false
+ $('#navPath').hidden=true
+ $('#outputSettings').classList.toggle('lockedPath',ready)
+ if(ready){
+  $('#defaultPath').hidden=true
+  $('#browse').hidden=true
+ }else $('#browse').hidden=false
+}
 function setDestination(){
  document.querySelector('#modelRecover').hidden=!!(chosen||local&&!offline)
  const label=document.querySelector('#destination')
@@ -202,6 +221,7 @@ function setDestination(){
  label.textContent=chosen?chosen.name:local&&!offline?local.path:offline?'Service offline · Choose a folder':'Browser downloads'
  document.querySelector('#defaultPath').hidden=!chosen&&!offline&&!directoryKey
  document.querySelector('#defaultPath').textContent=local?'Use default path':'Use downloads'
+ lockWorkspace()
 }
 const serverActive=()=>local&&!chosen&&!offline
 function downloadBlob(name,blob){
@@ -251,14 +271,14 @@ async function localCopy(name,blob,area,feature){
 async function browse(event){
  if(exporting||writing||capturing)return
  const report=document.querySelector('#pathNote')
- if(local&&!offline&&!event?.shiftKey){
+ if(local&&!offline){
   try{
    const path=await postLocal('/pick/output','')
    if(!path)return
    $('#startPath').value=path;await applyDirectory()
    report.textContent='Ready · '+local.path
    return
-  }catch(err){report.textContent=err.message}
+  }catch(err){report.textContent=err.message;return}
  }
  if(!window.showDirectoryPicker){
   report.textContent='Folder selection requires desktop Chrome or Edge. Use browser downloads instead.'

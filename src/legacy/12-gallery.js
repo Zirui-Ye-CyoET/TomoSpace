@@ -80,19 +80,29 @@ function planeImage(canvas,s,mode,limit,thumb=false){
  if(canvas.width!==W)canvas.width=W
  if(canvas.height!==H)canvas.height=H
  const ctx=canvas.getContext('2d'),im=ctx.createImageData(W,H),a=im.data
+ const raw=thumb?null:new Float32Array(W*H)
  const v=s.full,stride=v?v.stride:[1,s.w,s.w*s.h]
  const pos=thumb?s.shape[k]>>1:s.position[k]
  const origin=Math.min(dims[k]-1,Math.floor((pos+.5)*dims[k]/s.shape[k]))*stride[k]
  const dx=stride[i],dy=stride[j]
+ const hq=!thumb&&reviewTone().high&&(W!==w||H!==h)
+ const read=n=>v?(voxel(v,n)-s.lo)*s.gain:s.data[n]
  for(let y=0,p=0;y<H;y++){
   const base=origin+(h-1-Math.floor((y+.5)*h/H))*dy
   for(let x=0;x<W;x++){
-   const n=base+Math.floor((x+.5)*w/W)*dx
-   const gray=v?(voxel(v,n)-s.lo)*s.gain:s.data[n]
+   const xx=(x+.5)*w/W,ix=Math.floor(xx),n=base+ix*dx
+   const mid=read(n)
+   let gray=mid
+   if(hq){
+    const yy=(y+.5)*h/H,iy=Math.floor(yy)
+    gray+=reviewCurve(ix?read(n-dx):mid,mid,ix+1<w?read(n+dx):mid,xx-ix-.5)
+    gray+=reviewCurve(iy?read(n+dy):mid,mid,iy+1<h?read(n-dy):mid,yy-iy-.5)
+   }
+   if(raw)raw[p>>2]=gray
    a[p++]=gray;a[p++]=gray;a[p++]=gray;a[p++]=255
   }
  }
- ctx.putImageData(im,0,0)
+ if(raw)reviewPixels(raw,im);else ctx.putImageData(im,0,0)
 }
 function buildProjection(s,budget){
  const extent=Math.max(...s.shape),scale=Math.min(1,180/extent,Math.cbrt(budget/(s.w*s.h*s.shape[2])))
@@ -178,8 +188,26 @@ function pickGuide(e){
  return hit
 }
 $('#rvSlab').ontoggle=()=>{if(browsing>=0)drawVolumeGuides()}
+let faceReturn=null
+function endFaceXZ(){
+ const saved=faceReturn
+ if(!saved)return
+ saved.stack.angles=saved.angles
+ saved.stack.position=saved.position
+ saved.review.magnification=saved.zoom
+ faceReturn=null
+ $('#rvFace').textContent='3D · Face XZ'
+ $('#rvFace').setAttribute('aria-pressed','false')
+ return saved
+}
 $('#rvFace').onclick=()=>{
- tomos[browsing].stack.angles=[-90,0,0];reviewNow().magnification=1;chooseView(3)
+ const saved=endFaceXZ()
+ if(saved){chooseView(saved.mode);return}
+ const stack=tomos[browsing].stack,review=reviewNow()
+ faceReturn={stack,review,mode:viewMode,position:stack.position.slice(),angles:stack.angles.slice(),zoom:review.magnification??1}
+ stack.angles=[-90,0,0];review.magnification=1;chooseView(3)
+ $('#rvFace').textContent='↩ Return to '+['XY','XZ','YZ','3D','Slicer'][faceReturn.mode]
+ $('#rvFace').setAttribute('aria-pressed','true')
 }
 $('#rvContrast').oninput=e=>{reviewNow().contrast=+e.target.value;slabMini()}
 function miniImage(c,r){
@@ -251,7 +279,11 @@ function paintView(){
  $('#rvUnit').textContent=projection?'—':rvState(tomos[browsing]).unit
  depthBar.min=0;depthBar.step=1
  if(projection){
-  reviewVolume(s,viewXY);drawVolumeGuides();$('#galleryPlane').textContent='3D · Volume';return
+  reviewVolume(s,viewXY)
+  const im=viewXY.getContext('2d').getImageData(0,0,viewXY.width,viewXY.height)
+  const raw=new Float32Array(im.width*im.height)
+  for(let i=0;i<raw.length;i++)raw[i]=im.data[4*i+1]
+  reviewPixels(raw,im);drawVolumeGuides();$('#galleryPlane').textContent='3D · Volume';return
  }
  const [i,j,k]=viewPlanes[viewMode]
  depthBar.max=s.shape[k]-1;depthBar.value=s.position[k]
@@ -263,12 +295,13 @@ function paintView(){
  if(zoom!==1){
   const tmp=document.createElement('canvas'),W=tmp.width=viewXY.width,H=tmp.height=viewXY.height
   tmp.getContext('2d').drawImage(viewXY,0,0)
-  const g=viewXY.getContext('2d');g.clearRect(0,0,W,H);g.drawImage(tmp,W*(1-zoom)/2,H*(1-zoom)/2,W*zoom,H*zoom)
+  const g=viewXY.getContext('2d');g.clearRect(0,0,W,H);g.imageSmoothingEnabled=reviewTone().high;g.imageSmoothingQuality='high';g.drawImage(tmp,W*(1-zoom)/2,H*(1-zoom)/2,W*zoom,H*zoom)
  }
  $('#galleryPlane').textContent=axes[i]+axes[j]+' · '+axes[k]+' '+s.position[k]+' / '+(s.shape[k]-1)+(s.w<s.shape[0]?' · Preview '+s.w+'×'+s.h:'')
 }
 function queueView(){if(!viewFrame)viewFrame=requestAnimationFrame(paintView)}
 function chooseView(mode){
+ if(mode!==3)endFaceXZ()
  pointFit=rvDrag=null;alignHint()
  viewXY.style.cursor='';viewMode=mode;guideDrag=orbit=null
  document.querySelectorAll('#viewTools button').forEach((b,i)=>b.classList.toggle('on',i===mode))
@@ -394,7 +427,7 @@ function syncStart(){
  $('#priorBin').hidden=![...startSelection].some(t=>t.previous)
  $('#startCount').textContent=startSelection.size+' / '+tomos.length
  $('#singleEdit').disabled=startSelection.size!==1
- for(const id of ['setNames','setBin','setVoxel','editNames','originalNames'])$('#'+id).disabled=!startSelection.size
+ for(const id of ['setNames','setBin','setVoxel','stageVoxel','restoreVoxel','editNames','originalNames'])$('#'+id).disabled=!startSelection.size
  const first=tomos.find(t=>startSelection.has(t))
  if(first){
   const d=startDraft(first),sp=d.spacing||inferredSpacing(first,d)||startSpacing(first)
@@ -449,12 +482,23 @@ function editStartName(t,i){
 }
 const validTomoName=name=>!!name&&!/[<>:"/\\|?*\x00-\x1f]|[. ]$/.test(name)
 function startDirectory(){return chosen?.name||local?.path||''}
+function startWorkspace(){
+ if(!gallery.open)gallery.showModal()
+ openStart()
+}
+$('#backStart').onclick=()=>tomos.length?showGallery():startWorkspace()
 function openStart(){
  if(applyingStart||savingSummary||opening)return
  galleryMode(-1);gridXY.hidden=true
  $('#galleryTab').classList.remove('on');$('#startTab').classList.add('on')
- $('#startPage').hidden=$('#startFooter').hidden=false
- $('#startPath').value=startDirectory();$('#startPath').readOnly=!local
+ $('#gallerySelect').hidden=true;$('#startPage').hidden=$('#startFooter').hidden=false
+ $('#startAll').before($('#galleryAdd'))
+ updateStartTarget()
+ const empty=!tomos.length
+ $('#startEmpty').hidden=!empty
+ for(const id of ['startAll','startNone','startReset','startConfirm','galleryTab'])$('#'+id).disabled=empty
+ if(empty)$('#galleryAdd').focus()
+ lockWorkspace()
  $('#mdocRow').hidden=!local
  for(const t of changes.keys())if(!tomos.includes(t))changes.delete(t)
  startMessage.textContent=changes.size?changes.size+' pending':''
@@ -469,7 +513,7 @@ function openStart(){
 $('#startTab').onclick=()=>{if($('#startPage').hidden)openStart()}
 $('#startBrowse').onclick=async()=>{
  await browse()
- $('#startPath').value=startDirectory()
+ setDestination()
  startMessage.textContent=$('#pathNote').textContent
 }
 $('#startAll').onclick=()=>{if(!flushBin())return;tomos.forEach(t=>startSelection.add(t));refreshStart()}
@@ -491,7 +535,7 @@ function stageStart(fn){
   return true
  }catch(err){startMessage.textContent=err.message;return false}
 }
-$('#setVoxel').onclick=()=>stageStart(()=>{
+$('#stageVoxel').onclick=()=>stageStart(()=>{
  const spacing=setupAxes.map(el=>($('#setupLink').checked?setupAxes[0]:el).valueAsNumber)
  if(!spacing.every(x=>Number.isFinite(x)&&x>0&&x<1e9))throw Error('Enter positive voxel sizes')
  return {spacing}
@@ -546,12 +590,16 @@ for(const [input,button] of [[binOut,'setBin'],[$('#setupBase'),'setNames'],...s
  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#'+button).click()}}
 }
 async function applyDirectory(){
+ await flushRecords()
  const path=$('#startPath').value.trim()
- if(path===startDirectory())return
+ if(path===startDirectory()){lockWorkspace();return}
  if(!local||!path)throw Error('Choose a working directory')
- const result=JSON.parse(await postLocal('/working-directory',new Blob([path])))
+ const result=JSON.parse(await postLocal('/workspace/prepare',JSON.stringify({path})))
+ importTarget=null;updateStartTarget();local.directory=result.key;pathReady=true
+ $('#projectReceipt').textContent=$('#qcReceipt').textContent=''
  chosen=null;offline=false;local.path=result.path;directoryKey=result.key;setDestination()
- $('#startPath').value=local.path;$('#outputSettings').open=false
+ $('#startPath').value=local.path
+ await registerSources(tomos)
  if(modSource===volume)changedModel()
 }
 const linkStatus=$('#linkStatus')
@@ -587,7 +635,7 @@ async function createBinned(t,d){
 }
 $('#startConfirm').onclick=confirmStart
 async function confirmStart(){
- if(applyingStart||mdocBusy)return false
+ if(!tomos.length||applyingStart||mdocBusy)return false
  if($('#mdocPath').value.trim()!==mdocPath){
   if(!await loadMdocs())return false
  }
@@ -603,6 +651,7 @@ async function confirmStart(){
  $('#galleryTop').inert=$('#startPage').inert=$('#startFooter').inert=true
  try{
   await applyDirectory()
+  await registerSources(tomos)
   linkStatus.title=linkStatus.textContent=''
   if([...changes.values()].some(d=>d.target||d.restore)){
    startMessage.textContent='Preparing volumes…'
@@ -646,6 +695,7 @@ async function confirmStart(){
     }
     if(d.name&&t.state)t.state.star=''
    }
+   if(d.name)syncRecord(t)
    changes.delete(t)
   }
   listTomos();tomos.forEach((t,i)=>galleryTitle(gridXY.children[i].querySelector('.galleryName'),i))
@@ -694,7 +744,7 @@ function bindGalleryTile(tile,i){
  nav.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();nav.click()}}
  tile.append(progress,nav)
  const mark=document.createElement('i');mark.className='pickMark';tile.append(mark)
- tile.title='Click to toggle selection · Double-click to navigate'
+ tile.title='Click to toggle selection · Double-click to review selection'
  let before
  tile.onclick=e=>{
   if(e.detail>1)return
@@ -714,10 +764,14 @@ function bindGalleryTile(tile,i){
   // The first click toggled the card. Restore the selection and include the target.
   for(const t of tomos)t.selected=t===tile.entry||!!before?.has(t)
   syncGallerySelection()
-  navigateXY(i)
+  showXY(i)
  }
 }
 function galleryMode(i){
+ viewRaw=null
+ $('#galleryTab').disabled=!tomos.length;$('#viewTab').disabled=!chosenViews().length
+ endFaceXZ()
+ if(i<0)$('#galleryAll').before($('#galleryAdd'));else $('#galleryClose').before($('#galleryAdd'))
  $('#startPage').hidden=$('#startFooter').hidden=true
  $('#startTab').classList.remove('on')
  $('#gallerySelect').hidden=i>=0
@@ -728,7 +782,7 @@ function galleryMode(i){
  $('#galleryTab').classList.toggle('on',!view);$('#viewTab').classList.toggle('on',view)
  if(!warming)$('#galleryTotal').textContent=tomos.length+' tomograms'
  gridXY.hidden=view;$('#galleryView').hidden=!view
- $('#viewFocus').hidden=!view;$('#goNavigate').hidden=!view;$('#galleryPlane').textContent=view?'XY':'XY · Middle slice'
+ $('#toggleDock').hidden=$('#viewFocus').hidden=!view;$('#goNavigate').hidden=!view;$('#galleryPlane').textContent=view?'XY':'XY · Middle slice'
  $('#galleryIndex').textContent=view?(i+1)+' / '+tomos.length:''
  $('#viewName').replaceChildren()
  $('#viewTools').hidden=!view
@@ -793,7 +847,7 @@ function closeGallery(){
  if(opening||savingSummary||applyingStart)return
  if(warming)warmAbort.abort()
  pointFit=rvDrag=null;alignHint();cancelAnimationFrame(viewFrame);viewFrame=0;browsing=-1;viewXY.width=1
- gallery.close()
+ viewRaw=null;endFaceXZ();projectMenu(false);gallery.close()
 }
 async function navigateXY(i=browsing){
  if(opening||i<0||switching)return
@@ -821,6 +875,7 @@ function stepGallery(delta){
  showXY(list[list.indexOf(browsing)+delta])
 }
 function galleryKeys(e){
+ if(e.target.id==='rvTags'||e.target.closest('.marginPair'))return
  const direction=Runtime.historyDirection(e)
  if(direction&&browsing>=0&&!lockedReview()&&!e.target.closest('input,textarea,select,[contenteditable=true]')&&$('#summaryWorkspace').hidden){
   e.preventDefault()

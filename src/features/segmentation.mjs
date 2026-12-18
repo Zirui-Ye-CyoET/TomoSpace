@@ -315,7 +315,7 @@ export function createSegmentation(ctx) {
             await pause(
               exterior
                 ? "Checking enclosed gaps…"
-                : "Connected · " + count.toLocaleString() + " vox",
+                : "Connected · " + count.toLocaleString('en-GB') + " vox",
             );
             if (!live()) return;
           }
@@ -367,7 +367,7 @@ export function createSegmentation(ctx) {
           }
         }
         ctx.$("#ballInfo").textContent +=
-          " · filled " + (count - rawCount).toLocaleString() + " vox";
+          " · filled " + (count - rawCount).toLocaleString('en-GB') + " vox";
       }
       if (!live()) return;
       const planes = out.filter((s) => s.bits.some(Boolean));
@@ -397,7 +397,7 @@ export function createSegmentation(ctx) {
           "/" +
           d +
           " slices · " +
-          count.toLocaleString() +
+          count.toLocaleString('en-GB') +
           " vox",
       );
     } catch (err) {

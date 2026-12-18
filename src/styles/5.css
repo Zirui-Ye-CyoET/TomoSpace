@@ -29,3 +29,31 @@
 #reviewPanel #rvContrast{width:65%}
 #galleryGrid .qcCheck em{color:#65e2ae;font:700 15px sans-serif}
 @media(max-width:1200px){#galleryView{grid-template-columns:minmax(0,1fr) 248px 244px}}
+
+#startCenter #galleryAdd{background:var(--accent);color:#102425;font-weight:700;white-space:nowrap}
+#galleryClose{margin-left:auto}
+#galleryAdd + #galleryClose{margin-left:0}
+#rvFace[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+#startCheck,#outputSettings.lockedPath:has(#browse) summary::after{color:#55db94}
+#outputSettings.lockedPath:has(#browse) summary::after{content:' ✓'}
+#startPath:read-only,#outputSettings.lockedPath #destination{background:#202932;color:#94a2ae;border:1px solid #34404b;cursor:text}
+#destination,#navPath{padding:6px;width:100%;overflow-wrap:anywhere;border-radius:4px}
+#outputSettings.lockedPath #destination::before{content:'✓  ';color:#55db94}
+#startBrowse:disabled{opacity:.48}
+/* Navigation stays behind the project controls until an actual volume is ready. */
+html:not(.hasTomo) body>main,html:not(.hasTomo) body>footer,
+html:not(.hasTomo) body>header>:not(strong,#open,#openLibrary,#projectsBtn,#file){visibility:hidden}
+#noVolume{position:fixed;inset:25% 0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#93adbb}
+.hasTomo #noVolume{display:none}
+#backStart{background:#88e0cf;color:#0a2126;padding:10px 22px}
+#startBody:has(#startEmpty:not([hidden])){grid-template-columns:1fr}
+#startBody:has(#startEmpty:not([hidden])) :is(#startTable,#startTools){display:none}
+#startEmpty{flex:1;min-height:190px;display:flex;justify-content:center;align-items:center;flex-direction:column;gap:10px;border-top:1px solid #2b3a47;color:#99adbd;font-size:14px}
+#startEmpty strong{color:#ddeaf0;font-size:19px;font-weight:500}
+#startEmpty svg{color:var(--accent)}
+#startEmpty small{color:#8298a8;font:12px monospace}
+#galleryTop nav button:disabled{opacity:.45}
+#startEmpty small{margin:0}
+#startCenter #startAll{margin-left:0}
+#startEmpty #addFirst{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 30px;color:inherit;background:none;border:1px solid transparent}
+#startEmpty #addFirst:hover{border-color:#365754;background:#172b33}

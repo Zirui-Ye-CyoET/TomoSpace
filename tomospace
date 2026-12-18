@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+import os, sys
+from pathlib import Path
+
+if sys.version_info < (3, 9):
+    sys.exit("TomoSpace requires Python 3.9+")
+os.umask(0o077)
+APP = Path(__file__).resolve().parent
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(APP))
+try:
+    import TomoSpace as app
+except ImportError as exc:
+    sys.exit(f"Python dependency unavailable: {exc}. Use Python 3 with SQLite support.")
+import argparse, secrets, shutil, subprocess, webbrowser
+
+# Keep the original Tk dialog in a separate process, on its main thread.
+def pick(kind):
+    if shutil.which("zenity"):
+        args = ["zenity", "--file-selection"]
+        if kind == "volumes":
+            args += ["--multiple", "--separator=\x1f"]
+        else:
+            args += ["--directory"]
+        p = subprocess.run(args, stdout=subprocess.PIPE)
+        if p.returncode == 1:
+            return () if kind == "volumes" else ""
+        if p.returncode == 0:
+            result = os.fsdecode(p.stdout).removesuffix("\n")
+            return result.split("\x1f") if kind == "volumes" else result
+    result = subprocess.check_output([sys.executable, "-c",
+        "import TomoSpace as t,json,sys;print(json.dumps(t.pick_local(sys.argv[1])))",
+        kind], cwd=APP)
+    return app.json.loads(result)
+
+class PersonalHandler(app.Handler):
+    def do_POST(self):
+        if hasattr(self.server,'stream') and self.path.startswith('/stream/'):
+            return self.server.remote.post(self,app)
+        super().do_POST()
+
+    def do_GET(self):
+        if hasattr(self.server,'stream') and self.headers.get('Host')==self.server.host:
+            if self.path==self.server.entry:
+                cfg=dict(key=app.TOKEN,path=str(self.server.destinations[self.server.pinned]),dir=self.server.pinned,desktop=self.server.desktop)
+                if self.server.roots and not self.server.desktop:
+                    cfg['track']=True
+                    try:
+                        recent=(app.ROOT/'.last-volume').read_text(encoding='ascii')
+                        if app.re.fullmatch('[a-f0-9]{32}',recent):cfg['recent']=recent
+                    except (OSError,ValueError):pass
+                return self.reply((APP/'remote.html').read_text(encoding='utf8').replace('/*VOLUME_API*/',(APP/'volume-api.js').read_text(encoding='utf8')).replace('__CONFIG__',app.json.dumps(cfg).replace('<',r'\u003c')), 'text/html')
+            if self.path==self.server.entry+'&full=1':
+                self.analysis=True
+                self.path=self.server.entry
+
+        if self.path != self.server.entry:
+            return self.send_error(404)
+        self.path = "/"
+        super().do_GET()
+
+    def end_headers(self):
+        self.send_header("Referrer-Policy", "no-referrer")
+        super().end_headers()
+
+def main():
+    parser = argparse.ArgumentParser(description="TomoSpace v0.5.8 Linux · local desktop")
+    parser.add_argument("--workspace", type=Path, help="use this directory instead of the pinned workspace")
+    parser.add_argument("--no-browser", action="store_true", help="print the private URL without opening a browser")
+    parser.add_argument("--check", action="store_true", help="check runtime and exit")
+    parser.add_argument("volumes", nargs="*", help="MRC, REC, MAP, ST files or glob patterns")
+    parser.add_argument("--remote", action="store_true", help="SSH sliced viewer on port 8765, no X11")
+    parser.add_argument("--port", type=int)
+    parser.add_argument("--cache-mb", type=int, default=256)
+    parser.add_argument('--profile',type=Path,help='Configured personal workspace')
+    parser.add_argument('--classic',action='store_true',help='Start directly in full analysis')
+    parser.add_argument('--data-root',action='append',type=Path,default=[])
+    args = parser.parse_args()
+    roots=[]
+    if args.profile:
+        args.workspace=args.profile.resolve(strict=True)
+        config=app.json.loads((args.workspace/'workspace.json').read_text(encoding='utf8'))
+        roots=[Path(r) for r in config['roots']]
+        if any(not r.is_absolute() or r==Path('/') for r in roots):parser.error("Invalid data folder")
+
+    port=args.port if args.port is not None else (8765 if args.remote else 0)
+    if not 0<=port<=65535 or not 0<=args.cache_mb<=4096:parser.error("Invalid port or cache size")
+    unified=not args.classic
+    if args.remote:args.no_browser=True
+    if unified:
+        for name in ('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS'):os.environ[name]='1'
+        try:import remote
+        except ImportError as exc:
+            if args.remote:parser.error(f"{exc}. Install numpy first.")
+            print("NumPy unavailable; opening classic analysis only.", file=sys.stderr)
+            unified=False
+
+    if not (APP / "outputs/TomoSpace.html").is_file():
+        parser.error("Missing outputs/TomoSpace.html. Extract the complete package.")
+    try:
+        import tkinter
+        tk = True
+    except ImportError:
+        tk = False
+    desktop = os.getenv("DISPLAY") or os.getenv("WAYLAND_DISPLAY")
+    if not args.remote and (not desktop or not (tk or shutil.which("zenity"))):
+        print("Desktop picker may be unavailable. Use --workspace DIR and MRC paths.", file=sys.stderr)
+    if args.check:
+        print("TomoSpace 0.5.8 | Python", sys.version.split()[0], "| SQLite", app.sqlite3.sqlite_version,
+              "| Tk", tk, "| Zenity", bool(shutil.which("zenity")), "| display", bool(desktop))
+        return
+    try:
+        inputs = app.input_files(args.volumes)
+        app.ROOT = args.workspace if args.profile else (Path.home() / "TomoSpace").resolve()
+        app.ROOT.mkdir(parents=True, exist_ok=True)
+        if args.workspace:
+            work = args.workspace.expanduser().resolve()
+            work.mkdir(parents=True, exist_ok=True)
+            if not os.access(work, os.W_OK | os.X_OK):
+                parser.error("Workspace is not writable")
+        if not os.access(app.ROOT, os.W_OK | os.X_OK):
+            parser.error("Cannot write ~/TomoSpace")
+    except (OSError, ValueError) as err:
+        parser.error(str(err))
+    if not args.profile:
+        roots=[p.expanduser().resolve(strict=True) for p in args.data_root] or ([Path.home().resolve()] if not args.remote else [])
+    app.pick_local = pick
+    try:listener=app.serve(inputs, port=port, handler=PersonalHandler)
+    except OSError as exc:parser.error(f"{exc}. Try --port 8766 and change both SSH ports.")
+    with listener as server:
+        if unified:
+            server.desktop=not args.remote
+            server.roots=roots
+            server.remote=remote
+            server.stream=remote.Stream(args.cache_mb)
+            server.initial_count=len(inputs)
+            if args.remote:print("Windows PowerShell: ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:{0}:127.0.0.1:{0} USER@HOST".format(server.server_port))
+
+        server.assets = APP
+        if args.workspace:
+            server.pinned = secrets.token_hex(16)
+            server.destinations[server.pinned] = work
+        server.entry = "/?session=" + secrets.token_urlsafe(32)
+        url = "http://" + server.host + server.entry
+        print("Workspace:", server.destinations[server.pinned])
+        print("Keep this terminal open. Ctrl+C to stop. Do not share this URL.")
+        print(url, flush=True)
+        if (os.name=='nt' or desktop) and not args.no_browser:
+            try:
+                webbrowser.open(url)
+            except (webbrowser.Error, OSError):
+                print("Open the URL above in a local browser.")
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+if __name__ == "__main__":
+    main()

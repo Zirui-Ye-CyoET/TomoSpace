@@ -1,0 +1,1474 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><link rel="icon" href="data:," /><title>
+    TomoSpace · Remote QC
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    aside > *:not(#list) {
+      flex-shrink: 0;
+    }
+    body {
+      margin: 0;
+      background: #10151c;
+      color: #dbe4ef;
+      font: 14px/1.5 system-ui;
+      display: grid;
+      grid-template-rows: 54px 1fr 35px;
+      height: 100vh;
+      min-width: 900px;
+    }
+    header,
+    footer,
+    .row {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+    }
+    header,
+    footer {
+      padding: 0 18px;
+      background: #192330;
+    }
+    header strong {
+      font-size: 19px;
+      letter-spacing: -0.6px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 230px 1fr 224px;
+      min-height: 0;
+    }
+    aside {
+      background: #151e29;
+      padding: 14px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    section {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-width: 0;
+      min-height: 0;
+    }
+    #stage {
+      overflow: hidden;
+      position: relative;
+      background: #070a0e;
+      cursor: crosshair;
+    }
+    canvas {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform-origin: center;
+      pointer-events: none;
+    }
+    input,
+    select,
+    button,
+    textarea,
+    a {
+      background: #212e3f;
+      color: inherit;
+      border: 1px solid #334459;
+      border-radius: 6px;
+      padding: 7px;
+      font: inherit;
+      min-width: 0;
+    }
+    button,
+    a {
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button:hover,
+    a:hover {
+      border-color: #61d6c2;
+    }
+    select,
+    input,
+    textarea {
+      width: 100%;
+      accent-color: #55ccbd;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 56px;
+    }
+    button.on,
+    .active {
+      background: #144942;
+      border-color: #439a8d;
+    }
+    #list {
+      overflow: auto;
+      flex: 1;
+    }
+    #list button {
+      display: block;
+      text-align: left;
+      margin-bottom: 4px;
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    small,
+    footer,
+    label {
+      font-size: 12px;
+      color: #a5b7cb;
+    }
+    small {
+      display: block;
+    }
+    b,
+    #save,
+    #number {
+      color: #74decb;
+    }
+    #msg {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: #14202fe0;
+      padding: 5px 10px;
+      border-radius: 5px;
+      max-width: 90%;
+      pointer-events: none;
+    }
+    #msg:empty {
+      display: none;
+    }
+    .bar {
+      padding: 9px 12px;
+      white-space: nowrap;
+    }
+    .stretch {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #number {
+      min-width: 95px;
+    }
+    #done {
+      width: auto;
+    }
+    #qc label {
+      display: block;
+      margin: 6px 0;
+    }
+    #qc select {
+      font-size: 14px;
+    }
+    summary {
+      cursor: pointer;
+    }
+    details select {
+      margin: 3px 0;
+    }
+    h4 {
+      margin: 0;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #324151;
+      width: 100%;
+      margin: 2px 0;
+    }
+    dialog {
+      width: min(710px, 92vw);
+      border: 1px solid #41546b;
+      border-radius: 14px;
+      background: #151e29;
+      color: #dbe4ef;
+      padding: 22px;
+    }
+    dialog::backdrop {
+      background: #02070ec9;
+    }
+    dialog .row {
+      margin: 10px 0;
+    }
+    dialog button {
+      white-space: nowrap;
+    }
+    #files {
+      height: 36vh;
+      overflow: auto;
+      background: #0e151f;
+      border-radius: 7px;
+      padding: 6px;
+    }
+    #files > * {
+      display: block;
+      width: 100%;
+      cursor: pointer;
+      font-size: 14px;
+      text-align: left;
+      padding: 6px;
+      overflow-wrap: anywhere;
+    }
+    #files label:hover {
+      background: #233349;
+    }
+    #files input {
+      width: auto;
+      margin-right: 9px;
+    }
+    #pwd {
+      overflow-wrap: anywhere;
+      color: #8bd9ce;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    #pickStatus {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    #analysis {
+      position: fixed;
+      inset: 54px 0 0;
+      width: 100%;
+      height: calc(100% - 54px);
+      border: 0;
+      background: #10151c;
+      z-index: 5;
+    }
+    #meter {
+      line-height: 2;
+      font-size: 15px;
+    }
+    #save {
+      max-width: 40vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #native[hidden] {
+      display: none;
+    }
+  </style>
+  <dialog id="picker">
+    <div class="row">
+      <b class="stretch">Add tomograms</b><button id="closePick">Close</button>
+    </div>
+    <div class="row">
+      <select id="roots" class="stretch"></select
+      ><button id="up">Up</button>
+    </div>
+    <div id="pwd"></div>
+    <div class="row">
+      <input
+        type="search"
+        id="pattern"
+        placeholder="Filter this folder, e.g. bin4"
+      /><button id="allFiles">Select matches</button
+      ><button id="clearFiles">Clear</button>
+    </div>
+    <div id="files"></div>
+    <div class="row">
+      <label class="stretch"
+        >Project<input
+          id="project"
+          list="projects"
+          placeholder="Default: Inbox" /></label
+      ><datalist id="projects"></datalist
+      ><label>Acquisition date (optional)<input type="date" id="day" /></label>
+    </div>
+    <small>Existing records keep their groups and QC. Linking leaves source files in place.</small>
+    <div class="row">
+      <span id="pickStatus" class="stretch"></span
+      ><button class="on" id="add">Add to Library</button>
+    </div>
+  </dialog>
+  <header>
+    <strong>TomoSpace</strong><b id="workspaceName" style="max-width:22vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">0.5.8</b
+    ><span id="title" class="stretch"></span><span id="save"></span
+    ><button id="monitor">Performance</button><button id="full">Full analysis</button>
+  </header>
+  <dialog id="metrics">
+    <div class="row">
+      <b class="stretch">Performance</b
+      ><button onclick="this.closest('dialog').close()">Close</button>
+    </div>
+    <pre id="meter"></pre>
+    <div class="row">
+      <label>Browser slice cache</label
+      ><select id="budget" class="stretch">
+        <option>32</option>
+        <option>64</option>
+        <option selected>128</option>
+        <option>256</option>
+        <option>512</option>
+      </select>
+      MiB <button id="purge">Clear local cache</button>
+    </div>
+    <label
+      ><input
+        type="checkbox"
+        id="prefetch"
+        checked
+        style="width: auto"
+      />Prefetch the next center slice when idle</label
+    >
+    <small
+      >Counts slice data and caches only. Analysis memory, OS page cache and temporary arrays are excluded.</small
+    >
+  </dialog>
+  <iframe hidden id="analysis" title="TomoSpace analysis workspace"></iframe>
+  <main>
+    <aside>
+      <div class="row">
+        <b class="stretch">LIBRARY</b><small id="count"></small>
+      </div>
+      <button id="native" hidden>Open local MRC…</button
+      ><button id="openPick" class="on">+ Browse server files</button>
+      <select id="byProject"></select
+      ><select id="byDate"></select>
+      <input id="search" placeholder="File, project, date or note" /><input
+        id="filter"
+        placeholder="Match all tags, comma-separated"
+      />
+      <details>
+        <summary>QC filters</summary>
+        <div id="filters"></div>
+      </details>
+      <div id="list"></div>
+      <div class="row">
+        <button id="prev" class="stretch">↑ Previous</button
+        ><button id="next" class="stretch">↓ Next</button>
+      </div>
+    </aside>
+    <section>
+      <div class="row bar">
+        <button class="on" data-a="XY">XY</button><button data-a="XZ">XZ</button
+        ><button data-a="YZ">YZ</button>
+        <select class="stretch" id="resolution">
+          <option value="display">Full grayscale</option>
+          <option value="tiny">Fast 256</option>
+          <option value="quick">Preview 512</option>
+          <option value="float">Float32</option>
+        </select>
+        <select style="width: 95px" id="radius">
+          <option value="0">Single</option>
+          <option value="1">Mean 3</option>
+          <option value="2">Mean 5</option>
+          <option value="4">Mean 9</option>
+          <option value="10">Mean 21</option>
+        </select>
+      </div>
+      <div id="stage">
+        <canvas></canvas>
+        <div id="msg">Connecting…</div>
+      </div>
+      <div class="row bar">
+        <button id="back">−</button
+        ><input type="range" min="0" max="0" value="0" id="slice" /><button
+          id="forward"
+        >
+          +</button
+        ><span id="number"></span>
+      </div>
+    </section>
+    <aside>
+      <b>DISPLAY</b>
+      <div class="row">
+        <button id="minus">−</button
+        ><button id="fit" class="stretch">Fit</button
+        ><button id="plus">+</button>
+      </div>
+      <label
+        >Brightness<input
+          id="light"
+          type="range"
+          min="-128"
+          max="128"
+          value="0" /></label
+      ><label
+        >Contrast<input id="gain" type="range" min="10" max="400" value="100"
+      /></label>
+      <div class="row">
+        <button class="stretch" id="invert">Invert</button
+        ><button class="stretch" id="reset">Reset</button>
+      </div>
+      <hr />
+      <div class="row">
+        <b class="stretch">QUALITY</b
+        ><label><input type="checkbox" id="done" /> Done</label>
+      </div>
+      <div id="qc"></div>
+      <input id="tags" placeholder="Tags, comma-separated" /><textarea
+        id="note"
+        placeholder="QC notes"
+      ></textarea
+      ><button id="commit">Save to Library</button>
+      <small
+        >Wheel: slice · Shift: fast · Ctrl + wheel: zoom · Drag: pan ·
+        Double-click: orthogonal slice</small
+      >
+    </aside>
+  </main>
+  <footer>
+    <span id="perf" class="stretch"></span><span id="cursor"></span>
+  </footer>
+  <script>
+    "use strict";
+    /*VOLUME_API*/
+    const cfg = __CONFIG__,
+      $ = (s) => document.querySelector(s),
+      stage = $("#stage"),
+      canvas = $("canvas"),
+      ctx = canvas.getContext("2d");
+    let rows = [],
+      visible = [],
+      row,
+      frame,
+      axis = "XY",
+      coords = [],
+      dims = [],
+      zoom = 1,
+      dx = 0,
+      dy = 0,
+      drag,
+      inverse = false,
+      paintPending = false;
+    let gen = 0,
+      highTimer,
+      lowTimer,
+      warmTimer,
+      bytes = 0,
+      used = 0,
+      hits = 0,
+      loads = 0;
+    const cache = new Map(),
+      pending = new Map();
+    let limit = 128 * 1024 * 1024;
+    const fields = [
+      ["thicknessRating", "Thickness", "Bad", "Medium", "Good"],
+      ["quality", "Alignment", "Unsatisfactory", "Marginal", "Satisfactory"],
+      ["ice", "Ice damage", "Severe", "Moderate", "Not visible"],
+      ["decision", "Decision", "Exclude", "Revisit", "Keep"],
+    ];
+    const tags = (s) =>
+      s
+        .split(/[,\uFF0C]/)
+        .map((x) => x.trim())
+        .filter(Boolean);
+    async function request(path, body, signal) {
+      return api.request(path, body, signal);
+    }
+    const library = async (action, item) =>
+      (
+        await (await request("/library/" + action, { items: [item] })).json()
+      )[0];
+    const pick = $("#picker");
+    let folder = "",
+      entries = [],
+      dataRoots = [],
+      browseId = 0,
+      selected = new Set();
+    const call = async (action, body) =>
+      (await request("/stream/" + action, body)).json();
+    function options(el, items, defaultText) {
+      const prior = el.value;
+      el.replaceChildren(new Option(defaultText, ""));
+      for (const v of [...new Set(items)].sort()) el.add(new Option(v, v));
+      if ([...el.options].some((o) => o.value === prior)) el.value = prior;
+    }
+    function groups() {
+      const projects = rows.map((r) => r.project);
+      options($("#byProject"), projects, "All projects");
+      options(
+        $("#byDate"),
+        rows
+          .filter(
+            (r) =>
+              !$("#byProject").value || r.project === $("#byProject").value,
+          )
+          .map((r) => r.date),
+        "All dates",
+      );
+      $("#projects").replaceChildren(
+        ...[...new Set(projects)].map((v) => new Option(v, v)),
+      );
+    }
+    $("#byProject").onchange = () => {
+      $("#byDate").value = "";
+      groups();
+      list();
+    };
+    $("#byDate").onchange = list;
+    function shown() {
+      return entries.filter(
+        (e) =>
+          e.dir ||
+          e.name.toLowerCase().includes($("#pattern").value.toLowerCase()),
+      );
+    }
+    function summary() {
+      $("#pickStatus").textContent = "Selected: " + selected.size;
+      $("#add").disabled = !selected.size;
+    }
+    function renderEntries() {
+      const items = shown();
+      $("#files").replaceChildren(
+        ...items.map((e) => {
+          const item = document.createElement(e.dir ? "button" : "label");
+          if (e.dir) {
+            item.textContent = "▸  " + e.name;
+            item.onclick = () =>
+              browse([folder, e.name].filter(Boolean).join("/"));
+          } else {
+            const box = document.createElement("input");
+            box.type = "checkbox";
+            box.checked = selected.has(e.name);
+            box.onchange = () => {
+              if (box.checked) selected.add(e.name);
+              else selected.delete(e.name);
+              summary();
+            };
+            item.append(box, document.createTextNode(e.name));
+          }
+          return item;
+        }),
+      );
+      if (!items.length) $("#files").textContent = "No matching files or folders.";
+      summary();
+    }
+    async function browse(target) {
+      const ticket = ++browseId;
+      selected.clear();
+      entries = [];
+      summary();
+      $("#files").textContent = "Reading folder…";
+      try {
+        const result = await call("browse", {
+          root: +$("#roots").value,
+          folder: target,
+        });
+        if (ticket !== browseId) return;
+        folder = target;
+        entries = result;
+        $("#pattern").value = "";
+        $("#pwd").textContent = "/" + folder;
+        $("#up").disabled = !folder;
+        renderEntries();
+        $("#files").scrollTop = 0;
+      } catch (e) {
+        if (ticket === browseId) $("#files").textContent = e.message;
+      }
+    }
+    let startPicker=null;
+    window.workspaceRenamed=(old,name)=>{
+      if(workspace.title===old){workspace.title=name;$("#workspaceName").textContent=name}
+      if($("#byProject").value===old)$("#byProject").value=""
+    }
+    window.pickForStart=(dir,target)=>{
+      startPicker=new VolumeAPI(cfg.key,dir);startPicker.target=target;
+      $("#openPick").click();
+    };
+    pick.addEventListener("close",()=>{startPicker=null});
+    $("#openPick").onclick = async () => {
+      pick.showModal();
+      $("#files").textContent = "Connecting…";
+      selected.clear();
+      summary();
+      try {
+        dataRoots = await call("roots", {});
+        if (!dataRoots.length)
+          throw Error(
+            "Run bash setup.sh in the workspace, then start TomoSpace.cmd on Windows.",
+          );
+        const previous = $("#roots").value || "0";
+        $("#roots").replaceChildren(
+          ...dataRoots.map((v, i) => new Option(v, String(i))),
+        );
+        $("#roots").value = previous;
+        $("#project").value = startPicker?.target?.project || $("#byProject").value || workspace?.title || "";
+        $("#day").value = startPicker?.target?.date?.replace(/^(....)(..)(..)$/,"$1-$2-$3") || "";
+        await browse(folder);
+      } catch (e) {
+        $("#files").textContent = e.message;
+      }
+    };
+    $("#roots").onchange = () => browse("");
+    $("#up").onclick = () => browse(folder.split("/").slice(0, -1).join("/"));
+    $("#pattern").oninput = renderEntries;
+    $("#allFiles").onclick = () => {
+      selected = new Set(
+        shown()
+          .filter((e) => !e.dir)
+          .map((e) => e.name),
+      );
+      renderEntries();
+    };
+    $("#clearFiles").onclick = () => {
+      selected.clear();
+      renderEntries();
+    };
+    $("#closePick").onclick = () => pick.close();
+    $("#add").onclick = async () => {
+      if (!selected.size) return;
+      const data = {
+        root: +$("#roots").value,
+        files: [...selected].map((v) => [folder, v].filter(Boolean).join("/")),
+        project: $("#project").value.trim(),
+        date: $("#day").value.replaceAll("-", ""),
+      };
+      pick
+        .querySelectorAll("button,input,select")
+        .forEach((e) => (e.disabled = true));
+      pick.oncancel = (e) => e.preventDefault();
+      try {
+        if (dirty.size) await flush();
+        if (dirty.size) throw Error("Save QC first.");
+        $("#pickStatus").textContent = "Indexing…";
+        if(startPicker){
+          const selectedRows=await (await startPicker.request("/stream/import",data)).json();
+          await panel.contentWindow.analysisSession.addRecords(selectedRows);
+          pick.close();
+          return;
+        }
+        const records = await call("import", data);
+        const map = new Map(rows.map((r) => [r.id, r]));
+        for (const item of records) map.set(item.id, item);
+        rows = [...map.values()];
+        $("#search").value = $("#filter").value = "";
+        for (const [k] of fields) $("#f" + k).value = "";
+        $("#byProject").value = $("#byDate").value = "";
+        groups();
+        if (records.every((r) => r.project === records[0].project))
+          $("#byProject").value = records[0].project;
+        groups();
+        pick.close();
+        choose(records[0]);
+      } catch (e) {
+        $("#pickStatus").textContent = e.message;
+        $("#pickStatus").title = e.message;
+      } finally {
+        pick
+          .querySelectorAll("button,input,select")
+          .forEach((e) => (e.disabled = false));
+        pick.oncancel = null;
+      }
+    };
+
+    function list() {
+      const query = $("#search").value.toLowerCase(),
+        want = tags($("#filter").value.toLowerCase());
+      visible = rows.filter(
+        (r) =>
+          (!$("#byProject").value || r.project === $("#byProject").value) &&
+          (!$("#byDate").value || r.date === $("#byDate").value) &&
+          [r.label, r.alias, r.project, r.date, r.review?.note]
+            .join(" ")
+            .toLowerCase()
+            .includes(query) &&
+          want.every((t) =>
+            (r.tags || []).some((v) => v.toLowerCase() === t),
+          ) &&
+          fields.every(
+            ([k]) => !$("#f" + k).value || $("#f" + k).value === r.review?.[k],
+          ),
+      );
+      $("#count").textContent = visible.length + " / " + rows.length;
+      $("#list").replaceChildren(
+        ...visible.map((r) => {
+          const b = document.createElement("button");
+          b.textContent = (r.review?.done ? "✓ " : "") + (r.alias || r.name);
+          b.title = r.label;
+          b.onclick = () => choose(r);
+          if (r === row) b.className = "active";
+          const sub = document.createElement("small");
+          sub.textContent = [
+            r.project,
+            r.date,
+            r.review?.decision,
+            r.status === "Offline" ? "Offline" : "",
+          ].join(" · ");
+          b.append(sub);
+          return b;
+        }),
+      );
+    }
+    let saveTimer,
+      chain = Promise.resolve();
+    const dirty = new Map();
+    function edit() {
+      if (!row) return;
+      const review = {
+        ...row.review,
+        note: $("#note").value,
+        done: $("#done").checked,
+      };
+      for (const [k] of fields) review[k] = $("#" + k).value;
+      row.review = review;
+      row.tags = [...new Set(tags($("#tags").value))];
+      dirty.set(row.id, { id: row.id, review, tags: row.tags });
+      $("#save").textContent = "Unsaved";
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(flush, 450);
+    }
+    function flush() {
+      chain = chain
+        .then(async () => {
+          for (const [id, item] of [...dirty]) {
+            await library("update", item);
+            if (dirty.get(id) === item) dirty.delete(id);
+          }
+          $("#save").textContent = dirty.size ? "Unsaved" : "Saved";
+          list();
+        })
+        .catch(
+          (e) => ($("#save").textContent = "Save failed. Try again. " + e.message),
+        );
+      return chain;
+    }
+    onbeforeunload = (e) => {
+      if (dirty.size) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    for (const [k, title, ...opts] of fields) {
+      const l = document.createElement("label");
+      l.textContent = title;
+      const s = document.createElement("select");
+      s.id = k;
+      s.add(new Option("—", ""));
+      for (const v of opts) s.add(new Option(v, v));
+      const f = s.cloneNode(true);
+      f.id = "f" + k;
+      f.options[0].text = title;
+      f.onchange = list;
+      $("#filters").append(f);
+      s.onchange = edit;
+      l.append(s);
+      $("#qc").append(l);
+    }
+    $("#filter").oninput = $("#search").oninput = list;
+    $("#note").oninput = $("#tags").oninput = $("#done").onchange = edit;
+    $("#commit").onclick = () => {
+      edit();
+      flush();
+    };
+    function fit() {
+      zoom = 1;
+      dx = dy = 0;
+      transform();
+    }
+    function transform() {
+      if (!frame) return;
+      const scale =
+        Math.min(
+          stage.clientWidth / frame.width,
+          stage.clientHeight / frame.height,
+        ) * zoom;
+      canvas.style.width = frame.width * scale + "px";
+      canvas.style.height = frame.height * scale + "px";
+      canvas.style.transform =
+        "translate(-50%,-50%) translate(" + dx + "px," + dy + "px) scaleY(-1)";
+      $("#fit").textContent = Math.round(zoom * 100) + "% · Fit";
+    }
+    new ResizeObserver(transform).observe(stage);
+    let image = null,
+      paintMs = 0;
+    const tone = new Uint32Array(256);
+    function draw() {
+      const begin = performance.now();
+      if (!frame) return;
+      const { w, h, pixels, low, high } = frame;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      if (!image || image.width !== w || image.height !== h)
+        image = ctx.createImageData(w, h);
+      const out = new Uint32Array(image.data.buffer);
+      const gain = (+$("#gain").value / 100) * (inverse ? -1 : 1),
+        base = 127.5 + Number($("#light").value) - 127.5 * gain;
+      const raw = pixels instanceof Float32Array,
+        m = raw ? 255 / (high - low) : 1;
+      if (raw) {
+        for (let i = 0; i < pixels.length; i++) {
+          const v = Math.max(
+            0,
+            Math.min(255, Math.round((pixels[i] - low) * m * gain + base)),
+          );
+          out[i] = 0xff000000 | (v * 65793);
+        }
+      } else {
+        for (let c = 0; c < 256; c++)
+          tone[c] =
+            0xff000000 |
+            (Math.max(0, Math.min(255, Math.round(c * gain + base))) * 65793);
+        for (let i = 0; i < pixels.length; i++) out[i] = tone[pixels[i]];
+      }
+      ctx.putImageData(image, 0, 0);
+      paintMs = performance.now() - begin;
+      transform();
+    }
+    function repaint() {
+      if (!paintPending) {
+        paintPending = true;
+        requestAnimationFrame(() => {
+          paintPending = false;
+          draw();
+        });
+      }
+    }
+    function invert(v) {
+      inverse = v;
+      $("#invert").classList.toggle("on", v);
+      repaint();
+    }
+    $("#invert").onclick = () => invert(!inverse);
+    $("#reset").onclick = () => {
+      $("#gain").value = 100;
+      $("#light").value = 0;
+      invert(false);
+    };
+    $("#gain").oninput = $("#light").oninput = repaint;
+    function magnify(f) {
+      zoom = Math.min(24, Math.max(0.2, zoom * f));
+      transform();
+    }
+    $("#plus").onclick = () => magnify(1.25);
+    $("#minus").onclick = () => magnify(0.8);
+    $("#fit").onclick = fit;
+    const normal = () => ({ XY: 2, XZ: 1, YZ: 0 })[axis];
+    function spec(pos, quality) {
+      return {
+        index: row.index,
+        axis,
+        pos,
+        radius: +$("#radius").value,
+        quality,
+      };
+    }
+    function key(s) {
+      return JSON.stringify(s);
+    }
+    async function get(s, background = false) {
+      if (s.pos === null && s.axis === "XY" && middle.has(s.index))
+        s = { ...s, pos: middle.get(s.index) };
+      const k = key(s);
+      if (cache.has(k)) {
+        const f = cache.get(k);
+        cache.delete(k);
+        cache.set(k, f);
+        hits++;
+        return { ...f, local: true };
+      }
+      if (pending.has(k)) return pending.get(k).promise;
+      const control = new AbortController(),
+        started = performance.now();
+      const promise = queue
+        .schedule(
+          async () => {
+            const res = await api.slice(s, control.signal),
+              meta = JSON.parse(res.headers.get("X-Plane")),
+              buf = await res.arrayBuffer();
+            control.signal.throwIfAborted();
+            if (s.pos === null && s.axis === "XY")
+              middle.set(s.index, meta.pos);
+            versions.set(s.index, meta.version);
+            loads++;
+            bytes += buf.byteLength;
+            const f = {
+              ...meta,
+              quality: s.quality,
+              pixels:
+                s.quality === "float"
+                  ? new Float32Array(buf)
+                  : new Uint8Array(buf),
+              elapsed: Math.round(performance.now() - started),
+            };
+            const final = key({ ...s, pos: f.pos });
+            if (cache.has(final)) used -= cache.get(final).pixels.byteLength;
+            cache.set(final, f);
+            used += buf.byteLength;
+            trimCache();
+            return f;
+          },
+          control.signal,
+          background,
+        )
+        .finally(() => {
+          if (pending.get(k)?.control === control) pending.delete(k);
+        });
+      pending.set(k, { control, promise });
+      return promise;
+    }
+    function cancel(except = []) {
+      for (const [k, r] of pending)
+        if (!except.includes(k)) {
+          r.control.abort();
+          pending.delete(k);
+        }
+    }
+    let direction = 1,
+      lastQuick = 0,
+      previewFlight = null,
+      lastShown = 0;
+    function view(f) {
+      frame = f;
+      dims = f.shape;
+      coords = dims.map((v, i) => coords[i] ?? Math.floor(v / 2));
+      coords[normal()] = f.pos;
+      $("#slice").max = dims[normal()] - 1;
+      $("#slice").value = f.pos;
+      $("#number").textContent = f.pos + 1 + " / " + dims[normal()];
+      $("#msg").textContent = "";
+      $("#cursor").textContent = "";
+      draw();
+      $("#perf").textContent = [
+        axis + " " + f.w + "×" + f.h,
+        f.quality === "float" ? "Float32" : f.step > 1 ? "Preview" : "8-bit",
+        f.local
+          ? "Local cache hit"
+          : f.elapsed + " ms · Server " + f.ms + " ms" + (f.hit ? " Cache" : ""),
+        "Received " + (bytes / 1048576).toFixed(1) + " MiB",
+        "Cache " + Math.ceil(used / 1048576) + " MiB · Hits " + hits,
+      ].join(" ");
+    }
+    function load(fast = false) {
+      if (row?.index == null) return;
+      const g = ++gen,
+        p = coords[normal()] ?? null,
+        q = $("#resolution").value,
+        final = spec(p, q),
+        quick = spec(p, q === "tiny" ? "tiny" : "quick");
+      clearTimeout(highTimer);
+      clearTimeout(lowTimer);
+      clearTimeout(warmTimer);
+      const sameRun =
+        fast &&
+        previewFlight &&
+        previewFlight.axis === axis &&
+        previewFlight.row === row;
+      cancel([key(final), key(quick), sameRun ? previewFlight.key : null]);
+      $("#msg").textContent =
+        "Loading " + axis + " " + (p == null ? "…" : p + 1) + " …";
+      let done = false;
+      async function show(s, settled) {
+        if (g !== gen) return;
+        try {
+          const f = await get(s);
+          if (g !== gen || done) {
+            if (
+              g > lastShown &&
+              previewFlight?.g === g &&
+              s.axis === axis &&
+              s.index === row.index &&
+              s.radius === +$("#radius").value &&
+              dims.length
+            ) {
+              lastShown = g;
+              frame = f;
+              draw();
+              $("#cursor").textContent = "";
+              $("#msg").textContent =
+                "Preview " + (f.pos + 1) + " → " + (coords[normal()] + 1);
+            }
+            return;
+          }
+          lastShown = g;
+          view(f);
+          if (!settled) {
+            $("#msg").textContent = "Preview · Loading full resolution…";
+            return;
+          }
+          done = true;
+          if (axis === "XY" && s.radius === 0 && s.quality !== "float") {
+            warmTimer = setTimeout(async () => {
+              for (const offset of [
+                direction,
+                -direction,
+                2 * direction,
+                3 * direction,
+              ]) {
+                if (g !== gen) return;
+                const pos = f.pos + offset;
+                if (pos >= 0 && pos < dims[2])
+                  try {
+                    await get(
+                      spec(pos, s.quality === "tiny" ? "tiny" : "quick"),
+                      true,
+                    );
+                  } catch {
+                    return;
+                  }
+              }
+              await preloadNext(g);
+            }, 220);
+          }
+        } catch (e) {
+          if (g === gen && !done && e.name !== "AbortError")
+            $("#msg").textContent = e.message;
+        }
+      }
+      if (!fast || cache.has(key(final))) {
+        if (
+          !fast &&
+          p === null &&
+          axis === "XY" &&
+          middle.has(row.index) &&
+          q === "display"
+        ) {
+          const pre = cache.get(key({ ...quick, pos: middle.get(row.index) }));
+          if (pre) {
+            view(pre);
+            $("#msg").textContent = "Preview · Loading full resolution…";
+            hits++;
+          }
+        }
+        return show(final, true);
+      }
+      if (axis !== "XY" || final.radius > 0) {
+        highTimer = setTimeout(() => show(final, true), 105);
+        return;
+      }
+      async function preview() {
+        if (!cache.has(key(quick)) && sameRun && previewFlight)
+          await previewFlight.task;
+        if (g !== gen || done) return;
+        lastQuick = performance.now();
+        const flight = {
+          g,
+          axis,
+          row,
+          key: key(quick),
+          task: show(quick, q === "quick" || q === "tiny"),
+        };
+        previewFlight = flight;
+        await flight.task;
+        if (previewFlight === flight) previewFlight = null;
+      }
+      lowTimer = setTimeout(
+        preview,
+        cache.has(key(quick))
+          ? 0
+          : Math.max(0, 45 - (performance.now() - lastQuick)),
+      );
+      if (q !== "quick" && q !== "tiny")
+        highTimer = setTimeout(() => show(final, true), 180);
+    }
+    async function choose(r) {
+      if (!r) return;
+      if (dirty.size) flush();
+      const g = ++gen;
+      cancel();
+      if (row && frame && !paused && row.id !== r.id)
+        locations.set(row.id, { xyz: coords.slice(), axis });
+      row = r;
+      axis = locations.get(r.id)?.axis || "XY";
+      coords = locations.get(r.id)?.xyz.slice() || [];
+      dims = [];
+      frame = null;
+      previewFlight = null;
+      fit();
+      canvas.width = 1;
+      canvas.height = 1;
+      $("#title").textContent = r.label;
+      $("#title").title = r.label;
+      $("#number").textContent = "";
+      $("#msg").textContent = "Loading…";
+      $("#perf").textContent = "";
+      for (const [k] of fields) $("#" + k).value = r.review?.[k] || "";
+      $("#done").checked = !!r.review?.done;
+      $("#note").value = r.review?.note || "";
+      $("#tags").value = (r.tags || []).join(", ");
+      list();
+      $("#list .active")?.scrollIntoView({ block: "nearest" });
+      markAxis();
+      try {
+        if (r.index == null)
+          r.index = (await library("open", { id: r.id })).index;
+        if (versions.has(r.index)) {
+          const info = await api.meta(r.index);
+          if (gen !== g) return;
+          if (info.version !== versions.get(r.index)) {
+            resetCache();
+            coords = [];
+            axis = "XY";
+            markAxis();
+          }
+        }
+        if (gen === g) {
+          load();
+          if (cfg.track && r.id !== cfg.recent) {
+            cfg.recent = r.id;
+            call("recent", { id: r.id }).catch(() => {});
+          }
+        }
+      } catch (e) {
+        if (gen === g) $("#msg").textContent = e.message;
+      }
+    }
+    function move(p) {
+      if (!dims.length) return;
+      const i = normal(),
+        v = Math.max(0, Math.min(dims[i] - 1, p));
+      if (v === coords[i]) return;
+      direction = Math.sign(v - coords[i]);
+      coords[i] = v;
+      $("#slice").value = v;
+      load(true);
+    }
+    function step(n) {
+      move(coords[normal()] + n);
+    }
+    function switchRow(n) {
+      choose(visible[visible.indexOf(row) + n]);
+    }
+    $("#next").onclick = () => switchRow(1);
+    $("#prev").onclick = () => switchRow(-1);
+    $("#forward").onclick = () => step(1);
+    $("#back").onclick = () => step(-1);
+    $("#slice").oninput = (e) => move(+e.target.value);
+    $("#resolution").onchange = $("#radius").onchange = () => load();
+    function markAxis() {
+      document
+        .querySelectorAll("[data-a]")
+        .forEach((b) => b.classList.toggle("on", b.dataset.a === axis));
+    }
+    document.querySelectorAll("[data-a]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          if (!dims.length) return;
+          frame = null;
+          previewFlight = null;
+          canvas.width = 1;
+          axis = b.dataset.a;
+          markAxis();
+          fit();
+          load();
+        }),
+    );
+    stage.onwheel = (e) => {
+      e.preventDefault();
+      if (e.ctrlKey) magnify(e.deltaY > 0 ? 0.85 : 1 / 0.85);
+      else step(Math.sign(e.deltaY) * (e.shiftKey ? 10 : 1));
+    };
+    onkeydown = (e) => {
+      if (pick.open || metricBox.open || paused) return;
+      if (e.target.matches("input:not([type=range]),textarea,select")) return;
+      const fn = {
+        ArrowLeft: () => step(-1),
+        ArrowRight: () => step(1),
+        ArrowUp: () => switchRow(-1),
+        ArrowDown: () => switchRow(1),
+      }[e.key];
+      if (fn) {
+        e.preventDefault();
+        fn();
+      }
+    };
+    stage.onpointerdown = (e) => {
+      stage.setPointerCapture(e.pointerId);
+      drag = [e.clientX - dx, e.clientY - dy];
+    };
+    stage.onlostpointercapture = () => (drag = null);
+    function point(e) {
+      if (!frame || frame.pos !== coords[normal()]) return;
+      const b = canvas.getBoundingClientRect(),
+        x = Math.floor(((e.clientX - b.left) / b.width) * frame.width),
+        y =
+          frame.height -
+          1 -
+          Math.floor(((e.clientY - b.top) / b.height) * frame.height);
+      if (x < 0 || y < 0 || x >= frame.width || y >= frame.height) return;
+      return [x, y];
+    }
+    stage.onpointermove = (e) => {
+      if (drag) {
+        dx = e.clientX - drag[0];
+        dy = e.clientY - drag[1];
+        transform();
+      }
+      const p = point(e);
+      $("#cursor").textContent = p
+        ? axis +
+          " (" +
+          p.map((x) => x + 1).join(", ") +
+          ")" +
+          (frame.quality === "float"
+            ? " · " + frame.pixels[p[1] * frame.w + p[0]].toPrecision(6)
+            : "")
+        : "";
+    };
+    stage.ondblclick = (e) => {
+      const p = point(e);
+      if (!p) return;
+      coords[axis === "YZ" ? 1 : 0] = p[0];
+      coords[axis === "XY" ? 1 : 2] = p[1];
+      $("#msg").textContent = "XYZ " + coords.map((x) => x + 1).join(", ");
+      setTimeout(() => {
+        if ($("#msg").textContent.startsWith("XYZ")) $("#msg").textContent = "";
+      }, 1400);
+    };
+    const api = new VolumeAPI(cfg.key, cfg.dir),
+      queue = new ReadQueue();
+    const middle = new Map(),
+      versions = new Map(),
+      locations = new Map();
+    let evictions = 0,
+      previews = 0,
+      analysisReady = false,
+      paused = false;
+    const metricBox = $("#metrics"),
+      panel = $("#analysis");
+    $("#openPick").textContent = cfg.desktop
+      ? "+ Browse data"
+      : "+ Browse server files";
+    $("#native").hidden = !cfg.desktop;
+    $("#native").onclick = async () => {
+      try {
+        const picked = await (await request("/pick/volumes", {})).json();
+        if (!picked.length) return;
+        if (dirty.size) await flush();
+        if (dirty.size) throw Error("Save QC first.");
+        const result = await (
+          await request("/library/register", {
+            items: picked.map(({ index }) => ({ index })),
+          })
+        ).json();
+        merge(result);
+      } catch (e) {
+        $("#msg").textContent = e.message;
+      }
+    };
+    function merge(result) {
+      const m = new Map(rows.map((r) => [r.id, r]));
+      result.forEach((r) => m.set(r.id, r));
+      rows = [...m.values()];
+      $("#filter").value =
+        $("#search").value =
+        $("#byProject").value =
+        $("#byDate").value =
+          "";
+      for (const [k] of fields) $("#f" + k).value = "";
+      groups();
+      choose(result[0]);
+    }
+    function resetCache() {
+      cancel();
+      cache.clear();
+      middle.clear();
+      versions.clear();
+      used = 0;
+    }
+    function trimCache() {
+      while (used > limit) {
+        const first = cache.keys().next().value;
+        used -= cache.get(first).pixels.byteLength;
+        cache.delete(first);
+        evictions++;
+      }
+    }
+    const mib = (n) => (n / 1048576).toFixed(1) + " MiB";
+    async function metrics() {
+      if (!metricBox.open) return;
+      try {
+        const s = await call("stats", {});
+        $("#meter").textContent = [
+          "Engine    " + s.engine,
+          "Process memory  " + (s.rss ? mib(s.rss) : "Unavailable"),
+          "Local render    " + paintMs.toFixed(1) + " ms",
+          "Browser cache  " + mib(used) + " / " + mib(limit),
+          "Server cache  " + mib(s.used + s.stripe) + " / " + mib(s.budget),
+          "Local hits    " + hits + " · Evictions " + evictions,
+          "Server hits  " + s.hits + " · Evictions " + s.evictions,
+          "Running / queued  " +
+            queue.active +
+            " / " +
+            queue.wait.length +
+            " · Canceled " +
+            queue.cancelled,
+          "Slice transfer    " + mib(bytes) + " · " + loads + " loads",
+          "Prefetched volumes    " + previews,
+          "Last request    " +
+            (frame ? frame.elapsed + " ms · Compute " + frame.ms + " ms" : "—"),
+        ].join("\n");
+      } catch (e) {
+        $("#meter").textContent = e.message;
+      }
+    }
+    if (navigator.deviceMemory && navigator.deviceMemory <= 4) {
+      limit = 64 * 1048576;
+      $("#budget").value = "64";
+    }
+    $("#monitor").onclick = () => {
+      metricBox.showModal();
+      metrics();
+    };
+    setInterval(metrics, 1200);
+    $("#budget").onchange = (e) => {
+      limit = Number(e.target.value) * 1048576;
+      trimCache();
+      metrics();
+    };
+    $("#purge").onclick = () => {
+      if (paused) {
+        resetCache();
+        metrics();
+        return;
+      }
+      resetCache();
+      metrics();
+      load();
+    };
+    function showAnalysis(active) {
+      paused = active;
+      panel.hidden = !active;
+      $("main").inert = active;
+      $("#full").textContent = active ? "← Back to browser" : "Full analysis";
+      $("#full").classList.toggle("on", active);
+      if (active) {
+        ++gen;
+        clearTimeout(warmTimer);
+        cancel();
+        panel.focus();
+      }
+    }
+    let workspace;
+    $("#full").onclick = async (e) => {
+      e.preventDefault();
+      if ($("#full").disabled) return;
+      $("#full").disabled = true;
+      try {
+        if (paused) {
+          const state = await panel.contentWindow.analysisSession.leave();
+          if(api.dir!==state.directory){
+            cfg.dir=api.dir=state.directory;
+            cfg.path=state.path;
+            $("#workspaceName").title=state.path;
+            row=frame=null;locations.clear();
+            canvas.width=1;
+            $("#title").textContent="";$("#number").textContent="";
+          }
+          const records = await (
+            await request("/library/list", { lazy: true })
+          ).json();
+          rows = records;
+          groups();
+          list();
+          const back =
+            rows.find((r) => r.id === state.id) ||
+            rows.find((r) => r.id === row?.id) ||
+            rows[0];
+          if (state.id && state.xyz)
+            locations.set(state.id, { xyz: state.xyz, axis: "XY" });
+          resetCache();
+          showAnalysis(false);
+          $("#save").textContent = "";
+          if (back) await choose(back);
+          return;
+        }
+        if (dirty.size) await flush();
+        if (dirty.size) return;
+        const r = row;
+        if (r && r.index == null) throw Error("Data unavailable. Check the file link.");
+        if (r) {
+          const info = await api.meta(r.index);
+          if (row !== r) return;
+          if (versions.has(r.index) && versions.get(r.index) !== info.version)
+            throw Error("Source changed. Refresh and verify before analysis.");
+          if (!info.canAnalyze || info.size > 3 * 2 ** 30)
+            throw Error("Volume too large. Use the slice browser.");
+          if (
+            info.size > 128 * 1048576 &&
+            !confirm(
+              "Full analysis will read " +
+                mib(info.size) +
+                ". Voxel limit: 2 GiB. The browser needs additional memory. Continue?",
+            )
+          )
+            return;
+        }
+        showAnalysis(true);
+        $("#save").textContent = "Preparing analysis…";
+        if (!analysisReady) {
+          await new Promise((resolve, reject) => {
+            panel.onload = () =>
+              panel.contentWindow.analysisSession
+                ? resolve()
+                : reject(Error("Could not load analysis tools."));
+            panel.src = location.href.split("#")[0] + "&full=1";
+          });
+          await panel.contentWindow.analysisSession.setup(workspace);
+          analysisReady = true;
+        }
+        await panel.contentWindow.analysisSession.open(r, coords);
+        $("#save").textContent = "";
+      } catch (err) {
+        $("#save").textContent = err.message;
+        $("#save").title = err.message;
+        if (!analysisReady) showAnalysis(false);
+      } finally {
+        $("#full").disabled = false;
+      }
+    };
+    async function preloadNext(g) {
+      if (g !== gen || paused || !$("#prefetch").checked || document.hidden)
+        return;
+      const i = visible.indexOf(row),
+        next = visible[i + 1];
+      if (i < 0 || !next) return;
+      try {
+        if (next.index == null)
+          next.index = (await library("open", { id: next.id })).index;
+        if (g !== gen || !$("#prefetch").checked) return;
+        const f = await get(
+          {
+            index: next.index,
+            axis: "XY",
+            pos: null,
+            radius: 0,
+            quality: "quick",
+          },
+          true,
+        );
+        middle.set(next.index, f.pos);
+        previews++;
+      } catch {
+        /* An offline next volume must never interrupt the current view. */
+      }
+    }
+    window.welcomeProject(cfg,async ws=>{
+      workspace=ws;
+      $("#workspaceName").title=ws.path;
+      $("#workspaceName").textContent=ws.title||"0.5.8";
+      cfg.dir=api.dir=ws.key;cfg.path=ws.path;
+      if(ws.title||ws.importing){
+        await $("#full").onclick({preventDefault(){}});
+        if(!analysisReady)throw Error($("#save").textContent);
+        return;
+      }
+      rows = await (await request("/stream/catalog", {})).json();
+      list();
+      groups();
+      if (!rows.length) {
+        $("#msg").textContent =
+          "Open files on the left to build your Library.";
+        return;
+      }
+      choose(
+        rows.find((r) => r.id === cfg.recent) ||
+          rows.find((r) => r.status !== "Offline") ||
+          rows[0],
+      );
+    });
+  </script>
+</html>

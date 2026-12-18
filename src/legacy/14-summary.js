@@ -92,27 +92,39 @@ $('#galleryNext').onclick=()=>stepGallery(1)
 $('#galleryPrev').onclick=()=>stepGallery(-1)
 $('#galleryClose').onclick=closeGallery
 $('#viewFocus').onclick=()=>{
+ setReviewDock(true)
  const on=$('#galleryView').classList.toggle('viewFocus')
  $('#viewFocus').textContent=on?'Panels':'Focus';queueView()
 }
 $('#goNavigate').onclick=()=>navigateXY()
 $('#galleryAdd').onclick=()=>{if(!opening)$('#open').click()}
+$('#addFirst').onclick=()=>$("#galleryAdd").click()
 async function addTomos(entries){
  if(!entries.length||switching)return
+ const inStart=gallery.open&&!$('#startPage').hidden
  if(warming){warmAbort.abort();await warmTask}
- for(const t of entries)t.originalName=t.name
+ for(const t of entries)t.originalName??=t.name
+ await registerSources(entries,inStart&&importTarget?importTarget:{})
  tomos.push(...entries)
  if(entries.length>1)showTool('')
  listTomos()
  showGallery()
- if(entries.length>1)openStart()
+ if(inStart||entries.length>1)openStart()
 }
 $('#open').onclick=async e=>{
+ if(local?.desktop===false&&window!==window.top&&window.parent.pickForStart){
+  window.parent.pickForStart(directoryKey,importTarget);return
+ }
  if(local&&!e.shiftKey){
   try{
    const entries=JSON.parse(await postLocal('/pick/volumes',''))
    await addTomos(entries);return
-  }catch(err){tomoNote.textContent=err.message}
+  }catch(err){
+   tomoNote.textContent=err.message
+   if(window!==window.top&&window.parent.pickForStart){
+    window.parent.pickForStart(directoryKey,importTarget);return
+   }
+  }
  }
  if(!window.showOpenFilePicker)return $('#file').click()
  try{
@@ -193,6 +205,7 @@ async function switchTomo(entry,navigate=false){
   if(keepModel)modelMode(true)
   if(state)views.forEach((v,i)=>Object.assign(v,state.planes[i]))
   render()
+  document.documentElement.classList.add('hasTomo')
   tomoNote.textContent=''
   return true
  }catch(err){

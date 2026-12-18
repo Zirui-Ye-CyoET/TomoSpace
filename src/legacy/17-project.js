@@ -25,7 +25,7 @@ async function recentProjects(){
    const btn=document.createElement('button')
    btn.textContent=name
    if(time){
-    const when=document.createElement('time');when.textContent=new Date(time).toLocaleString()
+    const when=document.createElement('time');when.textContent=new Date(time).toLocaleString('en-GB')
     btn.append(when)
    }
    if(name.includes('.recovery.'))btn.classList.add('recovery')
@@ -35,6 +35,7 @@ async function recentProjects(){
  }catch(e){list.textContent=e.message}
 }
 function projectMenu(on){
+ if(on)(gallery.open?gallery:document.body).append(projectPanel)
  if(!on&&projectPanel.contains(document.activeElement))$('#projectsBtn').focus()
  projectPanel.hidden=!on;$('#projectsBtn').classList.toggle('on',on)
  if(on){
@@ -59,19 +60,20 @@ async function writeProject(auto=false,copy=false){
  const name=projectTitle(copy?$('#projectAs').value:projectField.value||appState.project.name||'Untitled')
  if(copy&&name===appState.project.name)throw Error('Choose a different name.')
  const id=copy?projectID():appState.project.id,queue=tomos.slice(),dest=directoryKey
+ await flushRecords()
  const entries=[]
  for(const t of queue){
   if(!t.digest)projectNote('Checking · '+t.name)
   const hash=await fingerprint(t)
   const ref=local&&t.index!=null?await postLocal('/project/ref',String(t.index)):null
-  entries.push({hash,ref})
+  entries.push({hash,ref,contentHash:t.contentHash})
  }
  if(!projectAllowed()||currentTomo&&!queue.includes(currentTomo)||queue.length!==tomos.length||queue.some((t,i)=>t!==tomos[i]))throw Error('Workspace changed. Retry save.')
  rememberTomo()
- queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,originalName:t.originalName,calibration:t.calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,review:t.review}))
+ queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,library:t.library,tags:t.tags,originalName:t.originalName,calibration:t.calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,review:t.review}))
  const slice=oblique.on?Object.fromEntries(['axis','pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'].map(k=>[k,oblique[k]])):null
  if(slice){slice.depth=$('#slImg').value;slice.mode=$('#slMode').value}
- const rev=appState.project.revision,data=packSession({entries,active:currentTomo?queue.indexOf(currentTomo):Math.max(0,browsing),reviewOnly:!currentTomo,reviewIndex:browsing,layerSerial,sequence,layout:layoutData(),model:modOn,slice,measuring,ruler})
+ const rev=appState.project.revision,data=packSession({entries,slabMargin,active:currentTomo?queue.indexOf(currentTomo):Math.max(0,browsing),reviewOnly:!currentTomo,reviewIndex:browsing,layerSerial,sequence,layout:layoutData(),model:modOn,slice,measuring,ruler})
  const raw=new Blob([JSON.stringify({format:'TomoSpace/2',schema:1,id,name,data})])
  if(raw.size>512*1024*1024)throw Error('Project exceeds 512 MiB. Reduce labels or history.')
  const zip=await new Response(raw.stream().pipeThrough(new CompressionStream('gzip'))).blob()
@@ -83,20 +85,16 @@ async function writeProject(auto=false,copy=false){
  else if(chosen)file=await saveLocal(file,blob,'Project')
  else downloadBlob(file,blob)
  if(!auto){
+  $('#projectReceipt').textContent=serverActive()||chosen?saveReceipt('Project',file):'Browser download · '+file
   appState.project.saved(id,name,rev);projectField.value=name
   $('#saveNameRow').hidden=true
  }
  appState.project.recoveryRevision=rev
- projectNote((auto?'Recovery · ':'Saved · ')+file+' · '+new Date().toLocaleTimeString())
+ projectNote((auto?'Recovery · ':'Saved · ')+file+' · '+new Date().toLocaleTimeString('en-GB'))
  if(!projectPanel.hidden)recentProjects()
 }
 
-async function readProject(read){
- await projectTask(async()=>{
-  if(appState.project.pending||!projectAllowed())throw Error('Finish edits or relinking first.')
-  const startRev=appState.project.revision
-  projectNote('Reading project…')
-  const blob=await read()
+async function decodeTsp(blob){
   if(!blob||blob.size>512*1024*1024)throw Error('Invalid project size.')
   const marker=await blob.slice(0,37).text()
   if(!/^TSP2[a-f0-9]{32}\n$/.test(marker))throw Error('Unsupported project file.')
@@ -108,18 +106,28 @@ async function readProject(read){
   }}))
   const raw=Runtime.migrateProject(await new Response(bounded).json(),marker)
   const name=projectTitle(raw.name),doc=unpackSession(raw.data)
+  return {name,doc,raw}
+}
+async function readProject(read){
+ await projectTask(async()=>{
+  if(appState.project.pending||!projectAllowed())throw Error('Finish edits or relinking first.')
+  const startRev=appState.project.revision
+  projectNote('Reading project…')
+  const blob=await read()
+  const {name,doc,raw}=await decodeTsp(blob)
   if(startRev!==appState.project.revision)throw Error('Workspace changed. Reopen the project.')
   if(currentTomo&&appState.project.dirty&&appState.project.recoveryRevision!==appState.project.revision)await writeProject(true)
-  const task=appState.project.pending={doc,name,id:raw.id,matches:new Map(),rev:appState.project.revision}
+  const task=appState.project.pending={doc,name,id:raw.id,matches:new Map(),byEntry:new Map(),rev:appState.project.revision}
   $('#relinkBox').hidden=false
   for(const src of doc.entries){
-   if(task.matches.has(src.hash))continue
+   if(!src.ref&&task.matches.has(src.hash))continue
    projectNote('Checking · '+src.name)
    const candidates=tomos.filter(t=>t.digest===src.hash||t.name===src.name)
    if(local&&src.ref){
     try{const t=JSON.parse(await postLocal('/project/resolve',src.ref));if(t)candidates.unshift(t)}catch{}
    }
    await matchSources(candidates,src.hash)
+   if(task.matches.has(src.hash))task.byEntry.set(src,task.matches.get(src.hash))
   }
   await resumeProject()
  })
@@ -131,6 +139,13 @@ async function matchSources(candidates,wanted){
    const hash=await fingerprint(t)
    if(task.doc.entries.some(s=>s.hash===hash))task.matches.set(hash,t)
    if(wanted===hash)return
+   if(t.contentHash&&t.fileSpacing?.every(Science.validSpacing)){
+    for(const src of task.doc.entries){
+     if(src.contentHash!==t.contentHash||src.hash===hash)continue
+     if(!task.matches.has(src.hash)||wanted===src.hash)task.matches.set(src.hash,t)
+     if(wanted===src.hash)return
+    }
+   }
   }catch{}
  }
 }
@@ -143,15 +158,22 @@ async function resumeProject(){
   projectMenu(true);return
  }
  if(appState.project.revision!==rev||!projectAllowed())throw Error('Workspace changed. Cancel and reopen.')
- const entries=doc.entries.map(({name,originalName,state,calibration,hash,selected,include,factor,review})=>{
-  const {index,file,handle,label,stamp,digest,digestStamp}=matches.get(hash)
-  return {name,originalName,state,calibration,selected,include,factor,review,index,file,handle,label,stamp,digest,digestStamp}
+ const entries=doc.entries.map(src=>{
+  const {name,originalName,state,calibration,hash,selected,include,factor,review,library,tags}=src
+  const {index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing}=appState.project.pending.byEntry.get(src)||matches.get(hash)
+  const recalibrated=digest!==hash
+  if(recalibrated&&state)state.spacing=fileSpacing.slice()
+  return {name,originalName,state,calibration:recalibrated?null:calibration,selected,include,factor,review,library,tags,index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing,recalibrated}
  })
+ if(gallery.open)closeGallery()
  const prev=tomos.slice(),entry=entries[doc.active],state=entry.state
+ const oldMargin=slabMargin
+ setMargin(doc.slabMargin)
+ await registerSources(entries,{},true)
  projectNote('Restoring · '+name)
  tomos.splice(0,tomos.length,...entries)
  if(!await switchTomo(entry,true)){
-  tomos.splice(0,tomos.length,...prev);listTomos()
+  setMargin(oldMargin);tomos.splice(0,tomos.length,...prev);listTomos()
   throw Error('Could not restore project · '+tomoNote.textContent)
  }
  layerSerial=Math.max(layerSerial,doc.layerSerial);sequence=Math.max(sequence,doc.sequence)
@@ -169,7 +191,7 @@ async function resumeProject(){
  updatePanel();render()
  appState.project.saved(id,name,appState.project.revision);projectField.value=name;appState.project.recoveryRevision=appState.project.revision
  appState.project.pending=null;$('#relinkBox').hidden=$('#saveNameRow').hidden=true
- projectNote('Opened · '+name);projectMenu(false)
+ projectNote('Opened · '+name+(entries.some(t=>t.recalibrated)?' · Updated MRC calibration':''));projectMenu(false)
  if(doc.reviewIndex>=0&&entries[doc.reviewIndex]){
   showGallery();await warmTask
   if(gallery.open&&browsing<0)showXY(doc.reviewIndex)
@@ -207,7 +229,7 @@ $('#pinImage').addEventListener('change',touchProject)
 $('#layoutReset').addEventListener('click',touchProject)
 $('#layoutAnalysis').addEventListener('click',touchProject)
 appState.tools.shortcut('project',e=>{
- if(gallery.open||document.querySelector('dialog[open]'))return
+ if((gallery.open||document.querySelector('dialog[open]'))&&projectPanel.hidden)return
  if(e.key==='Escape'&&!projectPanel.hidden){projectMenu(false)}
  else if(e.key==='Enter'&&projectPanel.contains(e.target)&&e.target.tagName==='INPUT')$(e.target.id==='projectAs'?'#confirmAs':'#saveProject').click()
  else if((e.ctrlKey||e.metaKey)&&e.code==='KeyS')$(e.shiftKey?'#saveProjectAs':'#saveProject').click()
@@ -218,10 +240,10 @@ appState.tools.shortcut('project',e=>{
  e.preventDefault();e.stopImmediatePropagation()
 },true)
 document.addEventListener('pointerdown',e=>{
- if(!projectPanel.hidden&&!appState.project.pending&&!e.target.closest('#projectMenu,#projectsBtn'))projectMenu(false)
+ if(!projectPanel.hidden&&!appState.project.pending&&!e.target.closest('#projectMenu,#projectsBtn,#galleryProject'))projectMenu(false)
 },true)
 for(const event of ['pointerup','change','keydown','wheel','input'])document.addEventListener(event,e=>{
- if(!e.isTrusted||e.target.closest?.('#projectMenu,#projectsBtn')||['Control','Shift','Alt','Meta'].includes(e.key))return
+ if(!e.isTrusted||e.target.closest?.('#projectMenu,#projectsBtn,#galleryProject,#library,#openLibrary,#galleryLibrary')||['Control','Shift','Alt','Meta'].includes(e.key))return
  touchProject()
 },true)
 async function recoverTick(){
@@ -243,5 +265,7 @@ initStack()
 function modelFromHash(){if(location.hash==='#model')modelMode(true)}
 window.addEventListener('hashchange',modelFromHash)
 modelFromHash()
-if(local?.inputCount)postLocal('/inputs','').then(raw=>addTomos(JSON.parse(raw).map((item,index)=>({...item,index}))))
+function loadInitialVolumes(){if(local?.inputCount)return postLocal('/inputs','').then(raw=>addTomos(JSON.parse(raw).map((item,index)=>({...item,index}))))
  .catch(err=>{showTool('volumePanel');$('#status').textContent=err.message})
+
+}

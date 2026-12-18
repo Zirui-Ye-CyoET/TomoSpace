@@ -1,8 +1,9 @@
+import library_store, sqlite3, volume_source
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
 import argparse, glob, hashlib, shutil
-import json, secrets, webbrowser, os, threading, re
+import tempfile, json, secrets, webbrowser, os, threading, re
 ROOT=Path(__file__).resolve().parent
 TOKEN=secrets.token_urlsafe(32)
 FEATURES={'Project','Image','Measure','ROI','Volume','Model','Summary','Selection'}
@@ -111,14 +112,15 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Type',mime+'; charset=utf-8')
         self.send_header('Content-Length',str(len(data)))
         self.send_header('Cache-Control','no-store')
-        self.send_header('X-Frame-Options','DENY')
+        self.send_header('X-Frame-Options','SAMEORIGIN' if getattr(self,'analysis',False) else 'DENY')
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
         if self.path!='/' or self.headers.get('Host')!=self.server.host:
             return self.send_error(404)
-        html=(ROOT/'outputs/TomoSpace.html').read_text(encoding='utf8')
-        setup='window.localOutput='+json.dumps(dict(key=TOKEN,path=str(ROOT),inputCount=self.server.initial_count))+';'
+        html=(getattr(self.server,'assets',ROOT)/'outputs/TomoSpace.html').read_text(encoding='utf8')
+        pinned=self.server.pinned if not self.server.guard else ''
+        setup='window.localOutput='+json.dumps(dict(key=TOKEN,desktop=getattr(self.server,'desktop',True),path=str(self.server.destinations[pinned]),defaultPath=str(ROOT),directory=pinned,inputCount=0 if hasattr(self.server,'stream') else self.server.initial_count)).replace('<',r'\u003c')+';'
         self.reply(html.replace('<script>','<script>'+setup,1),'text/html')
     def project_request(self):
         # Never resolve an arbitrary path supplied by a project document.
@@ -226,6 +228,50 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(name)
 
 
+    def prepare_workspace(self):
+        size=int(self.headers['Content-Length'])
+        if not 0<size<=32768:raise ValueError('Invalid directory')
+        data=json.loads(self.rfile.read(size))
+        path=Path(data['path']).expanduser()
+        name=data.get('name','')
+        if not path.is_absolute() or not path.is_dir():
+            raise ValueError('Select an existing folder or enter an absolute path.')
+        path=path.resolve(strict=True)
+        if self.server.guard and not self.server.guard(path,True):
+            raise ValueError('Outside work root')
+        if name:
+            if (not re.fullmatch(r'[\w .()-]{1,64}',name) or name!=name.strip()
+                or name.startswith('.') or name.endswith('.') or re.match(r'(?i)^(con|prn|aux|nul|com\d|lpt\d)(\.|$)',name)):
+                raise ValueError('Use letters, numbers, spaces, underscores, parentheses, periods or hyphens.')
+            path=path/name
+        with self.server.project_lock:
+            created=[]
+            try:
+                if name:
+                    try:path.mkdir(mode=0o700)
+                    except FileExistsError:raise ValueError('Folder already exists. Choose another name or use Import Project.')
+                    created.append(path)
+                for sub in sorted(FEATURES|{'Library'}):
+                    folder=path/sub
+                    if folder.is_symlink() or folder.resolve()!=folder:
+                        raise ValueError('Invalid workspace folder: '+sub)
+                    if not folder.exists():
+                        folder.mkdir(mode=0o700)
+                        created.append(folder)
+                    if not folder.is_dir() or not os.access(folder,os.W_OK|os.X_OK):
+                        raise ValueError('Cannot write to folder '+str(folder))
+                with tempfile.TemporaryFile(dir=path/'Project'):pass
+                key=next((k for k,v in self.server.destinations.items() if v==path),secrets.token_hex(16))
+                self.server.destinations[key]=path
+                if data.get('remember') and not self.server.guard:
+                    library_store.catalog(self.server,ROOT,path,'pin',{})
+                return self.reply(json.dumps(dict(key=key,path=str(path))), 'application/json')
+            except Exception:
+                for folder in reversed(created):
+                    try:folder.rmdir()
+                    except OSError:pass
+                raise
+
     def do_POST(self):
         if (self.headers.get('Origin')!='http://'+self.server.host or self.headers.get('Host')!=self.server.host
             or self.headers.get('X-TomoSpace')!=TOKEN):
@@ -234,6 +280,16 @@ class Handler(BaseHTTPRequestHandler):
             if self.server.guard:
                 dest=self.server.destinations[self.headers.get('X-Directory','')]
                 if not self.server.guard(dest,True):raise ValueError('Outside work root')
+            if self.path=='/workspace/prepare':
+                return self.prepare_workspace()
+            if self.path.startswith('/library/'):
+                length=int(self.headers['Content-Length'])
+                if self.server.guard or not 0<length<=8*1024*1024:raise ValueError('Invalid library request')
+                data=json.loads(self.rfile.read(length))
+                root=self.server.destinations[self.headers.get('X-Directory','')]
+                with self.server.project_lock:
+                    value=library_store.catalog(self.server,ROOT,root,self.path.split('/')[-1],data)
+                return self.reply(json.dumps(value,allow_nan=False),'application/json')
             if self.path.startswith('/project/'):
                 return self.project_request()
             if self.path in ('/pick/volumes','/pick/output','/pick/mdoc'):
@@ -257,10 +313,9 @@ class Handler(BaseHTTPRequestHandler):
                 index=int(match[1])
                 if index>=len(self.server.inputs):
                     return self.send_error(404)
-                path=self.server.inputs[index]
+                path=library_store.read_path(self.server,index)
                 if self.server.guard and not self.server.guard(path):raise ValueError('Outside data roots')
-                with path.open('rb') as stream:
-                    stat=os.fstat(stream.fileno())
+                with volume_source.open_volume(self.server,index) as (stream,stat,version):
                     if stat.st_size>3*2**30:
                         return self.send_error(413)
                     start,end=0,stat.st_size
@@ -280,7 +335,12 @@ class Handler(BaseHTTPRequestHandler):
                     while remaining:
                         data=stream.read(min(remaining,2**20))
                         if not data: break
-                        self.wfile.write(data)
+                        try:
+                            self.wfile.write(data)
+                        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                            # A view change can cancel an in-flight volume read.
+                            self.close_connection = True
+                            return
                         remaining-=len(data)
                 return
             if self.path.startswith('/next-slice/'):
@@ -392,7 +452,7 @@ class Handler(BaseHTTPRequestHandler):
             if directory=='Volume' and target.suffix.lower()=='.mrc':
                 self.server.saved_volumes[self.headers.get('X-Directory',''),target.name]=target
             self.reply(target.name)
-        except (ValueError,KeyError,OSError,TypeError) as err:
+        except (ValueError,KeyError,OSError,TypeError,sqlite3.Error,OverflowError,AttributeError,EOFError) as err:
             self.reply(str(err),code=400)
 def serve(inputs=(),*,port=0,handler=Handler,guard=None):
     server=ThreadingHTTPServer(('127.0.0.1',port),handler)
@@ -400,25 +460,26 @@ def serve(inputs=(),*,port=0,handler=Handler,guard=None):
     server.inputs=tuple(inputs)
     server.initial_count=len(server.inputs)
     server.input_lock=threading.Lock()
+    server.library_links={}
+    server.library_identity={}
+    server.pinned=''
+    if not guard:
+        try:
+            marker=ROOT/'Project'/'.workspace.json'
+            if marker.resolve()==marker and marker.is_file():
+                pinned=Path(json.loads(marker.read_text(encoding='utf8'))['path'])
+                if pinned.is_absolute() and pinned.is_dir() and pinned.resolve()==pinned and os.access(pinned,os.W_OK):
+                    server.pinned=secrets.token_hex(16)
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
     server.saved_volumes={}
     server.destinations={'':ROOT}
+    if server.pinned:server.destinations[server.pinned]=pinned
     server.last_slice=0
     server.project_lock=threading.Lock()
     server.slice_lock=threading.Lock()
     server.host='127.0.0.1:'+str(server.server_port)
     return server
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description='Open one or more TomoSpace volumes')
-    parser.add_argument('volumes',nargs='*',help='MRC paths or wildcard patterns, including **/*.mrc')
-    args=parser.parse_args()
-    try:
-        inputs=input_files(args.volumes)
-    except (ValueError,OSError) as err:
-        parser.error(str(err))
-    with serve(inputs) as server:
-        url='http://'+server.host+'/'
-        print('TomoSpace:',url,'\nOutput:',ROOT,'\nKeep this window open. Ctrl+C to stop.')
-        webbrowser.open(url)
-        try: server.serve_forever()
-        except KeyboardInterrupt: pass
-
+    import runpy
+    runpy.run_path(str(ROOT / 'tomospace'), run_name='__main__')

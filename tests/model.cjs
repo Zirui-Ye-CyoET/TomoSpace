@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  try{
  const p=await b.newPage(),errors=[]
  p.on('pageerror',e=>errors.push(e.message))
- await p.goto((process.env.TOMO_PAGE||require('node:url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href)+'#model')
+ await p.goto((process.env.TOMO_PAGE||require('node:url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href)+'#model');await p.click("#resume");await p.waitForSelector("#resume",{state:"detached"})
  p.setDefaultTimeout(4000)
  const count=()=>p.evaluate(()=>obj.items.length)
  const n=await count()
@@ -42,7 +42,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   await p.mouse.wheel(0,id==='white'?100:-100)
   await p.waitForFunction(([id,old])=>document.getElementById(id).value!==old,[id,old])
  }
- await p.reload();await p.waitForSelector('#modTree .instance')
+ await p.reload();await p.click("#resume");await p.waitForSelector("#resume",{state:"detached"});await p.waitForSelector('#modTree .instance')
 
  await p.click('#modTree .instance')
  await p.keyboard.press('Delete');assert.equal(await count(),n-1)

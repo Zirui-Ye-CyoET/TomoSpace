@@ -1,0 +1,34 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process');
+(async()=>{
+ const home=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'start desktop '));
+ const script=`import runpy, sys, TomoSpace as app
+original=app.serve
+def serve(*args,**kwargs):
+    app.pick_local=lambda kind: [str(app.Path('Demo/Phantom-1.mrc').resolve())]
+    return original(*args,**kwargs)
+app.serve=serve
+sys.argv=['tomospace','--no-browser']
+runpy.run_path('tomospace',run_name='__main__')`;
+ const server=spawn('python3',['-c',script],{env:{...process.env,HOME:home},stdio:['ignore','pipe','inherit']});
+ const b=await chromium.launch({args:['--enable-unsafe-swiftshader']});
+ try{
+ const p=await b.newPage({viewport:{width:1280,height:760}}),errors=[];
+ p.setDefaultTimeout(12000);
+ p.on('pageerror',e=>errors.push(e.message));
+ let url;for await(const line of require('node:readline').createInterface({input:server.stdout}))if(line.startsWith('http')){url=line;break}
+ await p.goto(url);
+ await p.click('#newProject');await p.fill('#name','My Project');await p.click('#go');
+ await p.waitForSelector('#workspaceWelcome',{state:'detached'});
+ const a=p.frames().find(f=>f.url().endsWith('full=1'));
+ assert(await a.isVisible('#startEmpty'));
+ if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/final56.png'});
+ await a.click('#addFirst');
+ await a.waitForSelector('#startRows button');
+ assert(await a.isVisible('#startPage'));assert(!await a.isVisible('#startEmpty'));
+ await a.waitForFunction(()=>!warming);
+ assert.equal(await a.evaluate(()=>currentTomo),null);
+ await a.click('#startConfirm');await require('./open-gallery.js')(a);
+ assert.equal(await a.evaluate(()=>currentTomo.name),'Phantom-1.mrc');
+ assert.deepEqual(errors,[]);console.log('PASS desktop start with simulated native file selection');
+ }finally{server.kill();await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -23,7 +23,6 @@
 /exports/
 /outputs/*
 !/outputs/TomoSpace.html
-!/outputs/Manual.zh-CN.md
 __pycache__/
 *.pyc
 node_modules/
@@ -44,7 +43,11 @@ Thumbs.db
 /test_mrc/
 /Selection/
 
-!/outputs/Manual-Segmentation.zh-CN.md
 
 /Project/
 *.tsp
+!/outputs/Manual.md
+/Library/
+/Demo/
+/test-home/
+/workspace.json

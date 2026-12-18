@@ -63,7 +63,7 @@ if(grid){
  v.backend='WebGL2'
  $('#sceneEngine').textContent=(grid.some((n,i)=>n!==hi[i]-lo[i])?'Sampled · ':'Volume · ')+grid.join('×')+(crop?' · ROI':'')+(usingMask()?' · Mask':'')
 }else{
-wire(viewBox(),'#536779')
+if(!guidesHidden())wire(viewBox(),'#536779')
 if(planeRenderer===undefined){
  try{planeRenderer=makePlaneRenderer()}catch(err){console.warn(err);planeRenderer?.dispose();planeRenderer=null}
 }
@@ -74,6 +74,7 @@ if(!accelerated)paintPlaneFallback(g,faces,basis,toward)
 g.restore()
 v.backend=accelerated?'WebGL2':'Canvas'
 $('#sceneEngine').textContent=(densityActive()?'Volume unavailable · Orthoslices · ':'')+v.backend+' · '+(crop?'Virtual crop':'Full volume')
+if(!guidesHidden()){
 for(const f of faces){
  g.strokeStyle=f.color;g.lineWidth=v.hoverAxis===f.k?2.8:1.2
  g.beginPath();for(const p of f.corners)g.lineTo(...proj(p))
@@ -92,7 +93,8 @@ const [cx,cy]=proj(center)
 g.lineWidth=1.4;g.strokeStyle='#101820';g.fillStyle='#ffffff'
 g.beginPath();g.arc(cx,cy,3,0,2*Math.PI);g.fill();g.stroke()
 }
-if(w>140&&h>108){
+}
+if(!guidesHidden()&&w>140&&h>108){
  for(const i of [0,1,2]){
   const x=34+right[i]*20,y=h-34+down[i]*20
   g.strokeStyle=g.fillStyle=['#ff9393','#87e9bb','#94baff'][i]

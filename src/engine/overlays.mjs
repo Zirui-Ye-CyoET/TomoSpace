@@ -450,6 +450,7 @@ export function createOverlays(ctx) {
     ].entries()) {
       const on = i === ctx.slabIndex;
       btn.classList.toggle("on", on);
+      btn.disabled=edges[i]===edges[i+1];
       const nm = ((edges[i + 1] - edges[i]) * ctx.metric()[2]) / 10;
       btn.textContent =
         "Slab " +
@@ -482,8 +483,8 @@ export function createOverlays(ctx) {
     cuts.forEach((z, i) => {
       const el = ctx.$("#cut" + i);
       el.value = z;
-      el.min = i ? cuts[0] + 1 : lo + 1;
-      el.max = i ? hi - 1 : cuts[1] - 1;
+      el.min = i ? cuts[0] + 1 : lo;
+      el.max = i ? hi : cuts[1] - 1;
       g.fillStyle = ctx.guideColors[i];
       g.fillRect(X(z) - 1, 0, 2, 164);
       g.fillRect(X(z) - 6, 0, 12, 8);
