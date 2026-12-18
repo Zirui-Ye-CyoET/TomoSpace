@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),assert=require('assert'),fs=require('fs')
 ;(async()=>{let b=await chromium.launch({channel:'msedge'})
 try{let p=await b.newPage({viewport:{width:1598,height:720}}),errors=[];p.setDefaultTimeout(4500)
 p.on('pageerror',e=>{errors.push(e);console.error(e)})
-await p.goto(require('url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href)
+await p.goto((process.env.TOMO_PAGE||require('url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href))
 const draw=async()=>{
  const {x,y}=await p.locator('canvas').first().boundingBox()
  await p.mouse.move(x+130,y+160);await p.mouse.down();await p.mouse.move(x+385,y+320,{steps:3});await p.mouse.up()

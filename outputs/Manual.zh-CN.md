@@ -1,8 +1,6 @@
-# TomoSpace V0.2.6 中文操作手册
+# TomoSpace v0.2.9 Windows 中文操作手册
 
-## Linux HPC 测试版
-
-请参阅[部署与连接说明](../Linux-HPC.zh-CN.md)。通过 SSH 连接后，Open MRC 浏览服务器目录，Shift + Open MRC 可选本机文件。大体积数据会经隧道传输到浏览器。
+解压到可写目录，安装 Python 3 后双击 Start_TomoSpace.bat。保持终端开启，使用完毕后按 Ctrl+C 停止。此版本沿用 v0.2.6 的操作与项目格式。
 
 ## V0.2.6 数据浏览与审阅
 

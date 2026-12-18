@@ -11,7 +11,7 @@ const path=require('node:path'),{spawn,execFileSync}=require('node:child_process
  const reversed=Buffer.from(file)
  for(let y=0;y<128;y++)for(let x=0;x<128;x++)reversed[1024+16*128*128+y*128+x]=127-y
  fs.writeFileSync(path.join(root,'b','same.mrc'),reversed)
- fs.copyFileSync('outputs/TomoSpace.html',path.join(root,'outputs','TomoSpace.html'))
+ fs.copyFileSync(process.env.TOMO_BASELINE||'outputs/TomoSpace.html',path.join(root,'outputs','TomoSpace.html'))
  const proc=spawn('python',['-u','-c','import TomoSpace as t,sys;t.ROOT=t.Path(sys.argv[1]);s=t.serve(t.input_files(sys.argv[2:]));s.initial_count=0;print(s.host);s.serve_forever()',root,path.join(root,'**','*.mrc'),path.join(root,'a','same.mrc')],{windowsHide:true})
  const b=await chromium.launch({channel:'msedge'})
  try{
@@ -52,6 +52,7 @@ const path=require('node:path'),{spawn,execFileSync}=require('node:child_process
  await save();await save();await save()
  const dir=path.join(root,'Project')
  assert(fs.existsSync(path.join(dir,'Test.older.tsp')))
+ if(process.env.TOMO_BASELINE)fs.copyFileSync('outputs/TomoSpace.html',path.join(root,'outputs','TomoSpace.html'))
  await p.click('#closeProject');await p.keyboard.press('F8')
  await p.click('#leftBtn');await p.evaluate(()=>recoverTick());await check(/^Recovery/)
  await p.reload()

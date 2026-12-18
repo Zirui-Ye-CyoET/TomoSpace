@@ -1,0 +1,248 @@
+async function projectRequest(action,body,name=''){
+ const res=await fetch('/project/'+action,{method:'POST',body,headers:{'X-TomoSpace':local.key,'X-Directory':directoryKey,'X-Project':encodeURIComponent(name)}})
+ if(!res.ok)throw Error(await res.text())
+ return action==='open'?res.blob():res.text()
+}
+function recoveryDB(key,value){
+ return new Promise((resolve,reject)=>{
+  const open=indexedDB.open('TomoSpaceRecovery',1)
+  open.onupgradeneeded=()=>open.result.createObjectStore('sessions')
+  open.onerror=()=>reject(open.error)
+  open.onsuccess=()=>{
+   const db=open.result,tx=db.transaction('sessions',value?'readwrite':'readonly'),s=tx.objectStore('sessions')
+   const req=value?s.put(value,key):key?s.get(key):s.getAllKeys()
+   tx.oncomplete=()=>{db.close();resolve(req.result)}
+   tx.onabort=()=>{db.close();reject(tx.error)}
+  }
+ })
+}
+async function recentProjects(){
+ const list=$('#recentProjects');list.replaceChildren()
+ try{
+  const rows=serverActive()?JSON.parse(await projectRequest('list','')):(await recoveryDB()).map(name=>({name}))
+  if(!rows.length)list.textContent='No saved projects here.'
+  for(const {name,time} of rows){
+   const btn=document.createElement('button')
+   btn.textContent=name
+   if(time){
+    const when=document.createElement('time');when.textContent=new Date(time).toLocaleString()
+    btn.append(when)
+   }
+   if(name.includes('.recovery.'))btn.classList.add('recovery')
+   btn.onclick=()=>readProject(()=>time?projectRequest('open',name):recoveryDB(name))
+   list.append(btn)
+  }
+ }catch(e){list.textContent=e.message}
+}
+function projectMenu(on){
+ if(!on&&projectPanel.contains(document.activeElement))$('#projectsBtn').focus()
+ projectPanel.hidden=!on;$('#projectsBtn').classList.toggle('on',on)
+ if(on){
+  if(currentTomo&&$('#projectStatus').textContent==='Open a tomogram to start.')projectNote(tomos.length+' volume(s) · Ready to save')
+  recentProjects()
+ }
+}
+async function projectTask(fn,quiet=false){
+ if(projectBusy)return false
+ projectBusy=true;$('#projectsBtn').setAttribute('aria-busy','true')
+ try{await fn();return true}
+ catch(e){projectNote(e.message,true);if(!quiet)projectMenu(true);return false}
+ finally{projectBusy=false;$('#projectsBtn').removeAttribute('aria-busy')}
+}
+function projectTitle(name){
+ name=name.trim().replace(/\.tsp$/i,'')
+ if(!/^[\p{L}\p{N}_(). -]{1,64}$/u.test(name)||/^\.+$/.test(name)||/\.$/.test(name))throw Error('Use 1–64 letters, digits, spaces, dots, _ or -')
+ return name
+}
+async function writeProject(auto=false,copy=false){
+ if(!tomos.length||!projectAllowed()||projectPending)throw Error(currentTomo?'Finish edits or relinking first.':'Open a tomogram first.')
+ const name=projectTitle(copy?$('#projectAs').value:projectField.value||projectName||'Untitled')
+ if(copy&&name===projectName)throw Error('Choose a different name.')
+ const id=copy?projectID():projectId,queue=tomos.slice(),dest=directoryKey
+ const entries=[]
+ for(const t of queue){
+  if(!t.digest)projectNote('Checking · '+t.name)
+  const hash=await fingerprint(t)
+  const ref=local&&t.index!=null?await postLocal('/project/ref',String(t.index)):null
+  entries.push({hash,ref})
+ }
+ if(!projectAllowed()||currentTomo&&!queue.includes(currentTomo)||queue.length!==tomos.length||queue.some((t,i)=>t!==tomos[i]))throw Error('Workspace changed. Retry save.')
+ rememberTomo()
+ queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,originalName:t.originalName,calibration:t.calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,review:t.review}))
+ const slice=oblique.on?Object.fromEntries(['axis','pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'].map(k=>[k,oblique[k]])):null
+ if(slice){slice.depth=$('#slImg').value;slice.mode=$('#slMode').value}
+ const rev=projectRev,data=packSession({entries,active:currentTomo?queue.indexOf(currentTomo):Math.max(0,browsing),reviewOnly:!currentTomo,reviewIndex:browsing,layerSerial,sequence,layout:layoutData(),model:modOn,slice,measuring,ruler})
+ const raw=new Blob([JSON.stringify({format:'TomoSpace/2',id,name,data})])
+ if(raw.size>512*1024*1024)throw Error('Project exceeds 512 MiB. Reduce labels or history.')
+ const zip=await new Response(raw.stream().pipeThrough(new CompressionStream('gzip'))).blob()
+ const blob=new Blob(['TSP2'+id+'\n',zip],{type:'application/octet-stream'})
+ let file=name+(auto?'.'+id.slice(0,8)+'.recovery':'')+'.tsp'
+ if(dest!==directoryKey)throw Error('Working directory changed. Retry save.')
+ if(serverActive())await projectRequest(auto?'auto':'save',blob,file)
+ else if(auto)await recoveryDB(file,blob)
+ else if(chosen)file=await saveLocal(file,blob,'Project')
+ else downloadBlob(file,blob)
+ if(!auto){
+  projectId=id;projectName=projectField.value=name;projectDirty=rev!==projectRev
+  $('#saveNameRow').hidden=true
+ }
+ autoRev=rev
+ projectNote((auto?'Recovery · ':'Saved · ')+file+' · '+new Date().toLocaleTimeString())
+ if(!projectPanel.hidden)recentProjects()
+}
+
+async function readProject(read){
+ await projectTask(async()=>{
+  if(projectPending||!projectAllowed())throw Error('Finish edits or relinking first.')
+  const startRev=projectRev
+  projectNote('Reading project…')
+  const blob=await read()
+  if(!blob||blob.size>512*1024*1024)throw Error('Invalid project size.')
+  const marker=await blob.slice(0,37).text()
+  if(!/^TSP2[a-f0-9]{32}\n$/.test(marker))throw Error('Unsupported project file.')
+  const stream=blob.slice(37).stream().pipeThrough(new DecompressionStream('gzip'))
+  let bytes=0
+  const bounded=stream.pipeThrough(new TransformStream({transform(chunk,c){
+   if((bytes+=chunk.length)>512*1024*1024)throw Error('Project too large.')
+   c.enqueue(chunk)
+  }}))
+  const raw=await new Response(bounded).json()
+  if(raw.format!=='TomoSpace/2'||marker!=='TSP2'+raw.id+'\n')throw Error('Project header mismatch.')
+  const name=projectTitle(raw.name),doc=unpackSession(raw.data)
+  if(startRev!==projectRev)throw Error('Workspace changed. Reopen the project.')
+  if(currentTomo&&projectDirty&&autoRev!==projectRev)await writeProject(true)
+  const task=projectPending={doc,name,id:raw.id,matches:new Map(),rev:projectRev}
+  $('#relinkBox').hidden=false
+  for(const src of doc.entries){
+   if(task.matches.has(src.hash))continue
+   projectNote('Checking · '+src.name)
+   const candidates=tomos.filter(t=>t.digest===src.hash||t.name===src.name)
+   if(local&&src.ref){
+    try{const t=JSON.parse(await postLocal('/project/resolve',src.ref));if(t)candidates.unshift(t)}catch{}
+   }
+   await matchSources(candidates,src.hash)
+  }
+  await resumeProject()
+ })
+}
+async function matchSources(candidates,wanted){
+ const task=projectPending
+ for(const t of candidates){
+  try{
+   const hash=await fingerprint(t)
+   if(task.doc.entries.some(s=>s.hash===hash))task.matches.set(hash,t)
+   if(wanted===hash)return
+  }catch{}
+ }
+}
+async function resumeProject(){
+ const {doc,matches,name,id,rev}=projectPending
+ const missing=doc.entries.filter(t=>!matches.has(t.hash))
+ if(missing.length){
+  $('#sourcePrompt').textContent=missing.map(t=>t.name).join(' · ')
+  projectNote('Missing or different MRC · '+missing.length+'. Locate the original data.',true)
+  projectMenu(true);return
+ }
+ if(projectRev!==rev||!projectAllowed())throw Error('Workspace changed. Cancel and reopen.')
+ const entries=doc.entries.map(({name,originalName,state,calibration,hash,selected,include,factor,review})=>{
+  const {index,file,handle,label,stamp,digest,digestStamp}=matches.get(hash)
+  return {name,originalName,state,calibration,selected,include,factor,review,index,file,handle,label,stamp,digest,digestStamp}
+ })
+ const prev=tomos.slice(),entry=entries[doc.active],state=entry.state
+ projectNote('Restoring · '+name)
+ tomos.splice(0,tomos.length,...entries)
+ if(!await switchTomo(entry,true)){
+  tomos.splice(0,tomos.length,...prev);listTomos()
+  throw Error('Could not restore project · '+tomoNote.textContent)
+ }
+ layerSerial=Math.max(layerSerial,doc.layerSerial);sequence=Math.max(sequence,doc.sequence)
+ importLayout(doc.layout);layoutWrite()
+ if(doc.model)modelMode(true)
+ if(doc.slice){
+  slicerMode(true);setAxis(doc.slice.axis)
+  for(const k of ['pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'])if(Object.hasOwn(doc.slice,k))oblique[k]=doc.slice[k]
+  $('#slImg').value=doc.slice.depth;$('#slMode').value=doc.slice.mode
+  P=state.P.slice();finishSlice()
+ }
+ measuring=!!doc.measuring;ruler=doc.ruler
+ if(measuring&&!oblique.on)showTool('measurePanel')
+ else if(enabled&&!doc.model&&!doc.slice)showTool('roiPanel')
+ updatePanel();render()
+ projectName=projectField.value=name;projectId=id;projectDirty=false;autoRev=projectRev
+ projectPending=null;$('#relinkBox').hidden=$('#saveNameRow').hidden=true
+ projectNote('Opened · '+name);projectMenu(false)
+ if(doc.reviewIndex>=0&&entries[doc.reviewIndex]){
+  showGallery();await warmTask
+  if(gallery.open&&browsing<0)showXY(doc.reviewIndex)
+ }
+}
+$('#relinkProject').onclick=()=>$('#projectFiles').click()
+$('#projectFiles').onchange=e=>{
+ const list=Array.from(e.target.files,file=>({file,name:file.name}));e.target.value=''
+ projectTask(async()=>{await matchSources(list);await resumeProject()})
+}
+$('#locateLauncher').hidden=!local
+$('#locateLauncher').onclick=()=>projectTask(async()=>{
+ await matchSources(JSON.parse(await postLocal('/pick/volumes','')));await resumeProject()
+})
+$('#abortProject').onclick=()=>{
+ if(projectBusy)return
+ projectPending=null;$('#relinkBox').hidden=true;projectNote('Open canceled.')
+}
+$('#projectsBtn').onclick=()=>projectMenu(projectPanel.hidden)
+$('#closeProject').onclick=()=>projectMenu(false)
+$('#refreshProjects').onclick=recentProjects
+$('#openProject').onclick=()=>$('#projectInput').click()
+$('#projectInput').onchange=e=>{
+ const file=e.target.files[0];e.target.value=''
+ if(file)readProject(()=>file)
+}
+$('#saveProject').onclick=()=>projectTask(()=>writeProject())
+$('#saveProjectAs').onclick=()=>{
+ projectMenu(true);$('#saveNameRow').hidden=false
+ $('#projectAs').value=(projectField.value||'Untitled')+' copy';$('#projectAs').select()
+}
+$('#confirmAs').onclick=()=>projectTask(()=>writeProject(false,true))
+projectField.oninput=touchProject
+$('#pinImage').addEventListener('change',touchProject)
+$('#layoutReset').addEventListener('click',touchProject)
+$('#layoutAnalysis').addEventListener('click',touchProject)
+window.addEventListener('keydown',e=>{
+ if(gallery.open||document.querySelector('dialog[open]'))return
+ if(e.key==='Escape'&&!projectPanel.hidden){projectMenu(false)}
+ else if(e.key==='Enter'&&projectPanel.contains(e.target)&&e.target.tagName==='INPUT')$(e.target.id==='projectAs'?'#confirmAs':'#saveProject').click()
+ else if((e.ctrlKey||e.metaKey)&&e.code==='KeyS')$(e.shiftKey?'#saveProjectAs':'#saveProject').click()
+ else if(projectPanel.contains(e.target)){e.stopImmediatePropagation();return}
+ else if(projectPanel.contains(e.target)){e.stopImmediatePropagation();return}
+ else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='F8'||e.key.toLowerCase()==='f')&&!e.repeat&&!e.target.closest('input:not([type=range]),textarea,select,[contenteditable]')){touchProject();$('#focusAll').click()}
+ else return
+ e.preventDefault();e.stopImmediatePropagation()
+},true)
+document.addEventListener('pointerdown',e=>{
+ if(!projectPanel.hidden&&!projectPending&&!e.target.closest('#projectMenu,#projectsBtn'))projectMenu(false)
+},true)
+for(const event of ['pointerup','change','keydown','wheel','input'])document.addEventListener(event,e=>{
+ if(!e.isTrusted||e.target.closest?.('#projectMenu,#projectsBtn')||['Control','Shift','Alt','Meta'].includes(e.key))return
+ touchProject()
+},true)
+async function recoverTick(){
+ if((currentTomo||browsing>=0)&&!warming&&!projectPending&&!projectBusy&&$('#autoProject').checked&&projectRev!==autoRev&&projectAllowed())
+  await projectTask(()=>writeProject(true),true)
+}
+setInterval(recoverTick,60000)
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&projectDirty)recoverTick()})
+try{importLayout(JSON.parse(localStorage.getItem('tomo-layout')))}catch{}
+applyLayout()
+if(local)postLocal('/project/layout','').then(raw=>{
+ if(!layoutReady&&!projectRev&&!projectBusy&&!projectName){importLayout(JSON.parse(raw));render()}
+}).catch(()=>{}).finally(()=>layoutReady=true)
+else layoutReady=true
+
+
+resetZoom();resetLevels();window.onresize=render;listItems();promote(0)
+initStack()
+function modelFromHash(){if(location.hash==='#model')modelMode(true)}
+window.addEventListener('hashchange',modelFromHash)
+modelFromHash()
+if(local?.inputCount)postLocal('/inputs','').then(raw=>addTomos(JSON.parse(raw).map((item,index)=>({...item,index}))))
+ .catch(err=>{showTool('volumePanel');$('#status').textContent=err.message})

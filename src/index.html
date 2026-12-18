@@ -1,0 +1,342 @@
+<!doctype html><meta charset="utf-8"><title>TomoSpace · v0.2.9</title>
+<style>/*CSS1*/</style><style>/*CSS2*/</style>
+
+<style>/*CSS3*/</style>
+<style>/*CSS4*/</style><style>/*CSS5*/</style><style>/*CSS6*/</style><header><strong><b>◈</b> TomoSpace</strong><button class="on" id="open" title="Shift-click for browser file access and header editing">Open MRC</button><button id="projectsBtn">Project ▾</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small> / &nbsp; TS_001 &nbsp; / &nbsp; Synthetic volume · bin 4</small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><div id="layoutBtns"><button id="leftBtn" title="Left panel">◧</button><button id="focusAll" title="Toggle panels (F)">Focus</button><button id="rightBtn" title="Right panel">◨</button></div><button id="galleryBtn" title="Gallery (G)">Gallery</button><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure · D</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header><div id="projectMenu" hidden role="region" aria-label="Project">
+<h3>Project <button id="closeProject" title="Close">×</button></h3>
+<label>Project name<input id="projectName" type="text" maxlength="64" placeholder="My project"></label>
+<div class="prRow"><button id="openProject">Open…</button><button id="saveProject" class="on">Save</button><button id="saveProjectAs">Save As…</button></div>
+<input id="projectInput" type="file" accept=".tsp" hidden><input id="projectFiles" type="file" multiple accept=".mrc,.map,.st,.rec" hidden>
+<div class="prRow" id="saveNameRow" hidden><input id="projectAs" maxlength="64" aria-label="Save as name"><button id="confirmAs">Save copy</button></div>
+<label><input type="checkbox" id="autoProject" checked> Auto recovery · every 60 s after edits</label>
+<p id="projectStatus" role="status">Open a tomogram to start.</p>
+<div id="relinkBox" hidden><p id="sourcePrompt"></p><div class="prRow"><button id="relinkProject">Locate MRCs…</button><button id="locateLauncher">Workstation…</button><button id="abortProject">Cancel</button></div></div>
+<hr><h3>Recent &amp; recovery <button id="refreshProjects">Refresh</button></h3>
+<div id="recentProjects"></div>
+<p id="projectHint">Projects reference MRC files. Keep the originals when moving to another computer.</p>
+<hr><div class="prRow"><button id="layoutReset">Reset layout</button><button id="layoutAnalysis">Analysis layout</button></div>
+<label><input id="pinImage" type="checkbox" checked> Keep Image open with tools</label>
+</div>
+
+<main>
+<div id="modTools"><b id="modActive"></b><button id="modPin" aria-pressed="false" title="Center selected particle in all planes"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h8l-1 6 3 3v1H4v-1l3-3zM10 12v6"/></svg>Pin</button><button id="modSelect">Select</button><button id="modAdd">＋ Pick</button><button id="modFinish">Finish</button><button id="modBack" title="Undo last demo edit">↶ Undo</button><button id="modFocus">Focus</button></div>
+<div id="modManager">
+<div class="modHead"><strong>Model Manager</strong><span id="modelAuto">Auto</span></div>
+<div id="modelFiles"><button id="modelOpen">Open</button><button id="modelSave" class="on">Save</button><button id="modelExport" aria-expanded="false">Export ▾</button><button id="modelRecover" hidden>Recover</button></div>
+<div id="exportFormats" hidden>
+<button id="exportMod">IMOD .mod</button>
+<label>Tomo name<input id="starTomo" maxlength="160"></label>
+<button id="exportR3">RELION 3 .star</button>
+<button id="exportR5">RELION 5 .star</button>
+</div>
+<div id="starPick" hidden><select id="starNames" aria-label="Tomogram"></select><button id="starLoad">Open</button><button id="starCancel">Cancel</button></div>
+<input type="file" hidden id="modelFile" accept=".mod,.json,.star"><div id="modelStatus" role="status"></div>
+<input id="modSearch" type="search" placeholder="Search objects or instances" aria-label="Search model">
+<div id="modTree"></div>
+<div id="modNotice"><div id="modActions"><button id="modNew">＋ New object</button><button id="modDel">Del object</button></div></div>
+</div>
+<section></section><div id="sliceViewport" hidden>
+<div class="bar"><b>SLICER</b><span id="sliceTitle"></span><button id="sliceMap" class="on" aria-pressed="true" title="Toggle slice overview">Map</button><button id="sliceClose">Exit · Esc</button></div>
+<canvas tabindex="-1" id="sliceCanvas"></canvas></div><aside><details id="outputSettings"><summary>WORKING DIRECTORY</summary>
+<div id="destination"></div><button id="browse">Browse…</button><button id="defaultPath" hidden>Use default path</button><div id="pathNote" role="status"></div></details>
+<details id="tomoPanel" hidden><summary>TOMOGRAMS <span id="tomoCount"></span></summary>
+<button id="tomoGallery">Gallery</button><select id="tomoList" size="4" aria-label="Tomograms"></select>
+<div id="tomoActions"><button id="tomoAdd">Add</button><button id="tomoPrev" title="Previous volume">‹</button><button id="tomoNext" title="Next volume">›</button><button id="tomoRemove">Remove</button></div>
+<p id="tomoNote" role="status"></p></details>
+<details id="volumePanel"><summary>VOLUME</summary><div id="dims">1024 × 1024 × 512 vox</div>
+<button id="voxel" hidden></button>
+<div id="binRow"><button id="binVolume" disabled>Bin</button><input id="binFactor" aria-label="Binning factor" type="number" min="2" step="1" value="2"></div>
+<p id="binStatus" role="status"></p><p id="status">Demo · 1 nm/vox · v0.1.11-dev</p>
+<div id="controls" hidden>
+<select id="mode"><option>Mean</option><option>Min</option><option>Max</option></select>
+<input id="depth" type="number" min="1" max="101" step="2" value="1"> slices
+</div>
+</details>
+<details id="slicePanel" hidden><summary>SLICER</summary>
+<div class="sliceTools">
+<button id="slPin" aria-pressed="false" title="Keep cursor centered"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h8l-1 6 3 3v1H4v-1l3-3zM10 12v6"/></svg>Pin</button>
+<button id="slRotate" aria-pressed="false" title="Left drag to turn · Right drag to roll · Middle drag to pan">↻ Rotate</button>
+</div>
+<div id="alignTools"><button id="slTwo">Align to 2 points</button><button id="slThree">Align to 3 points</button></div><div id="slAlignHint"></div>
+<canvas id="sliceOverview" width="296" height="244" aria-label="Slice position in volume"></canvas>
+<div id="sliceRows"></div>
+<div class="sliceTools"><label for="slImg" title="Total slices centered on this plane">Img</label><input id="slImg" min="1" max="1000" step="1" type="number" value="1"><select id="slMode" aria-label="Slicer projection"><option>Mean</option><option>Min</option><option>Max</option></select></div>
+<button id="slHigh" aria-pressed="true" class="on" title="Quadratic interpolation on the original grid. Turn off for nearest-neighbor sampling.">Pseudo HR</button>
+<button id="sliceReset">Reset orientation &amp; center</button>
+</details>
+<details id="modInspector"><summary>OBJECT PROPERTIES</summary>
+<label>Name<input id="modName" maxlength="40"></label>
+<label>Type<select id="modType"><option>Particle</option><option>Filament</option><option>Membrane</option></select></label>
+<label>Color<input type="color" id="modColor"></label>
+<label>Highlight<input type="color" id="modHighlight" value="#ff0000"></label>
+<div id="modRadiusRow"><div id="radiusUnits"><label for="modSize">Radius (vox)<input type="number" min="1" max="100" step="any" id="modSize"></label>
+<label for="modNm"><span id="nmLabel">Radius (nm)</span><input type="number" step="any" id="modNm" placeholder="—"></label></div>
+<input type="range" min="1" max="100" id="modSizeBar" aria-label="Particle radius"></div>
+<label for="modWidth">Line (px)<input type="number" min="0.5" max="12" step="0.5" id="modWidth"></label>
+<input type="range" min="0.5" max="12" step="0.5" id="modWidthBar" aria-label="Line width">
+<div id="modBaseRow"><label>Basename<input id="modBase" maxlength="36" placeholder="PT"></label>
+<div><span id="modPreview"></span></div></div>
+<div id="modInstanceRow"><label>Instance<input id="modInstance" maxlength="60"></label></div>
+<p id="modInfo"></p></details>
+<details id="adjust" open><summary><span id="plane"></span>IMAGE</summary>
+<canvas id="hist" width="448" height="166" aria-label="Slice histogram. Drag black and white markers or edit values below."></canvas>
+<div id="histAxis"><span></span><span></span></div>
+<div class="pair"><div class="level"><label for="black">Black</label><input aria-label="Black value" class="number" type="number" id="blackRead" step="any"><input id="black" type="range" step="any"></div><div class="level"><label for="white">White</label><input aria-label="White value" class="number" type="number" id="whiteRead" step="any"><input id="white" type="range" step="any"></div></div>
+<div class="pair"><div class="level"><label for="gamma">Gamma</label><input aria-label="Gamma value" class="number" type="number" id="gammaRead" step="any"><input id="gamma" type="range" min="0.1" max="10" step="any" value="1"></div><div class="level"><label for="bright">Brightness</label><input aria-label="Brightness value" class="number" type="number" id="brightRead" step="any"><input id="bright" type="range" min="-150" max="150" step="any" value="0"></div></div>
+<div class="pair"><label><input type="checkbox" id="invert"> Invert</label>
+<button id="autoLevels" title="Use slice percentiles (0.5–99.5%)">Auto</button><button id="resetLevels" title="Restore initial volume display">Reset</button></div>
+<div class="pair"><button id="pseudoHR" aria-pressed="true" class="on">Pseudo HR</button></div>
+<div class="pair" id="snapRow"><button id="png">Snapshot</button><select id="snapFormat" aria-label="Snapshot format"><option>PNG</option><option>TIFF</option><option>JPEG</option><option>WebP</option></select></div>
+<p id="pngNote" role="status"></p>
+<details id="filters"><summary>FILTERS <span id="filterState"></span></summary>
+<select id="filterMode" aria-label="Filter mode"><option value="low">Low-pass</option><option value="high">High-pass</option><option value="band">Band-pass</option><option value="gaussian">Gaussian blur</option><option value="wiener">Wiener</option></select>
+<div id="filterParams"></div>
+<div class="pair"><button id="autoFilter">Auto</button><button id="runFilter" class="on">Run</button><button id="clearFilter">Original</button></div>
+<p id="filterError" role="status"></p></details>
+<p id="levelNote" role="status"></p>
+
+<details id="slabPanel" hidden><summary>Z SLABS</summary>
+<div id="zLegend">Mean density <span>Std. deviation</span></div>
+<canvas width="440" height="164" id="zPlot" title="Drag either divider along Z"></canvas>
+<div class="pair" id="zCuts"><label>Start Z · 2<input type="number" id="cut0"></label><label>Start Z · 3<input type="number" id="cut1"></label></div>
+<p id="zNote"></p>
+<div id="zRows"><button></button><button></button><button></button></div>
+<div class="pair"><button id="zAuto">Estimate</button><button id="zFull">Full depth</button></div>
+</details>
+<details id="scenePanel"><summary>3D · DENSITY</summary>
+<div class="sceneRow"><button id="sceneShow">Main 3D</button><button id="sceneHome">Reset 3D</button></div>
+
+<div id="densityTools" hidden>
+<div class="densityLabel"><b id="densitySource"></b><span>Raw density</span></div>
+<canvas id="densityHist" width="448" height="126" title="Drag either limit to select raw voxels" aria-label="Raw slice density interval"></canvas>
+<div class="densityLabel"><span id="densityMin"></span><span id="densityMax"></span></div>
+<div class="pair"><label>Low<input id="densityLow" type="number" step="any"></label><label>High<input id="densityHigh" type="number" step="any"></label></div>
+<div class="sceneRow"><button id="copyWindow" title="Copy Image black and white values once">Use black / white</button><button id="resetBand">Reset band</button></div>
+<label><input type="checkbox" id="previewBand"> Highlight in 2D</label>
+<div class="densityLabel"><label for="rayOpacity">Opacity</label><span id="alphaRead"></span></div>
+<input id="rayOpacity" type="range" min="1" max="100" value="32">
+<select id="rayPolarity" aria-label="Density weighting"><option value="0">Equal weight</option><option value="1">Emphasize high</option><option value="-1">Emphasize low</option></select>
+<div class="sceneRow"><button id="loadMask">Open mask</button><button id="clearMask" disabled>Remove</button></div>
+<input type="file" id="maskFile" accept=".mrc,.map,.rec,.mrcs" hidden>
+<label><input type="checkbox" id="applyMask" disabled> Inside mask (&gt; 0)</label>
+<small id="maskInfo" role="status"></small>
+<small id="maskError" role="alert"></small>
+<p>Single raw slice · filters and projection depth do not change the band.</p>
+</div>
+
+<div class="sceneRow" id="planeToggles"><button id="planeXY" style="--tone:#7ae6d0" aria-pressed="true">XY</button><button id="planeXZ" style="--tone:#ffc477" aria-pressed="true">XZ</button><button id="planeYZ" style="--tone:#a7b9ff" aria-pressed="true">YZ</button></div>
+
+<small id="sceneEngine"></small><p id="sceneHint">Click a plane to locate. Drag to orbit, middle drag to pan, wheel to zoom. Alt + drag inside an ROI to orbit.</p>
+</details>
+<details id="scalePanel"><summary>SCALE BAR</summary>
+<div class="pair"><label><input id="barOn" type="checkbox"> Show</label>
+<select id="barUnit" aria-label="Scale bar units"><option value="px">Pixels</option><option value="nm">Distance · nm</option><option value="um">Distance · µm</option><option value="A">Distance · Å</option></select></div>
+<div id="barOptions" hidden><div class="pair"><label for="barSize" id="barLabel">Length (px)</label><input type="number" id="barSize" value="100" min="0" step="any" required></div>
+<select id="barStyle" aria-label="Scale bar style"><option value="outline">White · black outline</option><option value="plain">White · no outline</option></select>
+<label><input type="checkbox" id="barText" checked> Draw label</label></div>
+</details>
+<p id="barNote" role="status"></p>
+</details>
+<details id="historyPanel"><summary>HISTORY <span id="histCount"></span></summary>
+<div class="selRow"><button id="histBack">↶ Undo</button><button id="histNext">Redo ↷</button></div>
+<input id="historyQuery" type="search" placeholder="Find action or layer" aria-label="Search image history">
+<div id="historyRows"></div>
+<button id="histFork" title="Keep the latest stack and copy this working state into it">Branch to new layer</button>
+<small>Layers &amp; selections · last 100 states. Editing here replaces later states.</small></details>
+<details id="segmentPanel" hidden><summary>MANUAL SEGMENT</summary>
+<button id="ballStart" title="Guide connected density with circles or freehand contours">◎ Contour Segment</button>
+<select id="segLabel" aria-label="Active segment"></select>
+<input id="segName" placeholder="Label name" maxlength="48" aria-label="Label name">
+<div class="selRow"><button id="segNew">+ Label</button><button id="segBegin">Edit label</button></div>
+<div id="segEdit" hidden>
+<small id="segPlane"></small>
+<div id="circleTools" hidden>
+<div class="selRow"><select id="guideShape" aria-label="Contour shape"><option>Circle</option><option>Freehand</option></select><button id="addGuide">+ Contour</button></div>
+<div id="ballRings" class="selRow"></div>
+<div class="selRow"><button id="inspectGuide">Browse</button><button id="removeGuide">Delete point</button></div>
+<select id="ballMode" aria-label="Density rule"><option value="auto">Auto · inside vs outside</option><option value="low">Raw density ≤</option><option value="high">Raw density ≥</option><option value="band">Use 3D density band</option></select>
+<div class="selRow"><label>Threshold<input id="ballCut" type="number" step="any"></label><label>Margin<select id="ballMargin"><option value="0">0%</option><option value="10" selected>10%</option><option value="25">25%</option><option value="50">50%</option><option value="custom">Custom</option></select></label></div><label id="marginBox" hidden>Custom margin (%)<input id="marginValue" type="number" min="0" step="any" value="15"></label>
+<label><input id="ballSmooth" type="checkbox"> Smooth density · 1 voxel</label>
+<label><input id="ballFill" type="checkbox"> Fill enclosed gaps</label>
+<small id="ballInfo"></small><button id="ballRun">Update preview</button>
+</div>
+<div id="manualActions">
+<div class="selRow"><select id="segShape" aria-label="Segment tool"><option>Brush</option><option>Lasso</option><option>Polygon</option></select>
+<label>Radius · vox<input id="segRadius" type="number" min="1" max="512" value="8"></label></div>
+<div class="selRow"><button id="segErase">Erase · Alt</button><button id="segUndo">↶ Undo</button></div>
+<label><input type="checkbox" id="segOutline"> Outline only</label>
+<label>Overlay opacity<input id="segOpacity" type="range" min="0" max="100" value="45"></label>
+<div class="selRow"><button id="segPrevious">Copy −1</button><button id="segNext">Copy +1</button></div>
+<button id="segAnchor">Set first slice</button></div><button id="segCancel" hidden>Cancel</button>
+<button id="segAccept" class="on" hidden>Apply preview</button>
+</div>
+<small id="segMsg" role="status">Single-slice labels · shared with Spatial Selection</small>
+<button id="segMrc">Export label · MRC</button>
+<div class="selRow"><button id="segSave" title="All labels in this layer · JSON">Save labels</button><button id="segLoad">Load labels</button></div>
+<input id="segFile" type="file" accept=".json" hidden></details>
+<details id="spatialPanel"  hidden><summary>SPATIAL SELECTION</summary>
+<div class="selRow"><button id="paintOn">Paint</button><button id="addLayer">+ Selection</button></div>
+<select id="paintShape" aria-label="Selection tool"><option>Brush</option><option>Lasso</option><option>Polygon</option><option>Sphere</option></select>
+<div class="selRow"><label>Radius · vox<input type="number" id="paintRadius" min="1" max="512" value="8"></label>
+<label>Depth · vox<input type="number" id="paintDepth" min="1" max="16384" value="9"></label></div>
+<small id="paintUnits"></small>
+<label><input id="paintIntersect" type="checkbox"> Intersect through volume</label>
+<div class="selRow"><button id="eraseOn">Erase · Alt</button><button id="undoPaint">Undo</button></div>
+<select id="paintMode" aria-label="Selection display"><option>Highlight</option><option>Isolate</option><option>Exclude</option><option>Off</option></select>
+<label>Background <input id="paintFade" type="range" min="0" max="100" value="8"></label>
+<label><input id="paintGate" type="checkbox" checked> Apply density band</label>
+<label><input id="paintTint" type="checkbox" checked> Highlight in 2D</label>
+<label>Outside brightness <input id="dimOutside" type="range" min="0" max="100" value="28"></label>
+<label><input id="paintHist" type="checkbox"> Selection histogram</label>
+<button id="paintExport">Export selection · MRC</button>
+<p id="paintStatus" role="status"></p>
+<small id="paintTip"></small>
+</details>
+<details hidden id="measurePanel"><summary>MEASURE ITEMS · <b id="measureCount">0</b></summary>
+<div class="selRow" id="endpoints" hidden><button id="endA">Go to A</button><button id="endB">Go to B</button></div>
+<small class="sliceHelp">Slicer · Drag a box or middle-click two points. Drag endpoints to edit.</small><small class="navHelp" style="white-space:normal">3D · Middle-click two points. Volume picks the first visible sample. Shift + middle drag pans.</small>
+<div id="activePath"></div>
+<div class="tools" style="margin-top:7px"><select id="measureScope" aria-label="Selection and export scope"><option value="folder">This folder</option><option value="all">All folders</option></select><span id="measureSelection"></span></div>
+<div class="tools"><button id="selectMeasures">Select all</button><button id="clearMeasures">Deselect all</button></div>
+<div class="row"><button id="measureExport">Export JSON</button><button id="measureImport">Import JSON</button></div>
+<input type="file" id="measureFile" accept=".json" hidden><div id="measureStatus"></div></details>
+<details hidden id="roiPanel"><summary>ROI ITEMS · <b id="count">0</b></summary>
+<small class="sliceHelp">Slicer · Drag a rectangle. Img sets depth. Saves an XYZ bounding box.</small><div id="roiActive"></div><p id="empty"></p>
+<div class="tools"><select id="roiScope"><option value="folder">This folder</option><option value="all">All folders</option></select><span id="roiSelection"></span></div>
+<div class="tools"><button id="roiSelect">Select all</button><button id="roiClear">Deselect all</button></div>
+<div id="details" hidden><output></output>
+<div id="grid"><i></i><label>Start</label><label>End excl.</label></div>
+<button id="commit" class="on" hidden>Save &amp; next ↵</button></div><button id="exportMRC" class="on">Export MRC</button><button id="batch" class="on">Export All MRC</button><div id="report" role="status"></div><button id="save">Export checked · JSON</button>
+<button id="restore">Import ROIs</button><input id="json" type="file" accept=".json"></details>
+<details id="helpPanel"><summary>CONTROLS</summary><table>
+<tr><td>Wheel</td><td>Slice</td></tr><tr><td>+ / −</td><td>Zoom</td></tr>
+<tr><td>Ctrl + ← / →</td><td>Main view</td></tr><tr><td>R / D / M</td><td>ROI / Measure / Model</td></tr>
+<tr><td>Enter / Esc</td><td>Finish / Exit</td></tr><tr><td>&#92;</td><td>Slicer</td></tr>
+<tr><td>Tab / 0</td><td>Next axis / Zero</td></tr><tr><td>Shift</td><td>Fine control</td></tr>
+<tr><td>Left click</td><td>Select point</td></tr><tr><td>Middle click</td><td>Add point</td></tr>
+<tr><td>Right click</td><td>Move point</td></tr><tr><td>Ctrl / Shift</td><td>Multi / Range</td></tr>
+<tr><td>Del</td><td>Delete</td></tr><tr><td>Ctrl + Z</td><td>Undo</td></tr>
+</table></details></aside>
+<div id="instanceManager" aria-label="ROI and Measure Manager">
+ <div class="modHead"><strong>ROI &amp; Measure</strong><button id="instanceFold">Collapse all</button></div>
+ <input id="instanceSearch" type="search" placeholder="Search folders or instances" aria-label="Search folders or instances">
+ <div id="instanceActions">
+  <button id="roiCreateFolder">+ ROI folder</button><button id="folderCreate">+ Measure folder</button>
+  <button id="create">+ Create ROI</button><button id="measureNew">+ New Measure</button>
+  <button id="focus" disabled aria-pressed="false">Virtual Crop</button>
+ </div>
+ <div id="instanceTree">
+  <details id="layerGroup" open hidden><summary>SELECTIONS</summary>
+   <button id="selectionFolder">+ Selection folder</button><div id="selectionMove" hidden><button id="selectionOK" style="color:#41df98">✓</button><button id="selectionBack" style="color:#ffbf57">↶</button></div>
+<div class="layerRow"><input id="layerFolder" list="layerNames" maxlength="48" aria-label="Selection group" placeholder="Group"><button id="rightAdd" title="Add selection">＋</button></div>
+   <datalist id="layerNames"></datalist><div id="layerRows"></div></details>
+  <details open id="roiGroup"><summary>ROI <small id="roiTotal"></small></summary><div id="roiFolders"></div></details>
+  <details open id="measureGroup"><summary>MEASURE <small id="measureTotal"></small></summary><div id="measureFolders"></div></details>
+ </div>
+ <div id="instanceStats">Folder counts · Checked / Total</div>
+ <div id="imageManager" tabindex="-1" aria-label="Image layers">
+ <div>LAYERS <b id="imageCount"></b><button id="newImage" title="New layer from original">+ New</button><button id="copyImage" title="Duplicate active layer">Copy</button><button id="removeImages">Delete</button></div>
+ <div id="imageRows" title="Double-click to rename · Ctrl to toggle · Shift for range"></div>
+ <small id="imageMessage" role="status"></small></div>
+</div></main>
+<footer><b id="modeBadge"></b><span id="projectBadge"></span><span id="world"></span><span id="local"></span><span id="scopeRead"></span><button id="scopeBack" hidden>Parent view</button><b id="state"></b>
+<select id="themeMenu" title="Interface theme" aria-label="Interface theme">
+<option value="classic">Classic</option><option value="polar">Polar Blue</option><option value="iris">Iris</option><option value="ember">Amber</option><option value="paper">Daylight</option></select></footer>
+<dialog id="gallery" aria-label="Tomogram gallery">
+<div id="galleryTop"><strong><b>◈</b> TomoSpace</strong>
+<nav><button id="startTab">Start</button><button id="galleryTab">Gallery</button><button id="viewTab">View</button><button id="summaryTab" hidden>Summary</button></nav>
+<span id="galleryTotal"></span><div id="viewTools" hidden><button>XY</button><button>XZ</button><button>YZ</button><button title="Volume rendering">3D</button><button id="viewSlicer">Slicer</button><input type="range" id="viewDepth" min="0" step="1" aria-label="Slice"></div><button id="galleryAdd">＋ Add</button><button id="galleryClose" aria-label="Close gallery">✕</button></div>
+<div id="startPage" hidden>
+<div id="startPathRow"><label for="startPath">Working Directory</label><input id="startPath" spellcheck="false"><button id="startBrowse">Browse…</button></div>
+<div id="mdocRow"><label for="mdocPath">MDOC · Optional</label><input id="mdocPath" placeholder="Folder or .mdoc file" spellcheck="false"><button id="mdocBrowse">Browse…</button><button id="mdocMatch">Match</button><button id="mdocClear">Clear</button></div>
+<div id="startBody"><div id="startCenter">
+<div class="startLine"><strong>Tomograms</strong><span id="startCount"></span><button id="startAll">Select all</button><button id="startNone">Deselect all</button></div>
+<div id="startTable"><div class="startCols" id="startHead"><span>#</span><span>Name</span><span>XYZ · vox</span><span>Voxel · Å</span><span>Bin</span></div><div id="startRows"></div></div>
+</div><div id="startTools">
+<details open><summary>VOXEL SIZE · Å</summary>
+<div class="startLine"><label>X<input id="setupX" type="number" step="any" min="0"></label><label>Y<input id="setupY" type="number" step="any" min="0"></label><label>Z<input id="setupZ" type="number" step="any" min="0"></label></div>
+<div class="startLine"><label><input type="checkbox" id="setupLink" checked> Link XYZ</label><button id="setVoxel">Set voxel size</button></div></details>
+<details open><summary>RENAME</summary><div class="startLine"><label>Basename<input id="setupBase" placeholder="Tomo" maxlength="84"></label><label style="max-width:65px">From<input id="setupFrom" type="number" min="0" value="1"></label></div>
+<div class="startLine"><span id="setupPreview"></span><button id="setNames">Rename</button></div></details>
+<details><summary>EDIT NAMES</summary>
+<div class="startLine"><button id="singleEdit">Edit name</button><button id="originalNames">Original names</button></div>
+<div class="startLine"><select id="nameMode"><option>Replace</option><option>Remove</option><option>Insert before</option><option>Insert after</option><option>Insert at index</option></select><button id="editNames">Apply</button></div>
+<div class="startLine"><input id="nameFind" placeholder="Find" maxlength="110"><input id="nameText" placeholder="Text" maxlength="110"></div>
+</details>
+<details open><summary>BINNING</summary>
+<div class="startLine"><label>Input ×<input type="number" min="1" id="setupInput" placeholder="Auto"></label><label>Target ×<input type="number" min="1" id="setupTarget" placeholder="Keep"></label></div>
+<div class="startLine"><span id="binPreview"></span><button id="setBin">Set binning</button></div><button id="priorBin" hidden>Use previous volume</button></details>
+</div></div></div>
+<div id="galleryGrid"></div>
+<div id="galleryView" hidden>
+<div id="reviewStage"><canvas id="viewXY"></canvas><canvas id="rvMarks"></canvas><div id="galleryMessage" role="status"></div>
+<canvas id="rvGuide" hidden></canvas><button class="paging" id="galleryPrev" title="Previous · 1">‹</button><button class="paging" id="galleryNext" title="Next · 2">›</button></div><div id="reviewDock">
+<details id="bookmarkBox" open><summary>Bookmarks</summary><button id="rvBookmark">＋ Bookmark · B</button><div id="rvMarksList"></div></details>
+<details id="qcBox" open><summary>Quality</summary>
+<div id="qcBody" title="Double-click to edit a completed review">
+<div id="qcFields"></div><small id="oldIce" hidden>Legacy ice rating · Mild</small>
+<textarea id="rvNote" rows="2" maxlength="2000" placeholder="Notes on this tomogram…" aria-label="Review notes"></textarea>
+</div></details>
+<div id="rvLock" hidden></div>
+<div id="gradeBar"><button data-grade="Bad">Bad</button><button data-grade="Medium">Medium</button><button data-grade="Good">Good</button><button id="rvDone">Done</button></div>
+</div><div id="reviewPanel">
+<div id="rvStatus" role="status"></div>
+<details open><summary>Slicer · View</summary>
+<div class="line"><button onclick="zoomReview(-1)">−</button><span id="rvMag"></span><button onclick="zoomReview(1)">+</button><button onclick="zoomReview(0)">Fit</button></div>
+<div id="rvVol" hidden><label>Low<input id="vollow" type="range" max="255"></label><label>High<input id="volhigh" type="range" max="255"></label><label>Opacity<input id="volopacity" type="range" min="1"></label><label>Invert<input type="checkbox" id="volinvert"></label></div>
+<div id="rvRead"></div>
+<div class="line" id="rvAxes"></div>
+<div class="line"><button title="Toggle drag rotation" id="rvRotate" aria-pressed="false">Rotate</button><button id="rvTwo">Align 2 pts</button><button id="rvThree">Align 3 pts</button><button id="rvReset">Reset</button></div>
+<div id="rvHelp"></div>
+</details>
+<details id="rvSlab" open><summary>Z slab · XZ</summary><canvas id="rvXZ" title="Drag slab boundaries · Z increases upward"></canvas>
+<label>Contrast<input id="rvContrast" type="range" min=".1" max="5" step=".05" value="1"></label><button id="rvFace">3D · Face XZ</button>
+<div class="line"><span id="rvThickness" style="flex:3"></span><button id="rvAuto">Auto</button></div>
+<canvas width="560" height="106" id="rvChart" title="Drag either edge of the central slab"></canvas>
+<div class="line">Z <input type="number" id="rvLo" min="0" step="1" aria-label="First Z"> to <input type="number" id="rvHi" step="1" aria-label="Last Z"> incl.</div>
+</details><details open><summary>Captures</summary><div class="line"><button id="rvShot" class="on">PNG · S</button></div>
+<div class="line"><label style="flex:2"><input type="checkbox" id="rvScale" checked>Scale bar</label><input type="number" min="0" step="any" id="rvLength" placeholder="Auto" aria-label="Scale bar length"><span style="flex:0 0 auto" id="rvUnit">nm</span></div>
+
+</details>
+<details open><summary>Session</summary><div class="line"><button id="rvSave">Save project</button><button id="rvExport">Export QC JSON</button></div></details>
+</div>
+</div>
+<div id="summaryWorkspace" hidden>
+<div id="summaryTools">
+<details open><summary>IMAGES</summary><select id="sumSource"><option value="center">Center slices</option><option value="custom">View snapshots</option></select>
+<label class="ticked"><input type="checkbox" id="sumQC" checked>Include review &amp; notes</label><small id="sumTip"></small></details>
+<details open><summary>DOCUMENT</summary>
+<label>Title<input id="sumTitle" value="Tomogram summary" maxlength="90"></label>
+<div class="sumPair"><label>Date<input id="sumDate" type="date"></label><label>Per page<select id="sumLayout"><option>1</option><option>2</option><option selected>4</option></select></label></div>
+<label>Session / Notes<input id="sumNotes" maxlength="120"></label>
+<label class="ticked"><input id="sumMeta" type="checkbox" checked>Dimensions &amp; voxel size</label>
+</details>
+<details open><summary>SCALE BAR</summary>
+<div class="sumPair"><select id="sumUnits" aria-label="Scale bar mode"><option value="auto">Auto</option><option value="nm">nm</option><option value="px">px</option><option value="off">Off</option></select><input id="sumLength" aria-label="Bar length" type="number" value="50" step="any" min="0.001" disabled></div>
+<div class="sumPair"><select id="sumPos" aria-label="Scale bar position"><option>Bottom right</option><option>Bottom left</option></select><select id="sumStyle" aria-label="Scale bar style"><option>Outlined</option><option>Plain</option></select></div>
+<label class="ticked"><input id="sumLabel" type="checkbox" checked>Draw label</label>
+</details>
+<details open><summary>TOMOGRAMS</summary>
+<select id="sumOrder" aria-label="Order"><option>Import order</option><option>Name A–Z</option><option>Name Z–A</option></select>
+<input type="search" id="sumFind" placeholder="Find tomograms" aria-label="Find tomograms">
+<div class="sumPair"><button id="sumAll">Select all</button><button id="sumNone">Clear</button></div>
+<div id="summaryItems"></div></details></div>
+<div id="summaryDesk"><div id="sumPage"><h2 id="sumHeading"></h2><div id="sumSubtitle"></div><div id="sumCards"></div></div></div>
+</div>
+<div id="galleryBottom"><div id="startFooter" hidden><span id="startMessage" role="status"></span><button id="startReset">Reset</button><button id="startConfirm">Confirm → Gallery</button></div>
+<div id="gallerySelect"><button id="galleryAll">Select all</button><button id="galleryNone">Deselect all</button><span id="gallerySelected"></span><span id="linkStatus" role="status"></span></div><div id="summaryFooter" hidden><button id="sumPrev">‹</button><span id="sumPageNumber"></span><button id="sumNext">›</button><span id="sumCount"></span><span id="sumStatus" role="status"></span><button id="sumExport">Export .docx</button></div><span id="galleryIndex"></span><div class="galleryName" id="viewName"></div><span id="galleryPlane"></span><button id="viewFocus" hidden title="Focus (F)">Focus</button><button id="goNavigate" class="on" title="Enter × 2">Navigate ↵↵</button></div>
+</dialog>
+<dialog id="question"><h2>Confirm action</h2><p id="questionText"></p><div class="row"><button id="decline">Cancel</button><button class="on" id="proceed">Confirm</button></div></dialog>
+<dialog id="editor">
+<h2>Edit voxel size · Å / voxel</h2>
+<p id="filename"></p>
+<div class="row"><label>X<input type="number" step="any" id="vx"></label><label>Y<input type="number" step="any" id="vy"></label><label>Z<input type="number" step="any" id="vz"></label></div>
+<label><input type="checkbox" id="link"> Use X for all axes</label>
+<hr><p id="review"></p>
+<p id="message"></p>
+<div class="row"><button id="cancel">Cancel</button><button id="apply">Session only</button></div>
+<button id="download" hidden>Download edited copy</button>
+</dialog>
+<script>/*SETUP*/</script>
+<script id="science">/*CORE*/</script>
+<script>/*APP*/</script>

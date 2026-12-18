@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  try{
  const p=await b.newPage(),errors=[]
  p.on('pageerror',e=>errors.push(e.message))
- await p.goto(require('node:url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href+'#model')
+ await p.goto((process.env.TOMO_PAGE||require('node:url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href)+'#model')
  p.setDefaultTimeout(4000)
  const count=()=>p.evaluate(()=>obj.items.length)
  const n=await count()

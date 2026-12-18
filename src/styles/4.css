@@ -1,0 +1,21 @@
+
+#reviewStage #gradeBar{position:absolute;bottom:12px;right:12px;display:flex;gap:5px;padding:4px;border-radius:10px;background:#080d13db}
+#gradeBar button[data-grade],.qcCheck i{--grade:#ff6568}
+#gradeBar button[data-grade=Medium],.qcCheck i[data-grade=Medium]{--grade:#ffc24f}
+#gradeBar button[data-grade=Good],.qcCheck i[data-grade=Good]{--grade:#48d696}
+#gradeBar button[data-grade]{color:var(--grade);font-size:12px;background:transparent;border-color:transparent;padding:5px 9px}
+#gradeBar button[aria-pressed=true][data-grade]{background:var(--grade);color:#10161b}
+#galleryGrid .qcCheck{position:absolute;bottom:37px;right:8px;display:flex;align-items:center;gap:7px;padding:4px 8px;background:#090e16ed;border-radius:7px;cursor:help;z-index:3}
+.qcCheck i{width:13px;height:13px;border-radius:50%;background:var(--grade)}
+.qcCheck>b{color:#6d7a89;font-size:19px}.qcCheck>b.done{color:#73eed2}
+#galleryGrid .qcTip{display:none;position:absolute;bottom:100%;right:0;padding:9px 12px;background:#0c131efa;color:#e9edf5;width:239px;border:1px solid #354453;border-radius:7px;line-height:23px;font:12px 'Segoe UI'}
+#galleryGrid .qcTip span{display:flex;justify-content:space-between;line-height:23px}
+#galleryGrid .qcCheck:is(:hover,:focus) .qcTip{display:block}
+#gallery #rvXZ{position:static;width:100%;height:auto;display:block;touch-action:none;cursor:ns-resize;background:#080c11}
+#reviewPanel #rvAxes:not([hidden]){display:block}
+#reviewPanel #rvAxes>div{display:grid;grid-template-columns:16px minmax(0,1fr) 62px;gap:6px;align-items:center;padding:1px 3px}
+#reviewPanel #rvAxes label{display:block;cursor:pointer}
+#reviewPanel #rvAxes input{width:100%;padding:2px}
+#rvAxes .active{background:#437c803d;border-radius:5px;color:#85ffea}
+#reviewPanel #rvVol input[type=range]{width:65%}
+#reviewPanel #rvVol[hidden]{display:none}

@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  try{
   const p=await b.newPage(),errors=[]
   p.on('pageerror',e=>errors.push(e.message))
-  await p.goto(require('node:url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href)
+  await p.goto((process.env.TOMO_PAGE||require('node:url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href))
   const set=async n=>{await p.fill('#zoomValue',String(n));await p.press('#zoomValue','Enter')}
   await set(1)
   await p.keyboard.press('Equal')

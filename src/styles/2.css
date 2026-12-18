@@ -1,0 +1,42 @@
+
+header{gap:7px;padding-inline:10px}header small{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+header button{white-space:nowrap}
+#projectsBtn{margin-left:1px}
+#projectsBtn.dirty:after{content:" •";color:#ffa753}
+#layoutBtns{display:flex;gap:2px;margin-left:auto}
+#layoutBtns button{padding:6px 7px}
+.modDemo #focusAll{display:none}
+@media(max-width:1220px){header button,#layoutBtns button{font-size:12px;padding:6px 4px}header{gap:4px}header small{display:none}}
+@media(max-width:1040px){header strong{font-size:13px}header button,#layoutBtns button{font-size:11px;padding:5px 3px}}
+body main{position:relative}
+body.uiLayout main{grid-template-columns:var(--railL) minmax(0,1fr) var(--railR)!important}
+body.hideLeft main>aside,body.hideRight #instanceManager,body.hideRight #modManager,body.compact #instanceManager,body.compact main>aside,body.compact #modManager{display:none!important}
+.railSizer{position:absolute;top:0;bottom:0;width:7px;z-index:8;touch-action:none;cursor:ew-resize}
+.railSizer:hover,.railSizer.hold{background:var(--ui-accent,#71e7d5);opacity:.45}
+#leftRail{left:calc(var(--railL) - 4px)}
+#rightRail{right:calc(var(--railR) - 4px)}
+.compact .railSizer,.hideLeft #leftRail,.hideRight #rightRail{display:none}
+section:not(.max) .splitGrip{display:block}
+section.tri .splitGrip:last-child{display:none}
+#projectMenu{position:fixed;z-index:90;left:12px;top:50px;width:364px;max-height:calc(100vh - 60px);overflow:auto;padding:15px;border:1px solid var(--ui-line,#405062);background:var(--ui-panel,#191f27);border-radius:10px;box-shadow:0 12px 50px #0007}
+#projectMenu [hidden]{display:none!important}
+#projectMenu h3{margin:0 0 9px;display:flex;align-items:center;justify-content:space-between;font-size:14px}
+#projectMenu label,#projectMenu p{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+#projectMenu input[type=text]{width:100%;margin:4px 0 9px}
+#projectMenu button,#projectMenu input{padding:7px 9px;font-size:12px}
+#projectMenu .prRow{display:flex;gap:5px;margin:6px 0}
+#projectMenu .prRow button{flex:1}
+#projectMenu hr{border:0;border-top:1px solid var(--ui-line,#364656);margin:12px 0}
+#projectMenu #recentProjects button{display:block;text-align:left;width:100%;margin:4px 0;overflow-wrap:anywhere}
+#recentProjects{overflow:auto;max-height:22vh}
+#projectStatus{color:var(--ui-accent,#7ae7d0)}
+#projectStatus.error{color:#eb9853}
+#projectHint{opacity:.8}
+#projectBadge{max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+@media(max-width:1260px){#projectBadge{display:none}}
+#modeBadge{font:11px Consolas;white-space:nowrap;color:var(--ui-accent,#80e2d5)}
+#projectMenu input[type=checkbox]{width:auto;cursor:pointer;vertical-align:middle;margin:3px 5px 3px 0}
+#projectMenu label:has(input[type=checkbox]){display:flex;align-items:center;cursor:pointer}
+#recentProjects time{display:block;font-size:10px;opacity:.7;margin-top:3px}
+#recentProjects button.recovery{border-left:3px solid #e6ad55}
+#projectsBtn[aria-busy]::after{content:" …"}

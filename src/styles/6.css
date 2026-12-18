@@ -1,0 +1,15 @@
+
+#galleryGrid .plate canvas{opacity:var(--alpha);filter:grayscale(calc(1 - var(--alpha)));transition:opacity .16s}
+#galleryGrid .plate{background:#42474d}
+#galleryGrid .galleryName{padding-right:132px}
+#galleryGrid .pickMark{right:105px}
+#galleryView.viewFocus{grid-template-columns:minmax(0,1fr)}
+#galleryView.viewFocus #reviewPanel,#galleryView.viewFocus #reviewDock{display:none!important}
+#gallery #viewFocus{padding:5px 8px}
+#galleryGrid .progress{position:absolute;bottom:54px;left:8px;background:#09141de6;padding:4px 7px;border-radius:4px;font:12px Consolas;color:#8ae7d3;pointer-events:none}
+#galleryGrid .cardNav{position:absolute;right:8px;bottom:8px;padding:6px 10px;border:1px solid #456c73;color:#82e0d0;border-radius:6px;font-size:12px}
+.cardNav[aria-disabled=true]{opacity:.38}
+.cardNav:hover{background:#25434a}
+#galleryGrid .qcCheck{bottom:54px}
+#qcThickness{float:right;color:var(--ui-accent,#84dbcd)}
+@media(max-width:1350px){header small{display:none}header button{padding-inline:4px}}

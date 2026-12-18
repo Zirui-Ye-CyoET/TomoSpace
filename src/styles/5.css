@@ -1,0 +1,31 @@
+
+#galleryView{grid-template-columns:minmax(0,1fr) clamp(254px,19vw,310px) clamp(256px,20vw,335px)}
+#reviewDock{background:#080c11;width:100%;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 8px;overflow:auto;font-size:12px}
+#reviewDock details{margin:0;padding:9px;border-radius:7px;background:var(--ui-panel,#191f27);border:1px solid var(--ui-line,#33404c)}
+#reviewDock summary{font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-size:11px;color:var(--ui-accent,#8ae2ce)}
+#reviewDock button,#reviewDock input,#reviewDock textarea{font-size:12px;padding:5px;min-width:0}
+#reviewDock .line,#reviewDock #gradeBar{display:flex;gap:4px;align-items:center;margin-top:6px}
+#reviewDock #gradeBar{flex:none;margin-top:0}
+#reviewDock #gradeBar button{flex:1;white-space:nowrap;padding:7px 2px}
+#reviewDock #gradeBar #rvDone{background:var(--ui-active,#21423c);color:var(--ui-accent,#80dacb)}
+#qcBox{margin-top:auto!important;flex:none}
+#rvLock{cursor:pointer;color:var(--ui-accent,#80dacb);text-align:center;padding:5px}
+#qcFields>div{display:grid;grid-template-columns:1.16fr 1fr 1.1fr;gap:3px;margin:7px 0}
+#qcFields>div>div{grid-column:1/-1;color:var(--ui-soft,#b6c4d1)}
+#qcFields button{--qc:#ff8686;font-size:clamp(10px,.72vw,12px);border-color:color-mix(in srgb,var(--qc) 40%,transparent);background:color-mix(in srgb,var(--qc) 10%,transparent);color:var(--qc);padding:7px 0}
+#qcFields button:nth-of-type(2){--qc:#ffd064}
+#qcFields button:last-child{--qc:#62e4aa}
+#qcFields button[aria-pressed=true]{background:var(--qc);color:#101619;font-weight:600}
+#reviewDock.locked :is(#qcBody,#gradeBar)>*,#rvSlab.locked :is(#rvChart,#rvXZ){pointer-events:none}
+#reviewDock.locked #qcBody{cursor:pointer}
+#reviewDock.locked button:disabled{opacity:.8}
+#rvNote{width:100%;resize:vertical;background:var(--ui-bg,#10171f);border:1px solid var(--ui-line,#35404d);color:inherit;border-radius:4px}
+#bookmarkBox{min-height:0;display:flex;flex-direction:column}
+#bookmarkBox[open]{min-height:104px}
+#rvMarksList{max-height:max(80px,calc(100vh - 530px));overflow:auto;min-height:0}
+#rvMarksList input{flex:1}
+#rvBookmark{width:100%;margin-top:7px}
+#rvGuide{pointer-events:none;position:absolute;inset:0}
+#reviewPanel #rvContrast{width:65%}
+#galleryGrid .qcCheck em{color:#65e2ae;font:700 15px sans-serif}
+@media(max-width:1200px){#galleryView{grid-template-columns:minmax(0,1fr) 248px 244px}}

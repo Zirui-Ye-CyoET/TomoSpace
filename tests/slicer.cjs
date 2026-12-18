@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   const p=await browser.newPage(),errors=[]
   p.on('pageerror',err=>errors.push(err.message))
   p.setDefaultTimeout(5000)
-  await p.goto(require('node:url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href)
+  await p.goto((process.env.TOMO_PAGE||require('node:url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href))
   // Change poses during refinement, then capture before the last plane is ready.
   const demoSaved=p.waitForEvent('download')
   await p.click('#slicer')
