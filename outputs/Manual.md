@@ -1,8 +1,8 @@
-# TomoSpace 0.6.6 field guide
+# TomoSpace 0.6.7 field guide
 
 ## Start a session
 
-Launch the application through the supplied launcher. Keep the terminal open and keep the local session URL private. Use one writer per workspace. New Project asks for a writable working folder and creates the project structure. Continue in Start. Import Project opens an existing .tsp. If a source moved, relink the original volume and verify its identity before editing. A project file alone does not replace the raw data.
+Launch the application through the supplied launcher. Keep the terminal open and keep the local session URL private. Use one writer per workspace. New Project asks for a writable working folder and creates the project structure. Continue in Start. Choose Import Project, select the workspace root and use Choose .tsp… to select a file. Check its name and click Done. Project > Open… also uses Done. Start displays the saved list and binning while sources are verified. Editing becomes available after verification. Browse saved projects & recovery opens the workspace list without choosing a file. If a source moved, relink the original volume and verify its identity before editing. A project file alone does not replace the raw data.
 
 The green check in Start and Navigate identifies a configured path. Double-click the path to edit it. Changing the output path does not move earlier results.
 
@@ -12,7 +12,7 @@ In Library, enter a project name, choose + Folder and open it in Start. Verify t
 
 Filter by project, acquisition date, quality or tags. Use the all-tags option for an intersection such as ribosome and mitochondria, or any-tag for a union. Clear filters to see the full catalog. Check the source path when two volumes share a filename.
 
-Close other writers before Rename. Review the proposed change. Managed references, matching project files, recovery copies and review JSON in the workspace can change. The workspace root, source data, external copies and static reports do not follow the rename. Back up the workspace before reorganizing it.
+Close other writers before renaming. In the desktop Library select a project, edit the folder name and click Rename project. For a date correction select the date under its project, edit the date in the left panel and click Rename date. Use YYYY-MM-DD. Folders use YYYYMMDD and existing dates cannot be overwritten. Review the proposed change. Managed references, matching project files, recovery copies and review JSON in the workspace can change. The workspace root, source data, external copies and static reports do not follow the rename. Back up the workspace before reorganizing it.
 
 ## Review and score
 
@@ -62,7 +62,7 @@ ROI boxes use zero-based XYZ and exclusive upper bounds. Export checked ROI defi
 
 Create a layer before experimenting. History retains up to 100 layer and selection states. Branch to new layer before editing a historical state if later changes matter. Spatial Selection supports Brush, Lasso, Polygon and Sphere with highlight, isolate and exclude modes. Manual Segment supports label editing, neighboring slice copies and contour-guided previews. Inspect the preview before applying. Save labels as JSON or export a label or selection as MRC. Use 3D Density to select a raw interval and optionally apply a matching mask. Image display adjustments do not set the raw interval automatically.
 
-## New in 0.6.6
+## Session and review tips
 
 - Keep Center slices in Summary. Use the selector below an individual tomogram to replace its automatic image with one of its own View captures. Choose Center slice to undo the override. Captures keep their original scale bars. View snapshots remains available as a separate collection.
 - Click an orthogonal View plane or the View slicer to mark a location. In the slicer, Pin centers the current point and keeps the pivot fixed during rotation. Click again to set another pivot. Turn Pin off to pan. Reset clears the marker. Free 3D projections do not infer a depth.

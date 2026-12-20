@@ -831,6 +831,7 @@ function showGallery(){
  gridXY.scrollTop=gridScroll
  gridXY.children[focus]?.scrollIntoView({block:'nearest'})
 }
+let restoredView=null
 function showXY(i){
  const list=chosenViews(),pos=list.indexOf(i)
  if(pos<0||opening||switching)return
@@ -848,10 +849,13 @@ function showXY(i){
  $('#reviewDock').hidden=$('#reviewPanel').hidden=$('#rvMarks').hidden=!ready
  if(!ready)return
  reviewInit(tomos[i])
- chooseView(first?4:viewMode)
+ chooseView(first?([0,1,2,3,4].includes(restoredView?.mode)?restoredView.mode:4):viewMode)
+ if(first&&restoredView?.rotate&&!rvRotateOn)$('#rvRotate').click()
+ restoredView=null
  cancelAnimationFrame(viewFrame);paintView()
 }
 function closeGallery(){
+ if(appState.project.pending?.startFirst)return
  if(opening||savingSummary||applyingStart)return
  if(warming)warmAbort.abort()
  pointFit=rvDrag=null;alignHint();cancelAnimationFrame(viewFrame);viewFrame=0;browsing=-1;viewXY.width=1

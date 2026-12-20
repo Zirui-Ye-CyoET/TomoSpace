@@ -175,6 +175,12 @@ function drawGroups() {
   button("All projects", libRows.length);
   $("#folderTools").hidden=libSnapshot||!libraryDesktop;
   $("#renameFolder").disabled=$("#folderStart").disabled=!libProject||!folderNames.includes(libProject);
+  const dateField=$("#folderDate");
+  dateField.hidden=$("#renameDate").hidden=!libDate;
+  if(dateField.dataset.day!==libDate){
+    dateField.dataset.day=libDate;
+    dateField.value=libDate.replace(/^(....)(..)(..)$/, "$1-$2-$3");
+  }
   const groups = new Map((libSnapshot?[]:folderNames).map(name=>[name,new Map()]));
   for (const r of libRows) {
     if (!groups.has(r.project)) groups.set(r.project, new Map());
@@ -464,7 +470,7 @@ function clearLibrary() {
 $("#libClear").onclick = clearLibrary;
 function assignment() {
   const project = $("#libName").value.trim(),
-    date = $("#libDay").value.replaceAll("-", "");
+    date = VolumeAPI.isoDate($("#libDay").value).replaceAll("-", "");
   if (!project) throw Error("Enter a project name");
   return { project, date };
 }
@@ -758,15 +764,25 @@ $('#folderStart').onclick=()=>{
  if(!gallery.open&&tomos.length)showGallery()
  startWorkspace()
 }
-$('#renameFolder').onclick=libRun(async()=>{
+$('#renameFolder').onclick=libRun(()=>renameGroup(false))
+$('#renameDate').onclick=libRun(()=>renameGroup(true))
+async function renameGroup(byDate){
  const name=$('#libFolderName').value.trim(),old=libProject
- if(!name||!old||name===old)throw Error('Edit the selected project name first.')
+ const date=libDate,newDate=VolumeAPI.isoDate($('#folderDate').value).replaceAll('-','')
+ if(byDate&&(!date||!/^\d{8}$/.test(newDate)||date===newDate))throw Error('Enter a different date in YYYY-MM-DD format.')
+ if(!byDate&&(!name||!old||name===old))throw Error('Edit the selected project name first.')
  if(projectBusy||applyingStart||warming||rvBusy||$('#rvExport').disabled||appState.project.pending)throw Error('Finish current operations before renaming.')
- if(!confirm('Rename “'+old+'” to “'+name+'”? Update Library links, saved projects, recovery copies and QC JSON in this workspace. Original volumes stay in place.'))return
+ if(!confirm('Rename “'+(byDate?old+' / '+date:old)+'” to “'+(byDate?newDate:name)+'”? Update Library links, saved projects, recovery copies and QC JSON in this workspace. Original volumes stay in place.'))return
  projectBusy=true
  try{
   await flushRecords()
-  const result=await catalogCall('renameFolder',{old,name})
+  const result=byDate?await catalogCall('renameDate',{old,date,newDate}):await catalogCall('renameFolder',{old,name})
+  if(byDate){
+   for(const t of tomos)if(catalogRoots.get(t)===directoryKey&&t.library?.project===old&&t.library.date===date)t.library.date=newDate
+   if(importTarget?.project===old&&importTarget.date===date)importTarget.date=newDate
+   libDate=newDate
+   $('#libDay').value=newDate.replace(/^(....)(..)(..)$/, '$1-$2-$3')
+  }else{
   for(const t of tomos)if(catalogRoots.get(t)===directoryKey&&t.library?.project===old)t.library.project=name
   if(importTarget?.project===old)importTarget.project=name
   if(projectField.value===old)projectField.value=name
@@ -775,9 +791,10 @@ $('#renameFolder').onclick=libRun(async()=>{
   $('#projectReceipt').textContent=''
   $('#rvStatus').textContent=''
   libProject=$('#libName').value=name
+  }
   updateStartTarget()
   await refreshLibrary()
   if(!projectPanel.hidden)await recentProjects()
   libraryNotice('Renamed · '+result.volumes+' tomograms · '+result.files+' files updated')
  }finally{projectBusy=false}
-})
+}

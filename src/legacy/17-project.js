@@ -35,6 +35,8 @@ async function recentProjects(){
  }catch(e){list.textContent=e.message}
 }
 function projectMenu(on){
+ if(!on&&appState.project.pending?.startFirst&&!projectPanel.hidden&&!projectBusy)return
+ if(!on)$('#doneProject').hidden=true
  if(on)(gallery.open?gallery:document.body).append(projectPanel)
  if(!on&&projectPanel.contains(document.activeElement))$('#projectsBtn').focus()
  projectPanel.hidden=!on;$('#projectsBtn').classList.toggle('on',on)
@@ -109,7 +111,34 @@ async function decodeTsp(blob){
   const name=projectTitle(raw.name),doc=unpackSession(raw.data)
   return {name,doc,raw}
 }
-async function readProject(read){
+function lockReload(on){
+ for(const id of ['galleryTop','startPage','startFooter'])$('#'+id).inert=on
+ $('#startRows').setAttribute('aria-busy',String(on))
+}
+function previewReload(doc){
+ projectMenu(false)
+ startWorkspace()
+ lockReload(true)
+ $('#startEmpty').hidden=true
+ $('#startCount').textContent=doc.entries.length+' saved'
+ startMessage.textContent='Loading tomograms…'
+ const rows=doc.entries.map((src,i)=>{
+  const row=document.createElement('button'),d=doc.ui?.drafts?.[i]
+  row.className='startCols'
+  row.classList.toggle('chosen',!!doc.ui?.selected?.[i])
+  const bin=(d?.input||src.factor||'?')+'×'+(d?.target?' → '+d.target+'×':'')
+  for(const value of [String(i+1).padStart(3,'0'),d?.name||src.name,'Queued','—',bin]){
+   const cell=document.createElement('span')
+   cell.title=cell.textContent=value
+   row.append(cell)
+  }
+  return row
+ })
+ $('#startRows').replaceChildren(...rows)
+ $('#startTable').scrollTop=0
+ return rows
+}
+async function readProject(read,startFirst=false){
  await projectTask(async()=>{
   if(appState.project.pending||!projectAllowed())throw Error('Finish edits or relinking first.')
   const startRev=appState.project.revision
@@ -118,16 +147,23 @@ async function readProject(read){
   const {name,doc,raw}=await decodeTsp(blob)
   if(startRev!==appState.project.revision)throw Error('Workspace changed. Reopen the project.')
   if(tomos.length&&appState.project.dirty&&appState.project.recoveryRevision!==appState.project.revision)await writeProject(true)
-  const task=appState.project.pending={doc,name,id:raw.id,matches:new Map(),byEntry:new Map(),rev:appState.project.revision}
+  if(startFirst&&warming){warmAbort.abort();await warmTask}
+  const task=appState.project.pending={doc,name,startFirst,id:raw.id,matches:new Map(),byEntry:new Map(),rev:appState.project.revision}
   $('#relinkBox').hidden=false
-  for(const src of doc.entries){
-   if(!src.ref&&task.matches.has(src.hash))continue
-   projectNote('Checking · '+src.name)
+  const rows=startFirst?previewReload(doc):null
+  for(const [i,src] of doc.entries.entries()){
+   const status=rows?.[i].children[2]
+   if(status){
+    status.textContent='Loading…'
+    startMessage.textContent='Loading tomograms · '+(i+1)+' / '+rows.length
+   }
+   if(!src.ref&&task.matches.has(src.hash)){if(status)status.textContent='Verified';continue}
    const candidates=tomos.filter(t=>t.digest===src.hash||t.name===src.name)
    if(local&&src.ref){
     try{const t=JSON.parse(await postLocal('/project/resolve',src.ref));if(t)candidates.unshift(t)}catch{}
    }
    await matchSources(candidates,src.hash)
+   if(status)status.textContent=task.matches.has(src.hash)?'Verified':'Locate source'
    if(task.matches.has(src.hash))task.byEntry.set(src,task.matches.get(src.hash))
   }
   await resumeProject()
@@ -151,7 +187,7 @@ async function matchSources(candidates,wanted){
  }
 }
 async function resumeProject(){
- const {doc,matches,name,id,rev}=appState.project.pending
+ const {doc,matches,name,id,rev,startFirst}=appState.project.pending
  const missing=doc.entries.filter(t=>!matches.has(t.hash))
  if(missing.length){
   const prompt=$('#sourcePrompt')
@@ -174,7 +210,7 @@ async function resumeProject(){
   return {name,originalName,state,previous:previousStub(src.prior),binRecipe:src.binRecipe,mdoc:src.mdoc,viewPosition:src.viewPosition,viewAngles:src.viewAngles,navPicked:src.navPicked,calibration:recalibrated?null:calibration,selected,include,factor,review,library,tags,index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing,recalibrated}
  })
  if(warming){warmAbort.abort();await warmTask}
- if(gallery.open)closeGallery()
+ if(gallery.open&&!startFirst)closeGallery()
  const prev=tomos.slice(),entry=entries[doc.active],state=entry.state
  const oldMargin=slabMargin
  setMargin(doc.slabMargin)
@@ -202,6 +238,9 @@ async function resumeProject(){
  appState.project.pending=null;$('#relinkBox').hidden=$('#saveNameRow').hidden=true
  projectNote('Opened · '+name+(entries.some(t=>t.recalibrated)?' · Updated MRC calibration':''));projectMenu(false)
  restoreProjectUI(doc.ui,entries)
+ lockReload(false)
+ restoredView=startFirst&&doc.reviewIndex>=0?doc.ui:null
+ if(startFirst){showGallery();openStart();return}
  if(doc.reviewIndex>=0&&entries[doc.reviewIndex]){
   showGallery();await warmTask
   if(gallery.open&&browsing<0){
@@ -227,7 +266,9 @@ $('#locateLauncher').onclick=()=>projectTask(async()=>{
 })
 $('#abortProject').onclick=()=>{
  if(projectBusy)return
+ const preview=appState.project.pending?.startFirst
  appState.project.pending=null;$('#relinkBox').hidden=true;projectNote('Open canceled.')
+ if(preview){lockReload(false);showGallery();openStart();projectMenu(false)}
 }
 $('#projectsBtn').onclick=()=>projectMenu(projectPanel.hidden)
 $('#closeProject').onclick=()=>projectMenu(false)
@@ -235,7 +276,12 @@ $('#refreshProjects').onclick=recentProjects
 $('#openProject').onclick=()=>$('#projectInput').click()
 $('#projectInput').onchange=e=>{
  const file=e.target.files[0];e.target.value=''
- if(file)readProject(()=>file)
+ if(!file||projectBusy)return
+ projectMenu(true)
+ const done=$('#doneProject')
+ done.hidden=false;done.onclick=()=>{done.hidden=true;readProject(()=>file,true)}
+ projectNote(file.name)
+ done.focus()
 }
 $('#saveProject').onclick=()=>projectTask(()=>writeProject())
 $('#saveProjectAs').onclick=()=>{

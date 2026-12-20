@@ -12,7 +12,7 @@ runpy.run_path('tomospace',run_name='__main__')`;
  const server=spawn('python3',['-c',script],{env:{...process.env,HOME:home},stdio:['ignore','pipe','inherit']});
  const b=await chromium.launch({args:['--enable-unsafe-swiftshader']});
  try{
- const p=await b.newPage({viewport:{width:1280,height:760}}),errors=[];
+ const p=await b.newPage({locale:"zh-CN",viewport:{width:1280,height:760}}),errors=[];
  p.setDefaultTimeout(12000);
  p.on('pageerror',e=>errors.push(e.message));
  let url;for await(const line of require('node:readline').createInterface({input:server.stdout}))if(line.startsWith('http')){url=line;break}
@@ -42,9 +42,23 @@ runpy.run_path('tomospace',run_name='__main__')`;
  assert.match(await a.textContent('#projectStatus'),/^Saved/)
  const dir=await a.evaluate(()=>local.path)
  await p.reload();await p.click('#importProject');await p.fill('#path',dir)
- await p.setInputFiles('#welcomeFile',path.join(dir,'Project','My Project.tsp'));await p.click('#go')
+ assert(await p.isDisabled('#go'))
+ assert.equal(await p.textContent('#go'),'Done')
+ let release
+ const gate=new Promise(resolve=>release=resolve)
+ await p.route('**/project/resolve',async route=>{await gate;await route.continue()})
+ await p.setInputFiles('#welcomeFile',path.join(dir,'Project','My Project.tsp'))
+ assert(await p.isEnabled('#go'))
+ assert.equal(await p.textContent('#fileName'),'My Project.tsp')
+ await p.click('#go')
  await p.waitForFunction(()=>analysisReady)
  const restored=p.frames().find(f=>f.url().endsWith('full=1'))
+ await restored.waitForSelector('#startRows[aria-busy=true] button')
+ assert.match(await restored.textContent('#startRows'),/8×/)
+ assert(await restored.isVisible('#startPage'))
+ for(const id of ['#libDay','#sumDate','#folderDate'])assert.equal(await restored.getAttribute(id,'placeholder'),'YYYY-MM-DD')
+ assert.equal(await p.getAttribute('#day','placeholder'),'YYYY-MM-DD')
+ release()
  await restored.waitForFunction(()=>!warming&&tomos[0]?.cover)
  assert(await restored.isVisible('#startRows button'))
  assert.equal(await restored.inputValue('#setupTarget'),'8')

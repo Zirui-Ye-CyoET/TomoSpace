@@ -9,7 +9,7 @@ window.analysisSession = {
       projectField.value=$('#libName').value=ws.title
       if(libraryDesktop)importTarget={project:ws.title,date:''}
     }
-    if(ws.source)await readProject(()=>ws.source)
+    if(ws.source)void readProject(()=>ws.source,true)
     else if(ws.importing)projectMenu(true)
     else if(ws.title)startWorkspace()
     else if(local?.inputCount)await loadInitialVolumes()

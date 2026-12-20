@@ -188,6 +188,7 @@ const { chromium } = require("playwright"),
     await written()
     await page.evaluate(() => closeGallery());
     await page.setInputFiles("#projectInput", tsp);
+    await click("#doneProject");
     await page.waitForFunction(
       () =>
         !projectBusy &&

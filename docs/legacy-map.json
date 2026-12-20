@@ -2877,6 +2877,7 @@
       "linkStatus",
       "volumeStem",
       "galleryAnchor",
+      "restoredView",
       "pointFit",
       "qdot",
       "qminus",
@@ -3224,35 +3225,35 @@
         "ondblclick"
       ],
       [
-        996,
+        1000,
         "onclick"
       ],
       [
-        1024,
+        1028,
         "onfocus"
-      ],
-      [
-        1024,
-        "onfocus"
-      ],
-      [
-        1025,
-        "oninput"
-      ],
-      [
-        1025,
-        "oninput"
-      ],
-      [
-        1026,
-        "onblur"
-      ],
-      [
-        1027,
-        "wheel"
       ],
       [
         1028,
+        "onfocus"
+      ],
+      [
+        1029,
+        "oninput"
+      ],
+      [
+        1029,
+        "oninput"
+      ],
+      [
+        1030,
+        "onblur"
+      ],
+      [
+        1031,
+        "wheel"
+      ],
+      [
+        1032,
         "ondblclick"
       ]
     ]
@@ -3734,39 +3735,35 @@
         "onclick"
       ],
       [
-        55,
+        56,
         "oncancel"
       ],
       [
-        56,
+        57,
         "onclick"
       ],
       [
-        56,
+        57,
         "onclick"
-      ],
-      [
-        75,
-        "pointerdown"
       ],
       [
         76,
-        "mousedown"
+        "pointerdown"
       ],
       [
         77,
-        "contextmenu"
+        "mousedown"
       ],
       [
-        81,
-        "onclick"
+        78,
+        "contextmenu"
       ],
       [
         82,
         "onclick"
       ],
       [
-        91,
+        83,
         "onclick"
       ],
       [
@@ -3782,7 +3779,7 @@
         "onclick"
       ],
       [
-        100,
+        95,
         "onclick"
       ],
       [
@@ -3794,24 +3791,24 @@
         "onclick"
       ],
       [
-        115,
+        103,
         "onclick"
       ],
       [
-        136,
+        116,
+        "onclick"
+      ],
+      [
+        137,
         "onchange"
-      ],
-      [
-        140,
-        "onclick"
       ],
       [
         141,
-        "onchange"
+        "onclick"
       ],
       [
         142,
-        "onclick"
+        "onchange"
       ],
       [
         143,
@@ -3822,27 +3819,31 @@
         "onclick"
       ],
       [
-        219,
+        145,
         "onclick"
       ],
       [
-        231,
-        "onchange"
+        220,
+        "onclick"
       ],
       [
         232,
         "onchange"
       ],
       [
-        239,
+        233,
+        "onchange"
+      ],
+      [
+        240,
         "onclick"
       ],
       [
-        258,
+        259,
         "onclick"
       ],
       [
-        276,
+        277,
         "onclick"
       ]
     ]
@@ -4488,6 +4489,8 @@
       "projectTitle",
       "writeProject",
       "decodeTsp",
+      "lockReload",
+      "previewReload",
       "readProject",
       "matchSources",
       "resumeProject",
@@ -4551,10 +4554,13 @@
         "warming",
         "chooseView",
         "warmTask",
+        "startMessage",
         "binEdited",
+        "startWorkspace",
         "openStart",
         "flushBin",
         "showGallery",
+        "restoredView",
         "showXY",
         "closeGallery"
       ],
@@ -4628,83 +4634,87 @@
         "onclick"
       ],
       [
-        219,
+        258,
         "onclick"
       ],
       [
-        220,
+        259,
         "onchange"
       ],
       [
-        225,
+        264,
         "onclick"
       ],
       [
-        228,
+        267,
         "onclick"
-      ],
-      [
-        232,
-        "onclick"
-      ],
-      [
-        233,
-        "onclick"
-      ],
-      [
-        234,
-        "onclick"
-      ],
-      [
-        235,
-        "onclick"
-      ],
-      [
-        236,
-        "onchange"
-      ],
-      [
-        240,
-        "onclick"
-      ],
-      [
-        241,
-        "onclick"
-      ],
-      [
-        245,
-        "onclick"
-      ],
-      [
-        246,
-        "oninput"
-      ],
-      [
-        247,
-        "change"
-      ],
-      [
-        248,
-        "click"
-      ],
-      [
-        249,
-        "click"
-      ],
-      [
-        261,
-        "pointerdown"
       ],
       [
         273,
-        "visibilitychange"
+        "onclick"
+      ],
+      [
+        274,
+        "onclick"
+      ],
+      [
+        275,
+        "onclick"
+      ],
+      [
+        276,
+        "onclick"
+      ],
+      [
+        277,
+        "onchange"
       ],
       [
         282,
+        "onclick"
+      ],
+      [
+        286,
+        "onclick"
+      ],
+      [
+        287,
+        "onclick"
+      ],
+      [
+        291,
+        "onclick"
+      ],
+      [
+        292,
+        "oninput"
+      ],
+      [
+        293,
+        "change"
+      ],
+      [
+        294,
+        "click"
+      ],
+      [
+        295,
+        "click"
+      ],
+      [
+        307,
+        "pointerdown"
+      ],
+      [
+        319,
+        "visibilitychange"
+      ],
+      [
+        328,
         "onresize"
       ],
       [
-        285,
+        331,
         "hashchange"
       ]
     ]
@@ -4730,7 +4740,8 @@
       "loadLibrary",
       "useDiskHeader",
       "commitHeader",
-      "updateStartTarget"
+      "updateStartTarget",
+      "renameGroup"
     ],
     "bindings": [
       "libraryDialog",
@@ -4841,107 +4852,111 @@
         "onclick"
       ],
       [
-        246,
+        252,
         "onclick"
-      ],
-      [
-        266,
-        "onchange"
       ],
       [
         272,
-        "onclick"
-      ],
-      [
-        392,
-        "onclick"
-      ],
-      [
-        392,
-        "onclick"
-      ],
-      [
-        407,
-        "onclick"
-      ],
-      [
-        408,
-        "onclick"
-      ],
-      [
-        412,
-        "onclick"
-      ],
-      [
-        416,
-        "onclick"
-      ],
-      [
-        417,
         "onchange"
       ],
       [
-        441,
+        278,
         "onclick"
       ],
       [
-        449,
+        398,
+        "onclick"
+      ],
+      [
+        398,
+        "onclick"
+      ],
+      [
+        413,
+        "onclick"
+      ],
+      [
+        414,
+        "onclick"
+      ],
+      [
+        418,
+        "onclick"
+      ],
+      [
+        422,
+        "onclick"
+      ],
+      [
+        423,
         "onchange"
       ],
       [
-        454,
+        447,
+        "onclick"
+      ],
+      [
+        455,
+        "onchange"
+      ],
+      [
+        460,
         "oninput"
       ],
       [
-        464,
+        470,
         "onclick"
       ],
       [
-        471,
+        477,
         "onclick"
       ],
       [
-        496,
+        502,
         "onclick"
       ],
       [
-        520,
+        526,
         "onclick"
       ],
       [
-        588,
+        594,
         "onclick"
       ],
       [
-        589,
+        595,
         "onclick"
       ],
       [
-        590,
+        596,
         "onclick"
       ],
       [
-        735,
+        741,
         "onclick"
       ],
       [
-        736,
+        742,
         "onclick"
       ],
       [
-        743,
+        749,
         "onclick"
       ],
       [
-        744,
+        750,
         "onclick"
       ],
       [
-        754,
+        760,
         "onclick"
       ],
       [
-        761,
+        767,
+        "onclick"
+      ],
+      [
+        768,
         "onclick"
       ]
     ]

@@ -1,5 +1,11 @@
 # Release history
 
+## v0.6.7
+
+- Confirm a .tsp with Done and see saved Start rows and binning during source verification.
+- Rename projects and correct acquisition date folders in the desktop Library. Update managed documents, saved filters and active references.
+- Display YYYY-MM-DD consistently across browser locales.
+
 ## v0.6.6
 
 Mix centered slices with individual snapshots in reports. Preserve Start, MDOC, binning, preview and report state across TSP2 reloads. Use an isolated recovery folder. Add View slicer pinning, click position markers, Ctrl+T and independent panel shortcuts.

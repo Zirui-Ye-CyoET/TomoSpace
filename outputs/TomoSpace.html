@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.6.6</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.6.7</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--ui-bg,#0a0d11);color:var(--ui-text,#dce2ea);font:13px "Segoe UI",sans-serif;min-width:970px;display:grid;grid-template-rows:54px 1fr 36px;height:100vh;min-height:660px}header,footer,.bar{display:flex;align-items:center;gap:12px;background:var(--ui-panel,#191f27);padding:0 16px}strong{font-size:18px;letter-spacing:-.6px}b,em{color:var(--ui-accent,#64dec8);font-style:normal}small,label{color:var(--ui-soft,#99a9bb);font-size:12px}small{margin-right:auto}button,input{font:inherit;color:inherit;background:var(--ui-raised,#262f3a);border:1px solid var(--ui-line,#394452);border-radius:5px;padding:7px;cursor:pointer}button:hover{border-color:var(--ui-accent,#64dec8)}.on{color:var(--ui-accent,#64dec8);background:var(--ui-active,#173939);border-color:var(--ui-accent,#31766c)}main{display:grid;grid-template-columns:1fr 252px;gap:4px;min-height:0}section{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:1fr 1fr;gap:4px;min-height:0}article{position:relative;background:#10151c;overflow:hidden}canvas{position:absolute;top:33px;left:0;width:100%;height:calc(100% - 33px);cursor:crosshair;touch-action:none}.bar{height:33px;padding:0 12px;font:12px Consolas,monospace;justify-content:space-between}.bar span{color:var(--ui-soft,#a6b6c8)}aside{padding:16px;background:var(--ui-panel,#191f27);overflow:auto}h3{font-size:11px;color:var(--ui-soft,#a7b7ca);letter-spacing:1.5px;margin:0 0 12px}hr{border:none;border-top:1px solid var(--ui-line,#303844);margin:18px 0}p{line-height:1.55;color:var(--ui-soft,#adbaca);font-size:12px}aside button{width:100%;margin-top:8px}#focus{background:var(--ui-accent,#63dcc5);color:var(--ui-ink,#102823);font-weight:600}#grid{display:grid;grid-template-columns:20px 1fr 1fr;align-items:center;gap:6px}input{width:100%;min-width:0;accent-color:var(--ui-accent,#64dec8)}output,footer{font:12px Consolas,monospace}output{display:block;margin-top:12px;color:#ffbd76}footer{justify-content:space-between}#note{color:#ffbd76}
 section{grid-template-columns:3fr 2fr;grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -1096,7 +1096,7 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <h3>Project <button id="closeProject" title="Close">×</button></h3>
 <label>Project name<input id="projectName" type="text" maxlength="64" placeholder="My project"></label>
 <div class="prRow"><button id="openProject">Open…</button><button id="saveProject" class="on">Save</button><button id="saveProjectAs">Save As…</button></div>
-<input id="projectInput" type="file" accept=".tsp" hidden><input id="projectFiles" type="file" multiple accept=".mrc,.map,.st,.rec" hidden>
+<button id="doneProject" class="on" hidden>Done</button><input id="projectInput" type="file" accept=".tsp" hidden><input id="projectFiles" type="file" multiple accept=".mrc,.map,.st,.rec" hidden>
 <div class="prRow" id="saveNameRow" hidden><input id="projectAs" maxlength="64" aria-label="Save as name"><button id="confirmAs">Save copy</button></div>
 <label><input type="checkbox" id="autoProject" checked> Auto recovery · every 60 s after edits</label>
 <p id="projectStatus" role="status">Open a tomogram to start.</p>
@@ -1404,7 +1404,7 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <label class="ticked"><input type="checkbox" id="sumQC" checked>Include review &amp; notes</label><small id="sumTip"></small></details>
 <details open><summary>DOCUMENT</summary>
 <label>Title<input id="sumTitle" value="Tomogram summary" maxlength="90"></label>
-<div class="sumPair"><label>Date<input id="sumDate" type="date"></label><label>Per page<select id="sumLayout"><option>1</option><option>2</option><option selected>4</option></select></label></div>
+<div class="sumPair"><label>Date<input id="sumDate" type="text" lang="en" maxlength="10" placeholder="YYYY-MM-DD" autocomplete="off"></label><label>Per page<select id="sumLayout"><option>1</option><option>2</option><option selected>4</option></select></label></div>
 <label>Session / Notes<input id="sumNotes" maxlength="120"></label>
 <label class="ticked"><input id="sumMeta" type="checkbox" checked>Dimensions &amp; voxel size</label>
 </details>
@@ -1438,8 +1438,8 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <div id="libraryTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong><nav><button>Project</button><button aria-current="page">Library</button><button>Start</button><button>Gallery</button><button>View</button><button>Summary</button></nav></div>
 <div class="libHead"><strong id="libTitle">Project library</strong><span id="libRoot"></span><input id="libTspFile" type="file" accept=".tsp" hidden><button id="libTsp">QC from .tsp…</button><button id="libPin" title="Use this working directory on the next startup">Pin workspace</button><button id="libFolder">Workspace…</button><button id="libRefresh">Refresh</button><button id="libClose" aria-label="Close library">✕</button></div>
 <div class="libImport"><label>PROJECT<input id="libName" list="libNames" placeholder="Virus" maxlength="72"></label><datalist id="libNames"></datalist>
-<label>ACQUIRED<input id="libDay" type="date"></label><button id="libAdd" class="on">+ Link MRC files…</button><button id="libMove">Move links here</button><span id="libNote" role="status"></span></div>
-<div class="libBody"><div class="libTree"><div id="folderTools"><input id="libFolderName" maxlength="64" placeholder="Project folder" aria-label="Project folder name"><button id="newFolder">+ Folder</button><button id="renameFolder">Rename</button><button id="folderStart">Open in Start →</button></div><details id="libSmart" open>
+<label>ACQUIRED<input id="libDay" type="text" lang="en" maxlength="10" placeholder="YYYY-MM-DD" autocomplete="off"></label><button id="libAdd" class="on">+ Link MRC files…</button><button id="libMove">Move links here</button><span id="libNote" role="status"></span></div>
+<div class="libBody"><div class="libTree"><div id="folderTools"><input id="libFolderName" maxlength="64" placeholder="Project folder" aria-label="Project folder name"><button id="newFolder">+ Folder</button><button id="renameFolder">Rename project</button><input id="folderDate" type="text" lang="en" maxlength="10" placeholder="YYYY-MM-DD" autocomplete="off" aria-label="New date folder"><button id="renameDate" style="grid-column:1/-1">Rename date</button><button id="folderStart">Open in Start →</button></div><details id="libSmart" open>
 <summary>Smart collections</summary>
 <select id="smartScope" aria-label="Quick collection"><option value="">All volumes</option><option value="favorites">★ Favorites</option><option value="recent">Recently opened</option><option value="todo">To review</option><option value="revisit">Revisit</option><option value="duplicates">Possible duplicates</option></select>
 <select id="smartList" aria-label="Saved filters"><option value="">Saved filters…</option></select>
@@ -1967,6 +1967,14 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <script>/* Same adapter for local and remote sessions. Only opaque input indices cross the API. */
 (function () {
   class VolumeAPI {
+    static isoDate(value){
+      if(!value)return "";
+      const iso=value.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3");
+      const d=new Date(iso+"T00:00:00Z");
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)||!d.getUTCFullYear()||d.toISOString().slice(0,10)!==iso)
+        throw Error("Enter a valid date in YYYY-MM-DD format.");
+      return iso;
+    }
     constructor(key, dir = "") {
       this.key = key;
       this.dir = dir;
@@ -2080,7 +2088,7 @@ window.welcomeProject = function (cfg, enter) {
   button,input,select{font:inherit;color:inherit;border:1px solid #354755;border-radius:7px;background:#121e29;padding:12px 15px;min-width:0}
   input,select{width:100%}button{cursor:pointer;white-space:nowrap;font-weight:500}
   button:hover{border-color:#85e2d1;color:white;background:#203539}
-  button:disabled{opacity:.55;cursor:wait}
+  #go:disabled{background:#26363e;color:#9aaeb7;cursor:default}button:disabled{opacity:.55;cursor:wait}
   :focus-visible{outline:2px solid #7dd6c8;outline-offset:3px}
   .actions{display:flex;gap:12px;margin:36px 0 22px;flex-wrap:wrap}
   .primary{background:#87e1ce;color:#092122;border-color:transparent}
@@ -2094,7 +2102,7 @@ window.welcomeProject = function (cfg, enter) {
   @media(max-width:850px){main{grid-template-columns:1fr}svg{position:absolute;right:6%;top:12%;width:48%;opacity:.18}footer,header{letter-spacing:1px}section{max-width:100%;min-width:0}}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.6.6</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.6.7</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
@@ -2109,8 +2117,9 @@ window.welcomeProject = function (cfg, enter) {
         <label><span id="pathLabel"></span><span class="line"><input id="path" spellcheck="false"><button id="pick" type="button">Browse…</button></span></label>
         <div id="preview"></div>
         <div id="sources">
-          <label>Project file (.tsp, optional)<input type="file" accept=".tsp" id="welcomeFile"></label>
-          <p>You can also open a workspace, then select a saved project or browse the Library.</p>
+          <input type="file" accept=".tsp" id="welcomeFile" hidden>
+          <div class="line"><button type="button" id="chooseTsp">Choose .tsp…</button><span id="fileName" style="overflow-wrap:anywhere" role="status"></span></div>
+          <button type="button" class="link" id="savedList">Browse saved projects &amp; recovery →</button>
         </div>
         <button type="submit" class="primary" id="go"></button>
       </form>
@@ -2159,7 +2168,8 @@ window.welcomeProject = function (cfg, enter) {
     q('h2').textContent=create?'New Project':'Import Project';
     q('#nlabel').hidden=!create;q('#sources').hidden=create;
     q('#pathLabel').textContent=create?'Workspace · Choose a parent folder':'Workspace · Choose the project root';
-    q('#go').textContent=create?'Create project →':'Open project →';
+    q('#go').textContent=create?'Create project →':'Done';
+    q('#go').disabled=!create;q('#fileName').textContent='No project selected';
     path.value=cfg?.path||'';path.readOnly=!cfg;handle=null;file.value='';
     q('#pick').hidden=cfg?.desktop===false;
     preview();(create?name:path).focus();
@@ -2176,8 +2186,15 @@ window.welcomeProject = function (cfg, enter) {
     const controls=root.querySelectorAll('button,input');
     controls.forEach(el=>el.disabled=true);
     try{await fn()}catch(e){if(e.name!=='AbortError')q('#error').textContent=e.message}
-    finally{busy=false;controls.forEach(el=>el.disabled=false)}
+    finally{busy=false;controls.forEach(el=>el.disabled=false);q('#go').disabled=mode==='import'&&!file.files.length}
   }
+  q('#chooseTsp').onclick=()=>file.click();
+  file.onchange=()=>{
+    q('#fileName').textContent=file.files[0]?.name||'No project selected';
+    q('#error').textContent='';
+    q('#go').disabled=!file.files.length;
+  };
+  q('#savedList').onclick=()=>run(()=>start(true));
   const api=cfg&&new VolumeAPI(cfg.key,cfg.dir||cfg.directory);
   q('#pick').onclick=()=>run(async()=>{
     if(cfg){
@@ -2190,8 +2207,9 @@ window.welcomeProject = function (cfg, enter) {
     }
     preview();
   });
-  async function start(){
-    const title=mode==='new'?name.value.trim():'',source=mode==='import'?file.files[0]:null;
+  async function start(browse=false){
+    const title=mode==='new'?name.value.trim():'',source=mode==='import'&&!browse?file.files[0]:null;
+    if(mode==='import'&&!browse&&!source)throw Error('Choose a .tsp file first.');
     if(mode==='new'&&(!/^[\p{L}\p{N}_(). -]{1,64}$/u.test(title)||title.endsWith('.')||title.startsWith('.')))throw Error('Enter a valid project name.');
     if(source&&!/^TSP2[a-f0-9]{32}\n$/.test(await source.slice(0,37).text()))throw Error('Choose a valid TomoSpace .tsp file.');
     let dest={};
@@ -11180,6 +11198,7 @@ function showGallery(){
  gridXY.scrollTop=gridScroll
  gridXY.children[focus]?.scrollIntoView({block:'nearest'})
 }
+let restoredView=null
 function showXY(i){
  const list=chosenViews(),pos=list.indexOf(i)
  if(pos<0||opening||switching)return
@@ -11197,10 +11216,13 @@ function showXY(i){
  $('#reviewDock').hidden=$('#reviewPanel').hidden=$('#rvMarks').hidden=!ready
  if(!ready)return
  reviewInit(tomos[i])
- chooseView(first?4:viewMode)
+ chooseView(first?([0,1,2,3,4].includes(restoredView?.mode)?restoredView.mode:4):viewMode)
+ if(first&&restoredView?.rotate&&!rvRotateOn)$('#rvRotate').click()
+ restoredView=null
  cancelAnimationFrame(viewFrame);paintView()
 }
 function closeGallery(){
+ if(appState.project.pending?.startFirst)return
  if(opening||savingSummary||applyingStart)return
  if(warming)warmAbort.abort()
  pointFit=rvDrag=null;alignHint();cancelAnimationFrame(viewFrame);viewFrame=0;browsing=-1;viewXY.width=1
@@ -11968,6 +11990,7 @@ $('#sumExport').onclick=async()=>{
  if(savingSummary)return
  const cfg=sumConfig(),status=$('#sumStatus')
  if(!cfg.rows.length)return
+ try{cfg.date=VolumeAPI.isoDate(cfg.date)}catch(e){status.textContent=e.message;return}
  const name=(cfg.title.replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,80)+'_'+cfg.date+'.docx').replace(/ +/g,'_')
  savingSummary=true;$('#galleryTop').inert=summaryTools.inert=$('#summaryFooter').inert=true
  try{
@@ -13349,6 +13372,8 @@ async function recentProjects(){
  }catch(e){list.textContent=e.message}
 }
 function projectMenu(on){
+ if(!on&&appState.project.pending?.startFirst&&!projectPanel.hidden&&!projectBusy)return
+ if(!on)$('#doneProject').hidden=true
  if(on)(gallery.open?gallery:document.body).append(projectPanel)
  if(!on&&projectPanel.contains(document.activeElement))$('#projectsBtn').focus()
  projectPanel.hidden=!on;$('#projectsBtn').classList.toggle('on',on)
@@ -13423,7 +13448,34 @@ async function decodeTsp(blob){
   const name=projectTitle(raw.name),doc=unpackSession(raw.data)
   return {name,doc,raw}
 }
-async function readProject(read){
+function lockReload(on){
+ for(const id of ['galleryTop','startPage','startFooter'])$('#'+id).inert=on
+ $('#startRows').setAttribute('aria-busy',String(on))
+}
+function previewReload(doc){
+ projectMenu(false)
+ startWorkspace()
+ lockReload(true)
+ $('#startEmpty').hidden=true
+ $('#startCount').textContent=doc.entries.length+' saved'
+ startMessage.textContent='Loading tomograms…'
+ const rows=doc.entries.map((src,i)=>{
+  const row=document.createElement('button'),d=doc.ui?.drafts?.[i]
+  row.className='startCols'
+  row.classList.toggle('chosen',!!doc.ui?.selected?.[i])
+  const bin=(d?.input||src.factor||'?')+'×'+(d?.target?' → '+d.target+'×':'')
+  for(const value of [String(i+1).padStart(3,'0'),d?.name||src.name,'Queued','—',bin]){
+   const cell=document.createElement('span')
+   cell.title=cell.textContent=value
+   row.append(cell)
+  }
+  return row
+ })
+ $('#startRows').replaceChildren(...rows)
+ $('#startTable').scrollTop=0
+ return rows
+}
+async function readProject(read,startFirst=false){
  await projectTask(async()=>{
   if(appState.project.pending||!projectAllowed())throw Error('Finish edits or relinking first.')
   const startRev=appState.project.revision
@@ -13432,16 +13484,23 @@ async function readProject(read){
   const {name,doc,raw}=await decodeTsp(blob)
   if(startRev!==appState.project.revision)throw Error('Workspace changed. Reopen the project.')
   if(tomos.length&&appState.project.dirty&&appState.project.recoveryRevision!==appState.project.revision)await writeProject(true)
-  const task=appState.project.pending={doc,name,id:raw.id,matches:new Map(),byEntry:new Map(),rev:appState.project.revision}
+  if(startFirst&&warming){warmAbort.abort();await warmTask}
+  const task=appState.project.pending={doc,name,startFirst,id:raw.id,matches:new Map(),byEntry:new Map(),rev:appState.project.revision}
   $('#relinkBox').hidden=false
-  for(const src of doc.entries){
-   if(!src.ref&&task.matches.has(src.hash))continue
-   projectNote('Checking · '+src.name)
+  const rows=startFirst?previewReload(doc):null
+  for(const [i,src] of doc.entries.entries()){
+   const status=rows?.[i].children[2]
+   if(status){
+    status.textContent='Loading…'
+    startMessage.textContent='Loading tomograms · '+(i+1)+' / '+rows.length
+   }
+   if(!src.ref&&task.matches.has(src.hash)){if(status)status.textContent='Verified';continue}
    const candidates=tomos.filter(t=>t.digest===src.hash||t.name===src.name)
    if(local&&src.ref){
     try{const t=JSON.parse(await postLocal('/project/resolve',src.ref));if(t)candidates.unshift(t)}catch{}
    }
    await matchSources(candidates,src.hash)
+   if(status)status.textContent=task.matches.has(src.hash)?'Verified':'Locate source'
    if(task.matches.has(src.hash))task.byEntry.set(src,task.matches.get(src.hash))
   }
   await resumeProject()
@@ -13465,7 +13524,7 @@ async function matchSources(candidates,wanted){
  }
 }
 async function resumeProject(){
- const {doc,matches,name,id,rev}=appState.project.pending
+ const {doc,matches,name,id,rev,startFirst}=appState.project.pending
  const missing=doc.entries.filter(t=>!matches.has(t.hash))
  if(missing.length){
   const prompt=$('#sourcePrompt')
@@ -13488,7 +13547,7 @@ async function resumeProject(){
   return {name,originalName,state,previous:previousStub(src.prior),binRecipe:src.binRecipe,mdoc:src.mdoc,viewPosition:src.viewPosition,viewAngles:src.viewAngles,navPicked:src.navPicked,calibration:recalibrated?null:calibration,selected,include,factor,review,library,tags,index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing,recalibrated}
  })
  if(warming){warmAbort.abort();await warmTask}
- if(gallery.open)closeGallery()
+ if(gallery.open&&!startFirst)closeGallery()
  const prev=tomos.slice(),entry=entries[doc.active],state=entry.state
  const oldMargin=slabMargin
  setMargin(doc.slabMargin)
@@ -13516,6 +13575,9 @@ async function resumeProject(){
  appState.project.pending=null;$('#relinkBox').hidden=$('#saveNameRow').hidden=true
  projectNote('Opened · '+name+(entries.some(t=>t.recalibrated)?' · Updated MRC calibration':''));projectMenu(false)
  restoreProjectUI(doc.ui,entries)
+ lockReload(false)
+ restoredView=startFirst&&doc.reviewIndex>=0?doc.ui:null
+ if(startFirst){showGallery();openStart();return}
  if(doc.reviewIndex>=0&&entries[doc.reviewIndex]){
   showGallery();await warmTask
   if(gallery.open&&browsing<0){
@@ -13541,7 +13603,9 @@ $('#locateLauncher').onclick=()=>projectTask(async()=>{
 })
 $('#abortProject').onclick=()=>{
  if(projectBusy)return
+ const preview=appState.project.pending?.startFirst
  appState.project.pending=null;$('#relinkBox').hidden=true;projectNote('Open canceled.')
+ if(preview){lockReload(false);showGallery();openStart();projectMenu(false)}
 }
 $('#projectsBtn').onclick=()=>projectMenu(projectPanel.hidden)
 $('#closeProject').onclick=()=>projectMenu(false)
@@ -13549,7 +13613,12 @@ $('#refreshProjects').onclick=recentProjects
 $('#openProject').onclick=()=>$('#projectInput').click()
 $('#projectInput').onchange=e=>{
  const file=e.target.files[0];e.target.value=''
- if(file)readProject(()=>file)
+ if(!file||projectBusy)return
+ projectMenu(true)
+ const done=$('#doneProject')
+ done.hidden=false;done.onclick=()=>{done.hidden=true;readProject(()=>file,true)}
+ projectNote(file.name)
+ done.focus()
 }
 $('#saveProject').onclick=()=>projectTask(()=>writeProject())
 $('#saveProjectAs').onclick=()=>{
@@ -13780,6 +13849,12 @@ function drawGroups() {
   button("All projects", libRows.length);
   $("#folderTools").hidden=libSnapshot||!libraryDesktop;
   $("#renameFolder").disabled=$("#folderStart").disabled=!libProject||!folderNames.includes(libProject);
+  const dateField=$("#folderDate");
+  dateField.hidden=$("#renameDate").hidden=!libDate;
+  if(dateField.dataset.day!==libDate){
+    dateField.dataset.day=libDate;
+    dateField.value=libDate.replace(/^(....)(..)(..)$/, "$1-$2-$3");
+  }
   const groups = new Map((libSnapshot?[]:folderNames).map(name=>[name,new Map()]));
   for (const r of libRows) {
     if (!groups.has(r.project)) groups.set(r.project, new Map());
@@ -14069,7 +14144,7 @@ function clearLibrary() {
 $("#libClear").onclick = clearLibrary;
 function assignment() {
   const project = $("#libName").value.trim(),
-    date = $("#libDay").value.replaceAll("-", "");
+    date = VolumeAPI.isoDate($("#libDay").value).replaceAll("-", "");
   if (!project) throw Error("Enter a project name");
   return { project, date };
 }
@@ -14363,15 +14438,25 @@ $('#folderStart').onclick=()=>{
  if(!gallery.open&&tomos.length)showGallery()
  startWorkspace()
 }
-$('#renameFolder').onclick=libRun(async()=>{
+$('#renameFolder').onclick=libRun(()=>renameGroup(false))
+$('#renameDate').onclick=libRun(()=>renameGroup(true))
+async function renameGroup(byDate){
  const name=$('#libFolderName').value.trim(),old=libProject
- if(!name||!old||name===old)throw Error('Edit the selected project name first.')
+ const date=libDate,newDate=VolumeAPI.isoDate($('#folderDate').value).replaceAll('-','')
+ if(byDate&&(!date||!/^\d{8}$/.test(newDate)||date===newDate))throw Error('Enter a different date in YYYY-MM-DD format.')
+ if(!byDate&&(!name||!old||name===old))throw Error('Edit the selected project name first.')
  if(projectBusy||applyingStart||warming||rvBusy||$('#rvExport').disabled||appState.project.pending)throw Error('Finish current operations before renaming.')
- if(!confirm('Rename “'+old+'” to “'+name+'”? Update Library links, saved projects, recovery copies and QC JSON in this workspace. Original volumes stay in place.'))return
+ if(!confirm('Rename “'+(byDate?old+' / '+date:old)+'” to “'+(byDate?newDate:name)+'”? Update Library links, saved projects, recovery copies and QC JSON in this workspace. Original volumes stay in place.'))return
  projectBusy=true
  try{
   await flushRecords()
-  const result=await catalogCall('renameFolder',{old,name})
+  const result=byDate?await catalogCall('renameDate',{old,date,newDate}):await catalogCall('renameFolder',{old,name})
+  if(byDate){
+   for(const t of tomos)if(catalogRoots.get(t)===directoryKey&&t.library?.project===old&&t.library.date===date)t.library.date=newDate
+   if(importTarget?.project===old&&importTarget.date===date)importTarget.date=newDate
+   libDate=newDate
+   $('#libDay').value=newDate.replace(/^(....)(..)(..)$/, '$1-$2-$3')
+  }else{
   for(const t of tomos)if(catalogRoots.get(t)===directoryKey&&t.library?.project===old)t.library.project=name
   if(importTarget?.project===old)importTarget.project=name
   if(projectField.value===old)projectField.value=name
@@ -14380,12 +14465,13 @@ $('#renameFolder').onclick=libRun(async()=>{
   $('#projectReceipt').textContent=''
   $('#rvStatus').textContent=''
   libProject=$('#libName').value=name
+  }
   updateStartTarget()
   await refreshLibrary()
   if(!projectPanel.hidden)await recentProjects()
   libraryNotice('Renamed · '+result.volumes+' tomograms · '+result.files+' files updated')
  }finally{projectBusy=false}
-})
+}
 
 // Keep the full analysis model alive while the user is browsing other records.
 window.analysisSession = {
@@ -14398,7 +14484,7 @@ window.analysisSession = {
       projectField.value=$('#libName').value=ws.title
       if(libraryDesktop)importTarget={project:ws.title,date:''}
     }
-    if(ws.source)await readProject(()=>ws.source)
+    if(ws.source)void readProject(()=>ws.source,true)
     else if(ws.importing)projectMenu(true)
     else if(ws.title)startWorkspace()
     else if(local?.inputCount)await loadInitialVolumes()

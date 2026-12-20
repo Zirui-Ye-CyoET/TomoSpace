@@ -174,6 +174,35 @@ class WorkspaceTest(unittest.TestCase):
         self.assertEqual(lib.read_path(self.server,0),self.source)
         self.assertEqual(self.source.read_bytes(),mrc())
 
+    def test_rename_date(self):
+        import gzip,json
+        row=self.call('register',index=0,project='Virus')[0]
+        link=Path(row['link'])
+        def rename(value):
+            return lib.catalog(self.server,self.root,self.root,'renameDate',
+                               dict(old='Virus',date='20261104',newDate=value))
+        (link.parent.parent/'20261211').mkdir()
+        for invalid in ['20261211','20260229','../bad']:
+            with self.assertRaises(ValueError):rename(invalid)
+            self.assertTrue(link.exists())
+        ref=dict(project='Virus',date='20261104')
+        data=[['obj',list(r.items())] for r in [ref,dict(ref,id=row['id']),dict(ref,project='Other')]]
+        doc=dict(format='TomoSpace/2',schema=1,name='Virus',data=data)
+        tsp=self.root/'Project'/'Virus.tsp'
+        tsp.parent.mkdir(exist_ok=True)
+        tsp.write_bytes(b'TSP2'+b'a'*32+b'\n'+gzip.compress(json.dumps(doc).encode()))
+        qc=self.root/'Summary'/'Review.json'
+        qc.parent.mkdir(exist_ok=True)
+        qc.write_text(json.dumps(dict(format='TomoSpace-QC-1',rows=[dict(library=dict(ref,id=row['id']))])))
+        rename('20280229')
+        self.assertFalse(link.exists())
+        self.assertTrue((link.parent.parent/'20280229'/link.name).exists())
+        updated=json.loads(gzip.decompress(tsp.read_bytes()[37:]))
+        self.assertEqual([dict(obj)['date'] for _,obj in updated['data']],['20280229','20280229','20261104'])
+        self.assertEqual(json.loads(qc.read_text())['rows'][0]['library']['date'],'20280229')
+        self.assertEqual(self.call('list')[0]['date'],'20280229')
+        self.assertEqual(self.source.read_bytes(),mrc())
+
     def test_rename_rejects_unmanaged_originals(self):
         rec=self.call('register',index=0,project='Old')[0]
         original=Path(rec['link']).parent/'unmanaged.mrc'

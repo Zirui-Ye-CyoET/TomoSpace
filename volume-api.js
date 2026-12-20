@@ -1,6 +1,14 @@
 /* Same adapter for local and remote sessions. Only opaque input indices cross the API. */
 (function () {
   class VolumeAPI {
+    static isoDate(value){
+      if(!value)return "";
+      const iso=value.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3");
+      const d=new Date(iso+"T00:00:00Z");
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)||!d.getUTCFullYear()||d.toISOString().slice(0,10)!==iso)
+        throw Error("Enter a valid date in YYYY-MM-DD format.");
+      return iso;
+    }
     constructor(key, dir = "") {
       this.key = key;
       this.dir = dir;
@@ -114,7 +122,7 @@ window.welcomeProject = function (cfg, enter) {
   button,input,select{font:inherit;color:inherit;border:1px solid #354755;border-radius:7px;background:#121e29;padding:12px 15px;min-width:0}
   input,select{width:100%}button{cursor:pointer;white-space:nowrap;font-weight:500}
   button:hover{border-color:#85e2d1;color:white;background:#203539}
-  button:disabled{opacity:.55;cursor:wait}
+  #go:disabled{background:#26363e;color:#9aaeb7;cursor:default}button:disabled{opacity:.55;cursor:wait}
   :focus-visible{outline:2px solid #7dd6c8;outline-offset:3px}
   .actions{display:flex;gap:12px;margin:36px 0 22px;flex-wrap:wrap}
   .primary{background:#87e1ce;color:#092122;border-color:transparent}
@@ -128,7 +136,7 @@ window.welcomeProject = function (cfg, enter) {
   @media(max-width:850px){main{grid-template-columns:1fr}svg{position:absolute;right:6%;top:12%;width:48%;opacity:.18}footer,header{letter-spacing:1px}section{max-width:100%;min-width:0}}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.6.6</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.6.7</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
@@ -143,8 +151,9 @@ window.welcomeProject = function (cfg, enter) {
         <label><span id="pathLabel"></span><span class="line"><input id="path" spellcheck="false"><button id="pick" type="button">Browse…</button></span></label>
         <div id="preview"></div>
         <div id="sources">
-          <label>Project file (.tsp, optional)<input type="file" accept=".tsp" id="welcomeFile"></label>
-          <p>You can also open a workspace, then select a saved project or browse the Library.</p>
+          <input type="file" accept=".tsp" id="welcomeFile" hidden>
+          <div class="line"><button type="button" id="chooseTsp">Choose .tsp…</button><span id="fileName" style="overflow-wrap:anywhere" role="status"></span></div>
+          <button type="button" class="link" id="savedList">Browse saved projects &amp; recovery →</button>
         </div>
         <button type="submit" class="primary" id="go"></button>
       </form>
@@ -193,7 +202,8 @@ window.welcomeProject = function (cfg, enter) {
     q('h2').textContent=create?'New Project':'Import Project';
     q('#nlabel').hidden=!create;q('#sources').hidden=create;
     q('#pathLabel').textContent=create?'Workspace · Choose a parent folder':'Workspace · Choose the project root';
-    q('#go').textContent=create?'Create project →':'Open project →';
+    q('#go').textContent=create?'Create project →':'Done';
+    q('#go').disabled=!create;q('#fileName').textContent='No project selected';
     path.value=cfg?.path||'';path.readOnly=!cfg;handle=null;file.value='';
     q('#pick').hidden=cfg?.desktop===false;
     preview();(create?name:path).focus();
@@ -210,8 +220,15 @@ window.welcomeProject = function (cfg, enter) {
     const controls=root.querySelectorAll('button,input');
     controls.forEach(el=>el.disabled=true);
     try{await fn()}catch(e){if(e.name!=='AbortError')q('#error').textContent=e.message}
-    finally{busy=false;controls.forEach(el=>el.disabled=false)}
+    finally{busy=false;controls.forEach(el=>el.disabled=false);q('#go').disabled=mode==='import'&&!file.files.length}
   }
+  q('#chooseTsp').onclick=()=>file.click();
+  file.onchange=()=>{
+    q('#fileName').textContent=file.files[0]?.name||'No project selected';
+    q('#error').textContent='';
+    q('#go').disabled=!file.files.length;
+  };
+  q('#savedList').onclick=()=>run(()=>start(true));
   const api=cfg&&new VolumeAPI(cfg.key,cfg.dir||cfg.directory);
   q('#pick').onclick=()=>run(async()=>{
     if(cfg){
@@ -224,8 +241,9 @@ window.welcomeProject = function (cfg, enter) {
     }
     preview();
   });
-  async function start(){
-    const title=mode==='new'?name.value.trim():'',source=mode==='import'?file.files[0]:null;
+  async function start(browse=false){
+    const title=mode==='new'?name.value.trim():'',source=mode==='import'&&!browse?file.files[0]:null;
+    if(mode==='import'&&!browse&&!source)throw Error('Choose a .tsp file first.');
     if(mode==='new'&&(!/^[\p{L}\p{N}_(). -]{1,64}$/u.test(title)||title.endsWith('.')||title.startsWith('.')))throw Error('Enter a valid project name.');
     if(source&&!/^TSP2[a-f0-9]{32}\n$/.test(await source.slice(0,37).text()))throw Error('Choose a valid TomoSpace .tsp file.');
     let dest={};

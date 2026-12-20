@@ -43,6 +43,7 @@ $('#sumExport').onclick=async()=>{
  if(savingSummary)return
  const cfg=sumConfig(),status=$('#sumStatus')
  if(!cfg.rows.length)return
+ try{cfg.date=VolumeAPI.isoDate(cfg.date)}catch(e){status.textContent=e.message;return}
  const name=(cfg.title.replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,80)+'_'+cfg.date+'.docx').replace(/ +/g,'_')
  savingSummary=true;$('#galleryTop').inert=summaryTools.inert=$('#summaryFooter').inert=true
  try{

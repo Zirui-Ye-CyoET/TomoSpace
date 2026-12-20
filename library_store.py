@@ -164,7 +164,7 @@ def authorized(base,path,register=False):
     return not ref.is_symlink() and ref.is_file() and ref.read_text(encoding='utf8')==str(path)
 
 
-def project_changes(work, old, new, ids):
+def project_changes(work, old, new, ids, day=None, new_day=None):
     """Update only TSP2 library nodes, never user notes, paths or source volumes."""
     import gzip
     files=safe_dir(work,'Project')
@@ -183,12 +183,15 @@ def project_changes(work, old, new, ids):
         for kind,fields in doc['data']:
             if kind!='obj':continue
             values=dict(fields)
-            if values.get('id') not in ids or values.get('project')!=old:continue
+            if values.get('project')!=old:continue
+            if values.get('id') not in ids and set(values)!={'project','date'}:continue
+            if day and values.get('date')!=day:continue
             for pair in fields:
-                if pair[0]=='project':pair[1]=new
+                if day and pair[0]=='date':pair[1]=new_day
+                if not day and pair[0]=='project':pair[1]=new
             changed=True
         target=path
-        if doc['name']==old and (changed or path.name==old+'.tsp'):
+        if not day and doc['name']==old and (changed or path.name==old+'.tsp'):
             doc['name']=new
             changed=True
             if path.name.startswith(old+'.'):target=path.with_name(new+path.name[len(old):])
@@ -204,7 +207,10 @@ def project_changes(work, old, new, ids):
         for row in doc['rows']:
             ref=row.get('library') or {}
             if ref.get('id') in ids and ref.get('project')==old:
-                ref['project']=new
+                if day:
+                    if ref.get('date')!=day:continue
+                    ref['date']=new_day
+                else:ref['project']=new
                 changed=True
         if changed:yield path,path,json.dumps(doc,ensure_ascii=False,indent=2).encode()
 
@@ -213,10 +219,14 @@ def manage_groups(server,work,root,con,action,data):
     con.execute('CREATE TABLE IF NOT EXISTS folders (name TEXT PRIMARY KEY)')
     names={r[0] for r in con.execute('SELECT name FROM folders UNION SELECT project FROM volumes')}
     if action=='folders':return sorted(names)
-    name=group(data['name'],'20000101')[0]
-    if len(name)>64:raise ValueError('Use up to 64 characters')
+    day=new_day=None
+    if action=='renameDate':
+        name,day=group(data['old'],data['date'])
+        new_day=group(name,data['newDate'])[1]
+    else:name=group(data['name'],'20000101')[0]
+    if not day and len(name)>64:raise ValueError('Use up to 64 characters')
     target=root/name
-    if name.casefold() in {p.casefold() for p in names} or target.exists() or target.is_symlink():
+    if not day and (name.casefold() in {p.casefold() for p in names} or target.exists() or target.is_symlink()):
         raise ValueError('Folder already exists')
     if action=='createFolder':
         target.mkdir()
@@ -240,12 +250,20 @@ def manage_groups(server,work,root,con,action,data):
         for entry in folder.iterdir():
             if entry not in expected or not (entry.is_symlink() or entry.suffix=='.tslink'):
                 raise ValueError('Unmanaged file inside Library folder')
+    if day:
+        origin=origin/day
+        target=target/new_day
+        if target.exists() or target.is_symlink() or any(r['day']==new_day for r in rows):
+            raise ValueError('Date folder already exists')
+        rows=[r for r in rows if r['day']==day]
+        if not rows or not origin.is_dir() or origin.resolve()!=origin:
+            raise ValueError('Select an existing date folder')
     ids={r['id'] for r in rows}
     staged=[]
     backups=[]
     moved=False
     try:
-        for src,dst,content in project_changes(work,old,name,ids):
+        for src,dst,content in project_changes(work,old,name,ids,day,new_day):
             if dst!=src and (dst.exists() or dst.is_symlink()):
                 raise ValueError('Project file already exists: '+dst.name)
             tmp=src.with_name(secrets.token_hex(16)+'.tmp')
@@ -254,14 +272,20 @@ def manage_groups(server,work,root,con,action,data):
                 out.write(content)
                 out.flush()
                 os.fsync(out.fileno())
-        con.execute('UPDATE volumes SET project=? WHERE project=?',(name,old))
+        if day:
+            con.execute('UPDATE volumes SET day=? WHERE project=? AND day=?',(new_day,old,day))
+        else:
+            con.execute('UPDATE volumes SET project=? WHERE project=?',(name,old))
+            con.execute('DELETE FROM folders WHERE name=?',(old,))
+            con.execute('INSERT INTO folders VALUES (?)',(name,))
         for title,raw in list(con.execute('SELECT name,query FROM collections')):
             query=json.loads(raw)
             if query.get('project')==old:
-                query['project']=name
+                if day:
+                    if query.get('date')!=day:continue
+                    query['date']=new_day
+                else:query['project']=name
                 con.execute('UPDATE collections SET query=? WHERE name=?',(json.dumps(query),title))
-        con.execute('DELETE FROM folders WHERE name=?',(old,))
-        con.execute('INSERT INTO folders VALUES (?)',(name,))
         origin.rename(target)
         moved=True
         for src,dst,tmp in staged:
@@ -397,7 +421,7 @@ def catalog(server,base,work,action,data):
         con.row_factory=sqlite3.Row
         con.execute('CREATE TABLE IF NOT EXISTS volumes (id TEXT PRIMARY KEY, path TEXT UNIQUE, project TEXT, day TEXT, link TEXT, meta TEXT, updated TEXT)')
         con.execute('CREATE TABLE IF NOT EXISTS collections (name TEXT PRIMARY KEY, query TEXT)')
-        if action in ('folders','createFolder','renameFolder'):
+        if action in ('folders','createFolder','renameFolder','renameDate'):
             return manage_groups(server,work,root,con,action,data)
         def describe(r,check=False):
             project,day=group(r['project'],r['day'])

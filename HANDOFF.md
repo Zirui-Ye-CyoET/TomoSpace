@@ -1,3 +1,7 @@
+# TomoSpace v0.6.7
+
+Based on windows/v0.6.6. Explicit .tsp imports go to Start. Recent projects still restore the saved page. The desktop Library supports calendar date corrections within a project. Check tests/start-desktop.cjs for a blocked source request under a Chinese browser locale and tests/workbench.cjs for rename and reopen. Build from src with npm run build. Verified with synthetic data, JS and Python tests and Chromium. Native Windows, production storage and large real volumes still need validation.
+
 # TomoSpace v0.6.6
 
 Branch windows/v0.6.6 builds from v0.6.5. Session fields are optional TSP2 additions. Source references are issued by the launcher. Previous volumes are verified on demand. Keep Project/.recovery in backups. Legacy backups remain at their original locations. Test the restore path using start-desktop.cjs, projects.cjs and workbench.cjs. The review test checks actual DOCX image bytes, pinning and shortcuts. Run tests/day1.cjs for browser controls. Native browser windows may intercept Ctrl+T. Validate on real Windows hardware and laboratory data before broad deployment.
