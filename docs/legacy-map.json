@@ -476,7 +476,8 @@
         "validSliceMeasurement"
       ],
       "11-display.js": [
-        "paintPlane"
+        "paintPlane",
+        "currentTomo"
       ],
       "15-export.js": [
         "currentScale",
@@ -1882,6 +1883,9 @@
         "workspaceMode",
         "applyLayout",
         "modeText"
+      ],
+      "20-workbench.js": [
+        "guidesHidden"
       ]
     },
     "events": [
@@ -3032,6 +3036,10 @@
       ],
       "22-collections.js": [
         "visitVolume"
+      ],
+      "23-session.js": [
+        "reviewMarker",
+        "restorePrevious"
       ]
     },
     "events": [
@@ -3052,75 +3060,71 @@
         "oninput"
       ],
       [
-        311,
+        312,
         "onclick"
       ],
       [
-        319,
+        320,
         "oninput"
       ],
       [
-        323,
+        324,
         "onwheel"
       ],
       [
-        323,
+        324,
         "onwheel"
       ],
       [
-        332,
+        333,
         "onpointerdown"
       ],
       [
-        340,
+        341,
         "onpointermove"
       ],
       [
-        352,
+        353,
         "onlostpointercapture"
       ],
       [
-        353,
+        354,
         "resize"
       ],
       [
-        390,
-        "onclick"
-      ],
-      [
         391,
-        "onkeydown"
+        "onclick"
       ],
       [
         392,
-        "onclick"
+        "onkeydown"
       ],
       [
         393,
         "onclick"
       ],
       [
-        467,
+        394,
         "onclick"
       ],
       [
-        467,
+        470,
+        "onclick"
+      ],
+      [
+        470,
         "ondblclick"
       ],
       [
-        468,
+        471,
         "onkeydown"
       ],
       [
-        473,
+        476,
         "onblur"
       ],
       [
-        489,
-        "onclick"
-      ],
-      [
-        508,
+        492,
         "onclick"
       ],
       [
@@ -3128,7 +3132,7 @@
         "onclick"
       ],
       [
-        514,
+        518,
         "onclick"
       ],
       [
@@ -3136,39 +3140,39 @@
         "onclick"
       ],
       [
-        520,
+        524,
         "onclick"
       ],
       [
-        521,
+        525,
         "onclick"
       ],
       [
-        522,
+        526,
+        "onclick"
+      ],
+      [
+        527,
         "oninput"
-      ],
-      [
-        538,
-        "onclick"
       ],
       [
         543,
         "onclick"
       ],
       [
-        547,
-        "onclick"
-      ],
-      [
         548,
-        "onchange"
+        "onclick"
       ],
       [
         552,
         "onclick"
       ],
       [
-        566,
+        553,
+        "onchange"
+      ],
+      [
+        557,
         "onclick"
       ],
       [
@@ -3176,75 +3180,79 @@
         "onclick"
       ],
       [
-        580,
+        576,
         "onclick"
       ],
       [
-        590,
+        585,
+        "onclick"
+      ],
+      [
+        595,
         "onkeydown"
       ],
       [
-        636,
+        642,
         "onclick"
-      ],
-      [
-        737,
-        "onclick"
-      ],
-      [
-        738,
-        "onclick"
-      ],
-      [
-        742,
-        "onclick"
-      ],
-      [
-        743,
-        "ondblclick"
       ],
       [
         744,
-        "onkeydown"
+        "onclick"
+      ],
+      [
+        745,
+        "onclick"
       ],
       [
         749,
         "onclick"
       ],
       [
-        762,
+        750,
         "ondblclick"
       ],
       [
-        989,
+        751,
+        "onkeydown"
+      ],
+      [
+        756,
         "onclick"
       ],
       [
-        1017,
+        769,
+        "ondblclick"
+      ],
+      [
+        996,
+        "onclick"
+      ],
+      [
+        1024,
         "onfocus"
       ],
       [
-        1017,
+        1024,
         "onfocus"
       ],
       [
-        1018,
+        1025,
         "oninput"
       ],
       [
-        1018,
+        1025,
         "oninput"
       ],
       [
-        1019,
+        1026,
         "onblur"
       ],
       [
-        1020,
+        1027,
         "wheel"
       ],
       [
-        1021,
+        1028,
         "ondblclick"
       ]
     ]
@@ -3391,6 +3399,9 @@
         "reviewTone",
         "initReviewImage",
         "reviewPixels"
+      ],
+      "23-session.js": [
+        "placeReviewPoint"
       ]
     },
     "events": [
@@ -3423,59 +3434,55 @@
         "onclick"
       ],
       [
-        138,
+        140,
         "onclick"
       ],
       [
-        144,
+        146,
         "onclick"
       ],
       [
-        183,
+        187,
         "oncontextmenu"
       ],
       [
-        231,
+        235,
         "onclick"
       ],
       [
-        232,
+        236,
         "onchange"
       ],
       [
-        233,
+        237,
         "onchange"
       ],
       [
-        245,
+        249,
         "onpointerdown"
       ],
       [
-        245,
+        249,
         "onpointermove"
       ],
       [
-        246,
+        250,
         "onpointerdown"
       ],
       [
-        246,
+        250,
         "onpointermove"
-      ],
-      [
-        264,
-        "oninput"
-      ],
-      [
-        265,
-        "onkeydown"
-      ],
-      [
-        266,
-        "onclick"
       ],
       [
         268,
+        "oninput"
+      ],
+      [
+        269,
+        "onkeydown"
+      ],
+      [
+        270,
         "onclick"
       ],
       [
@@ -3483,55 +3490,63 @@
         "onclick"
       ],
       [
-        281,
+        276,
         "onclick"
       ],
       [
-        316,
+        285,
         "onclick"
       ],
       [
-        334,
+        320,
         "onclick"
       ],
       [
-        351,
+        338,
         "onclick"
       ],
       [
-        382,
+        355,
+        "onclick"
+      ],
+      [
+        386,
         "onchange"
       ],
       [
-        386,
+        390,
         "onload"
       ],
       [
-        386,
+        390,
         "onerror"
       ],
       [
-        476,
+        400,
+        "onchange"
+      ],
+      [
+        494,
         "onclick"
       ],
       [
-        484,
+        502,
         "onclick"
       ],
       [
-        485,
+        503,
         "onclick"
       ],
       [
-        486,
+        504,
         "onclick"
       ],
       [
-        486,
+        504,
         "onclick"
       ],
       [
-        490,
+        508,
         "oninput"
       ]
     ]
@@ -3767,10 +3782,6 @@
         "onclick"
       ],
       [
-        99,
-        "onclick"
-      ],
-      [
         100,
         "onclick"
       ],
@@ -3779,24 +3790,24 @@
         "onclick"
       ],
       [
-        114,
+        102,
         "onclick"
       ],
       [
-        135,
+        115,
+        "onclick"
+      ],
+      [
+        136,
         "onchange"
-      ],
-      [
-        139,
-        "onclick"
       ],
       [
         140,
-        "onchange"
+        "onclick"
       ],
       [
         141,
-        "onclick"
+        "onchange"
       ],
       [
         142,
@@ -3807,27 +3818,31 @@
         "onclick"
       ],
       [
-        218,
+        144,
         "onclick"
       ],
       [
-        230,
-        "onchange"
+        219,
+        "onclick"
       ],
       [
         231,
         "onchange"
       ],
       [
-        238,
+        232,
+        "onchange"
+      ],
+      [
+        239,
         "onclick"
       ],
       [
-        257,
+        258,
         "onclick"
       ],
       [
-        275,
+        276,
         "onclick"
       ]
     ]
@@ -4532,11 +4547,19 @@
       "12-gallery.js": [
         "gallery",
         "browsing",
+        "warmAbort",
         "warming",
+        "chooseView",
         "warmTask",
+        "binEdited",
+        "openStart",
+        "flushBin",
         "showGallery",
         "showXY",
         "closeGallery"
+      ],
+      "13-review.js": [
+        "rvRotateOn"
       ],
       "14-summary.js": [
         "addTomos",
@@ -4570,6 +4593,13 @@
       ],
       "21-review-image.js": [
         "saveReceipt"
+      ],
+      "23-session.js": [
+        "projectUI",
+        "restoreProjectUI",
+        "projectVolumeRef",
+        "previousVolumes",
+        "previousStub"
       ]
     },
     "events": [
@@ -4598,83 +4628,83 @@
         "onclick"
       ],
       [
-        200,
+        219,
         "onclick"
       ],
       [
-        201,
+        220,
         "onchange"
       ],
       [
-        206,
+        225,
         "onclick"
-      ],
-      [
-        209,
-        "onclick"
-      ],
-      [
-        213,
-        "onclick"
-      ],
-      [
-        214,
-        "onclick"
-      ],
-      [
-        215,
-        "onclick"
-      ],
-      [
-        216,
-        "onclick"
-      ],
-      [
-        217,
-        "onchange"
-      ],
-      [
-        221,
-        "onclick"
-      ],
-      [
-        222,
-        "onclick"
-      ],
-      [
-        226,
-        "onclick"
-      ],
-      [
-        227,
-        "oninput"
       ],
       [
         228,
+        "onclick"
+      ],
+      [
+        232,
+        "onclick"
+      ],
+      [
+        233,
+        "onclick"
+      ],
+      [
+        234,
+        "onclick"
+      ],
+      [
+        235,
+        "onclick"
+      ],
+      [
+        236,
+        "onchange"
+      ],
+      [
+        240,
+        "onclick"
+      ],
+      [
+        241,
+        "onclick"
+      ],
+      [
+        245,
+        "onclick"
+      ],
+      [
+        246,
+        "oninput"
+      ],
+      [
+        247,
         "change"
       ],
       [
-        229,
+        248,
         "click"
       ],
       [
-        230,
+        249,
         "click"
       ],
       [
-        242,
+        261,
         "pointerdown"
       ],
       [
-        254,
+        273,
         "visibilitychange"
       ],
       [
-        263,
+        282,
         "onresize"
       ],
       [
-        266,
+        285,
         "hashchange"
       ]
     ]
@@ -5048,31 +5078,31 @@
         "onclick"
       ],
       [
-        9,
+        13,
         "onclick"
       ],
       [
-        23,
+        43,
         "onclick"
       ],
       [
-        24,
+        44,
         "close"
       ],
       [
-        28,
+        48,
         "onclick"
       ],
       [
-        45,
+        65,
         "onclick"
       ],
       [
-        46,
+        66,
         "onclick"
       ],
       [
-        47,
+        67,
         "onclick"
       ]
     ]
@@ -5283,6 +5313,83 @@
       [
         173,
         "close"
+      ]
+    ]
+  },
+  "23-session.js": {
+    "functions": [
+      "projectUI",
+      "restoreProjectUI",
+      "placeReviewPoint",
+      "reviewMarker",
+      "projectVolumeRef",
+      "previousVolumes",
+      "previousStub",
+      "restorePrevious"
+    ],
+    "bindings": [
+      "projectFields",
+      "reviewPress"
+    ],
+    "dependsOn": {
+      "01-startup.js": [
+        "local",
+        "directoryKey",
+        "postLocal",
+        "$",
+        "clamp"
+      ],
+      "11-display.js": [
+        "tomos"
+      ],
+      "12-gallery.js": [
+        "gallery",
+        "viewXY",
+        "browsing",
+        "viewPlanes",
+        "viewMode",
+        "reviewZoom",
+        "queueView",
+        "startSelection",
+        "changes",
+        "mdocs",
+        "mdocPath",
+        "binEdited",
+        "validTomoName",
+        "pointFit",
+        "qdot",
+        "qminus"
+      ],
+      "13-review.js": [
+        "reviewNow",
+        "rvFrame",
+        "rvRotateOn"
+      ],
+      "16-model.js": [
+        "fingerprint"
+      ],
+      "18-library.js": [
+        "registerSources",
+        "importTarget",
+        "updateStartTarget"
+      ],
+      "20-workbench.js": [
+        "guidesHidden",
+        "setReviewDock"
+      ]
+    },
+    "events": [
+      [
+        58,
+        "onclick"
+      ],
+      [
+        65,
+        "pointerdown"
+      ],
+      [
+        68,
+        "pointerup"
       ]
     ]
   }

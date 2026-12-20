@@ -2,22 +2,42 @@ function guidesHidden(){return document.documentElement.classList.contains('noGu
 function setReviewDock(show){
  $('#galleryView').classList.toggle('hideDock',!show)
  $('#toggleDock').setAttribute('aria-pressed',show)
- $('#toggleDock').textContent=show?'QC · T':'Show QC · T'
+ $('#toggleDock').textContent=show?'QC · Ctrl+T':'Show QC · Ctrl+T'
  queueView()
 }
-$('#toggleDock').onclick=()=>setReviewDock($('#galleryView').classList.contains('hideDock'))
+$('#toggleDock').onclick=()=>{
+ const show=$('#galleryView').classList.contains('hideDock')
+ $('#galleryView').classList.toggle('hideReviewLabels',!show)
+ setReviewDock(show)
+}
 $('#toggleGuides').onclick=()=>{
  const off=document.documentElement.classList.toggle('noGuides')
  $('#toggleGuides').setAttribute('aria-pressed',!off)
- $('#toggleGuides').title=(off?'Show':'Hide')+' navigation guides (T or Ctrl+T)'
+ $('#toggleGuides').title=(off?'Show':'Hide')+' navigation guides (Ctrl+T)'
  render()
 }
 function workbenchKey(e){
- if(e.code!=='KeyT'||e.altKey||e.shiftKey||e.target.closest('textarea,input:not([type=range]),[contenteditable],select')||!projectPanel.hidden)return false
- const button=gallery.open?(browsing>=0?'#toggleDock':null):currentTomo?'#toggleGuides':null
- if(!button)return false
+ if(e.altKey||e.shiftKey||e.metaKey||e.isComposing||e.target.closest('textarea,input:not([type=range]),[contenteditable],select')||!projectPanel.hidden||libraryDialog.open)return false
+ const view=gallery.open&&browsing>=0
+ if(gallery.open?!view:!currentTomo)return false
+ const labels=e.ctrlKey&&e.code==='KeyT'
+ const left=!e.ctrlKey&&e.code==='Semicolon',right=!e.ctrlKey&&e.code==='Quote'
+ if(!labels&&!left&&!right)return false
  e.preventDefault();e.stopImmediatePropagation()
- if(!e.repeat)$(button).click()
+ if(e.repeat)return true
+ if(labels){
+  if(view)$('#toggleDock').click()
+  else $('#toggleGuides').click()
+ }else if(view){
+  if(left)setReviewDock($('#galleryView').classList.contains('hideDock'))
+  else {
+   const panel=$('#galleryView')
+   if(panel.classList.contains('viewFocus')){
+    panel.classList.remove('viewFocus','hideTools');$('#viewFocus').textContent='Focus'
+   }else panel.classList.toggle('hideTools')
+   queueView()
+  }
+ }else $(left?'#leftBtn':'#rightBtn').click()
  return true
 }
 $('#galleryProject').onclick=()=>projectMenu(projectPanel.hidden)

@@ -49,6 +49,15 @@ const { chromium } = require("playwright"),
     await page.goto(url);await page.click("#resume");await page.waitForSelector("#resume",{state:"detached"});
     await page.waitForFunction(() => frame && previews >= 1);
     assert.equal(vols.length, 0);
+    await page.click("#stage");
+    assert(await page.isVisible("#slicePoint"));
+    await page.keyboard.press("Control+t");assert(!await page.isVisible("#slicePoint"));
+    await page.keyboard.press("t");assert(!await page.isVisible("#slicePoint"));
+    await page.keyboard.press("Control+t");assert(await page.isVisible("#slicePoint"));
+    await page.keyboard.press("Semicolon");assert(!await page.isVisible("#list"));
+    await page.keyboard.press("Semicolon");
+    await page.keyboard.press("Quote");assert(!await page.isVisible("#decision"));
+    await page.keyboard.press("Quote");
     await page.click("#monitor");
     await page.waitForFunction(() =>
       document.querySelector("#meter").textContent.includes("NumPy CPU"),

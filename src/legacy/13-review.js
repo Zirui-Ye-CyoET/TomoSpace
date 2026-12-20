@@ -72,6 +72,8 @@ function reviewInit(t){
 }
 function rvRender(s){
  const t=tomos[browsing],pose=reviewNow().pose,[w,h,d]=s.shape
+ const r=reviewNow()
+ $('#rvPin').setAttribute('aria-pressed',!!r.pin)
  const [u,v,n]=sliceBasis(pose.angles)
  let min=0,max=0
  for(let i=0;i<3;i++){
@@ -143,7 +145,7 @@ $('#rvRotate').onclick=()=>{
 }
 $('#rvReset').onclick=()=>{
  const s=tomos[browsing].stack;s.position=s.shape.map(n=>n>>1)
- reviewNow().pose=freshPose(s);chooseView(4)
+ reviewNow().pin=false;reviewNow().cursorXYZ=null;reviewNow().pose=freshPose(s);chooseView(4)
 }
 function rvWheel(e){
  const p=reviewNow().pose,d=Math.sign(e.deltaY)
@@ -159,7 +161,8 @@ function rvDown(e){
   if(pointFit)fitPick(true,p,reviewNow().pose.angles)
   else if(p.every((a,i)=>a>=-.5&&a<tomos[browsing].stack.shape[i]-.5)){
    const pose=reviewNow().pose
-   pose.pan=[rvFrame.u,rvFrame.v].map((axis,i)=>pose.pan[i]+qdot(axis,qminus(p,rvFrame.center)))
+   if(reviewNow().pin)placeReviewPoint(p)
+   else pose.pan=[rvFrame.u,rvFrame.v].map((axis,i)=>pose.pan[i]+qdot(axis,qminus(p,rvFrame.center)))
    queueView();$('#rvBookmark').click()
   }
   return
@@ -172,6 +175,7 @@ function rvMove(e){
  const p=reviewNow().pose,dx=e.clientX-rvDrag.x,dy=e.clientY-rvDrag.y
  rvDrag.x=e.clientX;rvDrag.y=e.clientY
  if(rvDrag.mode==='pan'){
+  if(reviewNow().pin)return
   const f=rvFrame.fx*viewXY.width/viewXY.clientWidth
   p.pan[0]-=dx*f;p.pan[1]+=dy*f
  }else{
@@ -363,7 +367,7 @@ const summaryTools=$('#summaryTools')
 const today=new Date()
 $('#sumDate').value=new Date(+today-today.getTimezoneOffset()*60000).toISOString().slice(0,10)
 function summaryRows(){
- const rows=$('#sumSource').value==='custom'?tomos.flatMap((t,i)=>(t.review?.shots||[]).map(shot=>({t,i,shot}))):tomos.map((t,i)=>({t,i})).filter(row=>row.t.cover)
+ const rows=$('#sumSource').value==='custom'?tomos.flatMap((t,i)=>(t.review?.shots||[]).map(shot=>({t,i,shot}))):tomos.map((t,i)=>({t,i,shot:t.review?.shots?.find(s=>s.summaryPick)})).filter(row=>row.t.cover||row.shot)
  const direction=[0,1,-1][$('#sumOrder').selectedIndex]
  if(direction)rows.sort((a,b)=>direction*a.t.name.localeCompare(b.t.name,undefined,{numeric:true}))
  return rows
@@ -373,10 +377,10 @@ function sumList(){
  root.replaceChildren()
  const custom=$('#sumSource').value==='custom'
  $('#sumUnits').closest('details').hidden=custom
- $('#sumTip').textContent=custom?'PNG captures include their own scale bars.':''
+ $('#sumTip').textContent=custom?'PNG captures include their own scale bars.':'Choose a snapshot under any tomogram to replace its center slice.'
  for(const {i,t,shot} of summaryRows()){
   if(![t.name,shot?.name,t.review?.note].join(' ').toLowerCase().includes(q))continue
-  const item=shot||t
+  const item=custom?shot:t
   const label=document.createElement('label'),check=document.createElement('input')
   check.type='checkbox';check.checked=item.include!==false
   check.onchange=()=>{item.include=check.checked;sumPageIndex=0;previewSummary()}
@@ -387,10 +391,24 @@ function sumList(){
   }
   label.append((i+1)+' · '+t.name+(shot?' · '+shot.name:''));label.title=shot?rvTitle(shot.meta):t.label||t.name;root.append(label)
   check.entry=item
+  if(!custom&&t.review?.shots?.length){
+   const select=document.createElement('select')
+   select.className='summaryPick';select.setAttribute('aria-label','Image for '+t.name)
+   select.add(new Option('Center slice',''))
+   t.review.shots.forEach((s,n)=>select.add(new Option((n+1)+' · '+s.name,String(n))))
+   select.value=shot?String(t.review.shots.indexOf(shot)):''
+   select.onchange=()=>{
+    t.review.shots.forEach((s,n)=>s.summaryPick=select.value===String(n))
+    const index=sumConfig().rows.findIndex(row=>row.t===t)
+    if(index>=0)sumPageIndex=Math.floor(index/Number($('#sumLayout').value))
+    touchProject();const y=root.scrollTop;sumList();root.scrollTop=y;previewSummary()
+   }
+   root.append(select)
+  }
  }
 }
 function sumConfig(){
- const rows=summaryRows().filter(r=>(r.shot||r.t).include!==false)
+ const rows=summaryRows().filter(r=>($('#sumSource').value==='custom'?r.shot:r.t).include!==false)
  return {rows,qc:$('#sumQC').checked,custom:$('#sumSource').value==='custom',title:$('#sumTitle').value.trim()||'Tomogram summary',date:$('#sumDate').value,
  notes:$('#sumNotes').value.trim(),meta:$('#sumMeta').checked,units:$('#sumUnits').value,
  length:$('#sumLength').valueAsNumber,left:$('#sumPos').selectedIndex===1,

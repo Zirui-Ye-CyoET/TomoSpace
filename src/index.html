@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.6.5</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.6.6</title>
 <style>/*CSS1*/</style><style>/*CSS2*/</style>
 
 <style>/*CSS3*/</style>
@@ -275,7 +275,7 @@
 </div></div></div>
 <div id="galleryGrid"></div>
 <div id="galleryView" hidden>
-<div id="reviewStage"><canvas id="viewXY"></canvas><canvas id="rvMarks"></canvas><div id="galleryMessage" role="status"></div>
+<div id="reviewStage"><span id="rvCursor" hidden></span><canvas id="viewXY"></canvas><canvas id="rvMarks"></canvas><div id="galleryMessage" role="status"></div>
 <canvas id="rvGuide" hidden></canvas><button class="paging" id="galleryPrev" title="Previous · 1">‹</button><button class="paging" id="galleryNext" title="Next · 2">›</button></div><div id="reviewDock">
 <details id="bookmarkBox" open><summary>Bookmarks</summary><button id="rvBookmark">+ Bookmark · B</button><div id="rvMarksList"></div></details>
 <details id="qcBox" open><summary>Quality</summary>
@@ -293,7 +293,7 @@
 <div id="rvVol" hidden><label>Low<input id="vollow" type="range" max="255"></label><label>High<input id="volhigh" type="range" max="255"></label><label>Opacity<input id="volopacity" type="range" min="1"></label><label>Invert<input type="checkbox" id="volinvert"></label></div>
 <div id="rvRead"></div>
 <div class="line" id="rvAxes"></div>
-<div class="line"><button title="Toggle drag rotation" id="rvRotate" aria-pressed="false">Rotate</button><button id="rvTwo">Align 2 pts</button><button id="rvThree">Align 3 pts</button><button id="rvReset">Reset</button></div>
+<div class="line"><button id="rvPin" title="Keep the selected point centered" aria-pressed="false">Pin</button><button title="Toggle drag rotation" id="rvRotate" aria-pressed="false">Rotate</button><button id="rvTwo">Align 2 pts</button><button id="rvThree">Align 3 pts</button><button id="rvReset">Reset</button></div>
 <div id="rvHelp"></div>
 </details>
 <details id="rvSlab" open><summary>Z slab · XZ</summary><canvas id="rvXZ" title="Drag slab boundaries · Z increases upward"></canvas>
@@ -331,7 +331,7 @@
 <div id="summaryDesk"><div id="sumPage"><h2 id="sumHeading"></h2><div id="sumSubtitle"></div><div id="sumCards"></div></div></div>
 </div>
 <div id="galleryBottom"><div id="startFooter" hidden><span id="startMessage" role="status"></span><button id="startReset">Reset</button><button id="startConfirm">Confirm → Gallery</button></div>
-<div id="summaryFooter" hidden><button id="sumPrev">‹</button><span id="sumPageNumber"></span><button id="sumNext">›</button><span id="sumCount"></span><span id="sumStatus" role="status"></span><button id="sumExport">Export .docx</button></div><span id="galleryIndex"></span><div class="galleryName" id="viewName"></div><span id="galleryPlane"></span><button id="toggleDock" hidden title="Ctrl+T / T" aria-pressed="true">QC · T</button><button id="viewFocus" hidden title="Focus (F)">Focus</button><button id="goNavigate" class="on" title="Enter × 2">Navigate ↵↵</button></div>
+<div id="summaryFooter" hidden><button id="sumPrev">‹</button><span id="sumPageNumber"></span><button id="sumNext">›</button><span id="sumCount"></span><span id="sumStatus" role="status"></span><button id="sumExport">Export .docx</button></div><span id="galleryIndex"></span><div class="galleryName" id="viewName"></div><span id="galleryPlane"></span><button id="toggleDock" hidden title="Ctrl+T" aria-pressed="true">QC · Ctrl+T</button><button id="viewFocus" hidden title="Focus (F)">Focus</button><button id="goNavigate" class="on" title="Enter × 2">Navigate ↵↵</button></div>
 </dialog>
 <dialog id="question"><h2>Confirm action</h2><p id="questionText"></p><div class="row"><button id="decline">Cancel</button><button class="on" id="proceed">Confirm</button></div></dialog>
 <dialog id="editor">

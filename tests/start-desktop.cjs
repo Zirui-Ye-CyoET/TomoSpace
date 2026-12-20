@@ -29,6 +29,30 @@ runpy.run_path('tomospace',run_name='__main__')`;
  assert.equal(await a.evaluate(()=>currentTomo),null);
  await a.click('#startConfirm');await require('./open-gallery.js')(a);
  assert.equal(await a.evaluate(()=>currentTomo.name),'Phantom-1.mrc');
+ await a.click('#navStart')
+ await a.waitForFunction(()=>!warming)
+ await a.click('#startRows button')
+ await a.fill('#setupInput','4');await a.fill('#setupTarget','8');await a.click('#setBin')
+ await a.click('#startConfirm')
+ await a.waitForFunction(()=>!warming&&!applyingStart&&tomos[0].factor===8)
+ await a.click('#startTab')
+ await a.click('#galleryProject')
+ await a.click('#saveProject')
+ await a.waitForFunction(()=>!projectBusy)
+ assert.match(await a.textContent('#projectStatus'),/^Saved/)
+ const dir=await a.evaluate(()=>local.path)
+ await p.reload();await p.click('#importProject');await p.fill('#path',dir)
+ await p.setInputFiles('#welcomeFile',path.join(dir,'Project','My Project.tsp'));await p.click('#go')
+ await p.waitForFunction(()=>analysisReady)
+ const restored=p.frames().find(f=>f.url().endsWith('full=1'))
+ await restored.waitForFunction(()=>!warming&&tomos[0]?.cover)
+ assert(await restored.isVisible('#startRows button'))
+ assert.equal(await restored.inputValue('#setupTarget'),'8')
+ assert.equal(await restored.inputValue('#setupInput'),'8')
+ assert.match(await restored.textContent('#binPreview'),/Applied 4× → 8×/)
+ await restored.click('#priorBin');await restored.click('#startConfirm')
+ await restored.waitForFunction(()=>!warming&&!applyingStart&&tomos[0].factor===4)
+ assert.equal(await restored.evaluate(()=>tomos[0].name),'Phantom-1.mrc')
  assert.deepEqual(errors,[]);console.log('PASS desktop start with simulated native file selection');
  }finally{server.kill();await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

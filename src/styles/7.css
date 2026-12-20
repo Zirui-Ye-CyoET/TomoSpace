@@ -356,3 +356,11 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 #library .libThumb[hidden], #library details[hidden], #library select[hidden] {display:none}
 #library .libScroll td:nth-child(2) {min-width:168px}
 #library #libBreakdown {overflow:auto;white-space:nowrap}
+#summaryItems .summaryPick{width:100%;min-width:0;margin:0 0 8px;padding:5px;font-size:12px}
+#rvPin[aria-pressed=true]{color:#71ffe7;background:#16423e}
+#rvCursor{position:absolute;z-index:3;transform:translate(-50%,-50%);pointer-events:none;width:14px;height:14px;border:2px solid #ffca65;border-radius:50%;box-shadow:0 0 0 1px #111,inset 0 0 0 1px #111}
+#galleryView.hideTools #reviewPanel{display:none!important}
+#galleryView.hideTools:not(.hideDock){grid-template-columns:minmax(0,1fr) clamp(248px,21vw,310px)}
+#galleryView.hideTools.hideDock{grid-template-columns:minmax(0,1fr)}
+#galleryView.hideReviewLabels :is(#rvCursor,#rvMarks,#rvGuide){display:none!important}
+#sourcePrompt{max-height:32vh;overflow:auto}

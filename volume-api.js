@@ -128,7 +128,7 @@ window.welcomeProject = function (cfg, enter) {
   @media(max-width:850px){main{grid-template-columns:1fr}svg{position:absolute;right:6%;top:12%;width:48%;opacity:.18}footer,header{letter-spacing:1px}section{max-width:100%;min-width:0}}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.6.5</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.6.6</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>

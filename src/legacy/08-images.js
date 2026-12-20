@@ -252,8 +252,8 @@ views.forEach(v=>{
  if(c.width!==w)c.width=w
  if(c.height!==h)c.height=h
  g.clearRect(0,0,w,h);g.beginPath();g.save()
- ;(v.a?slice:scene)(v,w,h);drawMeasure(v)
- if(v.a){modelOverlay(v);barOnScreen(v);drawPolygon(v);drawRings(v)}
+ ;(v.a?slice:scene)(v,w,h);if(!guidesHidden())drawMeasure(v)
+ if(v.a&&!guidesHidden()){modelOverlay(v);barOnScreen(v);drawPolygon(v);drawRings(v)}
  g.restore()
 })
 syncZoom();refreshImagePanel();updateScopeBar();drawGuides()

@@ -168,7 +168,7 @@ def project_changes(work, old, new, ids):
     """Update only TSP2 library nodes, never user notes, paths or source volumes."""
     import gzip
     files=safe_dir(work,'Project')
-    for path in files.glob('*.tsp'):
+    for path in (*files.glob('*.tsp'),*safe_dir(files,'.recovery').glob('*.tsp')):
         if path.is_symlink() or not path.is_file():continue
         with path.open('rb') as f:
             marker=f.read(37)
@@ -191,7 +191,7 @@ def project_changes(work, old, new, ids):
         if doc['name']==old and (changed or path.name==old+'.tsp'):
             doc['name']=new
             changed=True
-            if path.name.startswith(old+'.'):target=files/(new+path.name[len(old):])
+            if path.name.startswith(old+'.'):target=path.with_name(new+path.name[len(old):])
         if not changed:continue
         packed=json.dumps(doc,ensure_ascii=False,separators=(',',':')).encode()
         if len(packed)>512*1024**2:raise ValueError('Renamed project too large')

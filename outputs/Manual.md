@@ -1,4 +1,4 @@
-# TomoSpace 0.6.5 field guide
+# TomoSpace 0.6.6 field guide
 
 ## Start a session
 
@@ -18,13 +18,13 @@ Close other writers before Rename. Review the proposed change. Managed reference
 
 Click a Gallery thumbnail once to select it and again to deselect. Double-click a thumbnail to open the selection in View. For one detailed inspection choose Navigate under that thumbnail.
 
-Use F for Focus in View. Bookmarks and Quality remain available for scoring. Use T outside text fields or the QC control to hide or restore the review panel. Ctrl+T also works where the browser lets the page handle it. Scores for linked entries update Library. Check the matching record before closing.
+Use F for Focus in View. Bookmarks and Quality remain available for scoring. Use Ctrl+T or the QC button to toggle the review panel and position marks. Browsers can reserve Ctrl+T. The T key alone does nothing. Scores for linked entries update Library. Check the matching record before closing.
 
 In Image, drag the histogram handles or edit Black and White. Use Gamma and Brightness for midtones and Invert for polarity. Auto estimates a display range. Reset restores the display defaults. Pseudo HR and filters are visual aids. Check the original image before interpreting fine structures. A snapshot records the displayed appearance.
 
 ## Inspect the volume
 
-XY, XZ and YZ show linked orthogonal sections. Use the slice control to move through the volume and Fit to restore framing. In the XY toolbar, T next to the maximize control toggles navigation guides across the views. Press T again to restore them. It does not change coordinates, marks or scores. In 3D, toggle Face XZ again to return to the prior orientation.
+XY, XZ and YZ show linked orthogonal sections. Use the slice control to move through the volume and Fit to restore framing. In the XY toolbar, T next to the maximize control toggles navigation guides across the views. Click it again or press Ctrl+T to restore them. It does not change coordinates, marks or scores. In 3D, toggle Face XZ again to return to the prior orientation.
 
 View and Navigate share the Z slab auto-estimate margins. The default is 15%. Adjust the lower and upper padding and verify the bounds on several sections before using them for analysis.
 
@@ -61,3 +61,11 @@ In Navigate press R for ROI, D for Measure, M for Model or backslash for Slicer.
 ROI boxes use zero-based XYZ and exclusive upper bounds. Export checked ROI definitions as JSON or cropped density as MRC. Measurements support endpoint editing and JSON exchange. For Model, create an object, choose Particle, Filament or Membrane, add points with the middle button, select with left click, move with right click and finish a contour with Enter. Verify landmarks before exchanging MOD or RELION STAR coordinates.
 
 Create a layer before experimenting. History retains up to 100 layer and selection states. Branch to new layer before editing a historical state if later changes matter. Spatial Selection supports Brush, Lasso, Polygon and Sphere with highlight, isolate and exclude modes. Manual Segment supports label editing, neighboring slice copies and contour-guided previews. Inspect the preview before applying. Save labels as JSON or export a label or selection as MRC. Use 3D Density to select a raw interval and optionally apply a matching mask. Image display adjustments do not set the raw interval automatically.
+
+## New in 0.6.6
+
+- Keep Center slices in Summary. Use the selector below an individual tomogram to replace its automatic image with one of its own View captures. Choose Center slice to undo the override. Captures keep their original scale bars. View snapshots remains available as a separate collection.
+- Click an orthogonal View plane or the View slicer to mark a location. In the slicer, Pin centers the current point and keeps the pivot fixed during rotation. Click again to set another pivot. Turn Pin off to pan. Reset clears the marker. Free 3D projections do not infer a depth.
+- Use semicolon and apostrophe outside input fields to toggle the two side panels. In View these correspond to the QC dock and the image tools. The slice browser has the same shortcuts.
+- Automatic saves and rotated copies are written directly into Project/.recovery and are available in Recent & recovery after exit. Back up hidden files too. Legacy files stay in place.
+- Save the project to preserve Start membership, binning choices, View and Summary settings. A completed 4x to 8x conversion shows an 8x current input and the applied recipe. Use previous volume checks the prior source when available. If sources are unavailable, check the saved list and locate the originals. Older files cannot supply settings that were never recorded.

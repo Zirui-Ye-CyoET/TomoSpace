@@ -257,7 +257,7 @@ function paintView(){
  viewFrame=0
  const s=tomos[browsing]?.stack
  if(!gallery.open||!s)return
- $('#rvGuide').hidden=true;guideEdges=[]
+ $('#rvCursor').hidden=true;$('#rvGuide').hidden=true;guideEdges=[]
  const projection=viewMode===3
  $('#rvMag').textContent=+reviewZoom().toFixed(2)+'×'
  $('#rvVol').hidden=!projection
@@ -273,7 +273,7 @@ function paintView(){
  $('#rvLength').disabled=projection
  $('#galleryView').classList.toggle('rotating',projection)
  if(viewMode===4){
-  rvRender(s);$('#rvUnit').textContent=rvState(tomos[browsing]).unit;return
+  rvRender(s);reviewMarker();$('#rvUnit').textContent=rvState(tomos[browsing]).unit;return
  }
  $('#rvRead').textContent=projection?'Volume · preview density 0–255':'Use Slicer for oblique sections'
  $('#rvUnit').textContent=projection?'—':rvState(tomos[browsing]).unit
@@ -297,6 +297,7 @@ function paintView(){
   tmp.getContext('2d').drawImage(viewXY,0,0)
   const g=viewXY.getContext('2d');g.clearRect(0,0,W,H);g.imageSmoothingEnabled=reviewTone().high;g.imageSmoothingQuality='high';g.drawImage(tmp,W*(1-zoom)/2,H*(1-zoom)/2,W*zoom,H*zoom)
  }
+ reviewMarker()
  $('#galleryPlane').textContent=axes[i]+axes[j]+' · '+axes[k]+' '+s.position[k]+' / '+(s.shape[k]-1)+(s.w<s.shape[0]?' · Preview '+s.w+'×'+s.h:'')
 }
 function queueView(){if(!viewFrame)viewFrame=requestAnimationFrame(paintView)}
@@ -416,7 +417,7 @@ function drawStartRow(t,i){
   row.lastChild.title=t.mdoc.note
   row.lastChild.textContent+=t.mdoc.input?' · MDOC':' · Check'
  }
- row.title=t.label||t.originalName
+ row.title=(t.label||t.originalName)+(t.binRecipe?' · Applied '+t.binRecipe.input+'× → '+t.binRecipe.target+'×':'')
  row.classList.toggle('chosen',startSelection.has(t))
  row.setAttribute('aria-selected',String(startSelection.has(t)))
 }
@@ -435,7 +436,8 @@ function syncStart(){
   $('#setupLink').checked=!sp||sp.every(n=>n===sp[0])
   const factors=new Set([...startSelection].map(t=>startDraft(t).input||binInfo(t)))
   binIn.value=factors.size===1?[...factors][0]||'':''
-  binOut.value=d.target||''
+  const targets=new Set([...startSelection].map(t=>startDraft(t).target||t.binRecipe?.target||''))
+  binOut.value=targets.size===1?[...targets][0]:''
  }
  updateStartTools()
 }
@@ -443,7 +445,8 @@ function updateStartTools(){
  if($('#setupLink').checked)for(const el of setupAxes.slice(1))el.value=setupAxes[0].value
  for(const el of setupAxes.slice(1))el.disabled=$('#setupLink').checked
  $('#setupPreview').textContent=$('#setupBase').value.trim()?$('#setupBase').value.trim().replace(/_+$/,'')+'_'+String($('#setupFrom').valueAsNumber).padStart(3,'0'):''
- $('#binPreview').textContent=binOut.value?((binIn.value||'?')+'× → '+binOut.value+'×'):''
+ const recipe=startSelection.size===1&&[...startSelection][0].binRecipe
+ $('#binPreview').textContent=recipe&&!binEdited&&!changes.has([...startSelection][0])?'Applied '+recipe.input+'× → '+recipe.target+'×':binOut.value?((binIn.value||'?')+'× → '+binOut.value+'×'):''
 }
 function pickStart(i,e){
  if(!flushBin())return
@@ -502,7 +505,9 @@ function openStart(){
  $('#mdocRow').hidden=!local
  for(const t of changes.keys())if(!tomos.includes(t))changes.delete(t)
  startMessage.textContent=changes.size?changes.size+' pending':''
- binEdited=false;startSelection.clear();startAnchor=null
+ binEdited=false
+ for(const t of startSelection)if(!tomos.includes(t))startSelection.delete(t)
+ startAnchor=null
  $('#startRows').replaceChildren(...tomos.map((t,i)=>{
   const row=document.createElement('button');row.className='startCols'
   row.onclick=e=>{if(e.detail===2&&flushBin())editStartName(t,i);else pickStart(i,e)}
@@ -617,6 +622,7 @@ async function linkVolume(t,stem,factor){
 }
 async function createBinned(t,d){
  const factor=d.target/d.input
+ if(!Number.isSafeInteger(factor)||factor<2||!t.cover||factor>Math.min(...t.cover.shape))throw Error('Check binning for '+t.name)
  if(!chosen&&!serverActive())throw Error('Select a working directory')
  const v=t===currentTomo?volume:t.stack?.full||await readMRC(await entryFile(t),()=>{})
  const sourceVolume={...v,spacing:d.spacing||startSpacing(t)||v.spacing}
@@ -624,7 +630,7 @@ async function createBinned(t,d){
  const stem=volumeStem(d.name||t.name)
  const name=await saveLocal(stem+'_bin'+d.target+'.mrc',blob,'Volume')
  const file=new File([blob],name)
- const next={file,name,originalName:name,factor:d.target,selected:t.selected,include:t.include,previous:t}
+ const next={file,name,originalName:name,binRecipe:{input:d.input,target:d.target},factor:d.target,selected:t.selected,include:t.include,previous:t}
  if(serverActive())next.saved={key:directoryKey,saved:name}
  await linkVolume(t,stem,d.input)
  await linkVolume(next,stem,d.target)
@@ -668,12 +674,13 @@ async function confirmStart(){
   for(const [t,d] of changes){
    if(!tomos.includes(t)){changes.delete(t);continue}
    if(d.target||d.restore){
-    const next=d.restore?t.previous:await createBinned(t,d)
+    const next=d.restore?await restorePrevious(t):await createBinned(t,d)
     if(t===currentTomo&&!(await switchTomo(next)))throw Error(tomoNote.textContent)
     if(d.spacing){
      t.calibration=d.spacing.slice()
      if(t.state)t.state.spacing=d.spacing.slice()
     }
+    if(startSelection.delete(t))startSelection.add(next)
     next.selected=t.selected;next.include=t.include
     t.stack=null;tomos[tomos.indexOf(t)]=next
    }else{
@@ -683,7 +690,7 @@ async function confirmStart(){
      await linkVolume(t,stem,d.input||binInfo(t))
      for(let prior=t.previous;prior;prior=prior.previous)await linkVolume(prior,stem,prior.factor)
     }
-    if(d.input)t.factor=d.input
+    if(d.input){t.factor=d.input;t.binRecipe={input:d.input,target:d.input}}
     if(d.spacing){
      t.calibration=d.spacing.slice()
      if(t.state)t.state.spacing=d.spacing.slice()

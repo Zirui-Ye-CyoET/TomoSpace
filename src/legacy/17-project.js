@@ -21,15 +21,15 @@ async function recentProjects(){
  try{
   const rows=serverActive()?JSON.parse(await projectRequest('list','')):(await recoveryDB()).map(name=>({name}))
   if(!rows.length)list.textContent='No saved projects here.'
-  for(const {name,time} of rows){
+  for(const {name,time,archived} of rows){
    const btn=document.createElement('button')
-   btn.textContent=name
+   btn.textContent=(archived?'Recovery · ':'')+name
    if(time){
     const when=document.createElement('time');when.textContent=new Date(time).toLocaleString('en-GB')
     btn.append(when)
    }
-   if(name.includes('.recovery.'))btn.classList.add('recovery')
-   btn.onclick=()=>readProject(()=>time?projectRequest('open',name):recoveryDB(name))
+   if(archived||name.includes('.recovery.'))btn.classList.add('recovery')
+   btn.onclick=()=>readProject(()=>time?projectRequest('open',archived?'archive:'+name:name):recoveryDB(name))
    list.append(btn)
   }
  }catch(e){list.textContent=e.message}
@@ -56,6 +56,7 @@ function projectTitle(name){
  return name
 }
 async function writeProject(auto=false,copy=false){
+ if(binEdited&&!flushBin())throw Error('Check binning values before saving.')
  if(!tomos.length||!projectAllowed()||appState.project.pending)throw Error(currentTomo?'Finish edits or relinking first.':'Open a tomogram first.')
  const name=projectTitle(copy?$('#projectAs').value:projectField.value||appState.project.name||'Untitled')
  if(copy&&name===appState.project.name)throw Error('Choose a different name.')
@@ -65,15 +66,15 @@ async function writeProject(auto=false,copy=false){
  for(const t of queue){
   if(!t.digest)projectNote('Checking · '+t.name)
   const hash=await fingerprint(t)
-  const ref=local&&t.index!=null?await postLocal('/project/ref',String(t.index)):null
-  entries.push({hash,ref,contentHash:t.contentHash})
+  const ref=await projectVolumeRef(t)
+  entries.push({hash,ref,contentHash:t.contentHash,prior:await previousVolumes(t)})
  }
  if(!projectAllowed()||currentTomo&&!queue.includes(currentTomo)||queue.length!==tomos.length||queue.some((t,i)=>t!==tomos[i]))throw Error('Workspace changed. Retry save.')
  rememberTomo()
- queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,library:t.library,tags:t.tags,originalName:t.originalName,calibration:t.calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,review:t.review}))
+ queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,library:t.library,tags:t.tags,originalName:t.originalName,calibration:t.calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,binRecipe:t.binRecipe,mdoc:t.mdoc,review:t.review,viewPosition:t.stack?.position||t.viewPosition,viewAngles:t.stack?.angles||t.viewAngles,navPicked:t.navPicked}))
  const slice=oblique.on?Object.fromEntries(['axis','pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'].map(k=>[k,oblique[k]])):null
  if(slice){slice.depth=$('#slImg').value;slice.mode=$('#slMode').value}
- const rev=appState.project.revision,data=packSession({entries,slabMargin,active:currentTomo?queue.indexOf(currentTomo):Math.max(0,browsing),reviewOnly:!currentTomo,reviewIndex:browsing,layerSerial,sequence,layout:layoutData(),model:modOn,slice,measuring,ruler})
+ const rev=appState.project.revision,data=packSession({entries,ui:projectUI(),slabMargin,active:currentTomo?queue.indexOf(currentTomo):Math.max(0,browsing),reviewOnly:!currentTomo,reviewIndex:browsing,layerSerial,sequence,layout:layoutData(),model:modOn,slice,measuring,ruler})
  const raw=new Blob([JSON.stringify({format:'TomoSpace/2',schema:1,id,name,data})])
  if(raw.size>512*1024*1024)throw Error('Project exceeds 512 MiB. Reduce labels or history.')
  const zip=await new Response(raw.stream().pipeThrough(new CompressionStream('gzip'))).blob()
@@ -116,7 +117,7 @@ async function readProject(read){
   const blob=await read()
   const {name,doc,raw}=await decodeTsp(blob)
   if(startRev!==appState.project.revision)throw Error('Workspace changed. Reopen the project.')
-  if(currentTomo&&appState.project.dirty&&appState.project.recoveryRevision!==appState.project.revision)await writeProject(true)
+  if(tomos.length&&appState.project.dirty&&appState.project.recoveryRevision!==appState.project.revision)await writeProject(true)
   const task=appState.project.pending={doc,name,id:raw.id,matches:new Map(),byEntry:new Map(),rev:appState.project.revision}
   $('#relinkBox').hidden=false
   for(const src of doc.entries){
@@ -153,7 +154,14 @@ async function resumeProject(){
  const {doc,matches,name,id,rev}=appState.project.pending
  const missing=doc.entries.filter(t=>!matches.has(t.hash))
  if(missing.length){
-  $('#sourcePrompt').textContent=missing.map(t=>t.name).join(' · ')
+  const prompt=$('#sourcePrompt')
+  prompt.replaceChildren(document.createTextNode('Saved Start list · '+doc.entries.length+' volumes'))
+  doc.entries.forEach((t,i)=>{
+   const line=document.createElement('span'),d=doc.ui?.drafts?.[i]
+   line.style.display='block'
+   line.textContent=(matches.has(t.hash)?'✓ ':'Missing · ')+t.name+' · Bin '+(d?.input||t.factor||'?')+'×'+(d?.target?' → '+d.target+'×':'')
+   prompt.append(line)
+  })
   projectNote('Missing or different MRC · '+missing.length+'. Locate the original data.',true)
   projectMenu(true);return
  }
@@ -163,8 +171,9 @@ async function resumeProject(){
   const {index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing}=appState.project.pending.byEntry.get(src)||matches.get(hash)
   const recalibrated=digest!==hash
   if(recalibrated&&state)state.spacing=fileSpacing.slice()
-  return {name,originalName,state,calibration:recalibrated?null:calibration,selected,include,factor,review,library,tags,index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing,recalibrated}
+  return {name,originalName,state,previous:previousStub(src.prior),binRecipe:src.binRecipe,mdoc:src.mdoc,viewPosition:src.viewPosition,viewAngles:src.viewAngles,navPicked:src.navPicked,calibration:recalibrated?null:calibration,selected,include,factor,review,library,tags,index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing,recalibrated}
  })
+ if(warming){warmAbort.abort();await warmTask}
  if(gallery.open)closeGallery()
  const prev=tomos.slice(),entry=entries[doc.active],state=entry.state
  const oldMargin=slabMargin
@@ -192,10 +201,20 @@ async function resumeProject(){
  appState.project.saved(id,name,appState.project.revision);projectField.value=name;appState.project.recoveryRevision=appState.project.revision
  appState.project.pending=null;$('#relinkBox').hidden=$('#saveNameRow').hidden=true
  projectNote('Opened · '+name+(entries.some(t=>t.recalibrated)?' · Updated MRC calibration':''));projectMenu(false)
+ restoreProjectUI(doc.ui,entries)
  if(doc.reviewIndex>=0&&entries[doc.reviewIndex]){
   showGallery();await warmTask
-  if(gallery.open&&browsing<0)showXY(doc.reviewIndex)
+  if(gallery.open&&browsing<0){
+   showXY(doc.reviewIndex)
+   if(browsing>=0&&[0,1,2,3,4].includes(doc.ui?.mode))chooseView(doc.ui.mode)
+   if(doc.ui?.rotate&&!rvRotateOn)$('#rvRotate').click()
+  }
+ }else if(doc.ui?.page==='start'||doc.ui?.page==='gallery'||doc.ui?.page==='summary'||doc.reviewOnly){
+  showGallery()
+  if(doc.ui?.page==='start'||!doc.ui)openStart()
+  else if(doc.ui.page==='summary'){await warmTask;$('#summaryTab').click()}
  }
+ render()
 }
 $('#relinkProject').onclick=()=>$('#projectFiles').click()
 $('#projectFiles').onchange=e=>{
@@ -247,7 +266,7 @@ for(const event of ['pointerup','change','keydown','wheel','input'])document.add
  touchProject()
 },true)
 async function recoverTick(){
- if((currentTomo||browsing>=0)&&!warming&&!appState.project.pending&&!projectBusy&&$('#autoProject').checked&&appState.project.revision!==appState.project.recoveryRevision&&projectAllowed())
+ if(tomos.length&&!warming&&!appState.project.pending&&!projectBusy&&$('#autoProject').checked&&appState.project.revision!==appState.project.recoveryRevision&&projectAllowed())
   await projectTask(()=>writeProject(true),true)
 }
 setInterval(recoverTick,60000)

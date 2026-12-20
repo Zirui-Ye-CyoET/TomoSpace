@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.6.5</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.6.6</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--ui-bg,#0a0d11);color:var(--ui-text,#dce2ea);font:13px "Segoe UI",sans-serif;min-width:970px;display:grid;grid-template-rows:54px 1fr 36px;height:100vh;min-height:660px}header,footer,.bar{display:flex;align-items:center;gap:12px;background:var(--ui-panel,#191f27);padding:0 16px}strong{font-size:18px;letter-spacing:-.6px}b,em{color:var(--ui-accent,#64dec8);font-style:normal}small,label{color:var(--ui-soft,#99a9bb);font-size:12px}small{margin-right:auto}button,input{font:inherit;color:inherit;background:var(--ui-raised,#262f3a);border:1px solid var(--ui-line,#394452);border-radius:5px;padding:7px;cursor:pointer}button:hover{border-color:var(--ui-accent,#64dec8)}.on{color:var(--ui-accent,#64dec8);background:var(--ui-active,#173939);border-color:var(--ui-accent,#31766c)}main{display:grid;grid-template-columns:1fr 252px;gap:4px;min-height:0}section{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:1fr 1fr;gap:4px;min-height:0}article{position:relative;background:#10151c;overflow:hidden}canvas{position:absolute;top:33px;left:0;width:100%;height:calc(100% - 33px);cursor:crosshair;touch-action:none}.bar{height:33px;padding:0 12px;font:12px Consolas,monospace;justify-content:space-between}.bar span{color:var(--ui-soft,#a6b6c8)}aside{padding:16px;background:var(--ui-panel,#191f27);overflow:auto}h3{font-size:11px;color:var(--ui-soft,#a7b7ca);letter-spacing:1.5px;margin:0 0 12px}hr{border:none;border-top:1px solid var(--ui-line,#303844);margin:18px 0}p{line-height:1.55;color:var(--ui-soft,#adbaca);font-size:12px}aside button{width:100%;margin-top:8px}#focus{background:var(--ui-accent,#63dcc5);color:var(--ui-ink,#102823);font-weight:600}#grid{display:grid;grid-template-columns:20px 1fr 1fr;align-items:center;gap:6px}input{width:100%;min-width:0;accent-color:var(--ui-accent,#64dec8)}output,footer{font:12px Consolas,monospace}output{display:block;margin-top:12px;color:#ffbd76}footer{justify-content:space-between}#note{color:#ffbd76}
 section{grid-template-columns:3fr 2fr;grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -1084,6 +1084,14 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 #library .libThumb[hidden], #library details[hidden], #library select[hidden] {display:none}
 #library .libScroll td:nth-child(2) {min-width:168px}
 #library #libBreakdown {overflow:auto;white-space:nowrap}
+#summaryItems .summaryPick{width:100%;min-width:0;margin:0 0 8px;padding:5px;font-size:12px}
+#rvPin[aria-pressed=true]{color:#71ffe7;background:#16423e}
+#rvCursor{position:absolute;z-index:3;transform:translate(-50%,-50%);pointer-events:none;width:14px;height:14px;border:2px solid #ffca65;border-radius:50%;box-shadow:0 0 0 1px #111,inset 0 0 0 1px #111}
+#galleryView.hideTools #reviewPanel{display:none!important}
+#galleryView.hideTools:not(.hideDock){grid-template-columns:minmax(0,1fr) clamp(248px,21vw,310px)}
+#galleryView.hideTools.hideDock{grid-template-columns:minmax(0,1fr)}
+#galleryView.hideReviewLabels :is(#rvCursor,#rvMarks,#rvGuide){display:none!important}
+#sourcePrompt{max-height:32vh;overflow:auto}
 </style><div id="navTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong><nav><button id="projectsBtn">Project</button><button id="openLibrary">Library</button><button id="navStart">Start</button><button id="galleryBtn">Gallery</button><button id="navView">View</button><button id="navSummary">Summary</button></nav></div><header><button class="on" id="open" title="Use desktop picker for Library and original header updates. Shift-click for browser files.">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small></small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><div id="layoutBtns"><button id="leftBtn" title="Left panel">◧</button><button id="focusAll" title="Toggle panels (F)">Focus</button><button id="rightBtn" title="Right panel">◨</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure · D</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header><div id="projectMenu" hidden role="region" aria-label="Project">
 <h3>Project <button id="closeProject" title="Close">×</button></h3>
 <label>Project name<input id="projectName" type="text" maxlength="64" placeholder="My project"></label>
@@ -1357,7 +1365,7 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 </div></div></div>
 <div id="galleryGrid"></div>
 <div id="galleryView" hidden>
-<div id="reviewStage"><canvas id="viewXY"></canvas><canvas id="rvMarks"></canvas><div id="galleryMessage" role="status"></div>
+<div id="reviewStage"><span id="rvCursor" hidden></span><canvas id="viewXY"></canvas><canvas id="rvMarks"></canvas><div id="galleryMessage" role="status"></div>
 <canvas id="rvGuide" hidden></canvas><button class="paging" id="galleryPrev" title="Previous · 1">‹</button><button class="paging" id="galleryNext" title="Next · 2">›</button></div><div id="reviewDock">
 <details id="bookmarkBox" open><summary>Bookmarks</summary><button id="rvBookmark">+ Bookmark · B</button><div id="rvMarksList"></div></details>
 <details id="qcBox" open><summary>Quality</summary>
@@ -1375,7 +1383,7 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <div id="rvVol" hidden><label>Low<input id="vollow" type="range" max="255"></label><label>High<input id="volhigh" type="range" max="255"></label><label>Opacity<input id="volopacity" type="range" min="1"></label><label>Invert<input type="checkbox" id="volinvert"></label></div>
 <div id="rvRead"></div>
 <div class="line" id="rvAxes"></div>
-<div class="line"><button title="Toggle drag rotation" id="rvRotate" aria-pressed="false">Rotate</button><button id="rvTwo">Align 2 pts</button><button id="rvThree">Align 3 pts</button><button id="rvReset">Reset</button></div>
+<div class="line"><button id="rvPin" title="Keep the selected point centered" aria-pressed="false">Pin</button><button title="Toggle drag rotation" id="rvRotate" aria-pressed="false">Rotate</button><button id="rvTwo">Align 2 pts</button><button id="rvThree">Align 3 pts</button><button id="rvReset">Reset</button></div>
 <div id="rvHelp"></div>
 </details>
 <details id="rvSlab" open><summary>Z slab · XZ</summary><canvas id="rvXZ" title="Drag slab boundaries · Z increases upward"></canvas>
@@ -1413,7 +1421,7 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <div id="summaryDesk"><div id="sumPage"><h2 id="sumHeading"></h2><div id="sumSubtitle"></div><div id="sumCards"></div></div></div>
 </div>
 <div id="galleryBottom"><div id="startFooter" hidden><span id="startMessage" role="status"></span><button id="startReset">Reset</button><button id="startConfirm">Confirm → Gallery</button></div>
-<div id="summaryFooter" hidden><button id="sumPrev">‹</button><span id="sumPageNumber"></span><button id="sumNext">›</button><span id="sumCount"></span><span id="sumStatus" role="status"></span><button id="sumExport">Export .docx</button></div><span id="galleryIndex"></span><div class="galleryName" id="viewName"></div><span id="galleryPlane"></span><button id="toggleDock" hidden title="Ctrl+T / T" aria-pressed="true">QC · T</button><button id="viewFocus" hidden title="Focus (F)">Focus</button><button id="goNavigate" class="on" title="Enter × 2">Navigate ↵↵</button></div>
+<div id="summaryFooter" hidden><button id="sumPrev">‹</button><span id="sumPageNumber"></span><button id="sumNext">›</button><span id="sumCount"></span><span id="sumStatus" role="status"></span><button id="sumExport">Export .docx</button></div><span id="galleryIndex"></span><div class="galleryName" id="viewName"></div><span id="galleryPlane"></span><button id="toggleDock" hidden title="Ctrl+T" aria-pressed="true">QC · Ctrl+T</button><button id="viewFocus" hidden title="Focus (F)">Focus</button><button id="goNavigate" class="on" title="Enter × 2">Navigate ↵↵</button></div>
 </dialog>
 <dialog id="question"><h2>Confirm action</h2><p id="questionText"></p><div class="row"><button id="decline">Cancel</button><button class="on" id="proceed">Confirm</button></div></dialog>
 <dialog id="editor">
@@ -2086,7 +2094,7 @@ window.welcomeProject = function (cfg, enter) {
   @media(max-width:850px){main{grid-template-columns:1fr}svg{position:absolute;right:6%;top:12%;width:48%;opacity:.18}footer,header{letter-spacing:1px}section{max-width:100%;min-width:0}}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.6.5</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.6.6</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
@@ -4665,6 +4673,11 @@ var Runtime = (function(exports) {
             (f) => tileStatus(tile, start + (0.98 - start) * f)
           );
           if (signal.aborted) return;
+          for (const [name, field, count] of [["viewPosition", "position", 3], ["viewAngles", "angles", 3]]) {
+            const values = t[name];
+            if (Array.isArray(values) && values.length === count && values.every((v, i) => Number.isFinite(v) && (field === "angles" || Number.isInteger(v) && v >= 0 && v < stack.shape[i])))
+              stack[field] = values.slice();
+          }
           t.stack = stack;
           tileStatus(tile, 1);
           ctx.syncGallerySelection();
@@ -6600,10 +6613,10 @@ if(!a){
 if(i===0){
  const guides=document.createElement('button')
  guides.id='toggleGuides';guides.type='button';guides.textContent='T'
- guides.title='Toggle navigation guides (T or Ctrl+T)'
+ guides.title='Toggle navigation guides (Ctrl+T)'
  guides.setAttribute('aria-label','Navigation guides')
  guides.setAttribute('aria-pressed','true')
- guides.setAttribute('aria-keyshortcuts','T Control+T')
+ guides.setAttribute('aria-keyshortcuts','Control+T')
  t.firstChild.append(guides)
  const slider=document.createElement('input')
  slider.id='xyZ';slider.type='range';slider.step=1;slider.setAttribute('aria-label','XY Z slice')
@@ -6611,7 +6624,7 @@ if(i===0){
 }
 btn.onclick=()=>toggle(t);t.firstChild.ondblclick=e=>{if(!e.target.closest('button,label,select,input'))toggle(t)}
 let c=t.querySelector('canvas'),v={a,c,g:c.getContext('2d'),s:t.querySelector('span')}
-c.onpointerdown=e=>start(e,v);c.ondblclick=e=>{if(polygonDraft?.view===v){e.preventDefault();acceptPolygon()}};c.onpointermove=e=>move(e,v);c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>finish(e,v)
+c.onpointerdown=e=>{if(a&&e.button===0&&currentTomo)currentTomo.navPicked=true;start(e,v)};c.ondblclick=e=>{if(polygonDraft?.view===v){e.preventDefault();acceptPolygon()}};c.onpointermove=e=>move(e,v);c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>finish(e,v)
 t.addEventListener('pointerdown',e=>{if(!e.target.closest('#zoomTools'))selectView(i)},true)
 c.onauxclick=e=>{if(e.button===1&&measuring)e.preventDefault()}
  if(!a)c.onpointerleave=()=>{if(!drag&&v.hoverAxis!==undefined){v.hoverAxis=undefined;render()}}
@@ -6647,9 +6660,10 @@ g.save();g.beginPath();g.rect(x(l[i]),y(u[j]),dx*s,dy*s);g.clip()
 paintPlane(g,v,x(l[i]),y(u[j]),s)
 const cx=Math.floor(x(P[i]+.5))+.5,cy=Math.floor(y(P[j]+.5))+.5
 if(!guidesHidden()){g.strokeStyle='#71ffe7';g.lineWidth=1;g.beginPath()
-g.moveTo(cx,0);g.lineTo(cx,h);g.moveTo(0,cy);g.lineTo(w,cy);g.stroke()}
+g.moveTo(cx,0);g.lineTo(cx,h);g.moveTo(0,cy);g.lineTo(w,cy);g.stroke()
+if(currentTomo?.navPicked){g.beginPath();g.arc(cx,cy,6,0,2*Math.PI);g.strokeStyle='#10151c';g.lineWidth=4;g.stroke();g.strokeStyle='#ffca65';g.lineWidth=2;g.stroke()}}
 v.rect=null
-if(crop||!visible()||P[k]<R[0][k]||P[k]>=R[1][k]){g.restore();return}
+if(guidesHidden()||crop||!visible()||P[k]<R[0][k]||P[k]>=R[1][k]){g.restore();return}
 g.strokeStyle=picked?'#ffb360':'#b8c6d2';g.lineWidth=picked?2:1;let rect=[x(R[0][i]),y(R[1][j]),(R[1][i]-R[0][i])*s,(R[1][j]-R[0][j])*s];g.strokeRect(...rect);g.fillStyle='#ffaf5618';g.fillRect(...rect);g.restore()
 v.rect=rect;v.scale=s
 g.font='11px Consolas, monospace'
@@ -8276,8 +8290,8 @@ views.forEach(v=>{
  if(c.width!==w)c.width=w
  if(c.height!==h)c.height=h
  g.clearRect(0,0,w,h);g.beginPath();g.save()
- ;(v.a?slice:scene)(v,w,h);drawMeasure(v)
- if(v.a){modelOverlay(v);barOnScreen(v);drawPolygon(v);drawRings(v)}
+ ;(v.a?slice:scene)(v,w,h);if(!guidesHidden())drawMeasure(v)
+ if(v.a&&!guidesHidden()){modelOverlay(v);barOnScreen(v);drawPolygon(v);drawRings(v)}
  g.restore()
 })
 syncZoom();refreshImagePanel();updateScopeBar();drawGuides()
@@ -9420,7 +9434,7 @@ function paintSlicer(panning=false){
  syncZoom()
  const cx=x+(Math.floor(w/2)+.5)*s,cy=y+(h-Math.floor(h/2)-.5)*s
  v.screen={cx,cy,s,x,y}
- modelOverlay(v);sliceAnnotations(v,g);scaleBar(v,g,0,height,s)
+ if(!guidesHidden()){modelOverlay(v);sliceAnnotations(v,g);scaleBar(v,g,0,height,s)}
  if(!$('#sliceOverview').hidden)sliceOverview(v)
  g.fillStyle='#64dec8'
  const mx=cx+v.cursor[0]*s,my=cy-v.cursor[1]*s
@@ -10592,7 +10606,7 @@ function paintView(){
  viewFrame=0
  const s=tomos[browsing]?.stack
  if(!gallery.open||!s)return
- $('#rvGuide').hidden=true;guideEdges=[]
+ $('#rvCursor').hidden=true;$('#rvGuide').hidden=true;guideEdges=[]
  const projection=viewMode===3
  $('#rvMag').textContent=+reviewZoom().toFixed(2)+'×'
  $('#rvVol').hidden=!projection
@@ -10608,7 +10622,7 @@ function paintView(){
  $('#rvLength').disabled=projection
  $('#galleryView').classList.toggle('rotating',projection)
  if(viewMode===4){
-  rvRender(s);$('#rvUnit').textContent=rvState(tomos[browsing]).unit;return
+  rvRender(s);reviewMarker();$('#rvUnit').textContent=rvState(tomos[browsing]).unit;return
  }
  $('#rvRead').textContent=projection?'Volume · preview density 0–255':'Use Slicer for oblique sections'
  $('#rvUnit').textContent=projection?'—':rvState(tomos[browsing]).unit
@@ -10632,6 +10646,7 @@ function paintView(){
   tmp.getContext('2d').drawImage(viewXY,0,0)
   const g=viewXY.getContext('2d');g.clearRect(0,0,W,H);g.imageSmoothingEnabled=reviewTone().high;g.imageSmoothingQuality='high';g.drawImage(tmp,W*(1-zoom)/2,H*(1-zoom)/2,W*zoom,H*zoom)
  }
+ reviewMarker()
  $('#galleryPlane').textContent=axes[i]+axes[j]+' · '+axes[k]+' '+s.position[k]+' / '+(s.shape[k]-1)+(s.w<s.shape[0]?' · Preview '+s.w+'×'+s.h:'')
 }
 function queueView(){if(!viewFrame)viewFrame=requestAnimationFrame(paintView)}
@@ -10751,7 +10766,7 @@ function drawStartRow(t,i){
   row.lastChild.title=t.mdoc.note
   row.lastChild.textContent+=t.mdoc.input?' · MDOC':' · Check'
  }
- row.title=t.label||t.originalName
+ row.title=(t.label||t.originalName)+(t.binRecipe?' · Applied '+t.binRecipe.input+'× → '+t.binRecipe.target+'×':'')
  row.classList.toggle('chosen',startSelection.has(t))
  row.setAttribute('aria-selected',String(startSelection.has(t)))
 }
@@ -10770,7 +10785,8 @@ function syncStart(){
   $('#setupLink').checked=!sp||sp.every(n=>n===sp[0])
   const factors=new Set([...startSelection].map(t=>startDraft(t).input||binInfo(t)))
   binIn.value=factors.size===1?[...factors][0]||'':''
-  binOut.value=d.target||''
+  const targets=new Set([...startSelection].map(t=>startDraft(t).target||t.binRecipe?.target||''))
+  binOut.value=targets.size===1?[...targets][0]:''
  }
  updateStartTools()
 }
@@ -10778,7 +10794,8 @@ function updateStartTools(){
  if($('#setupLink').checked)for(const el of setupAxes.slice(1))el.value=setupAxes[0].value
  for(const el of setupAxes.slice(1))el.disabled=$('#setupLink').checked
  $('#setupPreview').textContent=$('#setupBase').value.trim()?$('#setupBase').value.trim().replace(/_+$/,'')+'_'+String($('#setupFrom').valueAsNumber).padStart(3,'0'):''
- $('#binPreview').textContent=binOut.value?((binIn.value||'?')+'× → '+binOut.value+'×'):''
+ const recipe=startSelection.size===1&&[...startSelection][0].binRecipe
+ $('#binPreview').textContent=recipe&&!binEdited&&!changes.has([...startSelection][0])?'Applied '+recipe.input+'× → '+recipe.target+'×':binOut.value?((binIn.value||'?')+'× → '+binOut.value+'×'):''
 }
 function pickStart(i,e){
  if(!flushBin())return
@@ -10837,7 +10854,9 @@ function openStart(){
  $('#mdocRow').hidden=!local
  for(const t of changes.keys())if(!tomos.includes(t))changes.delete(t)
  startMessage.textContent=changes.size?changes.size+' pending':''
- binEdited=false;startSelection.clear();startAnchor=null
+ binEdited=false
+ for(const t of startSelection)if(!tomos.includes(t))startSelection.delete(t)
+ startAnchor=null
  $('#startRows').replaceChildren(...tomos.map((t,i)=>{
   const row=document.createElement('button');row.className='startCols'
   row.onclick=e=>{if(e.detail===2&&flushBin())editStartName(t,i);else pickStart(i,e)}
@@ -10952,6 +10971,7 @@ async function linkVolume(t,stem,factor){
 }
 async function createBinned(t,d){
  const factor=d.target/d.input
+ if(!Number.isSafeInteger(factor)||factor<2||!t.cover||factor>Math.min(...t.cover.shape))throw Error('Check binning for '+t.name)
  if(!chosen&&!serverActive())throw Error('Select a working directory')
  const v=t===currentTomo?volume:t.stack?.full||await readMRC(await entryFile(t),()=>{})
  const sourceVolume={...v,spacing:d.spacing||startSpacing(t)||v.spacing}
@@ -10959,7 +10979,7 @@ async function createBinned(t,d){
  const stem=volumeStem(d.name||t.name)
  const name=await saveLocal(stem+'_bin'+d.target+'.mrc',blob,'Volume')
  const file=new File([blob],name)
- const next={file,name,originalName:name,factor:d.target,selected:t.selected,include:t.include,previous:t}
+ const next={file,name,originalName:name,binRecipe:{input:d.input,target:d.target},factor:d.target,selected:t.selected,include:t.include,previous:t}
  if(serverActive())next.saved={key:directoryKey,saved:name}
  await linkVolume(t,stem,d.input)
  await linkVolume(next,stem,d.target)
@@ -11003,12 +11023,13 @@ async function confirmStart(){
   for(const [t,d] of changes){
    if(!tomos.includes(t)){changes.delete(t);continue}
    if(d.target||d.restore){
-    const next=d.restore?t.previous:await createBinned(t,d)
+    const next=d.restore?await restorePrevious(t):await createBinned(t,d)
     if(t===currentTomo&&!(await switchTomo(next)))throw Error(tomoNote.textContent)
     if(d.spacing){
      t.calibration=d.spacing.slice()
      if(t.state)t.state.spacing=d.spacing.slice()
     }
+    if(startSelection.delete(t))startSelection.add(next)
     next.selected=t.selected;next.include=t.include
     t.stack=null;tomos[tomos.indexOf(t)]=next
    }else{
@@ -11018,7 +11039,7 @@ async function confirmStart(){
      await linkVolume(t,stem,d.input||binInfo(t))
      for(let prior=t.previous;prior;prior=prior.previous)await linkVolume(prior,stem,prior.factor)
     }
-    if(d.input)t.factor=d.input
+    if(d.input){t.factor=d.input;t.binRecipe={input:d.input,target:d.input}}
     if(d.spacing){
      t.calibration=d.spacing.slice()
      if(t.state)t.state.spacing=d.spacing.slice()
@@ -11461,6 +11482,8 @@ function reviewInit(t){
 }
 function rvRender(s){
  const t=tomos[browsing],pose=reviewNow().pose,[w,h,d]=s.shape
+ const r=reviewNow()
+ $('#rvPin').setAttribute('aria-pressed',!!r.pin)
  const [u,v,n]=sliceBasis(pose.angles)
  let min=0,max=0
  for(let i=0;i<3;i++){
@@ -11532,7 +11555,7 @@ $('#rvRotate').onclick=()=>{
 }
 $('#rvReset').onclick=()=>{
  const s=tomos[browsing].stack;s.position=s.shape.map(n=>n>>1)
- reviewNow().pose=freshPose(s);chooseView(4)
+ reviewNow().pin=false;reviewNow().cursorXYZ=null;reviewNow().pose=freshPose(s);chooseView(4)
 }
 function rvWheel(e){
  const p=reviewNow().pose,d=Math.sign(e.deltaY)
@@ -11548,7 +11571,8 @@ function rvDown(e){
   if(pointFit)fitPick(true,p,reviewNow().pose.angles)
   else if(p.every((a,i)=>a>=-.5&&a<tomos[browsing].stack.shape[i]-.5)){
    const pose=reviewNow().pose
-   pose.pan=[rvFrame.u,rvFrame.v].map((axis,i)=>pose.pan[i]+qdot(axis,qminus(p,rvFrame.center)))
+   if(reviewNow().pin)placeReviewPoint(p)
+   else pose.pan=[rvFrame.u,rvFrame.v].map((axis,i)=>pose.pan[i]+qdot(axis,qminus(p,rvFrame.center)))
    queueView();$('#rvBookmark').click()
   }
   return
@@ -11561,6 +11585,7 @@ function rvMove(e){
  const p=reviewNow().pose,dx=e.clientX-rvDrag.x,dy=e.clientY-rvDrag.y
  rvDrag.x=e.clientX;rvDrag.y=e.clientY
  if(rvDrag.mode==='pan'){
+  if(reviewNow().pin)return
   const f=rvFrame.fx*viewXY.width/viewXY.clientWidth
   p.pan[0]-=dx*f;p.pan[1]+=dy*f
  }else{
@@ -11752,7 +11777,7 @@ const summaryTools=$('#summaryTools')
 const today=new Date()
 $('#sumDate').value=new Date(+today-today.getTimezoneOffset()*60000).toISOString().slice(0,10)
 function summaryRows(){
- const rows=$('#sumSource').value==='custom'?tomos.flatMap((t,i)=>(t.review?.shots||[]).map(shot=>({t,i,shot}))):tomos.map((t,i)=>({t,i})).filter(row=>row.t.cover)
+ const rows=$('#sumSource').value==='custom'?tomos.flatMap((t,i)=>(t.review?.shots||[]).map(shot=>({t,i,shot}))):tomos.map((t,i)=>({t,i,shot:t.review?.shots?.find(s=>s.summaryPick)})).filter(row=>row.t.cover||row.shot)
  const direction=[0,1,-1][$('#sumOrder').selectedIndex]
  if(direction)rows.sort((a,b)=>direction*a.t.name.localeCompare(b.t.name,undefined,{numeric:true}))
  return rows
@@ -11762,10 +11787,10 @@ function sumList(){
  root.replaceChildren()
  const custom=$('#sumSource').value==='custom'
  $('#sumUnits').closest('details').hidden=custom
- $('#sumTip').textContent=custom?'PNG captures include their own scale bars.':''
+ $('#sumTip').textContent=custom?'PNG captures include their own scale bars.':'Choose a snapshot under any tomogram to replace its center slice.'
  for(const {i,t,shot} of summaryRows()){
   if(![t.name,shot?.name,t.review?.note].join(' ').toLowerCase().includes(q))continue
-  const item=shot||t
+  const item=custom?shot:t
   const label=document.createElement('label'),check=document.createElement('input')
   check.type='checkbox';check.checked=item.include!==false
   check.onchange=()=>{item.include=check.checked;sumPageIndex=0;previewSummary()}
@@ -11776,10 +11801,24 @@ function sumList(){
   }
   label.append((i+1)+' · '+t.name+(shot?' · '+shot.name:''));label.title=shot?rvTitle(shot.meta):t.label||t.name;root.append(label)
   check.entry=item
+  if(!custom&&t.review?.shots?.length){
+   const select=document.createElement('select')
+   select.className='summaryPick';select.setAttribute('aria-label','Image for '+t.name)
+   select.add(new Option('Center slice',''))
+   t.review.shots.forEach((s,n)=>select.add(new Option((n+1)+' · '+s.name,String(n))))
+   select.value=shot?String(t.review.shots.indexOf(shot)):''
+   select.onchange=()=>{
+    t.review.shots.forEach((s,n)=>s.summaryPick=select.value===String(n))
+    const index=sumConfig().rows.findIndex(row=>row.t===t)
+    if(index>=0)sumPageIndex=Math.floor(index/Number($('#sumLayout').value))
+    touchProject();const y=root.scrollTop;sumList();root.scrollTop=y;previewSummary()
+   }
+   root.append(select)
+  }
  }
 }
 function sumConfig(){
- const rows=summaryRows().filter(r=>(r.shot||r.t).include!==false)
+ const rows=summaryRows().filter(r=>($('#sumSource').value==='custom'?r.shot:r.t).include!==false)
  return {rows,qc:$('#sumQC').checked,custom:$('#sumSource').value==='custom',title:$('#sumTitle').value.trim()||'Tomogram summary',date:$('#sumDate').value,
  notes:$('#sumNotes').value.trim(),meta:$('#sumMeta').checked,units:$('#sumUnits').value,
  length:$('#sumLength').valueAsNumber,left:$('#sumPos').selectedIndex===1,
@@ -11978,6 +12017,7 @@ $('#galleryNext').onclick=()=>stepGallery(1)
 $('#galleryPrev').onclick=()=>stepGallery(-1)
 $('#galleryClose').onclick=closeGallery
 $('#viewFocus').onclick=()=>{
+ $('#galleryView').classList.remove('hideTools','hideReviewLabels')
  setReviewDock(true)
  const on=$('#galleryView').classList.toggle('viewFocus')
  $('#viewFocus').textContent=on?'Panels':'Focus';queueView()
@@ -13295,15 +13335,15 @@ async function recentProjects(){
  try{
   const rows=serverActive()?JSON.parse(await projectRequest('list','')):(await recoveryDB()).map(name=>({name}))
   if(!rows.length)list.textContent='No saved projects here.'
-  for(const {name,time} of rows){
+  for(const {name,time,archived} of rows){
    const btn=document.createElement('button')
-   btn.textContent=name
+   btn.textContent=(archived?'Recovery · ':'')+name
    if(time){
     const when=document.createElement('time');when.textContent=new Date(time).toLocaleString('en-GB')
     btn.append(when)
    }
-   if(name.includes('.recovery.'))btn.classList.add('recovery')
-   btn.onclick=()=>readProject(()=>time?projectRequest('open',name):recoveryDB(name))
+   if(archived||name.includes('.recovery.'))btn.classList.add('recovery')
+   btn.onclick=()=>readProject(()=>time?projectRequest('open',archived?'archive:'+name:name):recoveryDB(name))
    list.append(btn)
   }
  }catch(e){list.textContent=e.message}
@@ -13330,6 +13370,7 @@ function projectTitle(name){
  return name
 }
 async function writeProject(auto=false,copy=false){
+ if(binEdited&&!flushBin())throw Error('Check binning values before saving.')
  if(!tomos.length||!projectAllowed()||appState.project.pending)throw Error(currentTomo?'Finish edits or relinking first.':'Open a tomogram first.')
  const name=projectTitle(copy?$('#projectAs').value:projectField.value||appState.project.name||'Untitled')
  if(copy&&name===appState.project.name)throw Error('Choose a different name.')
@@ -13339,15 +13380,15 @@ async function writeProject(auto=false,copy=false){
  for(const t of queue){
   if(!t.digest)projectNote('Checking · '+t.name)
   const hash=await fingerprint(t)
-  const ref=local&&t.index!=null?await postLocal('/project/ref',String(t.index)):null
-  entries.push({hash,ref,contentHash:t.contentHash})
+  const ref=await projectVolumeRef(t)
+  entries.push({hash,ref,contentHash:t.contentHash,prior:await previousVolumes(t)})
  }
  if(!projectAllowed()||currentTomo&&!queue.includes(currentTomo)||queue.length!==tomos.length||queue.some((t,i)=>t!==tomos[i]))throw Error('Workspace changed. Retry save.')
  rememberTomo()
- queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,library:t.library,tags:t.tags,originalName:t.originalName,calibration:t.calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,review:t.review}))
+ queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,library:t.library,tags:t.tags,originalName:t.originalName,calibration:t.calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,binRecipe:t.binRecipe,mdoc:t.mdoc,review:t.review,viewPosition:t.stack?.position||t.viewPosition,viewAngles:t.stack?.angles||t.viewAngles,navPicked:t.navPicked}))
  const slice=oblique.on?Object.fromEntries(['axis','pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'].map(k=>[k,oblique[k]])):null
  if(slice){slice.depth=$('#slImg').value;slice.mode=$('#slMode').value}
- const rev=appState.project.revision,data=packSession({entries,slabMargin,active:currentTomo?queue.indexOf(currentTomo):Math.max(0,browsing),reviewOnly:!currentTomo,reviewIndex:browsing,layerSerial,sequence,layout:layoutData(),model:modOn,slice,measuring,ruler})
+ const rev=appState.project.revision,data=packSession({entries,ui:projectUI(),slabMargin,active:currentTomo?queue.indexOf(currentTomo):Math.max(0,browsing),reviewOnly:!currentTomo,reviewIndex:browsing,layerSerial,sequence,layout:layoutData(),model:modOn,slice,measuring,ruler})
  const raw=new Blob([JSON.stringify({format:'TomoSpace/2',schema:1,id,name,data})])
  if(raw.size>512*1024*1024)throw Error('Project exceeds 512 MiB. Reduce labels or history.')
  const zip=await new Response(raw.stream().pipeThrough(new CompressionStream('gzip'))).blob()
@@ -13390,7 +13431,7 @@ async function readProject(read){
   const blob=await read()
   const {name,doc,raw}=await decodeTsp(blob)
   if(startRev!==appState.project.revision)throw Error('Workspace changed. Reopen the project.')
-  if(currentTomo&&appState.project.dirty&&appState.project.recoveryRevision!==appState.project.revision)await writeProject(true)
+  if(tomos.length&&appState.project.dirty&&appState.project.recoveryRevision!==appState.project.revision)await writeProject(true)
   const task=appState.project.pending={doc,name,id:raw.id,matches:new Map(),byEntry:new Map(),rev:appState.project.revision}
   $('#relinkBox').hidden=false
   for(const src of doc.entries){
@@ -13427,7 +13468,14 @@ async function resumeProject(){
  const {doc,matches,name,id,rev}=appState.project.pending
  const missing=doc.entries.filter(t=>!matches.has(t.hash))
  if(missing.length){
-  $('#sourcePrompt').textContent=missing.map(t=>t.name).join(' · ')
+  const prompt=$('#sourcePrompt')
+  prompt.replaceChildren(document.createTextNode('Saved Start list · '+doc.entries.length+' volumes'))
+  doc.entries.forEach((t,i)=>{
+   const line=document.createElement('span'),d=doc.ui?.drafts?.[i]
+   line.style.display='block'
+   line.textContent=(matches.has(t.hash)?'✓ ':'Missing · ')+t.name+' · Bin '+(d?.input||t.factor||'?')+'×'+(d?.target?' → '+d.target+'×':'')
+   prompt.append(line)
+  })
   projectNote('Missing or different MRC · '+missing.length+'. Locate the original data.',true)
   projectMenu(true);return
  }
@@ -13437,8 +13485,9 @@ async function resumeProject(){
   const {index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing}=appState.project.pending.byEntry.get(src)||matches.get(hash)
   const recalibrated=digest!==hash
   if(recalibrated&&state)state.spacing=fileSpacing.slice()
-  return {name,originalName,state,calibration:recalibrated?null:calibration,selected,include,factor,review,library,tags,index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing,recalibrated}
+  return {name,originalName,state,previous:previousStub(src.prior),binRecipe:src.binRecipe,mdoc:src.mdoc,viewPosition:src.viewPosition,viewAngles:src.viewAngles,navPicked:src.navPicked,calibration:recalibrated?null:calibration,selected,include,factor,review,library,tags,index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing,recalibrated}
  })
+ if(warming){warmAbort.abort();await warmTask}
  if(gallery.open)closeGallery()
  const prev=tomos.slice(),entry=entries[doc.active],state=entry.state
  const oldMargin=slabMargin
@@ -13466,10 +13515,20 @@ async function resumeProject(){
  appState.project.saved(id,name,appState.project.revision);projectField.value=name;appState.project.recoveryRevision=appState.project.revision
  appState.project.pending=null;$('#relinkBox').hidden=$('#saveNameRow').hidden=true
  projectNote('Opened · '+name+(entries.some(t=>t.recalibrated)?' · Updated MRC calibration':''));projectMenu(false)
+ restoreProjectUI(doc.ui,entries)
  if(doc.reviewIndex>=0&&entries[doc.reviewIndex]){
   showGallery();await warmTask
-  if(gallery.open&&browsing<0)showXY(doc.reviewIndex)
+  if(gallery.open&&browsing<0){
+   showXY(doc.reviewIndex)
+   if(browsing>=0&&[0,1,2,3,4].includes(doc.ui?.mode))chooseView(doc.ui.mode)
+   if(doc.ui?.rotate&&!rvRotateOn)$('#rvRotate').click()
+  }
+ }else if(doc.ui?.page==='start'||doc.ui?.page==='gallery'||doc.ui?.page==='summary'||doc.reviewOnly){
+  showGallery()
+  if(doc.ui?.page==='start'||!doc.ui)openStart()
+  else if(doc.ui.page==='summary'){await warmTask;$('#summaryTab').click()}
  }
+ render()
 }
 $('#relinkProject').onclick=()=>$('#projectFiles').click()
 $('#projectFiles').onchange=e=>{
@@ -13521,7 +13580,7 @@ for(const event of ['pointerup','change','keydown','wheel','input'])document.add
  touchProject()
 },true)
 async function recoverTick(){
- if((currentTomo||browsing>=0)&&!warming&&!appState.project.pending&&!projectBusy&&$('#autoProject').checked&&appState.project.revision!==appState.project.recoveryRevision&&projectAllowed())
+ if(tomos.length&&!warming&&!appState.project.pending&&!projectBusy&&$('#autoProject').checked&&appState.project.revision!==appState.project.recoveryRevision&&projectAllowed())
   await projectTask(()=>writeProject(true),true)
 }
 setInterval(recoverTick,60000)
@@ -14442,22 +14501,42 @@ function guidesHidden(){return document.documentElement.classList.contains('noGu
 function setReviewDock(show){
  $('#galleryView').classList.toggle('hideDock',!show)
  $('#toggleDock').setAttribute('aria-pressed',show)
- $('#toggleDock').textContent=show?'QC · T':'Show QC · T'
+ $('#toggleDock').textContent=show?'QC · Ctrl+T':'Show QC · Ctrl+T'
  queueView()
 }
-$('#toggleDock').onclick=()=>setReviewDock($('#galleryView').classList.contains('hideDock'))
+$('#toggleDock').onclick=()=>{
+ const show=$('#galleryView').classList.contains('hideDock')
+ $('#galleryView').classList.toggle('hideReviewLabels',!show)
+ setReviewDock(show)
+}
 $('#toggleGuides').onclick=()=>{
  const off=document.documentElement.classList.toggle('noGuides')
  $('#toggleGuides').setAttribute('aria-pressed',!off)
- $('#toggleGuides').title=(off?'Show':'Hide')+' navigation guides (T or Ctrl+T)'
+ $('#toggleGuides').title=(off?'Show':'Hide')+' navigation guides (Ctrl+T)'
  render()
 }
 function workbenchKey(e){
- if(e.code!=='KeyT'||e.altKey||e.shiftKey||e.target.closest('textarea,input:not([type=range]),[contenteditable],select')||!projectPanel.hidden)return false
- const button=gallery.open?(browsing>=0?'#toggleDock':null):currentTomo?'#toggleGuides':null
- if(!button)return false
+ if(e.altKey||e.shiftKey||e.metaKey||e.isComposing||e.target.closest('textarea,input:not([type=range]),[contenteditable],select')||!projectPanel.hidden||libraryDialog.open)return false
+ const view=gallery.open&&browsing>=0
+ if(gallery.open?!view:!currentTomo)return false
+ const labels=e.ctrlKey&&e.code==='KeyT'
+ const left=!e.ctrlKey&&e.code==='Semicolon',right=!e.ctrlKey&&e.code==='Quote'
+ if(!labels&&!left&&!right)return false
  e.preventDefault();e.stopImmediatePropagation()
- if(!e.repeat)$(button).click()
+ if(e.repeat)return true
+ if(labels){
+  if(view)$('#toggleDock').click()
+  else $('#toggleGuides').click()
+ }else if(view){
+  if(left)setReviewDock($('#galleryView').classList.contains('hideDock'))
+  else {
+   const panel=$('#galleryView')
+   if(panel.classList.contains('viewFocus')){
+    panel.classList.remove('viewFocus','hideTools');$('#viewFocus').textContent='Focus'
+   }else panel.classList.toggle('hideTools')
+   queueView()
+  }
+ }else $(left?'#leftBtn':'#rightBtn').click()
  return true
 }
 $('#galleryProject').onclick=()=>projectMenu(projectPanel.hidden)
@@ -14877,4 +14956,135 @@ function smartCells(r,td,name){
 }
 $('#thumbSwitch').onchange=drawLibrary
 libraryDialog.addEventListener('close',()=>{thumbObserver.disconnect();thumbEpoch++;thumbQueue=[]})
+
+// Optional TSP2 fields. Only known, passive form controls can be restored.
+const projectFields='sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder rvScale rvLength setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
+function projectUI(){
+ const panel=$('#galleryView')
+ const page=!gallery.open?'navigate':!$('#startPage').hidden?'start':!$('#summaryWorkspace').hidden?'summary':browsing>=0?'view':'gallery'
+ return {page,labels:!panel.classList.contains('hideReviewLabels'),mode:viewMode,focus:panel.classList.contains('viewFocus'),dock:!panel.classList.contains('hideDock'),
+  tools:!panel.classList.contains('hideTools'),guides:!guidesHidden(),rotate:rvRotateOn,
+  selected:tomos.map(t=>startSelection.has(t)),drafts:tomos.map(t=>changes.get(t)||null),
+  importTarget,mdocPath,mdocs,fields:Object.fromEntries(projectFields.map(id=>{
+   const el=$('#'+id);return [id,el.type==='checkbox'?el.checked:el.value]
+  })),sections:[...document.querySelectorAll('#startTools details,#summaryTools details,#reviewDock details,#reviewPanel details')].map(d=>d.open)}
+}
+function restoreProjectUI(ui,entries){
+ changes.clear();startSelection.clear();binEdited=false
+ mdocs=Array.isArray(ui?.mdocs)?ui.mdocs:[]
+ mdocPath=$('#mdocPath').value=ui?.mdocPath||''
+ importTarget=ui?.importTarget||null;updateStartTarget()
+ entries.forEach((t,i)=>{
+  if(ui?.selected?.[i]||!ui&&t.selected)startSelection.add(t)
+  const draft=ui?.drafts?.[i]
+  if(!draft)return
+  if(draft.restore){if(t.previous)changes.set(t,{restore:true});return}
+  if(draft.name&&!validTomoName(draft.name))return
+  if(draft.spacing&&(!Array.isArray(draft.spacing)||draft.spacing.length!==3||!draft.spacing.every(Science.validSpacing)))return
+  if(draft.input!=null&&(!Number.isSafeInteger(draft.input)||draft.input<1))return
+  if(draft.target&&(!draft.input||!Number.isSafeInteger(draft.target)||draft.target<=draft.input||draft.target%draft.input))return
+  changes.set(t,draft)
+ })
+ if(!ui)return
+ for(const id of projectFields){
+  const el=$('#'+id),value=ui.fields?.[id]
+  if(typeof value==='boolean'&&el.type==='checkbox')el.checked=value
+  else if(typeof value==='string')el.value=value
+ }
+ $('#sumLength').disabled=['auto','off'].includes($('#sumUnits').value)
+ document.querySelectorAll('#startTools details,#summaryTools details,#reviewDock details,#reviewPanel details').forEach((d,i)=>{
+  if(typeof ui.sections?.[i]==='boolean')d.open=ui.sections[i]
+ })
+ $('#galleryView').classList.toggle('viewFocus',!!ui.focus)
+ $('#viewFocus').textContent=ui.focus?'Panels':'Focus'
+ $('#galleryView').classList.toggle('hideTools',ui.tools===false)
+ $('#galleryView').classList.toggle('hideReviewLabels',ui.labels===false)
+ setReviewDock(ui.dock!==false)
+ if(guidesHidden()!==(ui.guides===false))$('#toggleGuides').click()
+}
+
+function placeReviewPoint(point){
+ const r=reviewNow(),s=tomos[browsing].stack
+ if(!point.every((v,i)=>v>=-.5&&v<s.shape[i]-.5))return
+ point=point.map((v,i)=>clamp(v,0,s.shape[i]-1))
+ r.cursorXYZ=point
+ if(viewMode===4&&r.pin){
+  Object.assign(r.pose,{pivot:point.slice(),pan:[0,0],offset:0})
+ }
+ if(viewMode<3)s.position=point.map(Math.round)
+ queueView()
+}
+$('#rvPin').onclick=()=>{
+ const r=reviewNow()
+ r.pin=!r.pin
+ if(r.pin&&rvFrame)placeReviewPoint(r.cursorXYZ||rvFrame.center.map((n,i)=>clamp(n,0,tomos[browsing].stack.shape[i]-1)))
+ queueView()
+}
+let reviewPress=null
+viewXY.addEventListener('pointerdown',e=>{
+ reviewPress=e.button===0&&!e.ctrlKey&&!e.metaKey&&!pointFit&&!e.shiftKey?[e.clientX,e.clientY]:null
+},true)
+viewXY.addEventListener('pointerup',e=>{
+ const start=reviewPress;reviewPress=null
+ if(!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>3||browsing<0||viewMode===3)return
+ const rect=viewXY.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height
+ if(viewMode===4&&rvFrame)return placeReviewPoint(rvFrame.point(x*rvFrame.W-.5,y*rvFrame.H-.5))
+ if(viewMode>=3)return
+ const [i,j]=viewPlanes[viewMode],s=tomos[browsing].stack,p=s.position.slice()
+ p[i]=Math.floor(((x-.5)/reviewZoom()+.5)*s.shape[i])
+ p[j]=s.shape[j]-1-Math.floor(((y-.5)/reviewZoom()+.5)*s.shape[j])
+ placeReviewPoint(p)
+})
+function reviewMarker(){
+ const marker=$('#rvCursor'),r=reviewNow(),p=r.cursorXYZ
+ marker.hidden=true
+ if(!p||viewMode===3)return
+ let x,y
+ if(viewMode===4){
+  const {center,u,v,fx,fy,cx,cy,W,H}=rvFrame
+  const delta=qminus(p,center)
+  x=(cx+.5+qdot(delta,u)/fx)/W
+  y=(cy+.5-qdot(delta,v)/fy)/H
+ }else{
+  const [i,j]=viewPlanes[viewMode],s=tomos[browsing].stack
+  x=.5+((p[i]+.5)/s.shape[i]-.5)*reviewZoom()
+  y=.5-((p[j]+.5)/s.shape[j]-.5)*reviewZoom()
+ }
+ if(x<0||x>1||y<0||y>1)return
+ const box=$('#reviewStage').getBoundingClientRect(),area=viewXY.getBoundingClientRect()
+ marker.style.left=area.left-box.left+x*area.width+'px'
+ marker.style.top=area.top-box.top+y*area.height+'px'
+ marker.hidden=false
+}
+
+async function projectVolumeRef(t){
+ if(!local)return null
+ if(t.index!=null)return postLocal('/project/ref',String(t.index))
+ if(t.saved?.key===directoryKey)return postLocal('/project/ref','saved:'+t.saved.saved)
+ return null
+}
+async function previousVolumes(t){
+ const list=[]
+ for(let v=t.previous;v&&list.length<32;v=v.previous){
+  if(v.pendingSource){list.push(...v.pendingSource);break}
+  const ref=await projectVolumeRef(v)
+  if(!ref)break
+  list.push({ref,hash:await fingerprint(v),name:v.name,originalName:v.originalName,factor:v.factor,
+    calibration:v.calibration,library:v.library,tags:v.tags,binRecipe:v.binRecipe,review:v.review})
+ }
+ return list
+}
+function previousStub(list){
+ return Array.isArray(list)&&list.length&&typeof list[0]?.name==='string'?{name:list[0].name,pendingSource:list}:null
+}
+async function restorePrevious(t){
+ if(!t.previous?.pendingSource)return t.previous
+ const [item,...rest]=t.previous.pendingSource
+ const source=JSON.parse(await postLocal('/project/resolve',item.ref))
+ if(!source||await fingerprint(source)!==item.hash)throw Error('Previous volume missing or changed · '+item.name)
+ const prior={...source,name:item.name,originalName:item.originalName,factor:item.factor,calibration:item.calibration,
+   tags:item.tags,library:item.library,binRecipe:item.binRecipe,review:item.review,previous:previousStub(rest)}
+ await registerSources([prior],{},true)
+ return prior
+}
 </script>

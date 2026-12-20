@@ -1,5 +1,9 @@
 # Release history
 
+## v0.6.6
+
+Mix centered slices with individual snapshots in reports. Preserve Start, MDOC, binning, preview and report state across TSP2 reloads. Use an isolated recovery folder. Add View slicer pinning, click position markers, Ctrl+T and independent panel shortcuts.
+
 ## v0.6.5 · Library 2.0
 
 Saved filters, favorites, recent visits, batch progress, lazy thumbnail cache, sampled duplicate detection and verified batch path changes. Added a standalone Chinese user guide.

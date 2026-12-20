@@ -51,7 +51,7 @@ const path=require('node:path'),{spawn,execFileSync}=require('node:child_process
  const save=async()=>{await p.click('#saveProject');await check(/^Saved/)}
  await save();await save();await save()
  const dir=path.join(root,'Project')
- assert(fs.existsSync(path.join(dir,'Test.older.tsp')))
+ assert(fs.existsSync(path.join(dir,'.recovery','Test.older.tsp')))
  if(process.env.TOMO_BASELINE)fs.copyFileSync('outputs/TomoSpace.html',path.join(root,'outputs','TomoSpace.html'))
  await p.click('#closeProject');await p.keyboard.press('F8')
  await p.click('#leftBtn');await p.evaluate(()=>recoverTick());await check(/^Recovery/)

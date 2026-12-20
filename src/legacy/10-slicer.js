@@ -346,7 +346,7 @@ function paintSlicer(panning=false){
  syncZoom()
  const cx=x+(Math.floor(w/2)+.5)*s,cy=y+(h-Math.floor(h/2)-.5)*s
  v.screen={cx,cy,s,x,y}
- modelOverlay(v);sliceAnnotations(v,g);scaleBar(v,g,0,height,s)
+ if(!guidesHidden()){modelOverlay(v);sliceAnnotations(v,g);scaleBar(v,g,0,height,s)}
  if(!$('#sliceOverview').hidden)sliceOverview(v)
  g.fillStyle='#64dec8'
  const mx=cx+v.cursor[0]*s,my=cy-v.cursor[1]*s

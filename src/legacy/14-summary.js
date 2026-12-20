@@ -92,6 +92,7 @@ $('#galleryNext').onclick=()=>stepGallery(1)
 $('#galleryPrev').onclick=()=>stepGallery(-1)
 $('#galleryClose').onclick=closeGallery
 $('#viewFocus').onclick=()=>{
+ $('#galleryView').classList.remove('hideTools','hideReviewLabels')
  setReviewDock(true)
  const on=$('#galleryView').classList.toggle('viewFocus')
  $('#viewFocus').textContent=on?'Panels':'Focus';queueView()

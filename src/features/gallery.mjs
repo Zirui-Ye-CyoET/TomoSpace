@@ -27,6 +27,11 @@ export function createGallery(ctx) {
           tileStatus(tile, start + (0.98 - start) * f),
         );
         if (signal.aborted) return;
+        for(const [name,field,count] of [["viewPosition","position",3],["viewAngles","angles",3]]){
+          const values=t[name];
+          if(Array.isArray(values)&&values.length===count&&values.every((v,i)=>Number.isFinite(v)&&(field==="angles"||Number.isInteger(v)&&v>=0&&v<stack.shape[i])))
+            stack[field]=values.slice();
+        }
         t.stack = stack;
         tileStatus(tile, 1);
         ctx.syncGallerySelection();

@@ -126,6 +126,7 @@ class Handler(BaseHTTPRequestHandler):
         # Never resolve an arbitrary path supplied by a project document.
         root=self.server.destinations[self.headers.get('X-Directory','')]
         folder=feature_folder('Project',root)
+        archive=library_store.safe_dir(folder,'.recovery')
         action=self.path.split('/')[-1]
         size=int(self.headers.get('Content-Length','0'))
         if not 0<=size<=512*1024*1024:
@@ -146,7 +147,9 @@ class Handler(BaseHTTPRequestHandler):
                 finally:tmp.unlink(missing_ok=True)
                 return self.reply('OK')
             if action=='list':
-                items=[dict(name=f.name,time=f.stat().st_mtime_ns//1000000) for f in folder.glob('*.tsp') if valid(f.name) and f.is_file()]
+                items=[dict(name=f.name,time=f.stat().st_mtime_ns//1000000,archived=base==archive)
+                       for base in (folder,archive) for f in base.glob('*.tsp')
+                       if valid(f.name) and f.is_file() and not f.is_symlink()]
                 return self.reply(json.dumps(sorted(items,key=lambda x:-x['time'])[:80]))
             if action in ('ref','resolve'):
                 if not 0<size<4096: raise ValueError('Invalid source')
@@ -156,7 +159,13 @@ class Handler(BaseHTTPRequestHandler):
                 links.mkdir(exist_ok=True)
                 if links.resolve()!=links: raise ValueError('Invalid links directory')
                 if action=='ref':
-                    index=int(key)
+                    if key.startswith('saved:'):
+                        source=self.server.saved_volumes[self.headers.get('X-Directory',''),key[6:]]
+                        if not source.is_file() or source.resolve()!=source:raise ValueError('Missing saved volume')
+                        with self.server.input_lock:
+                            if source not in self.server.inputs:self.server.inputs+=(source,)
+                            index=self.server.inputs.index(source)
+                    else:index=int(key)
                     if not 0<=index<len(self.server.inputs):raise ValueError('Missing input')
                     path=str(self.server.inputs[index].resolve())
                     tag=hashlib.sha256(path.encode()).hexdigest()
@@ -179,6 +188,9 @@ class Handler(BaseHTTPRequestHandler):
             if action=='open':
                 if not 0<size<=1024:raise ValueError('Invalid project')
                 name=self.rfile.read(size).decode()
+                if name.startswith('archive:'):
+                    folder=archive
+                    name=name[8:]
                 if not valid(name):raise ValueError('Invalid project name')
                 with (folder/name).open('rb') as src:
                     self.send_response(200)
@@ -191,10 +203,13 @@ class Handler(BaseHTTPRequestHandler):
             if action not in ('save','auto') or size<40:raise ValueError('Invalid project')
             name=unquote(self.headers.get('X-Project',''))
             if not valid(name):raise ValueError('Invalid project name')
+            if action=='auto':
+                folder=archive
+                if not valid(name):raise ValueError('Invalid recovery path')
             target=folder/name
             marker=self.rfile.read(37)
             if not re.fullmatch(b'TSP2[0-9a-f]{32}\\n',marker):raise ValueError('Invalid project header')
-            tmp=folder/(secrets.token_hex(16)+'.tmp')
+            tmp=archive/(secrets.token_hex(16)+'.tmp')
             try:
                 with tmp.open('xb') as out:
                     out.write(marker)
@@ -210,8 +225,8 @@ class Handler(BaseHTTPRequestHandler):
                     with target.open('rb') as src:
                         if src.read(37)!=marker:raise ValueError('Name in use. Use Save As with a new name.')
                     # Keep the previous two generations. A failed rotation leaves the primary intact.
-                    a=target.with_suffix('.previous.tsp')
-                    b=target.with_suffix('.older.tsp')
+                    a=archive/target.with_suffix('.previous.tsp').name
+                    b=archive/target.with_suffix('.older.tsp').name
                     for file in (a,b):
                         if file.resolve()!=file:raise ValueError('Invalid backup destination')
                         if file.exists():
