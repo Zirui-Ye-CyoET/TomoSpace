@@ -44,6 +44,50 @@ class WorkspaceTest(unittest.TestCase):
         self.source.rename(self.root/'other.mrc')
         self.assertEqual(self.call('list')[0]['status'],'Offline')
 
+    def test_collections_and_relink(self):
+        def action(op,**kw):
+            return lib.catalog(self.server,self.root,self.root,op,kw)
+        rec=self.call('register',index=0,project='Test')[0]
+        uid=rec['id']
+        self.call('update',id=uid,favorite=True,visit=True,review={'decision':'Keep'})
+        action('saveFilter',name='Best',query={'project':'Test','scope':'favorites'})
+        self.assertEqual(action('collections')[0]['query']['scope'],'favorites')
+        self.assertEqual(action('dropFilter',name='Best'),[])
+        self.assertEqual(action('thumbnail',id=uid),action('thumbnail',id=uid))
+        copy=self.root/'same.mrc'
+        self.source.rename(copy)
+        self.server.inputs+=(copy,)
+        copy.write_bytes(mrc()+b'x')
+        with self.assertRaises(ValueError):self.call('relink',id=uid,index=1)
+        self.assertEqual(self.call('list')[0]['status'],'Offline')
+        copy.write_bytes(mrc())
+        self.assertEqual(self.call('relink',id=uid,index=1),1)
+        current=self.call('list')[0]
+        self.assertEqual(current['label'],str(copy))
+        self.assertEqual(current['review']['decision'],'Keep')
+        self.assertTrue(current['favorite'] and current['visited'])
+        self.assertEqual(self.call('open',id=uid)[0]['index'],1)
+        self.assertFalse(Path(rec['link']).is_symlink())
+
+    def test_relink_batch_preflight(self):
+        other=self.source.with_name('other.mrc')
+        other.write_bytes(mrc())
+        self.server.inputs+=(other,)
+        records=lib.catalog(self.server,self.root,self.root,'register',{'items':[{'index':0},{'index':1}]})
+        self.server.roots=[self.root]
+        items=[]
+        for r,src in zip(records,(self.source,other)):
+            src.rename(self.root/src.name)
+            items.append(dict(id=r['id'],root=0,file=src.name))
+        target=self.root/other.name
+        target.write_bytes(mrc()+b'x')
+        with self.assertRaises(ValueError):
+            lib.catalog(self.server,self.root,self.root,'relink',{'items':items})
+        self.assertTrue(all(r['status']=='Offline' for r in self.call('list')))
+        target.write_bytes(mrc())
+        self.assertEqual(lib.catalog(self.server,self.root,self.root,'relink',{'items':items}),2)
+        self.assertTrue(all(r['status']=='Ready' for r in self.call('list')))
+
     def test_reference_fallback(self):
         with patch.object(Path,'symlink_to',side_effect=PermissionError('Windows privilege')):
             r=self.call('register',index=0)[0]

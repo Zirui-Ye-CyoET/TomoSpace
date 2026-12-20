@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.5.8</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.6.5</title>
 <style>/*CSS1*/</style><style>/*CSS2*/</style>
 
 <style>/*CSS3*/</style>
@@ -349,7 +349,22 @@
 <div class="libHead"><strong id="libTitle">Project library</strong><span id="libRoot"></span><input id="libTspFile" type="file" accept=".tsp" hidden><button id="libTsp">QC from .tsp…</button><button id="libPin" title="Use this working directory on the next startup">Pin workspace</button><button id="libFolder">Workspace…</button><button id="libRefresh">Refresh</button><button id="libClose" aria-label="Close library">✕</button></div>
 <div class="libImport"><label>PROJECT<input id="libName" list="libNames" placeholder="Virus" maxlength="72"></label><datalist id="libNames"></datalist>
 <label>ACQUIRED<input id="libDay" type="date"></label><button id="libAdd" class="on">+ Link MRC files…</button><button id="libMove">Move links here</button><span id="libNote" role="status"></span></div>
-<div class="libBody"><div class="libTree"><div id="folderTools"><input id="libFolderName" maxlength="64" placeholder="Project folder" aria-label="Project folder name"><button id="newFolder">+ Folder</button><button id="renameFolder">Rename</button><button id="folderStart">Open in Start →</button></div><div id="libGroups"></div></div><div class="libMain">
+<div class="libBody"><div class="libTree"><div id="folderTools"><input id="libFolderName" maxlength="64" placeholder="Project folder" aria-label="Project folder name"><button id="newFolder">+ Folder</button><button id="renameFolder">Rename</button><button id="folderStart">Open in Start →</button></div><details id="libSmart" open>
+<summary>Smart collections</summary>
+<select id="smartScope" aria-label="Quick collection"><option value="">All volumes</option><option value="favorites">★ Favorites</option><option value="recent">Recently opened</option><option value="todo">To review</option><option value="revisit">Revisit</option><option value="duplicates">Possible duplicates</option></select>
+<select id="smartList" aria-label="Saved filters"><option value="">Saved filters…</option></select>
+<input id="smartName" maxlength="60" placeholder="Name this filter" aria-label="Filter name">
+<div><button id="smartSave">Save filter</button><button id="smartDelete">Delete</button></div>
+</details>
+<details id="batchReport"><summary>Batch progress</summary><div id="batchRows"></div></details>
+<details id="libMaintenance"><summary>Source tools</summary>
+<button id="scanSources">Check duplicates</button>
+<label><input id="thumbSwitch" type="checkbox" checked> Thumbnails</label>
+<select id="relinkRoot" aria-label="Replacement data root"></select>
+<input id="relinkFolder" placeholder="Relative folder" aria-label="Relative folder">
+<button id="relinkFiles">Relink selected…</button>
+</details>
+<div id="libGroups"></div></div><div class="libMain">
 <div class="libFilters"><input id="libSearch" type="search" placeholder="Search name, path or notes" aria-label="Search library">
 <select id="libStatus" aria-label="Review status"><option value="">All status</option><option value="pending">To review</option><option value="done">Done</option><option value="offline">Missing links</option></select>
 <button id="libClear">Clear filters</button><button id="libCsv">Export CSV</button></div>

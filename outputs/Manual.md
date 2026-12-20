@@ -1,4 +1,4 @@
-# TomoSpace 0.5.8 field guide
+# TomoSpace 0.6.5 field guide
 
 ## Start a session
 
@@ -35,3 +35,29 @@ Use Slicer to inspect oblique planes. Organize regions and measurements in named
 Pixel size is in angstroms per voxel. Verify the binning and selected files. An explicit confirmed header write changes calibration in the original MRC. It does not resample voxels. Avoid concurrent writes. Retain the header backup. Undo checks that the patched header is still current. Review each file in a batch individually.
 
 In View, use Session to save the project or export QC JSON. Check the reported folder and filename. A QC export is a report, not a restorable session. Back up the entire working folder and original data separately. On recovery, keep a copy of the damaged project, open the last good save or backup, verify source paths and scores, and save to a new file.
+
+## Library 2.0
+
+Choose a project or date, enter tags, pick All tags or Any tag, and combine the result with status and quality filters. Open Smart collections, enter a name and click Save filter. Use Saved filters to run it again. Matches update as records change. Delete removes just the saved query. Clear filters resets the scope. A star marks a favorite. Recently opened is sorted by most recent visit. Batch progress counts Done and Keep separately for each visible project and date. Review, Gallery and Export CSV use selected rows or all matches if none are checked.
+
+Source tools generates thumbnails for visible records when NumPy is available. Disable Thumbnails on slow network storage. Check duplicates compares the size, selected header bytes and three sampled blocks. A group indicates possible duplicates only. Never remove a file on this basis. Run this check on older catalogs before moving sources. A record that was offline before sampling cannot be verified.
+
+For broken shortcuts with intact originals use Repair links. For moved originals, close loaded copies, select Offline rows, open Source tools and choose local files or a configured root and relative folder. Click Relink selected. Check names and sources before confirming. Use the same filenames. Split ambiguous names into separate batches. The entire batch must pass sample checks. The operation preserves record IDs and review metadata. Previously saved project files may separately require Locate MRCs.
+
+## Slice browser and recovery
+
+Continue in the workspace to browse slices. Use left/right arrows to step and up/down to switch volumes. Shift-wheel advances ten slices. Ctrl-wheel zooms. Start with Preview 512, use Fast 256 for high latency and switch to Full grayscale or Float32 for close inspection. Single or Mean selects projection depth. Full analysis reads the selected volume into memory. Large arrays and derived data can exceed physical RAM.
+
+Performance shows browser and server slice cache usage, transfers, cancellations, retries and timings. Reset timing before a comparison. Export metrics JSON downloads the latest 500 timing samples and counters. First slice is measured from selection to drawing. Scroll p95 includes drawn previews and excludes canceled requests that never drew. These are application times, not monitor frame rates. Cache limits exclude analysis, temporary arrays and OS file cache.
+
+Leave the browser open during a brief outage. Reads retry up to three times. The slice browser retries unsaved QC when the connection returns and can offer a draft after a same-tab reload if session storage is available. After a settled view remains still for about 650 ms, its position can be restored on unchanged data. A new SSH session opens a new tab. Only server-saved data is guaranteed to follow it. The Windows SSH launcher retries exit code 255 up to three times. Verify the latest saved QC. Project > Recent & recovery shows eligible recovery saves. Automatic project recovery runs every 60 seconds after edits when the tools are idle and a volume is active.
+
+## Analysis reference
+
+In View, 1 and 2 switch volumes. B adds a bookmark, S captures PNG, Ctrl+S saves the project and double Enter opens Navigate. Double-click the locked review to edit a completed score. G returns to Gallery. Summary can export center slices or captures, notes, metadata and scale bars in a DOCX report with 1, 2 or 4 images per page.
+
+In Navigate press R for ROI, D for Measure, M for Model or backslash for Slicer. Use Ctrl+Left or Ctrl+Right to cycle the primary view. In Slicer, enable Rotate to turn with left drag, roll with right drag and pan with middle drag. Align two or three points and check the result across adjacent slices. Img selects slab depth. Mean, Min and Max control projection. Pseudo HR interpolates samples.
+
+ROI boxes use zero-based XYZ and exclusive upper bounds. Export checked ROI definitions as JSON or cropped density as MRC. Measurements support endpoint editing and JSON exchange. For Model, create an object, choose Particle, Filament or Membrane, add points with the middle button, select with left click, move with right click and finish a contour with Enter. Verify landmarks before exchanging MOD or RELION STAR coordinates.
+
+Create a layer before experimenting. History retains up to 100 layer and selection states. Branch to new layer before editing a historical state if later changes matter. Spatial Selection supports Brush, Lasso, Polygon and Sphere with highlight, isolate and exclude modes. Manual Segment supports label editing, neighboring slice copies and contour-guided previews. Inspect the preview before applying. Save labels as JSON or export a label or selection as MRC. Use 3D Density to select a raw interval and optionally apply a matching mask. Image display adjustments do not set the raw interval automatically.

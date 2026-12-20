@@ -6,12 +6,24 @@
       this.dir = dir;
     }
     async request(path, body, signal) {
-      const res = await fetch(path, {
+      const safeRead = ["/stream/meta","/stream/stats","/stream/slice","/stream/catalog","/library/list"].includes(path) || path.startsWith("/input/");
+      let res;
+      for(let attempt=0;;attempt++){
+        try {
+          res = await fetch(path, {
         method: "POST",
         headers: { "X-TomoSpace": this.key, "X-Directory": this.dir },
         body: body === undefined ? undefined : JSON.stringify(body),
         signal,
       });
+          break;
+        } catch(error) {
+          if(!safeRead || signal?.aborted || !(error instanceof TypeError) || attempt>=3)throw error;
+          this.retries=(this.retries||0)+1;
+          await new Promise(resolve=>setTimeout(resolve,250*2**attempt));
+          signal?.throwIfAborted();
+        }
+      }
       if (!res.ok)
         throw Error((await res.text()).slice(0, 300) || String(res.status));
       return res;
@@ -116,7 +128,7 @@ window.welcomeProject = function (cfg, enter) {
   @media(max-width:850px){main{grid-template-columns:1fr}svg{position:absolute;right:6%;top:12%;width:48%;opacity:.18}footer,header{letter-spacing:1px}section{max-width:100%;min-width:0}}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.5.8</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.6.5</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>

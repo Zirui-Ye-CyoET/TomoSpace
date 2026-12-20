@@ -57,9 +57,25 @@ const { chromium } = require("playwright"),
     await page.keyboard.press("Escape");
     await page.click("#next");
     await page.waitForFunction(() => frame && row.index === 1 && hits >= 1);
+    let failuresLeft=1;
+    await page.route("**/stream/slice",route=>failuresLeft-- > 0 ? route.abort() : route.continue());
+    await page.route("**/library/update",route=>route.request().postData()?.includes('"decision"')?route.abort():route.continue());
     await page.selectOption("#decision", "Keep");
+    await page.waitForFunction(()=>document.querySelector("#save").textContent.includes("queued"));
+    assert(await page.evaluate(()=>sessionStorage.getItem(draftKey()).includes("Keep")));
+    await page.unroute("**/library/update");
+    await page.waitForFunction(()=>dirty.size===0);
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem(draftKey())),null);
     await page.evaluate(() => move(12));
     await page.waitForFunction(() => frame.pos === 12);
+    await page.waitForFunction(()=>api.retries>0 && timings.some(t=>t.kind==="scroll"));
+    await page.click("#monitor");
+    await page.waitForFunction(()=>document.querySelector("#meter").textContent.includes("Scroll p95"));
+    const download=page.waitForEvent("download");
+    await page.click("#metricSave");
+    const report=JSON.parse(fs.readFileSync(await (await download).path()));
+    assert(report.timings.length>=3 && report.retries>=1);
+    await page.keyboard.press("Escape");
     await page.click("#full");
     await page.waitForFunction(
       () =>

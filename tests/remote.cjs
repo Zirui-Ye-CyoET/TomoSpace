@@ -11,7 +11,9 @@ const { chromium } = require("playwright"),
   try {
     execFileSync("sh", ["install.sh"], { env });
     const files = [];
-    for (let i = 0; i < 50; i++) {
+    const batch=Number(process.env.TOMO_BATCH||50);
+    assert([10,30,50].includes(batch));
+    for (let i = 0; i < batch; i++) {
       const p = path.join(home, "tomo " + i + ".mrc"),
         f = fs.openSync(p, "w");
       const h = Buffer.alloc(1024);
@@ -82,9 +84,11 @@ const { chromium } = require("playwright"),
       ]),
     );
     assert.equal(await page.evaluate(() => bytes), 1048576);
-    assert.equal(await page.locator("#list button").count(), 50);
-    await page.waitForFunction(() => cache.size >= 6 && previews>=1);
-    assert.equal(await page.evaluate(()=>bytes),2359296);
+    assert.equal(await page.locator("#list button").count(), batch);
+    await page.waitForFunction(() => previews>=1);
+    const cacheState=await page.evaluate(()=>[cache.size,bytes,slowNetwork]);
+    assert.equal(cacheState[0],cacheState[2]?4:6);
+    assert.equal(cacheState[1],cacheState[2]?1835008:2359296);
     console.log("idle bytes", await page.evaluate(() => bytes));
     const motion = await page.evaluate(async () => {
       const shown = new Set();
@@ -127,6 +131,14 @@ const { chromium } = require("playwright"),
     await page.waitForFunction(() => row.index === 1 && frame?.w === 512);
     await page.fill("#filter", "microtubule,mitochondria");
     assert.equal(await page.locator("#list button").count(), 1);
+    await page.evaluate(async()=>{
+      for(let i=0;i<24;i++){
+        const pos=257+i;
+        move(pos);
+        while(frame?.pos!==pos)await new Promise(resolve=>requestAnimationFrame(resolve));
+      }
+    });
+    console.log('sample timings',await page.evaluate(()=>({firstSlice,scroll:percentile("scroll"),switching:percentile("switch"),canceled:queue.cancelled,bytes})));
     await page.goto("about:blank");
     server.kill();
     const reopened = await start([]);

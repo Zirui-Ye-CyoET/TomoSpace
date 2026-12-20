@@ -102,6 +102,10 @@ const fs = require("fs"),
     await page.click("#next");
     await page.waitForFunction(() => row.name === "b-bin4.MRC" && frame);
     await page.waitForFunction(() => row.id === cfg.recent);
+    await page.evaluate(()=>move(4));
+    await page.waitForFunction(()=>frame?.pos===4);
+    await page.waitForTimeout(1100);
+    assert.equal(await page.evaluate(async()=> (await (await request("/library/list",{lazy:true})).json()).find(r=>r.id===row.id)?.position?.xyz[2]),4);
     const latest = await page.evaluate(() => row.id);
     for (
       let t = 0;
@@ -116,6 +120,7 @@ const fs = require("fs"),
     await page.goto(await start());await page.click("#resume");await page.waitForSelector("#resume",{state:"detached"});
     await page.waitForFunction(() => !!frame);
     assert.equal(await page.evaluate(() => row.id), latest);
+    assert.equal(await page.evaluate(()=>frame.pos),4);
     await page.selectOption("#byProject", "Virus");
     await page.selectOption("#byDate", "20261104");
     await page.fill("#filter", "microtubule,mitochondria");

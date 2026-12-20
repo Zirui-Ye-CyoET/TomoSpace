@@ -1,4 +1,4 @@
-TomoSpace 0.5.8
+TomoSpace 0.6.5
 
 1. Extract the Desktop ZIP. Run Start_TomoSpace.cmd with Python 3.11 or 3.12 installed.
 2. Keep the terminal open. Choose New Project and a writable folder, or Import Project for a saved .tsp.
@@ -8,3 +8,5 @@ TomoSpace 0.5.8
 6. Save from Session and verify the displayed path. Keep raw files available.
 
 See outputs/Manual.md for calibration, recovery and more shortcuts.
+
+Library 2.0: star a row or save filters under Smart collections. Open Batch progress to see completion by date. Run Source tools > Check duplicates before moving older sources. See the field guide for relinking precautions.

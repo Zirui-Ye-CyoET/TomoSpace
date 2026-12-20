@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.5.8</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.6.5</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--ui-bg,#0a0d11);color:var(--ui-text,#dce2ea);font:13px "Segoe UI",sans-serif;min-width:970px;display:grid;grid-template-rows:54px 1fr 36px;height:100vh;min-height:660px}header,footer,.bar{display:flex;align-items:center;gap:12px;background:var(--ui-panel,#191f27);padding:0 16px}strong{font-size:18px;letter-spacing:-.6px}b,em{color:var(--ui-accent,#64dec8);font-style:normal}small,label{color:var(--ui-soft,#99a9bb);font-size:12px}small{margin-right:auto}button,input{font:inherit;color:inherit;background:var(--ui-raised,#262f3a);border:1px solid var(--ui-line,#394452);border-radius:5px;padding:7px;cursor:pointer}button:hover{border-color:var(--ui-accent,#64dec8)}.on{color:var(--ui-accent,#64dec8);background:var(--ui-active,#173939);border-color:var(--ui-accent,#31766c)}main{display:grid;grid-template-columns:1fr 252px;gap:4px;min-height:0}section{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:1fr 1fr;gap:4px;min-height:0}article{position:relative;background:#10151c;overflow:hidden}canvas{position:absolute;top:33px;left:0;width:100%;height:calc(100% - 33px);cursor:crosshair;touch-action:none}.bar{height:33px;padding:0 12px;font:12px Consolas,monospace;justify-content:space-between}.bar span{color:var(--ui-soft,#a6b6c8)}aside{padding:16px;background:var(--ui-panel,#191f27);overflow:auto}h3{font-size:11px;color:var(--ui-soft,#a7b7ca);letter-spacing:1.5px;margin:0 0 12px}hr{border:none;border-top:1px solid var(--ui-line,#303844);margin:18px 0}p{line-height:1.55;color:var(--ui-soft,#adbaca);font-size:12px}aside button{width:100%;margin-top:8px}#focus{background:var(--ui-accent,#63dcc5);color:var(--ui-ink,#102823);font-weight:600}#grid{display:grid;grid-template-columns:20px 1fr 1fr;align-items:center;gap:6px}input{width:100%;min-width:0;accent-color:var(--ui-accent,#64dec8)}output,footer{font:12px Consolas,monospace}output{display:block;margin-top:12px;color:#ffbd76}footer{justify-content:space-between}#note{color:#ffbd76}
 section{grid-template-columns:3fr 2fr;grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -1071,6 +1071,19 @@ body{padding-top:54px}
 @media(max-width:1220px){#libraryTop{gap:6px;padding:0 8px}#libraryTop nav button{width:63px}#libraryTop strong{font-size:14px}}
 article .bar #toggleGuides[aria-pressed=true]{background:#163632;border-color:#3e8178;color:#85efde}
 article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(--ui-soft,#a6b4c4)}
+
+#library .libTree details {border-bottom:1px solid #344253;padding:7px 0 10px;margin-bottom:6px}
+#library .libTree summary {cursor:pointer;font-weight:600;color:var(--ui-accent,#73d9c9);padding:4px}
+#library .libTree details :is(select,input:not([type=checkbox]),button) {width:100%;padding:6px;margin-top:4px;font-size:12px}
+#library #libSmart button {width:49%}
+#library .libTree details label {display:block;margin:7px 0;font-size:12px}
+#library #batchRows {max-height:220px;overflow:auto;font-size:11px;overflow-wrap:anywhere}
+#batchRows progress {width:100%;accent-color:#60d4bd}
+#library .libStar {padding:3px;font-size:16px;background:none;color:#ebc374;border:0}
+#library .libThumb {position:static;inset:auto;float:left;width:46px;height:40px;object-fit:contain;background:#090e15;margin-right:8px;border-radius:4px}
+#library .libThumb[hidden], #library details[hidden], #library select[hidden] {display:none}
+#library .libScroll td:nth-child(2) {min-width:168px}
+#library #libBreakdown {overflow:auto;white-space:nowrap}
 </style><div id="navTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong><nav><button id="projectsBtn">Project</button><button id="openLibrary">Library</button><button id="navStart">Start</button><button id="galleryBtn">Gallery</button><button id="navView">View</button><button id="navSummary">Summary</button></nav></div><header><button class="on" id="open" title="Use desktop picker for Library and original header updates. Shift-click for browser files.">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small></small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><div id="layoutBtns"><button id="leftBtn" title="Left panel">◧</button><button id="focusAll" title="Toggle panels (F)">Focus</button><button id="rightBtn" title="Right panel">◨</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure · D</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header><div id="projectMenu" hidden role="region" aria-label="Project">
 <h3>Project <button id="closeProject" title="Close">×</button></h3>
 <label>Project name<input id="projectName" type="text" maxlength="64" placeholder="My project"></label>
@@ -1418,7 +1431,22 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <div class="libHead"><strong id="libTitle">Project library</strong><span id="libRoot"></span><input id="libTspFile" type="file" accept=".tsp" hidden><button id="libTsp">QC from .tsp…</button><button id="libPin" title="Use this working directory on the next startup">Pin workspace</button><button id="libFolder">Workspace…</button><button id="libRefresh">Refresh</button><button id="libClose" aria-label="Close library">✕</button></div>
 <div class="libImport"><label>PROJECT<input id="libName" list="libNames" placeholder="Virus" maxlength="72"></label><datalist id="libNames"></datalist>
 <label>ACQUIRED<input id="libDay" type="date"></label><button id="libAdd" class="on">+ Link MRC files…</button><button id="libMove">Move links here</button><span id="libNote" role="status"></span></div>
-<div class="libBody"><div class="libTree"><div id="folderTools"><input id="libFolderName" maxlength="64" placeholder="Project folder" aria-label="Project folder name"><button id="newFolder">+ Folder</button><button id="renameFolder">Rename</button><button id="folderStart">Open in Start →</button></div><div id="libGroups"></div></div><div class="libMain">
+<div class="libBody"><div class="libTree"><div id="folderTools"><input id="libFolderName" maxlength="64" placeholder="Project folder" aria-label="Project folder name"><button id="newFolder">+ Folder</button><button id="renameFolder">Rename</button><button id="folderStart">Open in Start →</button></div><details id="libSmart" open>
+<summary>Smart collections</summary>
+<select id="smartScope" aria-label="Quick collection"><option value="">All volumes</option><option value="favorites">★ Favorites</option><option value="recent">Recently opened</option><option value="todo">To review</option><option value="revisit">Revisit</option><option value="duplicates">Possible duplicates</option></select>
+<select id="smartList" aria-label="Saved filters"><option value="">Saved filters…</option></select>
+<input id="smartName" maxlength="60" placeholder="Name this filter" aria-label="Filter name">
+<div><button id="smartSave">Save filter</button><button id="smartDelete">Delete</button></div>
+</details>
+<details id="batchReport"><summary>Batch progress</summary><div id="batchRows"></div></details>
+<details id="libMaintenance"><summary>Source tools</summary>
+<button id="scanSources">Check duplicates</button>
+<label><input id="thumbSwitch" type="checkbox" checked> Thumbnails</label>
+<select id="relinkRoot" aria-label="Replacement data root"></select>
+<input id="relinkFolder" placeholder="Relative folder" aria-label="Relative folder">
+<button id="relinkFiles">Relink selected…</button>
+</details>
+<div id="libGroups"></div></div><div class="libMain">
 <div class="libFilters"><input id="libSearch" type="search" placeholder="Search name, path or notes" aria-label="Search library">
 <select id="libStatus" aria-label="Review status"><option value="">All status</option><option value="pending">To review</option><option value="done">Done</option><option value="offline">Missing links</option></select>
 <button id="libClear">Clear filters</button><button id="libCsv">Export CSV</button></div>
@@ -1936,12 +1964,24 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
       this.dir = dir;
     }
     async request(path, body, signal) {
-      const res = await fetch(path, {
+      const safeRead = ["/stream/meta","/stream/stats","/stream/slice","/stream/catalog","/library/list"].includes(path) || path.startsWith("/input/");
+      let res;
+      for(let attempt=0;;attempt++){
+        try {
+          res = await fetch(path, {
         method: "POST",
         headers: { "X-TomoSpace": this.key, "X-Directory": this.dir },
         body: body === undefined ? undefined : JSON.stringify(body),
         signal,
       });
+          break;
+        } catch(error) {
+          if(!safeRead || signal?.aborted || !(error instanceof TypeError) || attempt>=3)throw error;
+          this.retries=(this.retries||0)+1;
+          await new Promise(resolve=>setTimeout(resolve,250*2**attempt));
+          signal?.throwIfAborted();
+        }
+      }
       if (!res.ok)
         throw Error((await res.text()).slice(0, 300) || String(res.status));
       return res;
@@ -2046,7 +2086,7 @@ window.welcomeProject = function (cfg, enter) {
   @media(max-width:850px){main{grid-template-columns:1fr}svg{position:absolute;right:6%;top:12%;width:48%;opacity:.18}footer,header{letter-spacing:1px}section{max-width:100%;min-width:0}}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.5.8</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.6.5</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
@@ -11122,6 +11162,7 @@ function showGallery(){
 function showXY(i){
  const list=chosenViews(),pos=list.indexOf(i)
  if(pos<0||opening||switching)return
+ if(browsing!==i)visitVolume(tomos[i])
  const first=browsing<0
  if(first&&rvRotateOn)$('#rvRotate').click()
  if(first)gridScroll=gridXY.scrollTop
@@ -13509,7 +13550,7 @@ const libraryDialog = $("#library"),
 const catalogRoots = new WeakMap(),
   recordQueue = new Map();
 let pendingRecordSave = Promise.resolve(),
-  recordTimer,
+  recordTimer, catalogRetry,
   libraryError = "";
 function catalogCall(action, data) {
   return postLocal("/library/" + action, JSON.stringify(data)).then(JSON.parse);
@@ -13595,9 +13636,22 @@ async function flushRecords() {
           throw Error("Workspace changed before library sync");
         try {
           await catalogCall("update", { items: batch });
+          if(offline){offline=false;setDestination()}
+          if(libraryError==="QC pending · retrying connection"){
+            libraryError="";
+            $("#rvStatus").textContent="Library synced";
+          }
         } catch (err) {
           for (const item of batch)
             if (!recordQueue.has(item.id)) recordQueue.set(item.id, item);
+          if(offline && key===directoryKey){
+            libraryError="QC pending · retrying connection";
+            clearTimeout(catalogRetry);
+            catalogRetry=setTimeout(()=>{
+              if(key===directoryKey && recordQueue.size)
+                flushRecords().catch(()=>{$("#rvStatus").textContent=libraryError});
+            },5000);
+          }
           throw err;
         }
       });
@@ -13714,7 +13768,11 @@ function drawLibrary() {
       [...$("#libQC").children].map((s) => [s.dataset.q, s.value]),
     ),
   };
-  libShown = libRows.filter((r) => Runtime.matchRecord(r, query));
+  query.scope = $("#smartScope").value;
+  smartPredicate = query;
+  libShown = smartRows(query);
+  thumbEpoch++;thumbObserver.disconnect();thumbQueue=[];
+  renderBatches();
   libSelection = new Set(
     libShown.filter((r) => libSelection.has(r.id)).map((r) => r.id),
   );
@@ -13763,6 +13821,7 @@ function drawLibrary() {
     const td = libNode("td", "");
     td.append(check);
     const name = libNode("td", (qc.done ? "✓ " : "") + (r.alias || r.name));
+    smartCells(r,td,name);
     name.title = r.label || r.name;
     name.append(libNode("small", r.project));
     tr.append(td, name, libNode("td", r.date));
@@ -13799,7 +13858,7 @@ function drawLibrary() {
     ["Missing", (r) => r.status !== "Ready" && r.status !== "Snapshot"],
   ]
     .map(([s, f]) => s + " " + libShown.filter(f).length)
-    .join("   ·   ");
+    .join("   ·   ") + (libShown.length ? " · "+Math.round(100*libShown.filter(r=>r.review?.done).length/libShown.length)+"% complete" : "");
   $("#libEmpty").textContent = libShown.length
     ? ""
     : libRows.length
@@ -13810,6 +13869,8 @@ function drawLibrary() {
 let libSnapshot = false;
 function snapshotMode(on) {
   libSnapshot = on;
+  $("#libSmart").hidden=$("#libMaintenance").hidden=on||!libraryDesktop;
+  if(on)$("#smartScope").value="";
   for (const id of [
     "libAdd",
     "libFolder",
@@ -13827,6 +13888,7 @@ async function refreshLibrary() {
     ? local.path + " / Library"
     : "Session data · use desktop launcher to create links";
   await flushRecords();
+  if(libraryDesktop)await loadSmart();
   folderNames=libraryDesktop?await catalogCall("folders",{}):[];
   libRows = libraryDesktop ? await catalogCall("list", {}) : [];
   const byId = new Map(libRows.map((r) => [r.id, r]));
@@ -13937,6 +13999,7 @@ $("#libAll").onchange = (e) => {
 for (const id of ["libFilter", "libSearch", "libLogic", "libStatus"])
   $("#" + id).oninput = drawLibrary;
 function clearLibrary() {
+  $("#smartScope").value=$("#smartName").value="";
   libProject = libDate = "";
   for (const id of ["libFilter", "libSearch", "libStatus"])
     $("#" + id).value = "";
@@ -14054,6 +14117,7 @@ async function loadLibrary(review) {
     tomos.push(t);
   }
   const selected = new Set(rows.map(libLoaded));
+  if(libraryDesktop)await catalogCall("update",{items:rows.filter(r=>!r.live).map(r=>({id:r.id,visit:true}))});
   tomos.forEach((t) => (t.selected = selected.has(t)));
   listTomos();
   touchProject();
@@ -14639,4 +14703,178 @@ imageCtl('png').onclick=async()=>{
   await saveSnapshot(blob,note,fmt)
  }catch(err){note.textContent=err.message}
 }
+
+// Workspace filters store predicates. Membership is evaluated against the current catalog.
+let savedFilters=[], smartPredicate='', thumbEpoch=0, thumbQueue=[], thumbBusy=false
+function smartMatch(r,scope,counts){
+ switch(scope){
+  case 'favorites':return r.favorite
+  case 'recent':return !!r.visited
+  case 'todo':return !r.review?.done
+  case 'revisit':return r.review?.decision==='Revisit'
+  case 'duplicates':return !!r.sample && counts.get(r.sample)>1
+  default:return true
+ }
+}
+function visitVolume(t){
+ if(libraryDesktop&&t?.library?.id&&catalogRoots.get(t)===directoryKey)
+  catalogCall('update',{items:[{id:t.library.id,visit:true}]}).catch(e=>libraryNotice(e.message,true))
+}
+function smartRows(query){
+ const counts=new Map()
+ for(const r of libRows)if(r.sample)counts.set(r.sample,(counts.get(r.sample)||0)+1)
+ const result=libRows.filter(r=>Runtime.matchRecord(r,query)&&smartMatch(r,query.scope,counts))
+ if(query.scope==='recent')result.sort((a,b)=>b.visited.localeCompare(a.visited))
+ if(query.scope==='duplicates')result.sort((a,b)=>a.sample.localeCompare(b.sample))
+ return result
+}
+function renderBatches(){
+ const groups=new Map(),box=$('#batchRows')
+ box.replaceChildren()
+ for(const r of libShown){
+  const k=r.project+' / '+r.date
+  if(!groups.has(k))groups.set(k,{total:0,done:0,keep:0})
+  const b=groups.get(k)
+  b.total++
+  if(r.review?.done)b.done++
+  if(r.review?.decision==='Keep')b.keep++
+ }
+ for(const [key,b] of groups){
+  const bar=document.createElement('progress')
+  bar.max=b.total;bar.value=b.done
+  bar.setAttribute('aria-label',key)
+  box.append(libNode('div',key),bar,libNode('div',b.done+' / '+b.total+' done · '+b.keep+' keep'))
+ }
+}
+function setFilters(rows){
+ savedFilters=rows
+ const list=$('#smartList')
+ list.replaceChildren(new Option('Saved filters…',''))
+ for(const row of rows)list.add(new Option(row.name,row.name))
+}
+$('#smartList').onchange=e=>{
+ const item=savedFilters.find(x=>x.name===e.target.value)
+ if(!item)return
+ const q=item.query
+ $('#smartName').value=item.name
+ libProject=q.project||'';libDate=q.date||''
+ $('#libFolderName').value=libProject
+ $('#libSearch').value=q.text||''
+ $('#libFilter').value=(q.tags||[]).join(', ')
+ $('#libLogic').value=q.any?'some':'every'
+ $('#libStatus').value=q.status||''
+ $('#smartScope').value=q.scope||''
+ for(const el of $('#libQC').children)el.value=q.qc?.[el.dataset.q]||''
+ libSelection.clear();drawLibrary()
+ e.target.value=''
+}
+$('#smartScope').onchange=drawLibrary
+$('#smartSave').onclick=libRun(async()=>{
+ const name=$('#smartName').value.trim()
+ if(savedFilters.some(x=>x.name===name)&&!confirm('Replace filter “'+name+'”?'))return
+ setFilters(await catalogCall('saveFilter',{name,query:smartPredicate}))
+ libraryNotice('Saved dynamic filter · '+name)
+})
+$('#smartDelete').onclick=libRun(async()=>{
+ const name=$('#smartName').value.trim()
+ if(!savedFilters.some(x=>x.name===name))throw Error('Load a saved filter first.')
+ if(!confirm('Delete filter “'+name+'”? Volumes will stay in place.'))return
+ setFilters(await catalogCall('dropFilter',{name}))
+ $('#smartName').value=''
+ libraryNotice('Filter removed.')
+})
+$('#scanSources').onclick=libRun(async()=>{
+ let failed=0,done=0
+ for(const r of libRows.filter(r=>!r.live&&r.status==='Ready')){
+  libraryNotice('Checking source samples · '+(++done))
+  try{r.sample=await catalogCall('scan',{id:r.id})}catch{failed++}
+ }
+ clearLibrary();$('#smartScope').value='duplicates';drawLibrary()
+ libraryNotice('Sample matches only. Verify full files before removal. '+failed+' changed or unreadable.',!!failed)
+})
+$('#relinkFiles').onclick=libRun(async()=>{
+ const rows=targets()
+ if(rows.some(r=>r.status!=='Offline'||libLoaded(r)))throw Error('Select only offline entries. Close loaded volumes first.')
+ if(new Set(rows.map(r=>r.name)).size!==rows.length)throw Error('Relink identical filenames separately.')
+ const root=$('#relinkRoot').value,folder=$('#relinkFolder').value.trim().replaceAll('\\','/').replace(/\/+$/,'')
+ let items,where
+ if(root!==''){
+  items=rows.map(r=>({id:r.id,root:Number(root),file:(folder?folder+'/':'')+r.name}))
+  where=$('#relinkRoot').selectedOptions[0].text+'/'+folder
+ }else{
+  const files=JSON.parse(await postLocal('/pick/volumes',''))
+  if(!files.length)return
+  items=rows.map(r=>{
+   const candidates=files.filter(f=>f.name===r.name)
+   if(candidates.length!==1)throw Error('Choose exactly one match per name.')
+   return {id:r.id,index:candidates[0].index}
+  })
+  where=files.map(f=>f.label).join('\n')
+ }
+ if(!confirm('Relink '+items.length+' offline sources using filenames and sampled data? Verify originals first. Saved TSP files stay unchanged.\n'+where))return
+ const count=await catalogCall('relink',{items})
+ await refreshLibrary();libraryNotice('Reconnected '+count+' sources.')
+})
+async function loadSmart(){
+ setFilters(await catalogCall('collections',{}))
+ const roots=$('#relinkRoot')
+ roots.replaceChildren(new Option('Choose local files…',''))
+ try{
+  const paths=JSON.parse(await postLocal('/stream/roots','{}'))
+  paths.forEach((p,i)=>roots.add(new Option(p,String(i))))
+  if(paths.length&&window.parent!==window&&!local.desktop)roots.selectedIndex=1
+ }catch{/* Classic desktop uses the native picker. */}
+ roots.onchange=()=>$('#relinkFolder').hidden=roots.value===''
+ roots.onchange()
+}
+async function paintThumbs(){
+ if(thumbBusy)return
+ thumbBusy=true
+ try{
+  while(thumbQueue.length&&libraryDialog.open){
+   const {canvas,id,epoch}=thumbQueue.shift()
+   if(!canvas.isConnected||epoch!==thumbEpoch)continue
+   try{
+    const image=await catalogCall('thumbnail',{id})
+    if(!image||epoch!==thumbEpoch||!canvas.isConnected)continue
+    canvas.width=image.w;canvas.height=image.h
+    const ctx=canvas.getContext('2d'),im=ctx.createImageData(image.w,image.h),bytes=atob(image.data)
+    for(let i=0;i<bytes.length;i++){
+     const j=i*4
+     im.data[j]=im.data[j+1]=im.data[j+2]=bytes.charCodeAt(i);im.data[j+3]=255
+    }
+    ctx.putImageData(im,0,0);canvas.hidden=false
+   }catch{/* Missing previews must not prevent catalog access. */}
+  }
+ }finally{thumbBusy=false}
+}
+const thumbObserver=new IntersectionObserver(entries=>{
+ for(const e of entries)if(e.isIntersecting&&e.target.isConnected&&e.target.querySelector("canvas.libThumb")){
+  thumbObserver.unobserve(e.target)
+  thumbQueue.push({canvas:e.target.querySelector("canvas.libThumb"),id:e.target.dataset.id,epoch:thumbEpoch})
+ }
+ paintThumbs()
+},{root:$('.libScroll'),rootMargin:'100px'})
+function smartCells(r,td,name){
+ if(!libraryDesktop||libSnapshot||r.live)return
+ const star=libNode('button',r.favorite?'★':'☆','libStar')
+ star.title=r.favorite?'Remove favorite':'Add favorite'
+ star.setAttribute('aria-pressed',!!r.favorite)
+ const toggle=libRun(async()=>{
+  await catalogCall('update',{items:[{id:r.id,favorite:!r.favorite}]})
+  r.favorite=!r.favorite;drawLibrary()
+ })
+ star.onclick=e=>{e.stopPropagation();toggle()}
+ td.append(star)
+ if(r.status==='Ready'&&$('#thumbSwitch').checked){
+  const canvas=document.createElement('canvas')
+  canvas.className='libThumb';canvas.hidden=true;canvas.dataset.id=r.id
+  name.prepend(canvas)
+  thumbObserver.observe(name)
+  name.dataset.id=r.id
+ }
+ if(smartPredicate.scope==='duplicates')name.append(libNode('small','Group '+r.sample.slice(0,8)))
+}
+$('#thumbSwitch').onchange=drawLibrary
+libraryDialog.addEventListener('close',()=>{thumbObserver.disconnect();thumbEpoch++;thumbQueue=[]})
 </script>

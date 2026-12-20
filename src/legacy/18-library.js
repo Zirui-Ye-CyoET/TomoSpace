@@ -4,7 +4,7 @@ const libraryDialog = $("#library"),
 const catalogRoots = new WeakMap(),
   recordQueue = new Map();
 let pendingRecordSave = Promise.resolve(),
-  recordTimer,
+  recordTimer, catalogRetry,
   libraryError = "";
 function catalogCall(action, data) {
   return postLocal("/library/" + action, JSON.stringify(data)).then(JSON.parse);
@@ -90,9 +90,22 @@ async function flushRecords() {
           throw Error("Workspace changed before library sync");
         try {
           await catalogCall("update", { items: batch });
+          if(offline){offline=false;setDestination()}
+          if(libraryError==="QC pending · retrying connection"){
+            libraryError="";
+            $("#rvStatus").textContent="Library synced";
+          }
         } catch (err) {
           for (const item of batch)
             if (!recordQueue.has(item.id)) recordQueue.set(item.id, item);
+          if(offline && key===directoryKey){
+            libraryError="QC pending · retrying connection";
+            clearTimeout(catalogRetry);
+            catalogRetry=setTimeout(()=>{
+              if(key===directoryKey && recordQueue.size)
+                flushRecords().catch(()=>{$("#rvStatus").textContent=libraryError});
+            },5000);
+          }
           throw err;
         }
       });
@@ -209,7 +222,11 @@ function drawLibrary() {
       [...$("#libQC").children].map((s) => [s.dataset.q, s.value]),
     ),
   };
-  libShown = libRows.filter((r) => Runtime.matchRecord(r, query));
+  query.scope = $("#smartScope").value;
+  smartPredicate = query;
+  libShown = smartRows(query);
+  thumbEpoch++;thumbObserver.disconnect();thumbQueue=[];
+  renderBatches();
   libSelection = new Set(
     libShown.filter((r) => libSelection.has(r.id)).map((r) => r.id),
   );
@@ -258,6 +275,7 @@ function drawLibrary() {
     const td = libNode("td", "");
     td.append(check);
     const name = libNode("td", (qc.done ? "✓ " : "") + (r.alias || r.name));
+    smartCells(r,td,name);
     name.title = r.label || r.name;
     name.append(libNode("small", r.project));
     tr.append(td, name, libNode("td", r.date));
@@ -294,7 +312,7 @@ function drawLibrary() {
     ["Missing", (r) => r.status !== "Ready" && r.status !== "Snapshot"],
   ]
     .map(([s, f]) => s + " " + libShown.filter(f).length)
-    .join("   ·   ");
+    .join("   ·   ") + (libShown.length ? " · "+Math.round(100*libShown.filter(r=>r.review?.done).length/libShown.length)+"% complete" : "");
   $("#libEmpty").textContent = libShown.length
     ? ""
     : libRows.length
@@ -305,6 +323,8 @@ function drawLibrary() {
 let libSnapshot = false;
 function snapshotMode(on) {
   libSnapshot = on;
+  $("#libSmart").hidden=$("#libMaintenance").hidden=on||!libraryDesktop;
+  if(on)$("#smartScope").value="";
   for (const id of [
     "libAdd",
     "libFolder",
@@ -322,6 +342,7 @@ async function refreshLibrary() {
     ? local.path + " / Library"
     : "Session data · use desktop launcher to create links";
   await flushRecords();
+  if(libraryDesktop)await loadSmart();
   folderNames=libraryDesktop?await catalogCall("folders",{}):[];
   libRows = libraryDesktop ? await catalogCall("list", {}) : [];
   const byId = new Map(libRows.map((r) => [r.id, r]));
@@ -432,6 +453,7 @@ $("#libAll").onchange = (e) => {
 for (const id of ["libFilter", "libSearch", "libLogic", "libStatus"])
   $("#" + id).oninput = drawLibrary;
 function clearLibrary() {
+  $("#smartScope").value=$("#smartName").value="";
   libProject = libDate = "";
   for (const id of ["libFilter", "libSearch", "libStatus"])
     $("#" + id).value = "";
@@ -549,6 +571,7 @@ async function loadLibrary(review) {
     tomos.push(t);
   }
   const selected = new Set(rows.map(libLoaded));
+  if(libraryDesktop)await catalogCall("update",{items:rows.filter(r=>!r.live).map(r=>({id:r.id,visit:true}))});
   tomos.forEach((t) => (t.selected = selected.has(t)));
   listTomos();
   touchProject();

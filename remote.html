@@ -292,7 +292,7 @@
     </div>
   </dialog>
   <header>
-    <strong>TomoSpace</strong><b id="workspaceName" style="max-width:22vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">0.5.8</b
+    <strong>TomoSpace</strong><b id="workspaceName" style="max-width:22vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">0.6.5</b
     ><span id="title" class="stretch"></span><span id="save"></span
     ><button id="monitor">Performance</button><button id="full">Full analysis</button>
   </header>
@@ -302,6 +302,7 @@
       ><button onclick="this.closest('dialog').close()">Close</button>
     </div>
     <pre id="meter"></pre>
+    <div class="row"><button id="metricSave">Export metrics JSON</button><button id="metricClear">Reset timing</button></div>
     <div class="row">
       <label>Browser slice cache</label
       ><select id="budget" class="stretch">
@@ -319,7 +320,7 @@
         id="prefetch"
         checked
         style="width: auto"
-      />Prefetch the next center slice when idle</label
+      />Prefetch adjacent slices and next volume when idle</label
     >
     <small
       >Counts slice data and caches only. Analysis memory, OS page cache and temporary arrays are excluded.</small
@@ -704,6 +705,27 @@
     let saveTimer,
       chain = Promise.resolve();
     const dirty = new Map();
+    let retryTimer, retryDelay=1500, checkpointTimer;
+    const draftKey=()=>"TomoSpace.QC."+cfg.path;
+    function stash(){
+      try{
+        if(dirty.size)sessionStorage.setItem(draftKey(),JSON.stringify([...dirty.values()]));
+        else sessionStorage.removeItem(draftKey());
+      }catch{ /* Storage may be disabled. Keep the in-memory queue. */ }
+    }
+    function recoverDraft(){
+      try{
+        const draft=JSON.parse(sessionStorage.getItem(draftKey())||"[]").filter(x=>rows.some(r=>r.id===x.id));
+        if(!draft.length)return;
+        if(confirm("Restore "+draft.length+" unsaved review(s) in this tab? This replaces their current QC and tags.")){
+          for(const item of draft){
+            const r=rows.find(r=>r.id===item.id);
+            r.tags=item.tags;r.review=item.review;dirty.set(item.id,item);
+          }
+          flush();
+        }else sessionStorage.removeItem(draftKey());
+      }catch{}
+    }
     function edit() {
       if (!row) return;
       const review = {
@@ -715,6 +737,7 @@
       row.review = review;
       row.tags = [...new Set(tags($("#tags").value))];
       dirty.set(row.id, { id: row.id, review, tags: row.tags });
+      stash();
       $("#save").textContent = "Unsaved";
       clearTimeout(saveTimer);
       saveTimer = setTimeout(flush, 450);
@@ -725,15 +748,26 @@
           for (const [id, item] of [...dirty]) {
             await library("update", item);
             if (dirty.get(id) === item) dirty.delete(id);
+            stash();
           }
+          clearTimeout(retryTimer);retryDelay=1500;
           $("#save").textContent = dirty.size ? "Unsaved" : "Saved";
           list();
         })
         .catch(
-          (e) => ($("#save").textContent = "Save failed. Try again. " + e.message),
+          (e) => {
+            $("#save").textContent="Unsaved · "+e.message;
+            if(e instanceof TypeError && dirty.size){
+              $("#save").textContent="Disconnected · QC queued for retry";
+              clearTimeout(retryTimer);retryTimer=setTimeout(flush,retryDelay);
+              retryDelay=Math.min(30000,retryDelay*2);
+            }
+          },
         );
       return chain;
     }
+    window.addEventListener("online",()=>{if(dirty.size)flush()});
+    window.addEventListener("pagehide",()=>{if(dirty.size)stash()});
     onbeforeunload = (e) => {
       if (dirty.size) {
         e.preventDefault();
@@ -942,13 +976,36 @@
         "Cache " + Math.ceil(used / 1048576) + " MiB · Hits " + hits,
       ].join(" ");
     }
+    const timings=[];
+    let firstSlice=null, switchingAt=null, lastStats=null, slowNetwork=false;
+    function recordTiming(kind,start,f){
+      const ms=Math.round((performance.now()-start)*10)/10;
+      if(firstSlice===null)firstSlice=ms;
+      timings.push({kind,ms,axis,quality:f.quality,cache:!!f.local});
+      if(timings.length>500)timings.shift();
+      if(!f.local)slowNetwork=f.elapsed>100;
+    }
+    function percentile(kind){
+      const values=timings.filter(t=>t.kind===kind).map(t=>t.ms).sort((a,b)=>a-b);
+      return values.length?values[Math.ceil(values.length*.95)-1]+" ms ("+values.length+")":"—";
+    }
+    $("#metricClear").onclick=()=>{timings.length=0;firstSlice=null;metrics()};
+    $("#metricSave").onclick=()=>{
+      const payload={version:"0.6.5",at:new Date().toISOString(),firstSlice,scrollP95:percentile("scroll"),switchP95:percentile("switch"),timings,server:lastStats,used,limit,hits,bytes,loads,evictions,retries:api.retries||0,cancelled:queue.cancelled};
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
+      a.download="TomoSpace-performance.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+    };
     function load(fast = false) {
       if (row?.index == null) return;
+      const startedAt=switchingAt??performance.now(),kind=switchingAt!==null?"switch":fast?"scroll":"display";
+      switchingAt=null;
+      let counted=false;
       const g = ++gen,
         p = coords[normal()] ?? null,
         q = $("#resolution").value,
         final = spec(p, q),
-        quick = spec(p, q === "tiny" ? "tiny" : "quick");
+        quick = spec(p, q === "tiny" || (slowNetwork && q === "display" && fast && !cache.has(key(spec(p,"quick")))) ? "tiny" : "quick");
       clearTimeout(highTimer);
       clearTimeout(lowTimer);
       clearTimeout(warmTimer);
@@ -977,6 +1034,7 @@
               lastShown = g;
               frame = f;
               draw();
+              if(!counted){recordTiming(kind,startedAt,f);counted=true}
               $("#cursor").textContent = "";
               $("#msg").textContent =
                 "Preview " + (f.pos + 1) + " → " + (coords[normal()] + 1);
@@ -985,6 +1043,12 @@
           }
           lastShown = g;
           view(f);
+          if(!counted){recordTiming(kind,startedAt,f);counted=true}
+          clearTimeout(checkpointTimer);
+          if(settled&&row.id){
+            const item={id:row.id,position:{xyz:coords.slice(),axis,version:f.version}};
+            checkpointTimer=setTimeout(()=>{if(g===gen&&!paused)library("update",item).catch(()=>{})},650);
+          }
           if (!settled) {
             $("#msg").textContent = "Preview · Loading full resolution…";
             return;
@@ -992,13 +1056,10 @@
           done = true;
           if (axis === "XY" && s.radius === 0 && s.quality !== "float") {
             warmTimer = setTimeout(async () => {
-              for (const offset of [
-                direction,
-                -direction,
-                2 * direction,
-                3 * direction,
-              ]) {
-                if (g !== gen) return;
+              if(!$("#prefetch").checked || document.hidden || paused)return;
+              const offsets=slowNetwork||limit<=32*1048576?[direction,-direction]:[direction,2*direction,-direction,3*direction];
+              for (const offset of offsets) {
+                if (g !== gen || paused || !$("#prefetch").checked || document.hidden) return;
                 const pos = f.pos + offset;
                 if (pos >= 0 && pos < dims[2])
                   try {
@@ -1059,13 +1120,15 @@
         preview,
         cache.has(key(quick))
           ? 0
-          : Math.max(0, 45 - (performance.now() - lastQuick)),
+          : Math.max(0, (slowNetwork?60:30) - (performance.now() - lastQuick)),
       );
       if (q !== "quick" && q !== "tiny")
         highTimer = setTimeout(() => show(final, true), 180);
     }
     async function choose(r) {
       if (!r) return;
+      switchingAt=performance.now();
+      clearTimeout(checkpointTimer);
       if (dirty.size) flush();
       const g = ++gen;
       cancel();
@@ -1095,6 +1158,13 @@
       try {
         if (r.index == null)
           r.index = (await library("open", { id: r.id })).index;
+        if (r.position && !locations.has(r.id) && !versions.has(r.index)) {
+          const info=await api.meta(r.index);
+          if(g!==gen)return;
+          if(info.version===r.position.version && r.position.xyz.every((n,i)=>n>=0&&n<info.shape[i])){
+            coords=r.position.xyz.slice();axis=r.position.axis;markAxis();
+          }
+        }
         if (versions.has(r.index)) {
           const info = await api.meta(r.index);
           if (gen !== g) return;
@@ -1106,6 +1176,7 @@
           }
         }
         if (gen === g) {
+          library("update",{id:r.id,visit:true}).catch(()=>{});
           load();
           if (cfg.track && r.id !== cfg.recent) {
             cfg.recent = r.id;
@@ -1282,7 +1353,11 @@
       if (!metricBox.open) return;
       try {
         const s = await call("stats", {});
+        lastStats=s;
         $("#meter").textContent = [
+          "First drawn slice  "+(firstSlice===null?"—":firstSlice+" ms"),
+          "Scroll p95  "+percentile("scroll")+" · Switch p95  "+percentile("switch"),
+          "Read retries  "+(api.retries||0)+" · Queued reviews  "+dirty.size,
           "Engine    " + s.engine,
           "Process memory  " + (s.rss ? mib(s.rss) : "Unavailable"),
           "Local render    " + paintMs.toFixed(1) + " ms",
@@ -1449,7 +1524,7 @@
     window.welcomeProject(cfg,async ws=>{
       workspace=ws;
       $("#workspaceName").title=ws.path;
-      $("#workspaceName").textContent=ws.title||"0.5.8";
+      $("#workspaceName").textContent=ws.title||"0.6.5";
       cfg.dir=api.dir=ws.key;cfg.path=ws.path;
       if(ws.title||ws.importing){
         await $("#full").onclick({preventDefault(){}});
@@ -1457,6 +1532,7 @@
         return;
       }
       rows = await (await request("/stream/catalog", {})).json();
+      recoverDraft();
       list();
       groups();
       if (!rows.length) {

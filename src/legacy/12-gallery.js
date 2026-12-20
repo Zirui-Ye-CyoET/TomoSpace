@@ -827,6 +827,7 @@ function showGallery(){
 function showXY(i){
  const list=chosenViews(),pos=list.indexOf(i)
  if(pos<0||opening||switching)return
+ if(browsing!==i)visitVolume(tomos[i])
  const first=browsing<0
  if(first&&rvRotateOn)$('#rvRotate').click()
  if(first)gridScroll=gridXY.scrollTop

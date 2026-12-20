@@ -343,3 +343,16 @@ body{padding-top:54px}
 @media(max-width:1220px){#libraryTop{gap:6px;padding:0 8px}#libraryTop nav button{width:63px}#libraryTop strong{font-size:14px}}
 article .bar #toggleGuides[aria-pressed=true]{background:#163632;border-color:#3e8178;color:#85efde}
 article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(--ui-soft,#a6b4c4)}
+
+#library .libTree details {border-bottom:1px solid #344253;padding:7px 0 10px;margin-bottom:6px}
+#library .libTree summary {cursor:pointer;font-weight:600;color:var(--ui-accent,#73d9c9);padding:4px}
+#library .libTree details :is(select,input:not([type=checkbox]),button) {width:100%;padding:6px;margin-top:4px;font-size:12px}
+#library #libSmart button {width:49%}
+#library .libTree details label {display:block;margin:7px 0;font-size:12px}
+#library #batchRows {max-height:220px;overflow:auto;font-size:11px;overflow-wrap:anywhere}
+#batchRows progress {width:100%;accent-color:#60d4bd}
+#library .libStar {padding:3px;font-size:16px;background:none;color:#ebc374;border:0}
+#library .libThumb {position:static;inset:auto;float:left;width:46px;height:40px;object-fit:contain;background:#090e15;margin-right:8px;border-radius:4px}
+#library .libThumb[hidden], #library details[hidden], #library select[hidden] {display:none}
+#library .libScroll td:nth-child(2) {min-width:168px}
+#library #libBreakdown {overflow:auto;white-space:nowrap}

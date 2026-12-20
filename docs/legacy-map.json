@@ -3029,6 +3029,9 @@
         "reviewTone",
         "viewRaw",
         "reviewPixels"
+      ],
+      "22-collections.js": [
+        "visitVolume"
       ]
     },
     "events": [
@@ -3213,35 +3216,35 @@
         "ondblclick"
       ],
       [
-        988,
+        989,
         "onclick"
       ],
       [
-        1016,
-        "onfocus"
-      ],
-      [
-        1016,
+        1017,
         "onfocus"
       ],
       [
         1017,
-        "oninput"
+        "onfocus"
       ],
       [
-        1017,
+        1018,
         "oninput"
       ],
       [
         1018,
-        "onblur"
+        "oninput"
       ],
       [
         1019,
-        "wheel"
+        "onblur"
       ],
       [
         1020,
+        "wheel"
+      ],
+      [
+        1021,
         "ondblclick"
       ]
     ]
@@ -4706,6 +4709,7 @@
       "recordQueue",
       "pendingRecordSave",
       "recordTimer",
+      "catalogRetry",
       "libraryError",
       "libQ",
       "folderNames",
@@ -4723,6 +4727,8 @@
         "appState",
         "local",
         "directoryKey",
+        "offline",
+        "setDestination",
         "downloadBlob",
         "postLocal",
         "browse",
@@ -4775,127 +4781,137 @@
       "17-project.js": [
         "recentProjects",
         "decodeTsp"
+      ],
+      "22-collections.js": [
+        "smartPredicate",
+        "thumbEpoch",
+        "thumbQueue",
+        "smartRows",
+        "renderBatches",
+        "loadSmart",
+        "thumbObserver",
+        "smartCells"
       ]
     },
     "events": [
       [
-        102,
+        115,
         "oninput"
-      ],
-      [
-        109,
-        "onkeydown"
       ],
       [
         122,
+        "onkeydown"
+      ],
+      [
+        135,
         "onchange"
       ],
       [
-        150,
+        163,
         "onclick"
       ],
       [
-        229,
+        246,
         "onclick"
       ],
       [
-        249,
+        266,
         "onchange"
       ],
       [
-        255,
+        272,
         "onclick"
       ],
       [
-        371,
+        392,
         "onclick"
       ],
       [
-        371,
+        392,
         "onclick"
       ],
       [
-        386,
+        407,
         "onclick"
       ],
       [
-        387,
+        408,
         "onclick"
       ],
       [
-        391,
+        412,
         "onclick"
       ],
       [
-        395,
+        416,
         "onclick"
       ],
       [
-        396,
+        417,
         "onchange"
       ],
       [
-        420,
-        "onclick"
-      ],
-      [
-        428,
-        "onchange"
-      ],
-      [
-        433,
-        "oninput"
-      ],
-      [
-        442,
+        441,
         "onclick"
       ],
       [
         449,
+        "onchange"
+      ],
+      [
+        454,
+        "oninput"
+      ],
+      [
+        464,
         "onclick"
       ],
       [
-        474,
+        471,
         "onclick"
       ],
       [
-        498,
+        496,
         "onclick"
       ],
       [
-        565,
+        520,
         "onclick"
       ],
       [
-        566,
+        588,
         "onclick"
       ],
       [
-        567,
+        589,
         "onclick"
       ],
       [
-        712,
+        590,
         "onclick"
       ],
       [
-        713,
+        735,
         "onclick"
       ],
       [
-        720,
+        736,
         "onclick"
       ],
       [
-        721,
+        743,
         "onclick"
       ],
       [
-        731,
+        744,
         "onclick"
       ],
       [
-        738,
+        754,
+        "onclick"
+      ],
+      [
+        761,
         "onclick"
       ]
     ]
@@ -5177,6 +5193,96 @@
       [
         193,
         "onclick"
+      ]
+    ]
+  },
+  "22-collections.js": {
+    "functions": [
+      "smartMatch",
+      "visitVolume",
+      "smartRows",
+      "renderBatches",
+      "setFilters",
+      "loadSmart",
+      "paintThumbs",
+      "smartCells"
+    ],
+    "bindings": [
+      "savedFilters",
+      "smartPredicate",
+      "thumbEpoch",
+      "thumbQueue",
+      "thumbBusy",
+      "thumbObserver"
+    ],
+    "dependsOn": {
+      "01-startup.js": [
+        "local",
+        "directoryKey",
+        "postLocal",
+        "$"
+      ],
+      "18-library.js": [
+        "libraryDialog",
+        "libraryDesktop",
+        "catalogRoots",
+        "catalogCall",
+        "libraryNotice",
+        "libRows",
+        "libShown",
+        "libProject",
+        "libDate",
+        "libSelection",
+        "libLoaded",
+        "libNode",
+        "drawLibrary",
+        "libSnapshot",
+        "refreshLibrary",
+        "libRun",
+        "clearLibrary",
+        "targets"
+      ]
+    },
+    "events": [
+      [
+        49,
+        "onchange"
+      ],
+      [
+        65,
+        "onchange"
+      ],
+      [
+        66,
+        "onclick"
+      ],
+      [
+        72,
+        "onclick"
+      ],
+      [
+        80,
+        "onclick"
+      ],
+      [
+        89,
+        "onclick"
+      ],
+      [
+        121,
+        "onchange"
+      ],
+      [
+        161,
+        "onclick"
+      ],
+      [
+        172,
+        "onchange"
+      ],
+      [
+        173,
+        "close"
       ]
     ]
   }

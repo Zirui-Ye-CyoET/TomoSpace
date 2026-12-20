@@ -136,8 +136,8 @@ def write_spacing(path, expected, values, root, restore=False, observed=None):
     return dict(stamp=stamp(path.stat()),spacing=[x if math.isfinite(x) else 0 for x in spacing],header=after.hex(),backup=str(backups))
 
 
-def link_file(folder, path, uid):
-    stem = path.stem[:52].rstrip(' .')+'__'+uid[:12]+path.suffix
+def link_file(folder, path, uid, extra=""):
+    stem = path.stem[:52].rstrip(' .')+extra+'__'+uid[:12]+path.suffix
     link=folder/stem
     if not os.path.lexists(link):
         try:
@@ -255,6 +255,11 @@ def manage_groups(server,work,root,con,action,data):
                 out.flush()
                 os.fsync(out.fileno())
         con.execute('UPDATE volumes SET project=? WHERE project=?',(name,old))
+        for title,raw in list(con.execute('SELECT name,query FROM collections')):
+            query=json.loads(raw)
+            if query.get('project')==old:
+                query['project']=name
+                con.execute('UPDATE collections SET query=? WHERE name=?',(json.dumps(query),title))
         con.execute('DELETE FROM folders WHERE name=?',(old,))
         con.execute('INSERT INTO folders VALUES (?)',(name,))
         origin.rename(target)
@@ -283,6 +288,88 @@ def manage_groups(server,work,root,con,action,data):
     return dict(name=name,files=len(staged),volumes=len(rows))
 
 
+def signature(path):
+    """Candidate match only. Ignore mutable calibration, sample three payload blocks."""
+    with path.open('rb') as f:
+        size=os.fstat(f.fileno()).st_size
+        h=hashlib.sha256(str(size).encode())
+        h.update(f.read(40))
+        f.seek(52)
+        h.update(f.read(972))
+        for offset in (1024, max(1024,size//2), max(1024,size-4096)):
+            f.seek(offset)
+            h.update(f.read(4096))
+        return h.hexdigest()
+
+
+def preview(con,record,path):
+    import base64
+    token=stamp(path.stat())
+    con.execute('CREATE TABLE IF NOT EXISTS thumbs (id TEXT PRIMARY KEY, version TEXT, pixels TEXT)')
+    hit=con.execute('SELECT pixels FROM thumbs WHERE id=? AND version=?',(record['id'],token)).fetchone()
+    if hit:
+        return json.loads(hit[0])
+    try:
+        import remote
+    except ImportError:
+        return None
+    with path.open('rb') as f:
+        meta,raw=remote.render(f,dict(axis='XY',pos=None,radius=0,quality='tiny'))
+    step=max(1,math.ceil(max(meta['w'],meta['h'])/88))
+    pixels=remote.np.frombuffer(raw,dtype='u1').reshape(meta['h'],meta['w'])[::step,::step]
+    image=dict(w=pixels.shape[1],h=pixels.shape[0],data=base64.b64encode(pixels.tobytes()).decode())
+    con.execute('INSERT OR REPLACE INTO thumbs VALUES (?,?,?)',(record['id'],token,json.dumps(image)))
+    con.execute('DELETE FROM thumbs WHERE rowid IN (SELECT rowid FROM thumbs ORDER BY rowid DESC LIMIT -1 OFFSET 2000)')
+    return image
+
+
+def reconnect_sources(server,base,root,con,lookup,items):
+    if not isinstance(items,list) or not 1<=len(items)<=500:
+        raise ValueError('Select up to 500 missing records.')
+    planned=[]
+    for item in items:
+        row=lookup(item['id'])
+        old=Path(row['path'])
+        if 'index' in item:
+            path=input_path(server,item['index'])
+        else:
+            import browser_files
+            path=browser_files.resolve(server,item,item['file'])
+        if old.exists() or old.is_symlink() or path.name!=old.name or not path.is_file() or path.suffix.lower() not in FORMATS:
+            raise ValueError('Choose an offline source with the same filename.')
+        if con.execute('SELECT 1 FROM volumes WHERE path=?',(str(path),)).fetchone():
+            raise ValueError('Already indexed: '+path.name)
+        key=json.loads(row['meta']).get('sample')
+        if not key or signature(path)!=key:
+            raise ValueError('Source sample unavailable or different: '+path.name)
+        if any(path==p or row['id']==r['id'] for r,p in planned):
+            raise ValueError('Ambiguous source: '+path.name)
+        planned.append((row,path))
+    created=[]
+    try:
+        for row,path in planned:
+            if not authorized(base,path,True):raise ValueError('Unrecognized source')
+            folder=safe_dir(safe_dir(root,row['project']),row['day'])
+            uid=row['id']
+            link=link_file(folder,path,uid,"_"+secrets.token_hex(6))
+            created.append(link)
+            con.execute('UPDATE volumes SET path=?,link=?,updated=? WHERE id=?',
+                        (str(path),link.name,dt.datetime.now().isoformat(),uid))
+            if con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='thumbs'").fetchone():
+                con.execute('DELETE FROM thumbs WHERE id=?',(uid,))
+        con.commit()
+    except Exception:
+        for link in created:link.unlink(missing_ok=True)
+        raise
+    for row,path in planned:
+        old=root/row['project']/row['day']/row['link']
+        try:
+            if old.is_symlink() and old.resolve()==Path(row['path']):old.unlink()
+            elif old.suffix=='.tslink' and not old.is_symlink() and old.read_text(encoding='utf8')==row['path']:old.unlink()
+        except OSError:pass
+    return len(planned)
+
+
 def catalog(server,base,work,action,data):
     if server.guard or not isinstance(data,dict):
         raise ValueError('Local desktop only')
@@ -309,6 +396,7 @@ def catalog(server,base,work,action,data):
     with closing(sqlite3.connect(db,timeout=10)) as con, con:
         con.row_factory=sqlite3.Row
         con.execute('CREATE TABLE IF NOT EXISTS volumes (id TEXT PRIMARY KEY, path TEXT UNIQUE, project TEXT, day TEXT, link TEXT, meta TEXT, updated TEXT)')
+        con.execute('CREATE TABLE IF NOT EXISTS collections (name TEXT PRIMARY KEY, query TEXT)')
         if action in ('folders','createFolder','renameFolder'):
             return manage_groups(server,work,root,con,action,data)
         def describe(r,check=False):
@@ -333,6 +421,29 @@ def catalog(server,base,work,action,data):
                 raise ValueError('Invalid link')
             group(r['project'],r['day'])
             return r
+        if action in ('collections','saveFilter','dropFilter'):
+            if action!='collections':
+                name=data['name'].strip()
+                if not 1<=len(name)<=60:raise ValueError('Enter a collection name (1–60 characters).')
+                if action=='saveFilter':
+                    query=data['query']
+                    if not isinstance(query,dict) or len(json.dumps(query))>32000:raise ValueError('Invalid filter')
+                    con.execute('INSERT OR REPLACE INTO collections VALUES (?,?)',(name,json.dumps(query)))
+                else:con.execute('DELETE FROM collections WHERE name=?',(name,))
+            return [dict(name=r[0],query=json.loads(r[1])) for r in con.execute('SELECT name,query FROM collections ORDER BY name COLLATE NOCASE')]
+        if action=='relink':
+            return reconnect_sources(server,base,root,con,lookup,data['items'])
+        if action in ('thumbnail','scan'):
+            r=lookup(data['id'])
+            path=Path(r['path'])
+            if not authorized(base,path) or path.resolve()!=path or not path.is_file():raise ValueError('Source unavailable')
+            if action=='thumbnail':return preview(con,r,path)
+            meta=json.loads(r['meta'])
+            key=signature(path)
+            if meta.get('sample') and key!=meta['sample']:raise ValueError('Source changed: '+path.name)
+            meta['sample']=key
+            con.execute('UPDATE volumes SET meta=? WHERE id=?',(json.dumps(meta),r['id']))
+            return key
         if action=='list':
             return [describe(r,not data.get('lazy')) for r in con.execute('SELECT * FROM volumes ORDER BY day DESC, path')]
         result=[]
@@ -362,11 +473,12 @@ def catalog(server,base,work,action,data):
                     raise ValueError('Offline or unrecognized source: '+path.name)
                 project,day=group(item.get('project') or (row['project'] if row else 'Inbox'),item.get('date') or (row['day'] if row else infer_date(path))) if action in ('register','move') else group(row['project'],row['day'])
                 folder=safe_dir(safe_dir(root,project),day)
-                link=link_file(folder,path,uid)
+                current=folder/row['link'] if row and (project,day)==(row['project'],row['day']) else None
+                link=current if current and valid(current,path) else link_file(folder,path,uid)
                 if not valid(link,path):
                     raise ValueError('Link mismatch')
                 if not row:
-                    con.execute('INSERT INTO volumes VALUES (?,?,?,?,?,?,?)',(uid,str(path),project,day,link.name,'{}',now))
+                    con.execute('INSERT INTO volumes VALUES (?,?,?,?,?,?,?)',(uid,str(path),project,day,link.name,json.dumps(dict(sample=signature(path))),now))
                 elif (project,day,link.name)!=(row['project'],row['day'],row['link']):
                     old=root/row['project']/row['day']/row['link']
                     con.execute('UPDATE volumes SET project=?,day=?,link=?,updated=? WHERE id=?',(project,day,link.name,now,uid))
@@ -379,6 +491,14 @@ def catalog(server,base,work,action,data):
                 result.append(dict(describe(lookup(uid)),index=index))
             elif action=='update':
                 meta=json.loads(row['meta'])
+                if 'position' in item:
+                    point=item['position']
+                    xyz=point['xyz']
+                    if point['axis'] not in ('XY','XZ','YZ') or len(xyz)!=3 or not all(type(v)==int and 0<=v<65536 for v in xyz):
+                        raise ValueError('Invalid slice position')
+                    meta['position']=dict(axis=point['axis'],xyz=xyz,version=str(point['version'])[:200])
+                if 'favorite' in item:meta['favorite']=bool(item['favorite'])
+                if item.get('visit'):meta['visited']=dt.datetime.now().isoformat()
                 if 'tags' in item:
                     tags=item['tags']
                     if not isinstance(tags,list) or len(tags)>200 or any(not isinstance(s,str) or not 0<len(s)<=100 for s in tags):

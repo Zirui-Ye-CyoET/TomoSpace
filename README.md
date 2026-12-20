@@ -1,4 +1,4 @@
-# TomoSpace v0.5.8
+# TomoSpace v0.6.5
 
 A personal cryo-ET workspace for MRC browsing, multi-volume review, QC and detailed inspection. Start with the [field guide](outputs/Manual.md).
 
@@ -17,3 +17,9 @@ For remote use, extract the Server archive into an empty private directory. Run 
 Use Node 22.12+ and Python with NumPy. Edit src and build the current standalone client with npm ci and npm run build. Run npm test, npm run audit:legacy and python -m unittest discover -s tests. For integration checks set TOMO_CHROMIUM to a Chromium binary and run node -r ./scripts/browser.cjs tests/workbench.cjs after generating examples. See [architecture](docs/ARCHITECTURE.md) in the source package.
 
 Use a single writer per workspace. The catalog references original files. Explicit calibration writes can modify source headers. Keep independent backups. This release is intended for lab evaluation.
+
+## Upgrading from v0.5.8
+
+Back up the full workspace and stop earlier instances. Extract this version separately. Reuse the same working directory and original data paths. In Library > Source tools run Check duplicates once while old files are online to enable sampled relinking. Keep older backups separate. No automatic deletion or consolidation is performed.
+
+For Windows SSH use Configure.cmd and TomoSpace.cmd from the Desktop archive. Use the remote server archive in a separate private workspace. The Windows launcher opens a fresh session after a transport failure. Saved work persists in the selected workspace. Do not share session URLs.

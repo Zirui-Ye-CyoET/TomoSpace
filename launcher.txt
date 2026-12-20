@@ -7,8 +7,15 @@ if ($c.server -notmatch '^[a-zA-Z0-9_][a-zA-Z0-9_@.-]*$' -or $c.folder -notmatch
 $opt=@('-tt','-x','-o','ExitOnForwardFailure=yes','-o','ServerAliveInterval=20','-o','ServerAliveCountMax=3');
 if ($c.port){if ($c.port -notmatch '^[0-9]{1,5}$' -or [int]$c.port -gt 65535){throw 'Invalid SSH port'}; $opt+=@('-p',$c.port)};
 $c|ConvertTo-Json|Set-Content -LiteralPath $cfg -Encoding UTF8;
+$baseOpt=$opt;
+for ($attempt=0; $attempt -le 3; $attempt++){
+$opt=$baseOpt;
 $p=Get-Random -Minimum 20000 -Maximum 48000;
 $opt+=@('-L',('127.0.0.1:{0}:127.0.0.1:{0}' -f $p),$c.server,('bash '+[char]39+$c.folder+'/start.sh'+[char]39+' '+$p));
 $opened=$false;
 & ssh.exe @opt | ForEach-Object { $u=$_.Trim(); if (!$opened -and ($u -cmatch ('^http://127\.0\.0\.1:'+$p+'/\?session=[A-Za-z0-9_-]+$'))) { $opened=$true; Write-Host 'Connected. Keep this window open. Ctrl+C to stop.'; Start-Process -FilePath $u } elseif ($u -notlike 'Windows PowerShell:*') {Write-Host $u} };
-exit $LASTEXITCODE
+$code=$LASTEXITCODE;
+if ($code -ne 255 -or $attempt -eq 3){exit $code};
+Write-Host 'SSH connection lost. Retrying with a new session. Resume the workspace in the new tab.';
+Start-Sleep -Seconds (3*($attempt+1));
+}

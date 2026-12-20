@@ -1,5 +1,13 @@
 # Release history
 
+## v0.6.5 · Library 2.0
+
+Saved filters, favorites, recent visits, batch progress, lazy thumbnail cache, sampled duplicate detection and verified batch path changes. Added a standalone Chinese user guide.
+
+## v0.6.0 milestone · included in v0.6.5
+
+Adaptive prefetch and motion quality, latency reports, bounded read retries, per-volume position restore, queued QC and Windows SSH reconnection.
+
 ## v0.5.8
 
 - Move the navigation guide switch into the XY toolbar. Keep the review dock independent.
