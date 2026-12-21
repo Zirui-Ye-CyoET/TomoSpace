@@ -1,4 +1,4 @@
-TomoSpace 0.7.2
+TomoSpace 0.7.3
 
 1. Extract the Desktop ZIP. Run Start_TomoSpace.cmd with Python 3.11 or 3.12 installed.
 2. Keep the terminal open. Choose New Project and a writable folder, or Import Project > Choose .tsp… > Done. Start lists saved volumes while they load.

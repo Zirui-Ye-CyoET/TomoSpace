@@ -101,15 +101,50 @@ $('#viewFocus').onclick=()=>{
 $('#goNavigate').onclick=()=>navigateXY()
 $('#galleryAdd').onclick=()=>{if(!opening)$('#open').click()}
 $('#addFirst').onclick=()=>$("#galleryAdd").click()
-async function addTomos(entries){
- if(!entries.length||switching)return
+let importTail=Promise.resolve(),importPending=0
+function enqueueImport(load){
+ const dir=directoryKey,project=appState.project.id,target=importTarget&&{...importTarget}
+ const note=$('#batchNote')
+ const report=()=>{note.textContent=importPending?importPending+' batches queued':''}
+ if(!importPending)note.title=''
+ importPending++;report()
+ const run=async()=>{
+  const valid=()=>dir===directoryKey&&project===appState.project.id
+  try{
+   if(!valid())throw Error('Workspace changed. Re-add this batch.')
+   const entries=await load()
+   if(!valid())throw Error('Workspace changed. Check the original Library.')
+   if(entries.length)await appendTomos(entries,target)
+  }catch(e){note.title+=(note.title?' · ':'')+e.message}
+  finally{importPending--;report();if(!importPending&&note.title)note.textContent=note.title}
+ }
+ importTail=importTail.then(run,run)
+ return importTail
+}
+function addTomos(entries){return enqueueImport(()=>entries)}
+async function appendTomos(entries,target){
+ if(!entries.length)return
+ if(switching||applyingStart)throw Error('Finish the active operation and retry this batch.')
  const inStart=gallery.open&&!$('#startPage').hidden
- if(warming){warmAbort.abort();await warmTask}
+ if(warming&&warmAbort.signal.aborted)await warmTask
  for(const t of entries)t.originalName??=t.name
- await registerSources(entries,inStart&&importTarget?importTarget:{})
- tomos.push(...entries)
+ const dir=directoryKey,project=appState.project.id
+ await registerSources(entries,inStart&&target?target:{})
+ if(dir!==directoryKey||project!==appState.project.id)throw Error('Workspace changed. Check the original Library.')
+ if(warming&&warmAbort.signal.aborted)await warmTask
+ const offset=tomos.length
+ for(const t of entries)tomos.push(t)
+ if(warming)entries.forEach((entry,i)=>appendGalleryTile(entry,offset+i))
  if(entries.length>1)showTool('')
  listTomos()
+ if(inStart&&offset&&gridXY.children.length===tomos.length&&warming){
+  for(let i=offset;i<tomos.length;i++){
+   const row=document.createElement('button'),t=tomos[i];row.className='startCols'
+   row.onclick=e=>{if(e.detail===2&&flushBin())editStartName(t,i);else pickStart(i,e)}
+   $('#startRows').append(row);drawStartRow(t,i)
+  }
+  syncGallerySelection();return
+ }
  showGallery()
  if(inStart||entries.length>1)openStart()
 }

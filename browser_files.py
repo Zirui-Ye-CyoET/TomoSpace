@@ -28,8 +28,26 @@ def handle(server,base,action,body,directory=None):
         return sorted(entries,key=lambda r:(not r['dir'],r['name'].casefold()))
     if action!='import':raise ValueError('Unsupported action')
     files=body['files']
-    if not isinstance(files,list) or not 1<=len(files)<=500:raise ValueError('Select 1–500 volumes')
-    paths=list(dict.fromkeys(resolve(server,body,f) for f in files))
+    folders=body.get('folders',[])
+    if not isinstance(files,list) or not isinstance(folders,list) or not (files or folders):
+        raise ValueError('Select files or folders')
+    paths=dict.fromkeys(resolve(server,body,f) for f in files)
+    match=body.get('match','').strip().casefold()
+    def failed(err):
+        raise ValueError('Cannot read folder: '+str(err.filename))
+    for relative in folders:
+        top=resolve(server,body,relative)
+        if not relative or not top.is_dir():raise ValueError('Select a subfolder')
+        for directory_path,dirs,names in os.walk(top,onerror=failed,followlinks=False):
+            parent=Path(directory_path)
+            if parent.resolve(strict=True)!=parent:raise ValueError('Folder changed during scan')
+            dirs[:]=sorted(n for n in dirs if not n.startswith('.') and not (parent/n).is_symlink())
+            for name in sorted(names):
+                file=parent/name
+                if (name.startswith('.') or file.suffix.lower() not in lib.FORMATS
+                    or match not in name.casefold() or file.is_symlink() or not file.is_file()):continue
+                paths[resolve(server,body,str(file.relative_to(server.roots[body['root']])))] = None
+    if not paths:raise ValueError('No matching MRC, REC, MAP or ST volumes in these folders')
     project=body.get('project','').strip()
     day=body.get('date','')
     if project or day:lib.group(project or 'Inbox',day or '20000101')
@@ -41,9 +59,12 @@ def handle(server,base,action,body,directory=None):
         existing={r['label']:r for r in lib.catalog(server,base,work,'list',dict(lazy=True))}
         items=[]
         with server.input_lock:
+            indices={p:i for i,p in enumerate(server.inputs)}
+            new=[p for p in paths if p not in indices]
+            indices.update((p,len(server.inputs)+i) for i,p in enumerate(new))
+            server.inputs+=tuple(new)
             for p in paths:
-                if p not in server.inputs:server.inputs+=(p,)
-                item={'index':server.inputs.index(p)}
+                item={'index':indices[p]}
                 if str(p) not in existing:
                     item.update(project=project,date=day)
                 items.append(item)

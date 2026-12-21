@@ -221,6 +221,10 @@
       padding: 6px;
       overflow-wrap: anywhere;
     }
+    #files .folderRow {display:flex;align-items:center;padding:0 6px;gap:6px}
+    #files .folderRow button {margin-left:auto;padding:4px 10px}
+    #files .folderRow span {flex:1;padding:7px 0}
+    #files .picked {background:#184140;color:#87f4dd}
     #files label:hover {
       background: #233349;
     }
@@ -275,7 +279,7 @@
     </div>
     <div class="row">
       <select id="roots" class="stretch"></select
-      ><button id="up">Up</button>
+      ><button id="chooseRoot" hidden>Browse…</button><button id="up">Up</button>
     </div>
     <div id="pwd"></div>
     <div class="row">
@@ -284,9 +288,11 @@
         id="pattern"
         placeholder="Filter this folder, e.g. bin4"
       /><button id="allFiles">Select matches</button
-      ><button id="clearFiles">Clear</button>
+      ><button id="allDirs">All folders</button><button id="clearFiles">Clear</button>
     </div>
+    <small>Tick folders to include subfolders. Ctrl adds, Shift selects a range. Open enters a folder.</small>
     <div id="files"></div>
+    <input id="folderMatch" placeholder="Optional file name filter inside folders, e.g. _rec_bin4">
     <div class="row">
       <label class="stretch"
         >Project<input
@@ -303,7 +309,7 @@
     </div>
   </dialog>
   <header>
-    <strong>TomoSpace</strong><b id="workspaceName" style="max-width:22vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">0.7.2</b
+    <strong>TomoSpace</strong><b id="workspaceName" style="max-width:22vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">0.7.3</b
     ><span id="title" class="stretch"></span><span id="save"></span
     ><button id="monitor">Performance</button><button id="full">Full analysis</button>
   </header>
@@ -488,7 +494,7 @@
     let folder = "",
       entries = [],
       dataRoots = [],
-      browseId = 0,
+      anchor=-1,browseId = 0,
       selected = new Set();
     const call = async (action, body) =>
       (await request("/stream/" + action, body)).json();
@@ -533,24 +539,41 @@
       $("#add").disabled = !selected.size;
     }
     function renderEntries() {
+      anchor=-1;
       const items = shown();
       $("#files").replaceChildren(
         ...items.map((e) => {
-          const item = document.createElement(e.dir ? "button" : "label");
-          if (e.dir) {
-            item.textContent = "▸  " + e.name;
-            item.onclick = () =>
-              browse([folder, e.name].filter(Boolean).join("/"));
-          } else {
-            const box = document.createElement("input");
-            box.type = "checkbox";
-            box.checked = selected.has(e.name);
-            box.onchange = () => {
-              if (box.checked) selected.add(e.name);
-              else selected.delete(e.name);
-              summary();
-            };
-            item.append(box, document.createTextNode(e.name));
+          const item = document.createElement(e.dir ? "div" : "label");
+          const box=document.createElement("input");
+          box.type="checkbox";box.checked=selected.has(e.name);
+          box.setAttribute("aria-label",e.name)
+          item.classList.toggle("picked",box.checked)
+          const name=document.createElement("span")
+          name.textContent=(e.dir?"▸  ":"")+e.name;
+          item.append(box,name);
+          if(e.dir){
+            item.classList.add("folderRow")
+            const open=document.createElement("button")
+            open.textContent="Open"
+            open.onclick=event=>{event.stopPropagation();browse([folder,e.name].filter(Boolean).join("/"))}
+            item.append(open)
+          }
+          item.onclick=event=>{
+            event.preventDefault()
+            const idx=items.indexOf(e)
+            if(event.shiftKey&&anchor>=0){
+              for(const entry of items.slice(Math.min(idx,anchor),Math.max(idx,anchor)+1))
+                if(entry.dir===e.dir)selected.add(entry.name)
+            }else if(selected.has(e.name))selected.delete(e.name)
+            else selected.add(e.name)
+            anchor=idx
+            for(const [i,el] of Array.from($("#files").children).entries()){
+              const checked=selected.has(items[i].name)
+              el.classList.toggle("picked",checked)
+              el.firstChild.checked=checked
+            }
+            queueMicrotask(()=>box.checked=selected.has(e.name))
+            summary()
           }
           return item;
         }),
@@ -593,6 +616,7 @@
     pick.addEventListener("close",()=>{startPicker=null});
     $("#openPick").onclick = async () => {
       pick.showModal();
+      $("#folderMatch").value="";
       $("#files").textContent = "Connecting…";
       selected.clear();
       summary();
@@ -614,6 +638,17 @@
         $("#files").textContent = e.message;
       }
     };
+    $("#chooseRoot").hidden=!cfg.desktop
+    $("#chooseRoot").onclick=async()=>{
+      try{
+        const idx=await call("choose-root",{})
+        if(idx===null)return
+        dataRoots=await call("roots",{})
+        $("#roots").replaceChildren(...dataRoots.map((v,i)=>new Option(v,String(i))))
+        $("#roots").value=String(idx)
+        await browse("")
+      }catch(err){$("#pickStatus").textContent=err.message}
+    }
     $("#roots").onchange = () => browse("");
     $("#up").onclick = () => browse(folder.split("/").slice(0, -1).join("/"));
     $("#pattern").oninput = renderEntries;
@@ -625,6 +660,10 @@
       );
       renderEntries();
     };
+    $("#allDirs").onclick=()=>{
+      for(const entry of shown())if(entry.dir)selected.add(entry.name)
+      renderEntries()
+    }
     $("#clearFiles").onclick = () => {
       selected.clear();
       renderEntries();
@@ -634,7 +673,9 @@
       if (!selected.size) return;
       const data = {
         root: +$("#roots").value,
-        files: [...selected].map((v) => [folder, v].filter(Boolean).join("/")),
+        files:entries.filter(e=>!e.dir&&selected.has(e.name)).map(e=>[folder,e.name].filter(Boolean).join("/")),
+        folders:entries.filter(e=>e.dir&&selected.has(e.name)).map(e=>[folder,e.name].filter(Boolean).join("/")),
+        match:$("#folderMatch").value,
         project: $("#project").value.trim(),
         date: $("#day").value,
       };
@@ -648,8 +689,8 @@
         if (dirty.size) throw Error("Save QC first.");
         $("#pickStatus").textContent = "Indexing…";
         if(startPicker){
-          const selectedRows=await (await startPicker.request("/stream/import",data)).json();
-          await panel.contentWindow.analysisSession.addRecords(selectedRows);
+          const apiForBatch=startPicker;
+          panel.contentWindow.analysisSession.addRecords(async()=>await (await apiForBatch.request("/stream/import",data)).json());
           pick.close();
           return;
         }
@@ -1014,7 +1055,7 @@
     }
     $("#metricClear").onclick=()=>{timings.length=0;firstSlice=null;metrics()};
     $("#metricSave").onclick=()=>{
-      const payload={version:"0.7.2",at:new Date().toISOString(),firstSlice,scrollP95:percentile("scroll"),switchP95:percentile("switch"),timings,server:lastStats,used,limit,hits,bytes,loads,evictions,retries:api.retries||0,cancelled:queue.cancelled};
+      const payload={version:"0.7.3",at:new Date().toISOString(),firstSlice,scrollP95:percentile("scroll"),switchP95:percentile("switch"),timings,server:lastStats,used,limit,hits,bytes,loads,evictions,retries:api.retries||0,cancelled:queue.cancelled};
       const a=document.createElement("a");
       a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
       a.download="TomoSpace-performance.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
@@ -1589,6 +1630,9 @@
       $("#launchWait progress").value=value;
       $("#launchWait span").textContent=(fraction<.8?"Transferring":"Reading")+" · "+value+"% · "+rows[0].name;
     };
+    if(cfg.launch&&!cfg.launch[0].length&&!cfg.launch[1]){
+      cfg.launch=null;cfg.projectFirst=true;
+    }
     if(cfg.launch)$("#launchWait").hidden=false;
     if(cfg.launch)startDirect(cfg.launch).catch(err=>{
       document.body.classList.remove("direct");
@@ -1598,11 +1642,12 @@
     else window.welcomeProject(cfg,async ws=>{
       workspace=ws;
       $("#workspaceName").title=ws.path;
-      $("#workspaceName").textContent=ws.title||"0.7.2";
+      $("#workspaceName").textContent=ws.title||"0.7.3";
       cfg.dir=api.dir=ws.key;cfg.path=ws.path;
       if(ws.title||ws.importing){
         await $("#full").onclick({preventDefault(){}});
         if(!analysisReady)throw Error($("#save").textContent);
+        if(cfg.projectFirst)document.body.classList.add("direct");
         return;
       }
       rows = await (await request("/stream/catalog", {})).json();

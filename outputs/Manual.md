@@ -1,4 +1,4 @@
-# TomoSpace 0.7.2 field guide
+# TomoSpace 0.7.3 field guide
 
 ## Start a session
 
@@ -65,12 +65,12 @@ Create a layer before experimenting. History retains up to 100 layer and selecti
 ## Session and review tips
 
 - Keep Center slices in Summary. Use the selector below an individual tomogram to replace its automatic image with one of its own View captures. Choose Center slice to undo the override. Captures keep their original scale bars. View snapshots remains available as a separate collection.
-- Click an orthogonal View plane or the View slicer to mark a location. In the slicer, Pin centers the current point and keeps the pivot fixed during rotation. Click again to set another pivot. Turn Pin off to pan. Reset clears the marker. Free 3D projections do not infer a depth.
+- Click an orthogonal View plane or the View slicer to move the cyan guides. In the slicer, Pin centers the current point and keeps the pivot fixed during rotation. Click again to set another pivot. Turn Pin off to pan. Reset clears the selection. Free 3D projections do not infer a depth.
 - Use semicolon and apostrophe outside input fields to toggle the two side panels. In View these correspond to the QC dock and the image tools. The slice browser has the same shortcuts.
 - Automatic saves and rotated copies are written directly into Project/.recovery and are available in Recent & recovery after exit. Back up hidden files too. Legacy files stay in place.
 - Save the project to preserve Start membership, binning choices, View and Summary settings. A completed 4x to 8x conversion shows an 8x current input and the applied recipe. Use previous volume checks the prior source when available. If sources are unavailable, check the saved list and locate the originals. Older files cannot supply settings that were never recorded.
 
-## Annotation workspace in 0.7.2
+## Annotation workspace in 0.7.3
 
 Press M in Navigate. In Object Properties choose Center only and Pick center, or Tail → Head. Middle-click adds directly. In Pick mode use left clicks. After the tail you can scroll to another depth. Click the head to commit one particle. Escape cancels a draft. Use Flip to swap endpoints. Select Move center, Move head or Move tail and right-click the new position. Review shows XY crops with batch ratings. Double-click to locate. Native Model JSON v2 keeps IDs, QC and named endpoints. Use new filenames when upgrading.
 
@@ -88,4 +88,6 @@ RELION 5 uses centered Angstroms and local-to-tomogram rotations. Imported origi
 
 ## Workstation CLI
 
-Use bash install-cli.sh /path/to/data from the extracted server package with your preferred Python environment active. Keep the Windows TomoSpace-Bridge.cmd session running. Run tomospace from the same SSH account to reach Start, or supply one or more MRC files for Navigate. Use --slices for low-bandwidth streaming. Full analysis transfers the active volume to the browser. Avoid concurrent editing of the same project. Run TomoSpace-Bridge.cmd -Configure to change the SSH target.
+For Ubuntu with system Python 3.9+ and python3-numpy, extract the Server archive and run sudo bash install-system.sh once. Start /usr/local/bin/tomospace as a normal user. The personal alternative is bash install-cli.sh /path/to/data. On Windows run TomoSpace-Bridge.cmd. After authentication use the tray menu to exit. With a verified host and working keys use TomoSpace-Background.cmd. Keep the SSH connection active. Run tomospace for project selection or give filenames to open Navigate. Use --slices for streaming.
+
+In Start, add batches while previews are pending. Choose + Folders, tick folders or Shift-select a range. Open enters a directory. Recursive import skips hidden entries and symlinks. Limit matches by file name to avoid masks or half maps. Submit before navigating to another folder.

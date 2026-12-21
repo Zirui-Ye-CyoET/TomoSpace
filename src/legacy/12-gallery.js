@@ -496,6 +496,8 @@ function openStart(){
  $('#galleryTab').classList.remove('on');$('#startTab').classList.add('on')
  $('#gallerySelect').hidden=true;$('#startPage').hidden=$('#startFooter').hidden=false
  $('#startAll').before($('#galleryAdd'))
+ $('#startFolders').hidden=!(local&&window!==window.top&&window.parent.pickForStart)
+ $('#startFolders').onclick=()=>window.parent.pickForStart(directoryKey,importTarget)
  updateStartTarget()
  const empty=!tomos.length
  $('#startEmpty').hidden=!empty
@@ -649,6 +651,7 @@ async function createBinned(t,d){
 }
 $('#startConfirm').onclick=confirmStart
 async function confirmStart(){
+ if(importPending){startMessage.textContent='Waiting for queued imports';return false}
  if(!tomos.length||applyingStart||mdocBusy)return false
  if($('#mdocPath').value.trim()!==mdocPath){
   if(!await loadMdocs())return false
@@ -803,6 +806,13 @@ function galleryMode(i){
  $('#viewTools').hidden=!view
  cancelAnimationFrame(viewFrame);viewFrame=0;orbit=null
 }
+function appendGalleryTile(entry,i){
+   const tile=document.createElement('button'),plate=document.createElement('div'),caption=document.createElement('div')
+   plate.className='plate';plate.textContent='…';caption.className='galleryName'
+   galleryTitle(caption,i)
+   tile.entry=entry;tile.dataset.number=String(i+1).padStart(3,'0')
+   tile.append(plate,caption);bindGalleryTile(tile,i);gridXY.append(tile)
+}
 function showGallery(){
  if(!tomos.length||opening||switching||savingSummary)return
  if(warming){
@@ -816,11 +826,7 @@ function showGallery(){
  if(gridXY.children.length!==tomos.length||tomos.some((t,i)=>gridXY.children[i]?.entry!==t)){
   gridXY.replaceChildren()
   tomos.forEach((entry,i)=>{
-   const tile=document.createElement('button'),plate=document.createElement('div'),caption=document.createElement('div')
-   plate.className='plate';plate.textContent='…';caption.className='galleryName'
-   galleryTitle(caption,i)
-   tile.entry=entry;tile.dataset.number=String(i+1).padStart(3,'0')
-   tile.append(plate,caption);bindGalleryTile(tile,i);gridXY.append(tile)
+   appendGalleryTile(entry,i)
   })
  }
  const focus=previous>=0?previous:tomos.indexOf(currentTomo)

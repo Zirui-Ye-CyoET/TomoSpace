@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.2</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.3</title>
 <style>/*CSS1*/</style><style>/*CSS2*/</style>
 
 <style>/*CSS3*/</style>
@@ -305,12 +305,12 @@
 <dialog id="gallery" aria-label="Tomogram gallery">
 <div id="galleryTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong>
 <nav><button id="galleryProject">Project</button><button id="galleryLibrary">Library</button><button id="startTab">Start</button><button id="galleryTab">Gallery</button><button id="viewTab">View</button><button id="summaryTab" disabled>Summary</button></nav>
-<span id="galleryTotal"></span><div id="viewTools" hidden><button>XY</button><button>XZ</button><button>YZ</button><button title="Volume rendering">3D</button><button id="viewSlicer">Slicer</button><input type="range" id="viewDepth" min="0" step="1" aria-label="Slice"></div><button id="galleryAdd">+Tomo</button><button id="galleryClose" aria-label="Close gallery">✕</button></div>
+<span id="batchNote" role="status"></span><span id="galleryTotal"></span><div id="viewTools" hidden><button>XY</button><button>XZ</button><button>YZ</button><button title="Volume rendering">3D</button><button id="viewSlicer">Slicer</button><input type="range" id="viewDepth" min="0" step="1" aria-label="Slice"></div><button id="galleryAdd">+Tomo</button><button id="galleryClose" aria-label="Close gallery">✕</button></div>
 <div id="gallerySelect"><button id="galleryAll">Select all</button><button id="galleryNone">Deselect all</button><span id="gallerySelected"></span><span id="linkStatus" role="status"></span></div><div id="startPage" hidden>
 <div id="startPathRow"><label for="startPath">Working Directory</label><input id="startPath" spellcheck="false"><b id="startCheck" hidden>✓</b><button id="startBrowse">Browse…</button></div>
 <div id="mdocRow"><label for="mdocPath">MDOC · Optional</label><input id="mdocPath" placeholder="Folder or .mdoc file" spellcheck="false"><button id="mdocBrowse">Browse…</button><button id="mdocMatch">Match</button><button id="mdocClear">Clear</button></div>
 <div id="startBody"><div id="startCenter">
-<div class="startLine"><strong>Tomograms</strong><span id="startCount"></span><button id="startTarget" hidden title="Change destination in Library"></button><button id="startAll">Select all</button><button id="startNone">Deselect all</button></div>
+<div class="startLine"><strong>Tomograms</strong><span id="startCount"></span><button id="startTarget" hidden title="Change destination in Library"></button><button id="startFolders" hidden>+ Folders</button><button id="startAll">Select all</button><button id="startNone">Deselect all</button></div>
 <div id="startEmpty" hidden><button id="addFirst">
 <svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 36L32 50L59 36M5 44L32 58L59 44" opacity=".5"/><path d="M5 28L32 14L59 28L32 42Z" fill="currentColor" fill-opacity=".08"/><path d="M25 28H39M32 21V35"/></svg>
 <strong>Add tomograms</strong><span>Use +Tomo to add one or more volumes</span><small>.mrc  .rec  .map  .st</small>

@@ -77,7 +77,7 @@ viewXY.addEventListener('pointerup',e=>{
  placeReviewPoint(p)
 })
 function reviewMarker(){
- const marker=$('#rvCursor'),r=reviewNow(),p=r.cursorXYZ
+ const marker=$('#rvCursor'),stack=tomos[browsing].stack,p=viewMode===4?(reviewNow().cursorXYZ||rvFrame?.center):stack.position
  marker.hidden=true
  if(!p||viewMode===3)return
  let x,y
@@ -93,8 +93,9 @@ function reviewMarker(){
  }
  if(x<0||x>1||y<0||y>1)return
  const box=$('#reviewStage').getBoundingClientRect(),area=viewXY.getBoundingClientRect()
- marker.style.left=area.left-box.left+x*area.width+'px'
- marker.style.top=area.top-box.top+y*area.height+'px'
+ Object.assign(marker.style,{left:area.left-box.left+'px',top:area.top-box.top+'px',width:area.width+'px',height:area.height+'px'})
+ marker.style.setProperty('--x',Math.floor(x*area.width)+'px')
+ marker.style.setProperty('--y',Math.floor(y*area.height)+'px')
  marker.hidden=false
 }
 

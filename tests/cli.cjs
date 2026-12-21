@@ -16,10 +16,27 @@ const { createInterface } = require("node:readline");
   try {
     fs.mkdirSync(cwd);
     run("tar", ["xzf", process.env.TS_TAR, "-C", home]);
-    run("bash", [home + "/install-cli.sh", cwd]);
-    const cli = home + "/.local/bin/tomospace";
+    const system = !!process.env.TS_SYSTEM;
+    if (system) env.TOMOSPACE_DATA_ROOTS = cwd;
+    run(
+      "bash",
+      system
+        ? [home + "/install-system.sh", home + "/shared install"]
+        : [home + "/install-cli.sh", cwd],
+    );
+    const cli =
+      home +
+      (system ? "/shared install/bin/tomospace" : "/.local/bin/tomospace");
+    assert.match(run(cli, ["--check"]), /TomoSpace 0.7.3/);
     for (const [i, name] of ["a test.mrc", "b.mrc"].entries())
       fs.copyFileSync("Demo/Phantom-" + (i + 1) + ".mrc", path.join(cwd, name));
+    for (const name of ["A", "B", "C"]) {
+      const dir = path.join(cwd, name, "nested");
+      fs.mkdirSync(dir, { recursive: true });
+      fs.copyFileSync("Demo/Phantom-3.mrc", path.join(dir, name + ".mrc"));
+      fs.writeFileSync(path.join(dir, "ignore.txt"), "metadata");
+      fs.symlinkSync(path.join(cwd, "a test.mrc"), path.join(dir, "link.mrc"));
+    }
     server = spawn(cli, ["--bridge", "--port", "0"], {
       cwd,
       env,
@@ -69,11 +86,61 @@ const { createInterface } = require("node:readline");
       return page.frames().find((f) => f.url().endsWith("&full=1"));
     }
     const p = await open([]);
+    await p.waitForSelector("#newProject");
+    assert(!(await p.isVisible("#resume")));
+    await p.click("#newProject");
+    await p.click("#pick");
+    await p.waitForSelector("#rootChoice");
+    assert.equal(await p.inputValue("#path"), cwd);
+    await p.fill("#path", home);
+    await p.fill("#name", "Testing");
+    await p.click("#go");
     const a = await full(p);
     await a.waitForSelector("#startEmpty:visible");
     await a.click("#galleryAdd");
     await p.waitForSelector("#files label");
-    await p.click("#closePick");
+    let release;
+    const hold = new Promise((resolve) => (release = resolve));
+    await p.route("**/input/**", async (route) => {
+      await hold;
+      await route.continue();
+    });
+    await p.locator("#files label").first().click();
+    await p.click("#add");
+    await a.waitForFunction(() => tomos.length === 1 && warming);
+    assert(await a.isEnabled("#galleryAdd"));
+    await a.click("#startFolders");
+    await p.waitForSelector(".folderRow");
+    await p.locator(".folderRow span").first().click();
+    await p
+      .locator(".folderRow span")
+      .nth(2)
+      .click({ modifiers: ["Shift"] });
+    assert.equal(await p.locator(".folderRow input:checked").count(), 3);
+    await p
+      .locator(".folderRow span")
+      .nth(1)
+      .click({ modifiers: ["Control"] });
+    assert.equal(await p.locator(".folderRow input:checked").count(), 2);
+    await p.click("#add");
+    await a.waitForFunction(() => tomos.length === 3 && warming);
+    await a.click("#galleryAdd");
+    await p.locator("#files label").last().click();
+    await p.click("#add");
+    await a.waitForFunction(() => tomos.length === 4 && warming);
+    release();
+    await a.waitForFunction(() => !warming && tomos.every((t) => t.stack));
+    assert.equal(await a.locator("#startRows button").count(), 4);
+    assert.deepEqual(await a.evaluate(() => tomos.map((t) => t.name)), [
+      "a test.mrc",
+      "A.mrc",
+      "C.mrc",
+      "b.mrc",
+    ]);
+    console.log(
+      "PASS welcome, workspace picker and recursive folder queue with pending volume",
+    );
+
     await p.close();
     const q = await open(["*.mrc"]);
     const f = await full(q);

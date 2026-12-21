@@ -25,16 +25,19 @@ window.analysisSession = {
     await this.open(records[0],null,window.parent.launchProgress)
     if(records.length>1)$("#tomoPanel").open=true
   },
-  async addRecords(records){
+  addRecords(records){
+    return enqueueImport(async()=>{
+    const result=typeof records==='function'?await records():records
     const fresh=[]
-    for(const r of records){
+    for(const r of result){
       if(tomos.some(t=>t.library?.id===r.id&&catalogRoots.get(t)===directoryKey))continue
       const t={name:r.alias||r.name,originalName:r.name,index:r.index,label:r.label,tags:r.tags||[]}
       if(r.review)t.review={marks:[],shots:[],...r.review}
       attachRecord(t,r);fresh.push(t)
     }
-    if(fresh.length)await addTomos(fresh)
-    else startMessage.textContent='Already added'
+    if(!fresh.length)startMessage.textContent='Already added'
+    return fresh
+    })
   },
   async open(r, xyz, progress) {
     if (!r){

@@ -147,6 +147,14 @@ def post(handler,app):
         count=int(handler.headers['Content-Length'])
         if not 0<count<=524288:raise ValueError("Bad request")
         body=json.loads(handler.rfile.read(count))
+        if handler.path=='/stream/choose-root' and server.desktop and not server.guard:
+            selected=app.pick_local('output')
+            if not selected:return handler.reply('null','application/json')
+            root=Path(selected).resolve(strict=True)
+            if not root.is_dir() or root.parent==root:raise ValueError('Choose a data folder below the drive root')
+            with server.input_lock:
+                if root not in server.roots:server.roots.append(root)
+                return handler.reply(json.dumps(server.roots.index(root)),'application/json')
         if handler.path in ('/stream/roots','/stream/browse','/stream/import'):
             import browser_files
             result=browser_files.handle(server,app.ROOT,handler.path.split('/')[-1],body,handler.headers.get('X-Directory'))

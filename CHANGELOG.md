@@ -1,5 +1,12 @@
 # Release history
 
+## v0.7.3
+
+- Open project selection for a bare workstation command. Keep file launches direct.
+- Add recursive folder selection and append new preview batches while work is pending.
+- Use matching cyan View and Navigate guides without circular position markers.
+- Add shared system installation, tray controls and a key-only background SSH option.
+
 ## v0.7.2
 
 - Add personal Linux CLI installation and a per-user SSH bridge to the Windows browser.

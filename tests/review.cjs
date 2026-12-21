@@ -218,6 +218,14 @@ with zipfile.ZipFile(sys.argv[1]) as z:
  await p.mouse.click(area.x+area.width*.55,area.y+area.height*.52)
  await ready()
  assert(await p.isVisible('#rvCursor'))
+ assert(await p.evaluate(()=>{
+  const m=document.querySelector('#rvCursor')
+  return getComputedStyle(m,'::before').width==='1px'&&getComputedStyle(m,'::after').height==='1px'&&getComputedStyle(m).borderTopWidth==='0px'
+ }))
+ await p.keyboard.press('Control+t')
+ assert(!await p.isVisible('#rvCursor'))
+ await p.keyboard.press('Control+t')
+ assert(await p.isVisible('#rvCursor'))
  assert(await p.evaluate(()=>reviewNow().pin&&Math.hypot(...qminus(rvFrame.center,reviewNow().cursorXYZ))<.01))
  await p.keyboard.press('Quote');assert(!await p.isVisible('#reviewPanel'))
  await p.keyboard.press('Quote');assert(await p.isVisible('#reviewPanel'))

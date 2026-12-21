@@ -1,3 +1,7 @@
+# TomoSpace v0.7.3
+
+Rebuild from src. Run tests/cli.cjs with TS_TAR set to the built archive and TS_SYSTEM=1 for the custom-prefix system install, then without TS_SYSTEM for personal mode. Check tests/review.cjs and tomograms.cjs for guides and early summary availability. The Linux installer and synthetic queued imports ran in an isolated prefix. PowerShell parsing and a mock SSH stdout launch passed. Native Windows tray behavior and lab deployment remain unverified. The Model tools retain 0.7.1 functionality, with real STA toolchain verification outstanding.
+
 # TomoSpace v0.7.2
 
 Build the client from src and package with sh build-server.sh. Set TS_TAR to the absolute archive path for tests/cli.cjs and tests/workspace.cjs. Use tests/day1.cjs for slice mode. The workstation command uses a private Linux socket, loopback HTTP and an SSH tunnel. Windows OpenSSH and actual lab network behavior still need native testing. Keep the per-user profile distinct from a shared installation.

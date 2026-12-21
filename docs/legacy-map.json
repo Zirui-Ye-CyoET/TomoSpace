@@ -479,8 +479,7 @@
         "validSliceMeasurement"
       ],
       "11-display.js": [
-        "paintPlane",
-        "currentTomo"
+        "paintPlane"
       ],
       "15-export.js": [
         "currentScale",
@@ -2834,6 +2833,7 @@
       "selectGallery",
       "bindGalleryTile",
       "galleryMode",
+      "appendGalleryTile",
       "showGallery",
       "showXY",
       "closeGallery",
@@ -3020,6 +3020,7 @@
         "savingSummary"
       ],
       "14-summary.js": [
+        "importPending",
         "switchTomo"
       ],
       "16-model.js": [
@@ -3148,23 +3149,19 @@
         "onclick"
       ],
       [
-        513,
+        500,
         "onclick"
       ],
       [
-        518,
+        515,
         "onclick"
       ],
       [
-        519,
+        520,
         "onclick"
       ],
       [
-        524,
-        "onclick"
-      ],
-      [
-        525,
+        521,
         "onclick"
       ],
       [
@@ -3173,106 +3170,114 @@
       ],
       [
         527,
+        "onclick"
+      ],
+      [
+        528,
+        "onclick"
+      ],
+      [
+        529,
         "oninput"
       ],
       [
-        543,
+        545,
         "onclick"
       ],
       [
-        548,
+        550,
         "onclick"
       ],
       [
-        552,
+        554,
         "onclick"
       ],
       [
-        553,
+        555,
         "onchange"
       ],
       [
-        557,
+        559,
         "onclick"
       ],
       [
-        571,
+        573,
         "onclick"
       ],
       [
-        576,
+        578,
         "onclick"
       ],
       [
-        585,
+        587,
         "onclick"
       ],
       [
-        595,
+        597,
         "onkeydown"
       ],
       [
-        650,
+        652,
         "onclick"
       ],
       [
-        752,
+        755,
         "onclick"
       ],
       [
-        753,
+        756,
         "onclick"
       ],
       [
-        757,
+        760,
         "onclick"
       ],
       [
-        758,
+        761,
         "ondblclick"
       ],
       [
-        759,
+        762,
         "onkeydown"
       ],
       [
-        764,
+        767,
         "onclick"
       ],
       [
-        777,
+        780,
         "ondblclick"
       ],
       [
-        1008,
+        1014,
         "onclick"
       ],
       [
-        1036,
+        1042,
         "onfocus"
       ],
       [
-        1036,
+        1042,
         "onfocus"
       ],
       [
-        1037,
+        1043,
         "oninput"
       ],
       [
-        1037,
+        1043,
         "oninput"
       ],
       [
-        1038,
+        1044,
         "onblur"
       ],
       [
-        1039,
+        1045,
         "wheel"
       ],
       [
-        1040,
+        1046,
         "ondblclick"
       ]
     ]
@@ -3576,10 +3581,14 @@
       "wordEscape",
       "summaryWord",
       "cancelPartialMeasure",
+      "enqueueImport",
       "addTomos",
+      "appendTomos",
       "switchTomo"
     ],
     "bindings": [
+      "importTail",
+      "importPending",
       "crcTable"
     ],
     "dependsOn": {
@@ -3697,6 +3706,7 @@
         "restoreTomo",
         "entryFile",
         "gallery",
+        "gridXY",
         "browsing",
         "opening",
         "warmAbort",
@@ -3704,9 +3714,16 @@
         "queueView",
         "pngBlob",
         "warmTask",
+        "applyingStart",
+        "drawStartRow",
+        "pickStart",
+        "editStartName",
         "openStart",
+        "flushBin",
         "confirmStart",
         "chosenViews",
+        "syncGallerySelection",
+        "appendGalleryTile",
         "showGallery",
         "showXY",
         "closeGallery",
@@ -3818,55 +3835,59 @@
         "onclick"
       ],
       [
-        116,
-        "onclick"
-      ],
-      [
-        137,
-        "onchange"
-      ],
-      [
-        141,
-        "onclick"
-      ],
-      [
-        142,
-        "onchange"
-      ],
-      [
         143,
         "onclick"
       ],
       [
-        144,
+        151,
         "onclick"
       ],
       [
-        145,
-        "onclick"
-      ],
-      [
-        228,
-        "onclick"
-      ],
-      [
-        240,
+        172,
         "onchange"
       ],
       [
-        241,
+        176,
+        "onclick"
+      ],
+      [
+        177,
         "onchange"
       ],
       [
-        248,
+        178,
         "onclick"
       ],
       [
-        267,
+        179,
         "onclick"
       ],
       [
-        285,
+        180,
+        "onclick"
+      ],
+      [
+        263,
+        "onclick"
+      ],
+      [
+        275,
+        "onchange"
+      ],
+      [
+        276,
+        "onchange"
+      ],
+      [
+        283,
+        "onclick"
+      ],
+      [
+        302,
+        "onclick"
+      ],
+      [
+        320,
         "onclick"
       ]
     ]
@@ -5554,7 +5575,7 @@
         "closeGallery"
       ],
       "14-summary.js": [
-        "addTomos",
+        "enqueueImport",
         "switchTomo"
       ],
       "16-model.js": [
@@ -5577,15 +5598,15 @@
     },
     "events": [
       [
-        106,
+        109,
         "ondblclick"
       ],
       [
-        107,
+        110,
         "onkeydown"
       ],
       [
-        108,
+        111,
         "keydown"
       ]
     ]

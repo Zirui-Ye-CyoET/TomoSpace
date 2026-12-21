@@ -136,7 +136,7 @@ window.welcomeProject = function (cfg, enter) {
   @media(max-width:850px){main{grid-template-columns:1fr}svg{position:absolute;right:6%;top:12%;width:48%;opacity:.18}footer,header{letter-spacing:1px}section{max-width:100%;min-width:0}}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.2</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.3</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
@@ -149,6 +149,8 @@ window.welcomeProject = function (cfg, enter) {
         <h2></h2>
         <label id="nlabel">Project name<input id="name" maxlength="64" placeholder="e.g. Zooxanthellae" autocomplete="off"></label>
         <label><span id="pathLabel"></span><span class="line"><input id="path" spellcheck="false"><button id="pick" type="button">Browse…</button></span></label>
+        <div id="remotePath" hidden><select id="rootChoice" style="width:100%"></select>
+        <div class="line"><button type="button" id="upDir">Up</button><select id="children" style="width:100%"></select></div></div>
         <div id="preview"></div>
         <div id="sources">
           <input type="file" accept=".tsp" id="welcomeFile" hidden>
@@ -188,6 +190,7 @@ window.welcomeProject = function (cfg, enter) {
   const resume=q('#resume');
   resume.textContent=cfg?'Continue in '+cfg.path+' →':'Continue with browser downloads →';
   resume.title=cfg?.path||'';
+  if(cfg?.projectFirst)resume.hidden=true;
   const preview=()=>{
     const base=path.value.trim(),sep=base.includes('\\')?'\\':'/';
     q('#preview').textContent=mode==='new'?
@@ -205,7 +208,7 @@ window.welcomeProject = function (cfg, enter) {
     q('#go').textContent=create?'Create project →':'Done';
     q('#go').disabled=!create;q('#fileName').textContent='No project selected';
     path.value=cfg?.path||'';path.readOnly=!cfg;handle=null;file.value='';
-    q('#pick').hidden=cfg?.desktop===false;
+    q('#remotePath').hidden=true;
     preview();(create?name:path).focus();
   }
   q('#newProject').onclick=()=>screen('new');
@@ -230,7 +233,24 @@ window.welcomeProject = function (cfg, enter) {
   };
   q('#savedList').onclick=()=>run(()=>start(true));
   const api=cfg&&new VolumeAPI(cfg.key,cfg.dir||cfg.directory);
+  let folders=[],rel='',rootIndex=0
+  async function chooseRemote(folder){
+    const list=await (await api.request('/stream/browse',{root:rootIndex,folder})).json()
+    rel=folder
+    path.value=folders[rootIndex]+(folder?'/'+folder:'')
+    q('#children').replaceChildren(new Option('Choose subfolder…',''),...list.filter(e=>e.dir).map(e=>new Option(e.name,e.name)))
+    q('#remotePath').hidden=false;preview()
+  }
+  q('#rootChoice').onchange=()=>run(()=>{rootIndex=+q('#rootChoice').value;return chooseRemote('')})
+  q('#upDir').onclick=()=>run(()=>chooseRemote(rel.split('/').slice(0,-1).join('/')))
+  q('#children').onchange=()=>run(()=>chooseRemote([rel,q('#children').value].filter(Boolean).join('/')))
   q('#pick').onclick=()=>run(async()=>{
+    if(cfg?.desktop===false){
+      folders=await (await api.request('/stream/roots',{})).json()
+      if(!folders.length)throw Error('Enter an absolute server path.')
+      q('#rootChoice').replaceChildren(...folders.map((v,i)=>new Option(v,String(i))))
+      rootIndex=0;return chooseRemote('')
+    }
     if(cfg){
       const res=await fetch('/pick/output',{method:'POST',headers:{'X-TomoSpace':cfg.key,'X-Directory':api.dir},body:''});
       if(!res.ok)throw Error('Folder picker unavailable. Enter the full path.');

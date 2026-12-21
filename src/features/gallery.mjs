@@ -5,13 +5,13 @@ export function createGallery(ctx) {
     ctx.warmAbort = ctx.appState.previews.begin();
     const signal = ctx.warmAbort.signal,
       budget = ctx.appState.previews.share(ctx.tomos.length),
-      tiles = [...ctx.gridXY.children];
+      tiles = ctx.gridXY.children;
     const tasks = ctx.appState.previews.queue(
       signal,
       (tile) => Number(tile.entry.stamp?.split(",")[0]) || Infinity,
       load,
     );
-    ctx.$("#galleryAdd").disabled = true;
+
     async function load(tile) {
       const t = tile.entry;
       try {
@@ -23,7 +23,7 @@ export function createGallery(ctx) {
               );
         if (signal.aborted) return;
         const start = t.index != null ? 0.35 : 0.04;
-        const stack = await decodeGalleryStack(file, budget, signal, (f) =>
+        const stack = await decodeGalleryStack(file, ctx.appState.previews.share(ctx.tomos.length), signal, (f) =>
           tileStatus(tile, start + (0.98 - start) * f),
         );
         if (signal.aborted) return;
@@ -56,7 +56,13 @@ export function createGallery(ctx) {
         tileStatus(tile, 0);
       }
       ctx.syncGallerySelection();
-      for (const [i, tile] of tiles.entries()) {
+      for (let i=0; ;i++) {
+        if(i>=tiles.length){
+          ctx.$("#summaryTab").disabled = !ctx.tomos.some((t) => t.cover);
+          await tasks.drain()
+          if(i>=tiles.length)break
+        }
+        const tile=tiles[i]
         if (signal.aborted) return;
         const entry = tile.entry,
           plate = tile.firstChild;
@@ -65,6 +71,7 @@ export function createGallery(ctx) {
             await prepareMiddle(entry, plate, signal);
             if (signal.aborted) return;
             tile.done = true;
+            ctx.$("#summaryTab").disabled = false;
             const badge = document.createElement("span");
             badge.textContent = tile.dataset.number;
             plate.append(badge);
@@ -90,12 +97,11 @@ export function createGallery(ctx) {
         !ctx.$("#startTools").contains(document.activeElement)
       )
         ctx.refreshStart();
-      await tasks.drain();
     } finally {
       if (signal.aborted) await tasks.drain();
       ctx.warmAbort = null;
       ctx.warming = false;
-      ctx.$("#galleryAdd").disabled = false;
+
       ctx.$("#galleryTotal").textContent = ctx.tomos.length + " tomograms";
       ctx.syncGallerySelection();
     }
