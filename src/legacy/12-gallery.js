@@ -630,7 +630,10 @@ async function createBinned(t,d){
  const stem=volumeStem(d.name||t.name)
  const name=await saveLocal(stem+'_bin'+d.target+'.mrc',blob,'Volume')
  const file=new File([blob],name)
- const next={file,name,originalName:name,binRecipe:{input:d.input,target:d.target},factor:d.target,selected:t.selected,include:t.include,previous:t}
+ if(t===currentTomo)rememberTomo()
+ const sourceObjects=t.state?.model?.objects||t.annotationObjects
+ const annotationObjects=sourceObjects?Runtime.rescaleObjects(sourceObjects,factor):null
+ const next={file,name,originalName:name,annotationObjects,binRecipe:{input:d.input,target:d.target},factor:d.target,selected:t.selected,include:t.include,previous:t}
  if(serverActive())next.saved={key:directoryKey,saved:name}
  await linkVolume(t,stem,d.input)
  await linkVolume(next,stem,d.target)

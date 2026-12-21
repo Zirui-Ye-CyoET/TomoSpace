@@ -364,3 +364,26 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 #galleryView.hideTools.hideDock{grid-template-columns:minmax(0,1fr)}
 #galleryView.hideReviewLabels :is(#rvCursor,#rvMarks,#rvGuide){display:none!important}
 #sourcePrompt{max-height:32vh;overflow:auto}
+#annPanel,#annConvert,#annLayers{padding:6px 8px;border:1px solid #41505e;border-radius:6px;margin:6px 0;background:#111e2840}
+#annPanel summary,#annConvert summary,#annLayers summary{font-size:11px;color:var(--ui-accent,#75dfcc);cursor:pointer;letter-spacing:.06em;padding:5px 0}
+#annPanel select,#annExport,#annList button{width:100%;margin:4px 0}
+#annDetails,#annCounts,#annMsg{display:block;white-space:pre-line;font:11px/1.55 monospace;color:var(--ui-accent,#71ddc7);margin:6px 0}
+#annThumbs{display:flex;gap:3px}#annThumbs canvas{width:32%;height:auto}
+#annLayers{max-height:20vh;overflow:auto}
+#annDialog{width:min(900px,93vw);max-height:90vh;border:1px solid #354959;border-radius:10px;color:#d6e4ed;background:#121d28;padding:18px}
+#annDialog::backdrop{background:#050a10bb}
+#annGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;max-height:65vh;overflow:auto;margin:14px 0}
+#annGrid button{min-width:0;overflow:hidden;font-size:11px}#annGrid canvas{display:block;width:100%;margin:auto;max-width:130px}
+#annDialog .selRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#annPanel input[type=checkbox],#annCurve input[type=checkbox]{width:auto;cursor:pointer}
+#modInspector #annMode,#modInspector #annRef,#modInspector #annRelation{width:100%;cursor:pointer}
+#annCurve button,#annPanel button,#annLayers button{font-size:12px;padding:6px 5px;white-space:normal}
+#annCurve summary,#annRefine summary,#annSlices summary{font-size:11px;padding:6px 0;color:var(--ui-accent,#73e1cf)}
+#annLength{display:block;margin:4px 0;font:12px monospace}
+#annCurve button,#annCurve select,#annCurve input{margin:3px 0}
+#annExport{color:var(--ui-accent,#84ead4);border-color:var(--ui-accent,#84ead4)}
+#annThumbs canvas,#annGrid canvas{position:static;inset:auto;display:block;height:auto;aspect-ratio:1;min-width:0;pointer-events:none}
+#annThumbs canvas{width:calc((100% - 6px)/3);border-radius:4px}
+#annGrid canvas{width:100%;height:auto}
+#modInspector #annPanel input[type=checkbox],#modInspector #annCurve input[type=checkbox]{width:auto;padding:0}
+#annPart[hidden],#annCancel[hidden],#annSurface[hidden],#annFiber[hidden]{display:none!important}

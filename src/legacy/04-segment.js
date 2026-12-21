@@ -85,9 +85,10 @@ function segTools(){
  label.selectedIndex=layers.indexOf(activeLayer)
  $('#segBegin').textContent=segActive?'Finish · Esc':'Edit label'
  $('#segBegin').classList.toggle('on',segActive)
- $('#segNew').disabled=layers.length>=32||draw||pending||segBusy||!!segPreview
- $('#segBegin').disabled=!activeLayer||draw||pending
+ $('#segNew').disabled=layers.length>=512||draw||pending||segBusy||!!segPreview
+ $('#segBegin').disabled=!activeLayer||draw||pending||segBusy||!!segPreview
  $('#segEdit').hidden=!segActive
+ syncLabelTools()
  $('#segShape').value=$('#paintShape').value
  if(document.activeElement!==$('#segRadius'))$('#segRadius').value=$('#paintRadius').value
  $('#segRadius').disabled=$('#segShape').value!=='Brush'
@@ -96,13 +97,13 @@ function segTools(){
  $('#segSave').disabled=!layers.length||segBusy||!!segPreview
  $('#segLoad').disabled=segBusy||draw||pending||exporting||!!segPreview
  $('#segAccept').hidden=!segPreview
- $('#segCancel').hidden=!segAnchor
+ $('#segCancel').hidden=!segAnchor&&!segPreview
  $('#segAnchor').disabled=!!segPreview||segBusy
  $('#segAnchor').textContent=segAnchor?'Preview gap':'Set first slice'
- $('#segPrevious').disabled=$('#segNext').disabled=!!segAnchor||segBusy
+ $('#segPrevious').disabled=$('#segNext').disabled=!!segAnchor||segBusy||!!segPreview
  $('#segLabel').disabled=!!segPreview||segBusy
  const k=imageView.a[2]
- $('#segPlane').textContent=planeName(imageView)+' · '+axes[k]+' '+P[k]+' · 1 slice'+(segAnchor?' · from '+axes[segAnchor.a[2]]+' '+segAnchor.z:'')
+ $('#segPlane').textContent=planeName(imageView)+' · '+axes[k]+' '+P[k]+' · '+$('#segExtent').value+(segAnchor?' · from '+axes[segAnchor.a[2]]+' '+segAnchor.z:'')
  $('#segName').disabled=!activeLayer
  if(document.activeElement!==$('#segName'))$('#segName').value=activeLayer?.name||''
  $('#segUndo').disabled=false;ballTools()
@@ -116,7 +117,7 @@ function beginSeg(){
  $('#paintGate').checked=false;$('#paintTint').checked=true
  $('#paintMode').value='Highlight';$('#dimOutside').value=100
  $('#mode').value='Mean';$('#depth').value=1
- segMsg('Draw on a single slice. Hold Space to hide the overlay.')
+ segMsg('Choose Plane, Slab or Ball. Hold Space to hide the overlay.')
  paintMode(true)
 }
 $('#segmentPanel').ontoggle=()=>{
@@ -124,7 +125,7 @@ $('#segmentPanel').ontoggle=()=>{
  else if(segActive&&!drag){paintMode(false);segMsg('')}
 }
 $('#segNew').onclick=()=>{
- if(layers.length>=32)return
+ if(layers.length>=512)return
  addLayer();beginSeg()
  $('#segName').focus();$('#segName').select()
 }
@@ -142,7 +143,7 @@ $('#segRadius').oninput=e=>{$('#paintRadius').value=e.target.value}
 $('#segShape').onchange=e=>{$('#paintShape').value=e.target.value;polygonDraft=null;hideBrush();render()}
 $('#segOpacity').oninput=()=>{if(segActive)render()}
 $('#segOutline').onchange=()=>render()
-$('#segUndo').onclick=()=>{if(segPreview)cancelGap();else jump7(logbook.pos-1)}
+$('#segUndo').onclick=()=>{if(segPreview)cancelGap();else annotationStep(false)}
 $('#segMrc').onclick=()=>exportPaint(true)
 function hideBrush(){for(const el of document.querySelectorAll('.segCursor'))el.hidden=true}
 function brushCursor(v,e){
@@ -157,7 +158,7 @@ function brushCursor(v,e){
 }
 appState.tools.shortcut('segment',e=>{
  if(!segActive||e.target.closest('input:not([type=range]),textarea,select,[contenteditable=true]'))return
- if(e.key==='Escape'&&(segAnchor||ball)&&!drag){e.stopImmediatePropagation();e.preventDefault();cancelGap();return}
+ if(e.key==='Escape'&&(segAnchor||ball||segPreview)&&!drag){e.stopImmediatePropagation();e.preventDefault();cancelGap();return}
  if(e.code==='Space'&&!drag){
   e.preventDefault();e.stopImmediatePropagation()
   if(!segPeek){segPeek=true;hideBrush();render()}
@@ -218,7 +219,7 @@ $('#segAccept').onclick=()=>{
  if(!segPreview||segPreview.m!==activeLayer)return
  const fromCircles=!!ball
  const {m,out}=segPreview
- m.strokes.push(...out);clearGap();paintChange(()=>m.strokes.splice(-out.length))
+ m.strokes=m.strokes.concat(out);clearGap();paintChange(()=>m.strokes.splice(-out.length))
  if(fromCircles){
   $('#paintShape').value='Brush';$('#eraseOn').classList.remove('on');segTools()
  }
@@ -331,6 +332,7 @@ function resetPaint(){
  paintList()
 }
 function paintList(){
+ for(const layer of layers)layer.uid??=Runtime.annotationId()
  const panel=$('#layerRows')
  panel.replaceChildren()
  $('#layerGroup').hidden=false

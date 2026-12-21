@@ -1,4 +1,4 @@
-# TomoSpace v0.6.7
+# TomoSpace v0.7.0
 
 A personal cryo-ET workspace for MRC browsing, multi-volume review, QC and detailed inspection. Start with the [field guide](outputs/Manual.md).
 

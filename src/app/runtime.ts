@@ -44,6 +44,7 @@ export class ToolManager {
           if (
             e.isComposing ||
             host.document?.getElementById("workspaceWelcome") ||
+            host.document?.getElementById("annDialog")?.hasAttribute("open") ||
             host.document?.getElementById("library")?.hasAttribute("open")
           )
             return;
@@ -68,7 +69,7 @@ export class ToolManager {
   }
   panel(root: Document, id: string) {
     for (const p of root.querySelectorAll<HTMLDetailsElement>(
-      "aside details:not(#adjust)",
+      "aside > details:not(#adjust)",
     ))
       p.open = p.id === id;
     root.querySelector<HTMLDetailsElement>("#adjust")!.open =

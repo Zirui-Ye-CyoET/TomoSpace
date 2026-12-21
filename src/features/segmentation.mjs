@@ -544,7 +544,7 @@ export function createSegmentation(ctx) {
     if (
       !Array.isArray(doc.labels) ||
       !doc.labels.length ||
-      doc.labels.length > 32
+      doc.labels.length > 512
     )
       throw Error("Invalid label count.");
     return doc.labels.map((m, index) => {
@@ -602,6 +602,8 @@ export function createSegmentation(ctx) {
         };
       });
       return {
+        uid: typeof m.uid==="string"?m.uid:crypto.randomUUID(),
+        origin:m.origin,
         name: m.name.slice(0, 48),
         group: m.group.slice(0, 48),
         serial: index + 1,

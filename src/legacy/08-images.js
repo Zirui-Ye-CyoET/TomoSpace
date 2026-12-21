@@ -42,6 +42,7 @@ function jump7(...args){return features.history.jump7(...args)}
 function historyKey(e){
  if(!(e.ctrlKey||e.metaKey)||e.altKey||modOn||drag||e.target.closest('dialog,textarea,input:not([type=range]),[contenteditable=true]'))return
  const key=e.key.toLowerCase()
+ if(segActive&&Runtime.historyDirection(e)){e.stopImmediatePropagation();e.preventDefault();annotationStep(Runtime.historyDirection(e)>0);return}
  if(Runtime.historyDirection(e)>0){e.stopImmediatePropagation();e.preventDefault();if(!pending&&!draw&&!Runtime.replayNext(items,sequence)&&logbook)jump7(logbook.pos+1)}
 }
 appState.tools.shortcut('images',historyKey,true)
@@ -223,7 +224,7 @@ $('#imageManager').onkeydown=e=>{
 }
 
 function showTool(id){appState.tools.panel(document,id)}
-for(const panel of document.querySelectorAll('aside details:not(#adjust)')){
+for(const panel of document.querySelectorAll('aside > details:not(#adjust)')){
  panel.querySelector('summary').addEventListener('click',e=>{
   e.preventDefault();showTool(panel.open?'':panel.id)
  })

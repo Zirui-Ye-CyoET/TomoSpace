@@ -145,6 +145,7 @@ function paintBand(g,v,l,u){
 let layers=[],activeLayer=null,painting=false,paintRevision=0,paintUndo=[],polygonDraft=null
 const paintColors=['#31edd0','#ffbb59','#b399ff','#ff708e','#7fc9ff']
 function paintChange(undo){
+ if(undo)touchProject()
  if(segAnchor&&activeLayer!==segAnchor.m||ball&&activeLayer!==ball.m)clearGap()
  if(undo)paintUndo.push({stamp:++sequence,undo})
  paintRevision++
@@ -163,7 +164,7 @@ function dropBall(){
 }
 function ballTools(){
  $('#ballStart').hidden=!!ball
- $('#ballStart').disabled=draw||pending||segBusy||!!segPreview||exporting||(!activeLayer||!!activeLayer.strokes.length)&&layers.length>=32
+ $('#ballStart').disabled=draw||pending||segBusy||!!segPreview||exporting||(!activeLayer||!!activeLayer.strokes.length)&&layers.length>=512
  $('#circleTools').hidden=!ball
  $('#manualActions').hidden=!!ball
  if(!ball)return

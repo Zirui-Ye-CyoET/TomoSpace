@@ -1,3 +1,4 @@
+import {tracePath} from "../features/annotations.mjs";
 // Live dependencies: $, P, axes, ball, band, bandDomain, bandGrip, bandHist, browsing, clamp, clipCrop, crop, cutDrag, displaySelection, drag, drawingModel, editCut, guideColors, guideEdges, handleOf, highlightFor, inCrop, instance, measureText, measuring, metric, modId, modOn, modProject, modSelection, modSource, modVertex, obj, objects, oblique, planeName, polygonDraft, profile, qdot, rawSection, reviewNow, ringPath, ruler, samePlane, segPeek, selectSlab, selectionHistogram, slabCamera, slabIndex, sliceCorners, sliceStats, tomos, viewBox, viewMode, views, visibleGeometry, volume, zRange
 export function createOverlays(ctx) {
   function drawMeasure(v) {
@@ -112,7 +113,8 @@ export function createOverlays(ctx) {
         o.items.forEach((a, i) => {
           if (!ctx.visibleGeometry(a)) return;
           const selected = ctx.modSelection.has(a),
-            pts = a.map((p) => ctx.modProject(v, p)),
+            path = o.type===1&&o.smooth?tracePath(a,ctx.metric().map(x=>x>0?x:1),true):a,
+            pts = path.map((p) => ctx.modProject(v, p)),
             highlight = ctx.highlightFor(o);
           const [x, y, z] = pts[0];
           g.strokeStyle = o.color;
@@ -148,14 +150,14 @@ export function createOverlays(ctx) {
             }
           } else {
             const visible = (p, j) =>
-              ctx.inCrop(a[j]) && Math.abs(p[2]) <= 0.55;
+              ctx.inCrop(path[j]) && Math.abs(p[2]) <= 0.55;
             pts.forEach((p, j) => {
               if (visible(p, j) && j && visible(pts[j - 1], j - 1))
                 g.lineTo(p[0], p[1]);
               else g.moveTo(p[0], p[1]);
             });
             if (
-              o.type === 2 &&
+              o.type === 2 && !o.open &&
               pts.every(visible) &&
               !(selected && ctx.drawingModel)
             )
@@ -164,9 +166,9 @@ export function createOverlays(ctx) {
             if (selected) g.fillStyle = highlight;
             if (selected)
               pts.forEach((p, j) => {
-                if (!visible(p, j)) return;
+                if (!visible(p, j)||path!==a&&j%16) return;
                 g.fillRect(p[0] - 3, p[1] - 3, 6, 6);
-                if (a[j] === ctx.modVertex) {
+                if (a[path===a?j:j/16] === ctx.modVertex) {
                   g.strokeStyle = highlight;
                   g.lineWidth = 2;
                   g.beginPath();
@@ -176,6 +178,7 @@ export function createOverlays(ctx) {
               });
           }
         });
+    ctx.drawAnnotation(v,g);
     g.restore();
   }
   function projectMeasure(v) {

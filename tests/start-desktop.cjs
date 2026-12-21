@@ -29,12 +29,14 @@ runpy.run_path('tomospace',run_name='__main__')`;
  assert.equal(await a.evaluate(()=>currentTomo),null);
  await a.click('#startConfirm');await require('./open-gallery.js')(a);
  assert.equal(await a.evaluate(()=>currentTomo.name),'Phantom-1.mrc');
+ const originalId=await a.evaluate(()=>{modelMode(true);obj.paired=true;adding=true;placeParticle([10,10,6]);placeParticle([14,14,9]);const id=obj.records[0].uid;modelMode(false);return id})
  await a.click('#navStart')
  await a.waitForFunction(()=>!warming)
  await a.click('#startRows button')
  await a.fill('#setupInput','4');await a.fill('#setupTarget','8');await a.click('#setBin')
  await a.click('#startConfirm')
  await a.waitForFunction(()=>!warming&&!applyingStart&&tomos[0].factor===8)
+ assert.deepEqual(await a.evaluate(()=>[objects[0].records[0].uid,objects[0].items[0][0]]),[originalId,[5.75,5.75,3.5]])
  await a.click('#startTab')
  await a.click('#galleryProject')
  await a.click('#saveProject')

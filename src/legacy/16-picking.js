@@ -1,0 +1,452 @@
+// Drafts never enter a saved model or an undo snapshot.
+let annDraft = null,
+  annCursor = null,
+  annWarning = "",
+  annFrame = 0;
+function annCancel() {
+  annSuggestion = null;
+  annDraft = annCursor = null;
+  annWarning = "";
+}
+function placeParticle(p) {
+  annSuggestion = null;
+  const o = Runtime.identify(obj);
+  if (o.paired && !annDraft) {
+    adding = true;
+    annDraft = { o, volume, tail: p };
+    annCursor = null;
+    annWarning = "";
+    modUpdate();
+    return;
+  }
+  const tail = o.paired ? annDraft?.tail : null;
+  if (tail) {
+    try {
+      Runtime.direction(tail, p);
+    } catch (e) {
+      modelStatus.textContent = e.message;
+      return;
+    }
+  }
+  const center = tail ? Runtime.midpoint(tail, p) : p;
+  annCancel();
+  const limit = $("#annDistance").valueAsNumber;
+  if (
+    limit > 0 &&
+    o.items.some(([q]) => Math.hypot(...q.map((x, i) => x - center[i])) < limit)
+  )
+    annWarning = "Nearby particle · check overlap";
+  modRemember();
+  instance = appendInstance(o);
+  o.items[instance].push(center);
+  const r = Runtime.identify(o).records[instance];
+  if (tail) Object.assign(r, { tail, head: p });
+  modVertex = center;
+  objectSelected = false;
+  drawingModel = false;
+  modReveal();
+}
+function drawAnnotation(v, g) {
+  if (!$("#annAxis").checked && !annDraft && !annSuggestion) return;
+  function marker(tail, head, color, selected, draft) {
+    const [x, y, z] = modProject(v, tail),
+      [u, w, d] = head ? modProject(v, head) : [x, y, z];
+    if (
+      !selected &&
+      !draft &&
+      Math.min(Math.abs(z), Math.abs(d)) > 1 &&
+      z * d > 0
+    )
+      return;
+    g.save();
+    g.strokeStyle = g.fillStyle = color;
+    g.lineWidth = 1.7;
+    g.shadowColor = "#071119";
+    g.shadowBlur = 3;
+    if (draft || Math.min(Math.abs(z), Math.abs(d)) > 0.55)
+      g.setLineDash([4, 3]);
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(u, w);
+    g.stroke();
+    g.setLineDash([]);
+    g.beginPath();
+    g.arc(x, y, 4, 0, Math.PI * 2);
+    g.stroke();
+    if (head) {
+      g.fillRect((x + u) / 2 - 2, (y + w) / 2 - 2, 4, 4);
+      g.translate(u, w);
+      if (Math.hypot(u - x, w - y) < 4) {
+        g.font = "bold 13px monospace";
+        g.fillText(d > z ? "+" : "−", 6, 4);
+      } else {
+        g.rotate(Math.atan2(w - y, u - x));
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(-10, 4);
+        g.lineTo(-10, -4);
+        g.closePath();
+        g.fill();
+      }
+    }
+    g.restore();
+  }
+  if ($("#annAxis").checked)
+    for (const o of objects)
+      if (!o.type && o.shown)
+        o.records?.forEach((r, i) => {
+          if (r.tail && inCrop(o.items[i][0]))
+            marker(
+              r.tail,
+              r.head,
+              modSelection.has(o.items[i]) ? "#ffcd67" : o.color,
+              modSelection.has(o.items[i]),
+            );
+        });
+  if (annSuggestion)
+    marker(annSuggestion.tail, annSuggestion.head, "#ffb565", true, true);
+  if (annDraft && annDraft.volume === volume)
+    marker(annDraft.tail, annCursor, "#ffcf69", true, true);
+}
+for (const v of [...views.filter((v) => v.a), oblique])
+  v.c.addEventListener("pointermove", (e) => {
+    if (
+      !modOn ||
+      !annDraft ||
+      drag ||
+      e.buttons ||
+      (v === oblique && (!v.screen || v.rotate))
+    )
+      return;
+    const base = v === oblique ? v.center : P,
+      [x, y] = modProject(v, base),
+      diff = modDelta(v, e.offsetX - x, e.offsetY - y);
+    annCursor = base.map((n, k) => n + diff[k]);
+    if (!annFrame)
+      annFrame = requestAnimationFrame(() => {
+        annFrame = 0;
+        if (modOn && annDraft) modPaint();
+      });
+  });
+function annThumb(p, [i, j, k], title) {
+  const c = document.createElement("canvas"),
+    n = (c.width = c.height = 80),
+    g = c.getContext("2d");
+  const s = Math.max(16, 2 * obj.size) / 40,
+    q = p.map(Math.round),
+    data = g.createImageData(n, n);
+  if (volume) {
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        q[i] = Math.round(p[i] + (x - 40) * s);
+        q[j] = Math.round(p[j] + (40 - y) * s);
+        const off = 4 * (x + y * n);
+        if (q.some((a, k) => a < 0 || a >= D[k])) continue;
+        const value = grayFor(
+          voxel(
+            volume,
+            q.reduce((sum, a, b) => sum + a * volume.stride[b], 0),
+          ),
+        );
+        data.data.fill(value, off, off + 3);
+        data.data[off + 3] = 255;
+      }
+    g.putImageData(data, 0, 0);
+  }
+  g.fillStyle = "#8af8dc";
+  g.font = "bold 11px monospace";
+  g.fillText(title, 3, 12);
+  for (const sign of [-1, 1]) {
+    g.fillRect(40 + sign * 5, 40, sign * 5, 1);
+    g.fillRect(40, 40 + sign * 5, 1, sign * 5);
+  }
+  return c;
+}
+function annotationPanel() {
+  if (
+    annDraft &&
+    (annDraft.o !== obj ||
+      annDraft.volume !== volume ||
+      !adding ||
+      !obj?.shown ||
+      obj.locked)
+  )
+    annCancel();
+  $("#annLayers").hidden = !volume || !layers.length;
+  $("#annList").replaceChildren(
+    ...layers.map((layer) => {
+      layer.uid ??= Runtime.annotationId();
+      const b = document.createElement("button");
+      b.textContent = layer.name;
+      b.classList.toggle("on", layer === activeLayer);
+      b.onclick = () => {
+        annCancel();
+        activeLayer = layer;
+        selectionPath = layer.group;
+        $("#paintTint").checked = true;
+        paintRevision++;
+        paintList();
+        modUpdate();
+      };
+      return b;
+    }),
+  );
+  syncSpatial();
+  $("#annPanel").hidden = !obj || !!obj.type;
+  if (!obj || obj.type) return;
+  const r = Runtime.identify(obj).records[instance],
+    p = obj.items[instance]?.[0];
+  $("#annMode").value = obj.paired ? "pair" : "center";
+  $("#modAdd").textContent = annDraft
+    ? "Pick head"
+    : obj.paired
+      ? "Pick tail"
+      : "+ Pick";
+  $("#annPick").textContent = annDraft
+    ? "Pick head"
+    : obj.paired
+      ? "Pick tail"
+      : "Pick center";
+  $("#annPick").disabled = obj.locked || !obj.shown;
+  $("#annCancel").hidden = !annDraft;
+  $("#annFlip").disabled = !selectedEntries().some(
+    ({ o, i }) => !o.locked && o.shown && o.records[i]?.tail,
+  );
+  const part = $("#annPart");
+  if (part.dataset.id !== r?.uid) part.value = "center";
+  part.dataset.id = r?.uid || "";
+  part.hidden = !r?.tail;
+  $("#annReview").disabled = !obj.items.length;
+  $("#annToMask").disabled = !volume || !obj.items.length || oblique.on;
+  const xyz = (p) => p.map((n) => +n.toFixed(2)).join("  ");
+  const detail = annDraft
+    ? "Tail   " + xyz(annDraft.tail) + "\nChange slice or place head"
+    : r?.head
+      ? "Tail   " +
+        xyz(r.tail) +
+        "\nCenter " +
+        xyz(p) +
+        "\nHead   " +
+        xyz(r.head) +
+        "\nLength " +
+        (metric().every((x) => x > 0)
+          ? (Runtime.direction(r.tail, r.head, metric()).length / 10).toFixed(
+              2,
+            ) + " nm"
+          : Runtime.direction(r.tail, r.head).length.toFixed(2) + " vox")
+      : p
+        ? "Center " + xyz(p) + " · Unknown orientation"
+        : "";
+  $("#annDetails").textContent = [detail, annWarning]
+    .filter(Boolean)
+    .join("\n");
+  $("#annThumbs").replaceChildren(
+    ...(volume && p
+      ? [
+          annThumb(p, [0, 1, 2], "XY"),
+          annThumb(p, [0, 2, 1], "XZ"),
+          annThumb(p, [1, 2, 0], "YZ"),
+        ]
+      : []),
+  );
+  annCount();
+}
+function annCount() {
+  const rows = obj.records.filter(
+    (r) => !$("#annAccepted").checked || r.qc === "Accepted",
+  );
+  const n = rows.filter((r) => r.tail).length;
+  $("#annCounts").textContent =
+    rows.length +
+    " total · " +
+    n +
+    " directed · " +
+    (rows.length - n) +
+    " undirected";
+  $("#annExport").disabled = !rows.length || !!annDraft;
+}
+$("#annAccepted").onchange = annCount;
+$("#annPick").onclick = () => $("#modAdd").click();
+$("#annMode").onchange = (e) => {
+  e.target.blur();
+  annCancel();
+  obj.paired = e.target.value === "pair";
+  changedModel();
+  $("#modAdd").click();
+};
+$("#annAxis").onchange = modPaint;
+$("#annCancel").onclick = () => {
+  annCancel();
+  modUpdate();
+};
+$("#annFlip").onclick = () => {
+  const rows = selectedEntries().filter(
+    ({ o, i }) => !o.locked && o.shown && o.records[i].tail,
+  );
+  if (!rows.length) return;
+  modRemember();
+  for (const { o, i } of rows) {
+    const r = o.records[i];
+    [r.head, r.tail] = [r.tail, r.head];
+  }
+  modUpdate();
+};
+let reviewPage = 0;
+const reviewSet = new Set();
+function renderPicks() {
+  const filter = $("#annFilter").value;
+  const list = obj.records
+    .map((r, i) => i)
+    .filter(
+      (i) => filter === "All" || (obj.records[i].qc || "Unrated") === filter,
+    );
+  const end = Math.max(0, Math.ceil(list.length / 30) - 1);
+  reviewPage = clamp(reviewPage, 0, end);
+  $("#annPage").textContent =
+    reviewPage + 1 + " / " + (end + 1) + " · " + list.length;
+  $("#annNext").disabled = reviewPage === end;
+  $("#annPrev").disabled = !reviewPage;
+  $("#annGrid").replaceChildren(
+    ...list.slice(reviewPage * 30, reviewPage * 30 + 30).map((i) => {
+      const b = document.createElement("button"),
+        r = obj.records[i];
+      b.dataset.item = i;
+      b.classList.toggle("on", reviewSet.has(i));
+      b.append(
+        annThumb(obj.items[i][0], [0, 1, 2], r.tail ? "Axis" : "XY"),
+        document.createTextNode(obj.names[i] + " · " + (r.qc || "Unrated")),
+      );
+      b.onclick = () => {
+        if (b.classList.toggle("on")) reviewSet.add(i);
+        else reviewSet.delete(i);
+      };
+      b.ondblclick = () => {
+        $("#annDialog").close();
+        modChoose(obj, i);
+      };
+      return b;
+    }),
+  );
+  $("#annRatings")
+    .querySelectorAll("button")
+    .forEach((b) => (b.disabled = obj.locked));
+}
+$("#annReview").onclick = () => {
+  annCancel();
+  annotationPanel();
+  reviewSet.clear();
+  reviewPage = 0;
+  $("#annFilter").value = "All";
+  renderPicks();
+  $("#annDialog").showModal();
+};
+$("#annClose").onclick = () => $("#annDialog").close();
+$("#annFilter").onchange = () => {
+  reviewPage = 0;
+  reviewSet.clear();
+  renderPicks();
+};
+$("#annAll").onclick = () =>
+  $("#annGrid")
+    .querySelectorAll("button:not(.on)")
+    .forEach((b) => b.click());
+for (const [id, step] of [
+  ["annNext", 1],
+  ["annPrev", -1],
+])
+  $("#" + id).onclick = () => {
+    reviewSet.clear();
+    reviewPage += step;
+    renderPicks();
+  };
+$("#annRatings").onclick = (e) => {
+  if (!reviewSet.size || obj.locked || e.target.tagName !== "BUTTON") return;
+  modRemember();
+  for (const i of reviewSet)
+    obj.records[i].qc =
+      e.target.textContent === "Unrated" ? "" : e.target.textContent;
+  reviewSet.clear();
+  renderPicks();
+  modelUI();
+};
+async function particleBundle(o, accepted, random) {
+  const { rows, directed, motl, axes, coords } = Runtime.particleTables(
+    o,
+    metric(),
+    accepted,
+    random,
+  );
+  const zip = roiArchive("Particles/"),
+    files = new Map();
+  const add = (key, text) => files.set(key, new Blob([text + "\n"]));
+  const mod = (name, pts, type = 0) =>
+    files.set(
+      name + ".mod",
+      encodeMod([demoObject(name, type, o.color, type ? 2 : o.size, pts)]),
+    );
+  add("coordinates.csv", coords);
+  mod("all_centers", [rows.map((r) => r.center)]);
+  if (directed.length) {
+    mod(
+      "pairs",
+      directed.map((r) => [r.head, r.tail]),
+      1,
+    );
+    for (const key of ["head", "center", "tail"])
+      mod(key === "center" ? "centroid" : key, [directed.map((r) => r[key])]);
+    add("pairs_InitMOTL.csv", motl);
+    add("pairs_RotAxes.csv", axes);
+  }
+  add(
+    "manifest.json",
+    JSON.stringify(
+      {
+        version: 1,
+        source: source(),
+        object: o.name,
+        objectId: o.uid,
+        dimensions: D,
+        spacing: metric(),
+        offset: volume?.offsetXYZ,
+        coordinates: "zero-based XYZ voxel centers; IMOD XY +0.5",
+        reference: "Y",
+        axis: "head minus tail in voxel coordinates",
+        roll: random ? "random radians" : "fixed zero",
+        rows,
+      },
+      null,
+      2,
+    ),
+  );
+  for (const [name, blob] of files) await zip.add(name, blob);
+  return zip.finish();
+}
+$("#annExport").onclick = async () => {
+  const b = $("#annExport"),
+    name = modelStem() + "_particles.zip",
+    src = volume,
+    dir = directoryKey,
+    target = chosen;
+  b.disabled = true;
+  try {
+    const file = await particleBundle(
+      obj,
+      $("#annAccepted").checked,
+      $("#annRoll").checked,
+    );
+    if (volume !== src || dir !== directoryKey || target !== chosen)
+      throw Error("Workspace changed. Retry export.");
+    if (chosen || serverActive())
+      modelStatus.textContent =
+        "Saved · Model/" + (await saveLocal(name, file, "Model"));
+    else {
+      downloadBlob(name, file);
+      modelStatus.textContent = name;
+    }
+  } catch (e) {
+    modelStatus.textContent = e.message;
+  } finally {
+    if (obj && !obj.type) annCount();
+    else b.disabled = false;
+  }
+};

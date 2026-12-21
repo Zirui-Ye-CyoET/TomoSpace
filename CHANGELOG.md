@@ -1,5 +1,11 @@
 # Release history
 
+## v0.7.0
+
+- Add named particle endpoints, persistent IDs, flip, review and directed export bundles.
+- Add segment previews, particle conversion, trace sampling, mesh export and spatial selections.
+- Restore old single-point models and maintain model coordinates across mean binning.
+
 ## v0.6.7
 
 - Confirm a .tsp with Done and see saved Start rows and binning during source verification.

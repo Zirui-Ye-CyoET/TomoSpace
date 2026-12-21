@@ -266,37 +266,40 @@
         "modVertex",
         "touchProject"
       ],
+      "16-picking.js": [
+        "drawAnnotation"
+      ],
       "20-workbench.js": [
         "workbenchKey"
       ]
     },
     "events": [
       [
-        267,
+        268,
         "onclick"
       ],
       [
-        378,
+        379,
         "onclick"
       ],
       [
-        382,
+        383,
         "onclick"
-      ],
-      [
-        403,
-        "oninput"
       ],
       [
         404,
-        "onclick"
+        "oninput"
       ],
       [
         405,
+        "onclick"
+      ],
+      [
+        406,
         "onkeydown"
       ],
       [
-        410,
+        411,
         "onblur"
       ]
     ]
@@ -779,6 +782,9 @@
       ],
       "11-display.js": [
         "refreshImagePanel"
+      ],
+      "16-model.js": [
+        "touchProject"
       ]
     },
     "events": [
@@ -847,15 +853,11 @@
         "onchange"
       ],
       [
-        189,
+        190,
         "onclick"
       ],
       [
-        193,
-        "onclick"
-      ],
-      [
-        210,
+        194,
         "onclick"
       ],
       [
@@ -864,6 +866,10 @@
       ],
       [
         212,
+        "onclick"
+      ],
+      [
+        213,
         "onclick"
       ]
     ]
@@ -964,12 +970,10 @@
         "currentImage",
         "nextImage",
         "copyDisplay",
-        "logbook",
         "branch7",
         "record7"
       ],
       "08-images.js": [
-        "jump7",
         "drawStack",
         "trackImage",
         "useImage",
@@ -996,6 +1000,10 @@
         "modelStem",
         "modOn",
         "modelOverlay"
+      ],
+      "16-segments.js": [
+        "annotationStep",
+        "syncLabelTools"
       ]
     },
     "events": [
@@ -1008,28 +1016,24 @@
         "onclick"
       ],
       [
-        122,
+        123,
         "ontoggle"
       ],
       [
-        126,
+        127,
         "onclick"
       ],
       [
-        131,
+        132,
         "onchange"
       ],
       [
-        134,
+        135,
         "onchange"
-      ],
-      [
-        138,
-        "onkeydown"
       ],
       [
         139,
-        "onclick"
+        "onkeydown"
       ],
       [
         140,
@@ -1037,50 +1041,50 @@
       ],
       [
         141,
-        "oninput"
+        "onclick"
       ],
       [
         142,
-        "onchange"
-      ],
-      [
-        143,
         "oninput"
       ],
       [
-        144,
+        143,
         "onchange"
       ],
       [
+        144,
+        "oninput"
+      ],
+      [
         145,
-        "onclick"
+        "onchange"
       ],
       [
         146,
         "onclick"
       ],
       [
-        152,
+        147,
+        "onclick"
+      ],
+      [
+        153,
         "pointerleave"
       ],
       [
-        167,
+        168,
         "keyup"
       ],
       [
-        168,
+        169,
         "blur"
-      ],
-      [
-        173,
-        "onclick"
       ],
       [
         174,
         "onclick"
       ],
       [
-        180,
+        175,
         "onclick"
       ],
       [
@@ -1088,35 +1092,35 @@
         "onclick"
       ],
       [
-        217,
+        182,
         "onclick"
       ],
       [
-        234,
+        218,
         "onclick"
       ],
       [
-        248,
+        235,
         "onclick"
       ],
       [
         249,
-        "onchange"
-      ],
-      [
-        281,
-        "onkeydown"
-      ],
-      [
-        282,
-        "onblur"
-      ],
-      [
-        299,
         "onclick"
       ],
       [
-        307,
+        250,
+        "onchange"
+      ],
+      [
+        282,
+        "onkeydown"
+      ],
+      [
+        283,
+        "onblur"
+      ],
+      [
+        300,
         "onclick"
       ],
       [
@@ -1124,59 +1128,63 @@
         "onclick"
       ],
       [
-        310,
+        309,
+        "onclick"
+      ],
+      [
+        311,
         "keydown"
       ],
       [
-        346,
+        348,
         "onclick"
       ],
       [
-        350,
+        352,
         "ondblclick"
       ],
       [
-        354,
+        356,
         "onclick"
       ],
       [
-        371,
+        373,
         "ondragover"
       ],
       [
-        372,
+        374,
         "ondrop"
       ],
       [
-        391,
+        393,
         "onchange"
       ],
       [
-        394,
+        396,
         "ondragstart"
       ],
       [
-        405,
+        407,
         "onclick"
       ],
       [
-        406,
+        408,
         "onclick"
       ],
       [
-        413,
+        415,
         "ondblclick"
       ],
       [
-        414,
+        416,
         "onkeydown"
       ],
       [
-        416,
+        418,
         "onblur"
       ],
       [
-        418,
+        420,
         "onclick"
       ]
     ]
@@ -1286,6 +1294,9 @@
         "modelStem",
         "modOn",
         "modelOverlay"
+      ],
+      "16-segments.js": [
+        "ballStroke"
       ]
     },
     "events": [
@@ -1338,7 +1349,7 @@
         "onchange"
       ],
       [
-        191,
+        192,
         "onclick"
       ]
     ]
@@ -1797,6 +1808,7 @@
         "paintRevision",
         "paintUndo",
         "polygonDraft",
+        "segActive",
         "drawRings"
       ],
       "04-segment.js": [
@@ -1884,6 +1896,9 @@
         "applyLayout",
         "modeText"
       ],
+      "16-segments.js": [
+        "annotationStep"
+      ],
       "20-workbench.js": [
         "guidesHidden"
       ]
@@ -1894,20 +1909,16 @@
         "onclick"
       ],
       [
-        48,
+        49,
         "pointerdown"
       ],
       [
-        49,
+        50,
         "ontoggle"
       ],
       [
-        50,
-        "oninput"
-      ],
-      [
         51,
-        "onclick"
+        "oninput"
       ],
       [
         52,
@@ -1918,32 +1929,32 @@
         "onclick"
       ],
       [
-        91,
+        54,
+        "onclick"
+      ],
+      [
+        92,
         "onkeydown"
       ],
       [
-        96,
+        97,
         "onblur"
       ],
       [
-        111,
+        112,
         "onclick"
       ],
       [
-        112,
+        113,
         "ondblclick"
       ],
       [
-        118,
+        119,
         "onclick"
       ],
       [
-        124,
+        125,
         "ontoggle"
-      ],
-      [
-        212,
-        "onclick"
       ],
       [
         213,
@@ -1955,18 +1966,22 @@
       ],
       [
         215,
-        "onkeydown"
-      ],
-      [
-        227,
-        "click"
-      ],
-      [
-        231,
         "onclick"
       ],
       [
-        391,
+        216,
+        "onkeydown"
+      ],
+      [
+        228,
+        "click"
+      ],
+      [
+        232,
+        "onclick"
+      ],
+      [
+        392,
         "onchange"
       ]
     ]
@@ -2983,7 +2998,8 @@
         "tomoNote",
         "currentTomo",
         "switching",
-        "listTomos"
+        "listTomos",
+        "rememberTomo"
       ],
       "13-review.js": [
         "changeReview",
@@ -3193,67 +3209,67 @@
         "onkeydown"
       ],
       [
-        642,
+        645,
         "onclick"
       ],
       [
-        744,
+        747,
         "onclick"
       ],
       [
-        745,
+        748,
         "onclick"
       ],
       [
-        749,
+        752,
         "onclick"
       ],
       [
-        750,
+        753,
         "ondblclick"
       ],
       [
-        751,
+        754,
         "onkeydown"
       ],
       [
-        756,
+        759,
         "onclick"
       ],
       [
-        769,
+        772,
         "ondblclick"
       ],
       [
-        1000,
+        1003,
         "onclick"
       ],
       [
-        1028,
+        1031,
         "onfocus"
-      ],
-      [
-        1028,
-        "onfocus"
-      ],
-      [
-        1029,
-        "oninput"
-      ],
-      [
-        1029,
-        "oninput"
-      ],
-      [
-        1030,
-        "onblur"
       ],
       [
         1031,
-        "wheel"
+        "onfocus"
       ],
       [
         1032,
+        "oninput"
+      ],
+      [
+        1032,
+        "oninput"
+      ],
+      [
+        1033,
+        "onblur"
+      ],
+      [
+        1034,
+        "wheel"
+      ],
+      [
+        1035,
         "ondblclick"
       ]
     ]
@@ -3607,11 +3623,15 @@
         "views"
       ],
       "03-planes.js": [
-        "resetDensity"
+        "resetDensity",
+        "layers",
+        "activeLayer",
+        "paintRevision"
       ],
       "04-segment.js": [
         "selectionPending",
-        "settleSelectionMove"
+        "settleSelectionMove",
+        "paintList"
       ],
       "06-render.js": [
         "releaseRenderers",
@@ -3823,27 +3843,27 @@
         "onclick"
       ],
       [
-        220,
+        228,
         "onclick"
-      ],
-      [
-        232,
-        "onchange"
-      ],
-      [
-        233,
-        "onchange"
       ],
       [
         240,
+        "onchange"
+      ],
+      [
+        241,
+        "onchange"
+      ],
+      [
+        248,
         "onclick"
       ],
       [
-        259,
+        267,
         "onclick"
       ],
       [
-        277,
+        285,
         "onclick"
       ]
     ]
@@ -4109,6 +4129,7 @@
         "saveLocal",
         "$",
         "D",
+        "copy",
         "clamp",
         "volume",
         "P",
@@ -4135,6 +4156,9 @@
         "segEncode",
         "selectionPending"
       ],
+      "05-layers.js": [
+        "paintMode"
+      ],
       "06-render.js": [
         "layout3",
         "layoutButton",
@@ -4144,13 +4168,15 @@
         "viewBox"
       ],
       "07-regions.js": [
-        "displayFields"
+        "displayFields",
+        "logbook"
       ],
       "08-images.js": [
         "showTool",
         "render",
         "pending",
         "exporting",
+        "sequence",
         "roiName",
         "items",
         "current",
@@ -4182,6 +4208,20 @@
         "roiArchive",
         "modelStatus",
         "modelAuto"
+      ],
+      "16-picking.js": [
+        "annDraft",
+        "annCancel",
+        "placeParticle",
+        "annotationPanel"
+      ],
+      "16-segments.js": [
+        "annBranch",
+        "annotationStep"
+      ],
+      "16-structures.js": [
+        "curvePanel",
+        "annSuggestion"
       ]
     },
     "events": [
@@ -4206,276 +4246,651 @@
         "onabort"
       ],
       [
-        62,
+        63,
         "beforeunload"
       ],
       [
-        65,
+        66,
         "visibilitychange"
-      ],
-      [
-        74,
-        "onclick"
       ],
       [
         75,
         "onclick"
       ],
       [
-        140,
+        76,
         "onclick"
       ],
       [
         141,
-        "onchange"
+        "onclick"
       ],
       [
         142,
+        "onchange"
+      ],
+      [
+        143,
         "onclick"
       ],
       [
-        148,
+        149,
         "onclick"
       ],
       [
-        150,
+        151,
         "onclick"
       ],
       [
-        152,
+        153,
         "onclick"
       ],
       [
-        247,
+        248,
         "ondragover"
       ],
       [
-        253,
+        254,
         "ondragleave"
       ],
       [
-        254,
+        255,
         "ondrop"
       ],
       [
-        258,
+        259,
         "ondragstart"
       ],
       [
-        265,
+        266,
         "ondragend"
       ],
       [
-        302,
+        303,
         "onkeydown"
       ],
       [
-        307,
+        308,
         "onblur"
       ],
       [
-        382,
+        387,
         "onclick"
       ],
       [
-        388,
+        393,
         "onclick"
       ],
       [
-        404,
+        409,
         "ondblclick"
       ],
       [
-        418,
+        423,
         "ondblclick"
-      ],
-      [
-        601,
-        "pointerdown"
-      ],
-      [
-        602,
-        "contextmenu"
-      ],
-      [
-        603,
-        "auxclick"
-      ],
-      [
-        608,
-        "onclick"
-      ],
-      [
-        614,
-        "onclick"
-      ],
-      [
-        615,
-        "oninput"
-      ],
-      [
-        616,
-        "onclick"
       ],
       [
         617,
-        "onchange"
+        "pointerdown"
       ],
       [
         618,
-        "oninput"
+        "contextmenu"
+      ],
+      [
+        619,
+        "auxclick"
       ],
       [
         624,
-        "onkeydown"
-      ],
-      [
-        629,
-        "onkeydown"
+        "onclick"
       ],
       [
         630,
-        "onkeydown"
+        "onclick"
       ],
       [
         631,
-        "onclick"
-      ],
-      [
-        637,
-        "onchange"
-      ],
-      [
-        638,
-        "onchange"
-      ],
-      [
-        668,
-        "onchange"
-      ],
-      [
-        669,
-        "onkeydown"
-      ],
-      [
-        673,
         "oninput"
       ],
       [
-        679,
+        632,
+        "onclick"
+      ],
+      [
+        633,
         "onchange"
       ],
       [
-        679,
-        "onblur"
+        634,
+        "oninput"
       ],
       [
-        680,
-        "wheel"
-      ],
-      [
-        688,
-        "onchange"
-      ],
-      [
-        694,
+        640,
         "onkeydown"
       ],
       [
+        645,
+        "onkeydown"
+      ],
+      [
+        646,
+        "onkeydown"
+      ],
+      [
+        647,
+        "onclick"
+      ],
+      [
+        653,
+        "onchange"
+      ],
+      [
+        654,
+        "onchange"
+      ],
+      [
+        684,
+        "onchange"
+      ],
+      [
+        685,
+        "onkeydown"
+      ],
+      [
+        689,
+        "oninput"
+      ],
+      [
+        695,
+        "onchange"
+      ],
+      [
+        695,
+        "onblur"
+      ],
+      [
         696,
+        "wheel"
+      ],
+      [
+        704,
         "onchange"
       ],
       [
-        697,
+        710,
+        "onkeydown"
+      ],
+      [
+        712,
         "onchange"
       ],
       [
-        698,
+        713,
+        "onchange"
+      ],
+      [
+        714,
         "onclick"
       ],
       [
-        699,
+        715,
         "onclick"
       ],
       [
-        700,
+        716,
         "onclick"
       ],
       [
-        701,
+        717,
         "onclick"
       ],
       [
-        703,
+        719,
         "onclick"
       ],
       [
-        707,
+        723,
         "click"
       ],
       [
-        731,
+        748,
         "onchange"
-      ],
-      [
-        786,
-        "onclick"
-      ],
-      [
-        786,
-        "onclick"
-      ],
-      [
-        788,
-        "onclick"
-      ],
-      [
-        792,
-        "ondblclick"
-      ],
-      [
-        793,
-        "onpointerdown"
-      ],
-      [
-        794,
-        "onlostpointercapture"
-      ],
-      [
-        795,
-        "onpointermove"
-      ],
-      [
-        801,
-        "lostpointercapture"
-      ],
-      [
-        802,
-        "click"
       ],
       [
         803,
-        "change"
+        "onclick"
       ],
       [
-        804,
-        "onchange"
+        803,
+        "onclick"
       ],
       [
         805,
-        "onchange"
+        "onclick"
       ],
       [
-        806,
-        "onclick"
+        809,
+        "ondblclick"
+      ],
+      [
+        810,
+        "onpointerdown"
+      ],
+      [
+        811,
+        "onlostpointercapture"
       ],
       [
         812,
+        "onpointermove"
+      ],
+      [
+        818,
+        "lostpointercapture"
+      ],
+      [
+        819,
+        "click"
+      ],
+      [
+        820,
+        "change"
+      ],
+      [
+        821,
+        "onchange"
+      ],
+      [
+        822,
+        "onchange"
+      ],
+      [
+        823,
         "onclick"
       ],
       [
-        816,
+        829,
+        "onclick"
+      ],
+      [
+        833,
         "resize"
+      ]
+    ]
+  },
+  "16-picking.js": {
+    "functions": [
+      "annCancel",
+      "placeParticle",
+      "drawAnnotation",
+      "annThumb",
+      "annotationPanel",
+      "annCount",
+      "renderPicks",
+      "particleBundle"
+    ],
+    "bindings": [
+      "annDraft",
+      "annCursor",
+      "annWarning",
+      "annFrame",
+      "reviewPage",
+      "reviewSet"
+    ],
+    "dependsOn": {
+      "01-startup.js": [
+        "directoryKey",
+        "chosen",
+        "serverActive",
+        "downloadBlob",
+        "saveLocal",
+        "$",
+        "D",
+        "clamp",
+        "volume",
+        "P",
+        "drag"
+      ],
+      "02-edit.js": [
+        "views"
+      ],
+      "03-planes.js": [
+        "layers",
+        "activeLayer",
+        "paintRevision"
+      ],
+      "04-segment.js": [
+        "selectionPath",
+        "paintList"
+      ],
+      "08-images.js": [
+        "metric"
+      ],
+      "09-workspace.js": [
+        "source",
+        "voxel",
+        "grayFor"
+      ],
+      "10-slicer.js": [
+        "oblique"
+      ],
+      "15-export.js": [
+        "roiArchive",
+        "modelStatus"
+      ],
+      "16-model.js": [
+        "modelStem",
+        "encodeMod",
+        "changedModel",
+        "demoObject",
+        "modOn",
+        "objects",
+        "obj",
+        "instance",
+        "adding",
+        "drawingModel",
+        "appendInstance",
+        "objectSelected",
+        "modSelection",
+        "selectedEntries",
+        "modRemember",
+        "modUpdate",
+        "modChoose",
+        "modelUI",
+        "inCrop",
+        "modProject",
+        "modVertex",
+        "modDelta",
+        "modReveal",
+        "modPaint"
+      ],
+      "16-structures.js": [
+        "syncSpatial",
+        "annSuggestion"
+      ]
+    },
+    "events": [
+      [
+        112,
+        "pointermove"
+      ],
+      [
+        182,
+        "onclick"
+      ],
+      [
+        268,
+        "onchange"
+      ],
+      [
+        269,
+        "onclick"
+      ],
+      [
+        270,
+        "onchange"
+      ],
+      [
+        277,
+        "onchange"
+      ],
+      [
+        278,
+        "onclick"
+      ],
+      [
+        282,
+        "onclick"
+      ],
+      [
+        319,
+        "onclick"
+      ],
+      [
+        323,
+        "ondblclick"
+      ],
+      [
+        334,
+        "onclick"
+      ],
+      [
+        343,
+        "onclick"
+      ],
+      [
+        344,
+        "onchange"
+      ],
+      [
+        349,
+        "onclick"
+      ],
+      [
+        357,
+        "onclick"
+      ],
+      [
+        362,
+        "onclick"
+      ],
+      [
+        424,
+        "onclick"
+      ]
+    ]
+  },
+  "16-segments.js": {
+    "functions": [
+      "annBranch",
+      "annotationStep",
+      "sphereStrokes",
+      "ballStroke",
+      "newDerivedLayer",
+      "clearCenters",
+      "syncLabelTools"
+    ],
+    "bindings": [
+      "annRedo",
+      "annProposal"
+    ],
+    "dependsOn": {
+      "01-startup.js": [
+        "$",
+        "axes",
+        "copy",
+        "volume",
+        "drag"
+      ],
+      "03-planes.js": [
+        "layers",
+        "activeLayer",
+        "paintRevision",
+        "polygonDraft",
+        "paintChange",
+        "segActive",
+        "segPreview",
+        "segBusy",
+        "segMsg",
+        "ball"
+      ],
+      "04-segment.js": [
+        "segTools",
+        "planeStroke",
+        "selectionPath"
+      ],
+      "05-layers.js": [
+        "selectionGrid"
+      ],
+      "06-render.js": [
+        "viewBox"
+      ],
+      "07-regions.js": [
+        "setSlice",
+        "logbook"
+      ],
+      "08-images.js": [
+        "jump7",
+        "render",
+        "sequence",
+        "metric",
+        "lengths"
+      ],
+      "09-workspace.js": [
+        "voxel",
+        "imageView"
+      ],
+      "15-export.js": [
+        "modelStatus"
+      ],
+      "16-model.js": [
+        "demoObject",
+        "modOn",
+        "modSource",
+        "objects",
+        "obj",
+        "modHistory",
+        "modelMode",
+        "modRemember",
+        "modUpdate",
+        "modChoose",
+        "stepModel",
+        "touchProject"
+      ],
+      "16-picking.js": [
+        "annDraft",
+        "annCancel"
+      ]
+    },
+    "events": [
+      [
+        124,
+        "onclick"
+      ],
+      [
+        144,
+        "onclick"
+      ],
+      [
+        145,
+        "onclick"
+      ],
+      [
+        197,
+        "onclick"
+      ],
+      [
+        260,
+        "onclick"
+      ],
+      [
+        262,
+        "onchange"
+      ],
+      [
+        263,
+        "onclick"
+      ]
+    ]
+  },
+  "16-structures.js": {
+    "functions": [
+      "annRun",
+      "annSpacing",
+      "annPath",
+      "curvePanel",
+      "activeTrace",
+      "xyContours",
+      "syncSpatial",
+      "annNormalTools"
+    ],
+    "bindings": [
+      "annSuggestion"
+    ],
+    "dependsOn": {
+      "01-startup.js": [
+        "chosen",
+        "serverActive",
+        "downloadBlob",
+        "saveLocal",
+        "$",
+        "D",
+        "copy",
+        "clamp",
+        "volume"
+      ],
+      "03-planes.js": [
+        "layers"
+      ],
+      "04-segment.js": [
+        "planeStroke"
+      ],
+      "05-layers.js": [
+        "selectionGrid"
+      ],
+      "06-render.js": [
+        "viewBox"
+      ],
+      "08-images.js": [
+        "metric",
+        "lengths"
+      ],
+      "15-export.js": [
+        "roiArchive",
+        "modelStatus"
+      ],
+      "16-model.js": [
+        "modelStem",
+        "modelRevision",
+        "demoObject",
+        "objects",
+        "obj",
+        "instance",
+        "adding",
+        "drawingModel",
+        "appendInstance",
+        "objectSelected",
+        "modSelection",
+        "modAnchor",
+        "selectedEntries",
+        "removeEntries",
+        "modRemember",
+        "modUpdate",
+        "modChoose",
+        "inBounds",
+        "inCrop",
+        "modVertex",
+        "modPaint"
+      ],
+      "16-picking.js": [
+        "annDraft"
+      ],
+      "16-segments.js": [
+        "sphereStrokes",
+        "newDerivedLayer"
+      ]
+    },
+    "events": [
+      [
+        2,
+        "onclick"
+      ],
+      [
+        51,
+        "onchange"
+      ],
+      [
+        321,
+        "onchange"
+      ],
+      [
+        322,
+        "oninput"
+      ],
+      [
+        323,
+        "onclick"
       ]
     ]
   },
@@ -4634,51 +5049,47 @@
         "onclick"
       ],
       [
-        258,
+        262,
         "onclick"
       ],
       [
-        259,
+        263,
         "onchange"
       ],
       [
-        264,
+        268,
         "onclick"
       ],
       [
-        267,
-        "onclick"
-      ],
-      [
-        273,
-        "onclick"
-      ],
-      [
-        274,
-        "onclick"
-      ],
-      [
-        275,
-        "onclick"
-      ],
-      [
-        276,
+        271,
         "onclick"
       ],
       [
         277,
-        "onchange"
+        "onclick"
       ],
       [
-        282,
+        278,
         "onclick"
+      ],
+      [
+        279,
+        "onclick"
+      ],
+      [
+        280,
+        "onclick"
+      ],
+      [
+        281,
+        "onchange"
       ],
       [
         286,
         "onclick"
       ],
       [
-        287,
+        290,
         "onclick"
       ],
       [
@@ -4686,35 +5097,39 @@
         "onclick"
       ],
       [
-        292,
+        295,
+        "onclick"
+      ],
+      [
+        296,
         "oninput"
       ],
       [
-        293,
+        297,
         "change"
       ],
       [
-        294,
+        298,
         "click"
       ],
       [
-        295,
+        299,
         "click"
       ],
       [
-        307,
+        311,
         "pointerdown"
       ],
       [
-        319,
+        323,
         "visibilitychange"
       ],
       [
-        328,
+        332,
         "onresize"
       ],
       [
-        331,
+        335,
         "hashchange"
       ]
     ]

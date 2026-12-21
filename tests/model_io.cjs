@@ -10,7 +10,7 @@ const {spawn}=require('node:child_process'),path=require('node:path')
  const host=await new Promise((ok,fail)=>{server.stdout.once('data',x=>ok(x.toString().trim()));server.on('exit',fail)})
  const p=await b.newPage(),errors=[]
  p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(6000)
- await p.goto('http://'+host+'/#model');await p.click("#resume");await p.waitForSelector("#resume",{state:"detached"})
+ await p.goto('http://'+host+'/#model');await p.click("#resume");await p.waitForSelector("#resume",{state:"detached"});await p.evaluate(()=>document.documentElement.classList.add("hasTomo"))
  const dir=path.join(root,'Model')
  const snapshot=()=>p.evaluate(()=>JSON.parse(nativeModel()))
  await p.fill('#modName','Particle A');await p.locator('#modName').blur()

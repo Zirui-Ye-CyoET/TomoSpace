@@ -1,3 +1,9 @@
+# TomoSpace v0.7.0
+
+The 0.6.7 design docs describe the broader roadmap. Implemented shared IDs, editor history routing, label previews, paired picking, particle review, PEET-style exports, curve controls, XY lofts and spatial queries. The live page is built from src. Read outputs/Manual.md and run tests/picking.cjs, structures.cjs, projects.cjs and start-desktop.cjs. Synthetic Chromium and geometry tests cover the new paths. The PEET executable, native Windows and real laboratory data still need independent validation.
+
+Open work includes a persistent out-of-core annotation store, generic surface topology, full skeleton tracing, orthogonal filament inspection and performance tests on large libraries. Current segmentation keeps immutable stroke rasters in projects. Tiling applies to refinement. Prior grids and generated subsets are independent. Never replace original volumes during annotation.
+
 # Design after v0.6.7
 
 Read docs/ANNOTATION.md and docs/PARTICLE-PICKING.md before changing either editor. Design only. Runtime unchanged. Check the PEET reference fixture before claiming export compatibility.

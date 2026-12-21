@@ -24,6 +24,7 @@ function recoveryStore(key,text){
 }
 function changedModel(){
  if(modSource!==volume)return
+ touchProject()
  dirtyModel=true;modelRevision++
  modelAuto.textContent='Pending'
  if(!saveTimer)saveTimer=setTimeout(flushModel,600)
@@ -197,7 +198,7 @@ function selectedEntries(){
 }
 function removeEntries(entries){
  for(const {o,i} of entries.reverse()){
-  o.items.splice(i,1);o.names.splice(i,1)
+  o.records?.splice(i,1);o.items.splice(i,1);o.names.splice(i,1)
  }
 }
 function selectRows(e,row,o,i){
@@ -232,7 +233,7 @@ function classify(target){
  for(const {o,a,i} of moving){
   let name=o.names[i]
   while(names.has(name))name=numbered(target.base,target.next++)
-  target.items.push(a);target.names.push(name);names.add(name)
+  Runtime.identify(target).records.push(Runtime.identify(o).records[i]);target.items.push(a);target.names.push(name);names.add(name)
  }
  removeEntries(moving)
  endClassify()
@@ -313,7 +314,9 @@ function modelMode(on){
   $('#local').textContent='Finish ROI or measurement before opening Model'
   return
  }
- modOn=on
+ if(on&&(segPreview||segBusy||ball||polygonDraft))return
+ if(on&&painting)paintMode(false)
+ annCancel();modOn=on
  for(const v of views)v.manualDetail=v.followParticle=false
  document.body.classList.toggle('modDemo',on)
  applyLayout()
@@ -339,11 +342,12 @@ function modelMode(on){
  render()
 }
 function modelSnapshot(...args){return features.model.modelSnapshot(...args)}
-function modRemember(...args){return features.model.modRemember(...args)}
+function modRemember(...args){features.model.modRemember(...args);modHistory.at(-1).stamp=++sequence;annBranch()}
 function modUpdate(){
  modelUI();modPaint()
 }
 function modChoose(o,n=-1,locate=true,row=null,keep=false){
+ annCancel()
  if((crop||zRange)&&n>=0&&!visibleGeometry(o.items[n])){n=-1;keep=false}
  objectSelected=!!row&&n<0
  obj=o;instance=n;modVertex=null;adding=drawingModel=false
@@ -371,6 +375,7 @@ function modColorDot(o){
   const d=document.createElement('i');d.style.background=o.color;return d
  }
 function modelUI(){
+ objects.forEach(Runtime.identify)
  if(crop||zRange){
   for(const a of modSelection)if(!visibleGeometry(a))modSelection.delete(a)
   if(obj?.items[instance]&&!visibleGeometry(obj.items[instance])){instance=-1;modVertex=null;drawingModel=false}
@@ -417,7 +422,8 @@ function modelUI(){
     b.objectRow=row;bindInstance(b,o,i)
     b.ondblclick=()=>inlineRename(b)
     const label=document.createElement('span');label.textContent=modId(o,i);b.append(label)
-    const info=document.createElement('span');info.textContent=type?a.length+' pts':'Z '+Math.round(a[0][2]);b.append(info)
+    const info=document.createElement('span'),r=o.records[i]
+    info.textContent=type?a.length+' pts':(r.tail?'↗ ':'')+(r.qc?({Accepted:'✓ ',Rejected:'× ',Uncertain:'? '}[r.qc]||''):'')+'Z '+Math.round(a[0][2]);b.append(info)
     })
     row.after(fragment)
    }
@@ -434,15 +440,17 @@ function previewNames(){
  return base
 }
 function modProperties(){
+ curvePanel()
  $('#modelRecover').hidden=!!(chosen||serverActive())
  $('#modManager .modHead strong').textContent=crop?'Model · '+roiName(current):'Model Manager'
  for(const id of ['modelSave','modelExport'])$('#'+id).title=crop?'Full model with ROI coordinates':''
  $('#modInspector').hidden=!obj
  $('#modDel').disabled=!obj||obj.locked
  $('#modDel').title=obj?'Delete '+obj.name+' and all '+obj.items.length+' instances':'No object selected'
- $('#modBack').disabled=!modHistory.length
+ $('#modBack').disabled=!modHistory.length&&!annDraft&&!logbook?.pos
  $('#modSelect').disabled=!obj
  if(!obj){
+  $('#annPanel').hidden=true
   $('#modActive').textContent='No object'
   $('#modAdd').disabled=true;$('#modFinish').hidden=true
 
@@ -471,6 +479,7 @@ function modProperties(){
  $('#modWidthBar').value=$('#modWidth').value=obj.width
  for(const el of $('#modInspector').querySelectorAll('input,select'))el.disabled=obj.locked
  syncRadius()
+ annotationPanel()
  $('#modType').disabled=obj.locked||!!obj.items.length
  $('#modInfo').textContent=a?modId(obj,instance)+' · '+(obj.type?a.length+' points':'XYZ '+a[0].map(n=>n.toFixed(1)).join(' ')):obj.items.length+' instances'
  if(multi){
@@ -556,7 +565,7 @@ function modClick(e,v){
  }
  const x=e.offsetX,y=e.offsetY
  if(![0,1,2].includes(e.button))return
- const hit=e.button===0?modHit(v,x,y):null
+ const hit=e.button===0&&!(adding&&!obj.type&&(obj.paired||$('#annContinuous').checked))?modHit(v,x,y):null
  if(!hit&&e.button===0&&!adding&&v!==oblique&&modPinned&&pinTarget()!==P){
   e.preventDefault();return
  }
@@ -573,7 +582,7 @@ function modClick(e,v){
  if(hit){
   const {o,n,point}=hit
   if(o!==obj||n!==instance)drawingModel=false
-  obj=o;instance=n;modVertex=point
+  annCancel();obj=o;instance=n;modVertex=point
   modReveal();return
  }
  if(obj.locked||!obj.shown)return
@@ -583,13 +592,20 @@ function modClick(e,v){
  const [lo,hi]=viewBox()
  if(!inBounds(p,[lo,hi])||p.some((n,k)=>n>D[k]-1))return
  if(e.button===2){
+  if(annDraft)return
   if(modSelection.size>1)return
   const points=obj.items[instance]
   const point=obj.type?modVertex:points?.[0]
   if(!point||!points?.includes(point)||!inCrop(point))return
-  modRemember();point.splice(0,3,...p);modVertex=point
+  if(!obj.type){
+   const r=Runtime.identify(obj).records[instance],draft=copy(r),center=point.slice()
+   try{Runtime.moveParticle(draft,center,$('#annPart').value,p,D)}catch(err){modelStatus.textContent=err.message;return}
+   modRemember();Object.assign(r,draft);point.splice(0,3,...center)
+  }else{modRemember();point.splice(0,3,...p)}
+  modVertex=point
   modReveal();return
  }
+ if(!obj.type){placeParticle(p);return}
  modRemember()
  if(!drawingModel)instance=appendInstance(obj)
  obj.items[instance].push(p);modVertex=p;drawingModel=!!obj.type
@@ -612,7 +628,7 @@ $('#modPin').onclick=()=>{
  render()
 }
 $('#modToggle').onclick=()=>modelMode(!modOn)
-$('#modSearch').oninput=()=>{objectSelected=false;instance=-1;modVertex=null;drawingModel=false;singleInstance();modUpdate()}
+$('#modSearch').oninput=()=>{annCancel();objectSelected=false;instance=-1;modVertex=null;drawingModel=false;singleInstance();modUpdate()}
 $('#modDel').onclick=deleteObject
 $('#modInstance').onchange=e=>renameInstance(e.target.value)
 $('#modBase').oninput=previewNames
@@ -638,7 +654,7 @@ $('#modName').onchange=e=>renameObject(e.target.value)
 $('#modType').onchange=e=>{
  modRemember()
  const useDefault=obj.color===typeColors[obj.type]
- obj.type=e.target.selectedIndex
+ obj.type=e.target.selectedIndex;obj.paired=false
  if(useDefault)obj.color=typeColors[obj.type]
  resetNames(obj);folded.clear();modChoose(obj)
 }
@@ -695,10 +711,10 @@ for(const [id,key] of [['modSize','size'],['modWidth','width']]){
 }
 $('#modHighlight').onchange=e=>{modRemember();obj.highlight=e.target.value;modUpdate()}
 $('#modColor').onchange=e=>{modRemember();obj.color=e.target.value;modUpdate()}
-$('#modSelect').onclick=()=>{adding=drawingModel=false;modUpdate()}
-$('#modAdd').onclick=()=>{objectSelected=false;adding=true;modelUI()}
+$('#modSelect').onclick=()=>{annCancel();adding=drawingModel=false;modUpdate()}
+$('#modAdd').onclick=()=>{objectSelected=false;adding=true;modelUI();modPaint()}
 $('#modFinish').onclick=()=>{drawingModel=false;modUpdate()}
-$('#modBack').onclick=()=>stepModel(false)
+$('#modBack').onclick=()=>annotationStep(false)
 function stepModel(...args){return features.model.stepModel(...args)}
 $('#modFocus').onclick=()=>{
  const compact=document.body.classList.toggle('compact')
@@ -707,6 +723,7 @@ $('#modFocus').onclick=()=>{
 for(const id of ['nav','measure','box'])$('#'+id).addEventListener('click',()=>{if(modOn)modelMode(false)},true)
 appState.tools.shortcut('model',e=>{
  if(!modOn||e.target.closest('dialog,textarea,select,input:not([type=range]),[contenteditable=true]'))return
+ if((annDraft||annSuggestion)&&['Escape','Delete'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();annCancel();modUpdate();return}
  if(e.key==='Delete'){
   e.preventDefault();e.stopImmediatePropagation()
   if(!e.repeat){if(objectSelected)deleteObject();else deleteInstance()}
@@ -716,7 +733,7 @@ appState.tools.shortcut('model',e=>{
  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&['d','r'].includes(e.key.toLowerCase()))modelMode(false)
  else if(e.key==='Escape'&&(adding||drawingModel)){e.stopImmediatePropagation();$('#modSelect').click()}
  else if(e.key==='Enter'&&drawingModel){e.stopImmediatePropagation();e.preventDefault();$('#modFinish').click()}
- else if(Runtime.historyDirection(e)){e.preventDefault();e.stopImmediatePropagation();stepModel(Runtime.historyDirection(e)>0)}
+ else if(Runtime.historyDirection(e)){e.preventDefault();e.stopImmediatePropagation();annotationStep(Runtime.historyDirection(e)>0)}
 },true)
 
 

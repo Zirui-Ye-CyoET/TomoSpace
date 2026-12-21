@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.6.7</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.0</title>
 <style>/*CSS1*/</style><style>/*CSS2*/</style>
 
 <style>/*CSS3*/</style>
@@ -18,7 +18,8 @@
 <label><input id="pinImage" type="checkbox" checked> Keep Image open with tools</label>
 </div>
 
-<main>
+<dialog id="annDialog"><div class="selRow"><strong>Particle review</strong><select id="annFilter"><option>All</option><option>Unrated</option><option>Accepted</option><option>Uncertain</option><option>Rejected</option></select><button id="annAll">Select page</button><button id="annPrev">←</button><span id="annPage"></span><button id="annNext">→</button><button id="annClose">Done</button></div>
+<div id="annGrid"></div><div class="selRow" id="annRatings"><span>Double-click to locate</span><button>Accepted</button><button>Uncertain</button><button>Rejected</button><button>Unrated</button></div></dialog><main>
 <div id="modTools"><b id="modActive"></b><button id="modPin" aria-pressed="false" title="Center selected particle in all planes"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h8l-1 6 3 3v1H4v-1l3-3zM10 12v6"/></svg>Pin</button><button id="modSelect">Select</button><button id="modAdd">+ Pick</button><button id="modFinish">Finish</button><button id="modBack" title="Undo last demo edit">↶ Undo</button><button id="modFocus">Focus</button></div>
 <div id="modManager">
 <div class="modHead"><strong>Model Manager</strong><span id="modelAuto">Auto</span></div>
@@ -32,6 +33,7 @@
 <div id="starPick" hidden><select id="starNames" aria-label="Tomogram"></select><button id="starLoad">Open</button><button id="starCancel">Cancel</button></div>
 <input type="file" hidden id="modelFile" accept=".mod,.json,.star"><div id="modelStatus" role="status"></div>
 <input id="modSearch" type="search" placeholder="Search objects or instances" aria-label="Search model">
+<details id="annLayers"><summary>SEGMENTS</summary><div id="annList"></div></details>
 <div id="modTree"></div>
 <div id="modNotice"><div id="modActions"><button id="modNew">+ New object</button><button id="modDel">Del object</button></div></div>
 </div>
@@ -67,6 +69,35 @@
 <details id="modInspector"><summary>OBJECT PROPERTIES</summary>
 <label>Name<input id="modName" maxlength="40"></label>
 <label>Type<select id="modType"><option>Particle</option><option>Filament</option><option>Membrane</option></select></label>
+<details id="annCurve" open><summary>GEOMETRY</summary>
+<small id="annLength"></small>
+<div class="selRow"><button id="annReverse">Reverse</button><button id="annExtend">Extend end</button></div>
+<div class="selRow"><button id="annInsert">Insert after</button><button id="annSplit">Split</button><button id="annJoin">Join</button></div>
+<div id="annFiber"><label><input type="checkbox" id="annSmooth"> Smooth curve</label><label>Interval (nm)<input id="annStep" type="number" min="0.01" step="any" value="4"></label>
+<button id="annSample">Sample particles</button><label>Radius (vox)<input type="number" id="annTube" value="3" min="1"></label><button id="annTubeMask">Create tube mask</button></div>
+<div id="annSurface"><label><input type="checkbox" id="annOpen"> Open contour</label><button id="annFill">Fill XY contours</button><button id="annMesh">Export loft OBJ</button></div>
+</details>
+<details id="annPanel" open><summary>PARTICLE PICKING</summary>
+<select id="annMode" aria-label="Placement"><option value="center">Center only</option><option value="pair">Tail → Head</option></select>
+<div class="selRow"><button id="annPick" class="on">Pick center</button><button id="annFlip">Flip</button></div>
+<small id="annDetails"></small>
+<div class="selRow"><select id="annPart" title="Right-click to move"><option value="center">Move center</option><option value="tail">Move tail</option><option value="head">Move head</option></select><button id="annCancel">Cancel tail</button></div>
+<div id="annThumbs"></div>
+<label><input type="checkbox" id="annContinuous"> Always add on click</label>
+<label><input type="checkbox" checked id="annAxis"> Show direction</label>
+<label>Warn within (vox)<input id="annDistance" type="number" value="0" min="0" step="any"></label>
+<div class="selRow"><button id="annReview">Review</button><button id="annToMask" title="Approximate all particles in this object with spheres">Create mask</button></div>
+<details id="annSpatial"><summary>SPATIAL SELECTION</summary>
+<select id="annRef" aria-label="Reference structure"></select>
+<select id="annRelation" aria-label="Relationship"><option>Inside label</option><option>Outside label</option><option>Near curve</option><option>Near surface</option></select>
+<label>Distance (nm)<input id="annRange" type="number" value="10" min="0"></label>
+<button id="annMatch">Select matching</button><button id="annGroup">Copy to group</button>
+<div id="annNormalTools" hidden><label>Axis length (nm)<input type="number" step="any" min="0.01" value="2" id="annSpan"></label><button id="annNormal">Preview normal</button><button id="annUseNormal" hidden>Accept axis</button><button id="annDropNormal" hidden>Cancel</button><small id="annNormalInfo"></small></div></details>
+<details id="annOutputs"><summary>EXPORT OPTIONS</summary>
+<label><input id="annAccepted" type="checkbox"> Accepted only</label>
+<label><input id="annRoll" type="checkbox"> Randomize axial roll</label>
+</details><small id="annCounts"></small>
+<button id="annExport">Export particles · ZIP</button></details>
 <label>Color<input type="color" id="modColor"></label>
 <label>Highlight<input type="color" id="modHighlight" value="#ff0000"></label>
 <div id="modRadiusRow"><div id="radiusUnits"><label for="modSize">Radius (vox)<input type="number" min="1" max="100" step="any" id="modSize"></label>
@@ -148,6 +179,7 @@
 <select id="segLabel" aria-label="Active segment"></select>
 <input id="segName" placeholder="Label name" maxlength="48" aria-label="Label name">
 <div class="selRow"><button id="segNew">+ Label</button><button id="segBegin">Edit label</button></div>
+<details id="annConvert"><summary>LABEL TO PARTICLES</summary><label>Min voxels<input type="number" min="1" value="1" id="annMin"></label><button id="annCenters">Preview centers</button><button id="annAccept" hidden>Create particles</button><button id="annReject" hidden>Cancel</button><small id="annMsg"></small></details>
 <div id="segEdit" hidden>
 <small id="segPlane"></small>
 <div id="circleTools" hidden>
@@ -160,9 +192,15 @@
 <label><input id="ballFill" type="checkbox"> Fill enclosed gaps</label>
 <small id="ballInfo"></small><button id="ballRun">Update preview</button>
 </div>
-<div id="manualActions">
+<div id="manualActions"><details id="annRefine"><summary>REFINE LABEL</summary>
+<select id="annOp"><option>Dilate</option><option>Erode</option><option>Open</option><option>Close</option><option>Invert</option><option>Union</option><option>Intersection</option><option>Subtract</option><option>Density range</option></select>
+<select id="annOther" aria-label="Other label"></select>
+<div class="selRow"><label>Low<input type="number" step="any" id="annLow" value="-1"></label><label>High<input type="number" step="any" id="annHigh" value="1"></label></div>
+<button id="annRun">Preview in crop</button></details>
+<details id="annSlices"><summary>MARKED SLICES</summary><select id="annZ" aria-label="Marked plane"></select><button id="annJump">Go to slice</button></details>
 <div class="selRow"><select id="segShape" aria-label="Segment tool"><option>Brush</option><option>Lasso</option><option>Polygon</option></select>
 <label>Radius · vox<input id="segRadius" type="number" min="1" max="512" value="8"></label></div>
+<div class="selRow"><select id="segExtent" aria-label="Brush depth"><option>Plane</option><option>Slab</option><option>Ball</option></select><label>Depth<input type="number" min="1" value="3" id="segLayers"></label></div>
 <div class="selRow"><button id="segErase">Erase · Alt</button><button id="segUndo">↶ Undo</button></div>
 <label><input type="checkbox" id="segOutline"> Outline only</label>
 <label>Overlay opacity<input id="segOpacity" type="range" min="0" max="100" value="45"></label>

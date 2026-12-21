@@ -1,4 +1,4 @@
-# TomoSpace 0.6.7 field guide
+# TomoSpace 0.7.0 field guide
 
 ## Start a session
 
@@ -69,3 +69,13 @@ Create a layer before experimenting. History retains up to 100 layer and selecti
 - Use semicolon and apostrophe outside input fields to toggle the two side panels. In View these correspond to the QC dock and the image tools. The slice browser has the same shortcuts.
 - Automatic saves and rotated copies are written directly into Project/.recovery and are available in Recent & recovery after exit. Back up hidden files too. Legacy files stay in place.
 - Save the project to preserve Start membership, binning choices, View and Summary settings. A completed 4x to 8x conversion shows an 8x current input and the applied recipe. Use previous volume checks the prior source when available. If sources are unavailable, check the saved list and locate the originals. Older files cannot supply settings that were never recorded.
+
+## Annotation workspace in 0.7.0
+
+Press M in Navigate. In Object Properties choose Center only and Pick center, or Tail → Head. Middle-click adds directly. In Pick mode use left clicks. After the tail you can scroll to another depth. Click the head to commit one particle. Escape cancels a draft. Use Flip to swap endpoints. Select Move center, Move head or Move tail and right-click the new position. Review shows XY crops with batch ratings. Double-click to locate. Native Model JSON v2 keeps IDs, QC and named endpoints. Use new filenames when upgrading.
+
+Export particles writes a ZIP for the active object. Accepted only filters the output. Coordinates use loaded XYZ voxel centers. IMOD adds half a voxel in X and Y. Pair centroid.mod with pairs_InitMOTL.csv. Only directed rows have PEET outputs. all_centers.mod includes center-only particles. The reference is Y in voxel space. The optional random roll is an initialization and is recorded in radians. Verify polarity, anisotropy and row order with local PEET before research use. General STAR exports carry centers.
+
+Create mask makes approximate spheres. Label to particles previews six-connected centroids in a bounding box of up to 16 million voxels. Inspect before accepting. Refine label uses tiled previews in the crop. Start binning maps model coordinates to voxel centers. Masks stay on their source grid. Save each grid before switching.
+
+Filament tools edit traces, smooth, sample by arc length and form tube masks. Membrane accepts planar XY sections. Loft export needs matching vertex order and counts, one contour per section. The OBJ has open ends. Spatial Selection supports label membership and proximity to curves and lofts. Preview normal suggests a derived axis for a center-only particle. Check the direction before accepting. Recheck derivatives after editing source geometry.

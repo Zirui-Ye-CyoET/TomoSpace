@@ -1,6 +1,6 @@
 function addLayer(){
- if(layers.length>=32)return
- const prev=activeLayer,layer={name:'Selection '+String(layers.reduce((n,l)=>Math.max(l.serial||0,n),0)+1).padStart(3,'0'),color:paintColors[layers.length%5],strokes:[]}
+ if(layers.length>=512)return
+ const prev=activeLayer,layer={uid:Runtime.annotationId(),name:'Selection '+String(layers.reduce((n,l)=>Math.max(l.serial||0,n),0)+1).padStart(3,'0'),color:paintColors[layers.length%5],strokes:[]}
  layer.serial=Number(layer.name.split(' ')[1])
  layer.group=selectionPath
  layers.push(layer);activeLayer=layer
@@ -32,7 +32,7 @@ function syncPaint(){
  $('#paintOn').classList.toggle('on',painting)
  $('#paintOn').textContent=painting?'Done · Esc':'Paint'
  $('#paintOn').disabled=$('#addLayer').disabled=draw||pending
- $('#addLayer').disabled||=layers.length>=32
+ $('#addLayer').disabled||=layers.length>=512
  $('#rightAdd').disabled=$('#addLayer').disabled
  if(document.activeElement!==$('#layerFolder'))$('#layerFolder').value=activeLayer?.group||''
  $('#paintExport').disabled=exporting||writing||!displaySelection()?.strokes.length
@@ -81,7 +81,7 @@ function startPaint(e,v){
  if(ball){startRing(e,v);return}
  if(segActive&&(segBusy||segPreview||segPeek))return
  hideBrush()
- if(segActive){$('#paintDepth').value=1;$('#paintIntersect').checked=false}
+ if(segActive){$('#paintDepth').value=$('#segExtent').value==='Slab'?$('#segLayers').value:1;$('#paintIntersect').checked=false}
  const p=measurePoint(e,v,false)
  if(!p||!activeLayer)return
  
@@ -121,6 +121,7 @@ function finishPaint(e,v){
  if(e.type==='pointerup'&&s.kind!=='Polygon')previewStroke(e,v)
  drag=null
  if(e.type!=='pointerup'||(s.kind==='Lasso'&&s.points.length<3)){render();return}
+ if(segActive&&s.kind==='Brush'&&$('#segExtent').value==='Ball'){ballStroke(s);return}
  const [l,u]=s.clip,[i,j,k]=s.a,lo=l.slice(),hi=u.slice()
  lo[k]=s.low;hi[k]=s.high
  for(const [n,axis] of [i,j].entries()){

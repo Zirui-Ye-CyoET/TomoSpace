@@ -203,7 +203,15 @@ async function switchTomo(entry,navigate=false){
    logbook=state.logbook;imageStack=state.imageStack;nextImage=state.nextImage;refreshHistory()
    ;({zRange,slabIndex,profile,returnScope}=state)
    drawStack();useImage(state.currentImage,false);drawSlabs()
-  }else initStack()
+  }else{
+   if(entry.annotationLabels?.length){layers=entry.annotationLabels;activeLayer=layers[0];paintRevision++;paintList()}
+   initStack()
+  }
+  delete entry.annotationLabels
+  if(!state?.model&&entry.annotationObjects){
+   modSource=volume;objects=entry.annotationObjects;obj=objects[0]||null;instance=-1;singleInstance()
+  }
+  delete entry.annotationObjects
   if(keepModel)modelMode(true)
   if(state)views.forEach((v,i)=>Object.assign(v,state.planes[i]))
   render()

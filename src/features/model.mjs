@@ -1,3 +1,4 @@
+import { identify, validateRecords } from "./annotations.mjs";
 import * as history from "../app/history.mjs";
 // Live dependencies: $, D, analysisBounds, appendInstance, changedModel, clamp, clipCrop, copy, crop, current, currentScale, demoObject, inBounds, inCrop, instance, items, lengths, metric, modAnchor, modChoose, modHistory, modId, modProject, modSelection, obj, objects, roiName, source, toParent, volume, zRange
 export function createModel(ctx) {
@@ -65,7 +66,7 @@ export function createModel(ctx) {
         ? { roiCoordinates: particleCoordinates() }
         : {}),
       format: "TomoSpace.Model",
-      version: 1,
+      version: 2,
       source: ctx.source(),
       dimensions: ctx.D,
       spacing: ctx.metric(),
@@ -73,18 +74,19 @@ export function createModel(ctx) {
       coordinates: "XYZ voxel centers",
       active: ctx.objects.indexOf(ctx.obj),
       instance: ctx.instance,
-      objects: ctx.objects,
+      objects: ctx.objects.map(identify),
     });
   }
   function validateModel(data) {
     if (
       data?.format !== "TomoSpace.Model" ||
-      data.version !== 1 ||
+      ![1,2].includes(data.version) ||
       !Array.isArray(data.objects)
     )
       throw Error("Invalid model format");
     if (JSON.stringify(data.dimensions) !== JSON.stringify(ctx.D))
       throw Error("Volume dimensions differ");
+    const ids=new Set();
     for (const o of data.objects) {
       if (
         !o ||
@@ -116,10 +118,11 @@ export function createModel(ctx) {
           )
         )
           throw Error("Invalid geometry");
+      validateRecords(o,ids);
     }
     return data;
   }
-  function encodeMod() {
+  function encodeMod(models=ctx.objects) {
     const enc = new TextEncoder(),
       parts = [];
     function block(n) {
@@ -138,7 +141,7 @@ export function createModel(ctx) {
     h.str(0, 8, "IMODV1.2");
     h.str(8, 127, ctx.source());
     ctx.D.forEach((n, i) => h.int(136 + i * 4, n));
-    h.int(148, ctx.objects.length);
+    h.int(148, models.length);
     h.int(152, 0x3e00);
     h.int(156, 1);
     h.int(160, 1);
@@ -146,14 +149,14 @@ export function createModel(ctx) {
     h.flt(184, 1);
     h.flt(188, 1);
     h.flt(192, sx > 0 && sz > 0 ? sz / sx : 1);
-    h.int(196, ctx.objects.length ? 0 : -1);
+    h.int(196, models.length ? 0 : -1);
     h.int(200, -1);
     h.int(204, -1);
     h.int(208, 3);
     h.int(212, 128);
     h.flt(216, sx > 0 ? sx : 1);
     h.int(220, sx > 0 ? -10 : 0);
-    for (const o of ctx.objects) {
+    for (const o of models) {
       const b = block(180);
       b.str(0, 4, "OBJT");
       b.str(4, 63, o.name);
@@ -451,7 +454,7 @@ export function createModel(ctx) {
   }
   function modelSnapshot() {
     return ctx.copy({
-      objects: ctx.objects,
+      objects: ctx.objects.map(identify),
       index: ctx.objects.indexOf(ctx.obj),
       instance: ctx.instance,
       modAnchor: ctx.modAnchor,

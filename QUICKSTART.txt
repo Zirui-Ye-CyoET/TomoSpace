@@ -1,4 +1,4 @@
-TomoSpace 0.6.7
+TomoSpace 0.7.0
 
 1. Extract the Desktop ZIP. Run Start_TomoSpace.cmd with Python 3.11 or 3.12 installed.
 2. Keep the terminal open. Choose New Project and a writable folder, or Import Project > Choose .tsp… > Done. Start lists saved volumes while they load.
@@ -10,3 +10,5 @@ TomoSpace 0.6.7
 See outputs/Manual.md for calibration, recovery and more shortcuts.
 
 Library 2.0: star a row or save filters under Smart collections. Open Batch progress to see completion by date. Run Source tools > Check duplicates before moving older sources. See the field guide for relinking precautions.
+
+In Navigate press M. Choose Center only or Tail → Head. Use Pick to add with the left button. Export particles writes a ZIP. See outputs/Manual.md before using PEET tables.

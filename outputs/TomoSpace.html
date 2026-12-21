@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.6.7</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.0</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--ui-bg,#0a0d11);color:var(--ui-text,#dce2ea);font:13px "Segoe UI",sans-serif;min-width:970px;display:grid;grid-template-rows:54px 1fr 36px;height:100vh;min-height:660px}header,footer,.bar{display:flex;align-items:center;gap:12px;background:var(--ui-panel,#191f27);padding:0 16px}strong{font-size:18px;letter-spacing:-.6px}b,em{color:var(--ui-accent,#64dec8);font-style:normal}small,label{color:var(--ui-soft,#99a9bb);font-size:12px}small{margin-right:auto}button,input{font:inherit;color:inherit;background:var(--ui-raised,#262f3a);border:1px solid var(--ui-line,#394452);border-radius:5px;padding:7px;cursor:pointer}button:hover{border-color:var(--ui-accent,#64dec8)}.on{color:var(--ui-accent,#64dec8);background:var(--ui-active,#173939);border-color:var(--ui-accent,#31766c)}main{display:grid;grid-template-columns:1fr 252px;gap:4px;min-height:0}section{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:1fr 1fr;gap:4px;min-height:0}article{position:relative;background:#10151c;overflow:hidden}canvas{position:absolute;top:33px;left:0;width:100%;height:calc(100% - 33px);cursor:crosshair;touch-action:none}.bar{height:33px;padding:0 12px;font:12px Consolas,monospace;justify-content:space-between}.bar span{color:var(--ui-soft,#a6b6c8)}aside{padding:16px;background:var(--ui-panel,#191f27);overflow:auto}h3{font-size:11px;color:var(--ui-soft,#a7b7ca);letter-spacing:1.5px;margin:0 0 12px}hr{border:none;border-top:1px solid var(--ui-line,#303844);margin:18px 0}p{line-height:1.55;color:var(--ui-soft,#adbaca);font-size:12px}aside button{width:100%;margin-top:8px}#focus{background:var(--ui-accent,#63dcc5);color:var(--ui-ink,#102823);font-weight:600}#grid{display:grid;grid-template-columns:20px 1fr 1fr;align-items:center;gap:6px}input{width:100%;min-width:0;accent-color:var(--ui-accent,#64dec8)}output,footer{font:12px Consolas,monospace}output{display:block;margin-top:12px;color:#ffbd76}footer{justify-content:space-between}#note{color:#ffbd76}
 section{grid-template-columns:3fr 2fr;grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -1092,6 +1092,29 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 #galleryView.hideTools.hideDock{grid-template-columns:minmax(0,1fr)}
 #galleryView.hideReviewLabels :is(#rvCursor,#rvMarks,#rvGuide){display:none!important}
 #sourcePrompt{max-height:32vh;overflow:auto}
+#annPanel,#annConvert,#annLayers{padding:6px 8px;border:1px solid #41505e;border-radius:6px;margin:6px 0;background:#111e2840}
+#annPanel summary,#annConvert summary,#annLayers summary{font-size:11px;color:var(--ui-accent,#75dfcc);cursor:pointer;letter-spacing:.06em;padding:5px 0}
+#annPanel select,#annExport,#annList button{width:100%;margin:4px 0}
+#annDetails,#annCounts,#annMsg{display:block;white-space:pre-line;font:11px/1.55 monospace;color:var(--ui-accent,#71ddc7);margin:6px 0}
+#annThumbs{display:flex;gap:3px}#annThumbs canvas{width:32%;height:auto}
+#annLayers{max-height:20vh;overflow:auto}
+#annDialog{width:min(900px,93vw);max-height:90vh;border:1px solid #354959;border-radius:10px;color:#d6e4ed;background:#121d28;padding:18px}
+#annDialog::backdrop{background:#050a10bb}
+#annGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;max-height:65vh;overflow:auto;margin:14px 0}
+#annGrid button{min-width:0;overflow:hidden;font-size:11px}#annGrid canvas{display:block;width:100%;margin:auto;max-width:130px}
+#annDialog .selRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#annPanel input[type=checkbox],#annCurve input[type=checkbox]{width:auto;cursor:pointer}
+#modInspector #annMode,#modInspector #annRef,#modInspector #annRelation{width:100%;cursor:pointer}
+#annCurve button,#annPanel button,#annLayers button{font-size:12px;padding:6px 5px;white-space:normal}
+#annCurve summary,#annRefine summary,#annSlices summary{font-size:11px;padding:6px 0;color:var(--ui-accent,#73e1cf)}
+#annLength{display:block;margin:4px 0;font:12px monospace}
+#annCurve button,#annCurve select,#annCurve input{margin:3px 0}
+#annExport{color:var(--ui-accent,#84ead4);border-color:var(--ui-accent,#84ead4)}
+#annThumbs canvas,#annGrid canvas{position:static;inset:auto;display:block;height:auto;aspect-ratio:1;min-width:0;pointer-events:none}
+#annThumbs canvas{width:calc((100% - 6px)/3);border-radius:4px}
+#annGrid canvas{width:100%;height:auto}
+#modInspector #annPanel input[type=checkbox],#modInspector #annCurve input[type=checkbox]{width:auto;padding:0}
+#annPart[hidden],#annCancel[hidden],#annSurface[hidden],#annFiber[hidden]{display:none!important}
 </style><div id="navTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong><nav><button id="projectsBtn">Project</button><button id="openLibrary">Library</button><button id="navStart">Start</button><button id="galleryBtn">Gallery</button><button id="navView">View</button><button id="navSummary">Summary</button></nav></div><header><button class="on" id="open" title="Use desktop picker for Library and original header updates. Shift-click for browser files.">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small></small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><div id="layoutBtns"><button id="leftBtn" title="Left panel">◧</button><button id="focusAll" title="Toggle panels (F)">Focus</button><button id="rightBtn" title="Right panel">◨</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure · D</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header><div id="projectMenu" hidden role="region" aria-label="Project">
 <h3>Project <button id="closeProject" title="Close">×</button></h3>
 <label>Project name<input id="projectName" type="text" maxlength="64" placeholder="My project"></label>
@@ -1108,7 +1131,8 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <label><input id="pinImage" type="checkbox" checked> Keep Image open with tools</label>
 </div>
 
-<main>
+<dialog id="annDialog"><div class="selRow"><strong>Particle review</strong><select id="annFilter"><option>All</option><option>Unrated</option><option>Accepted</option><option>Uncertain</option><option>Rejected</option></select><button id="annAll">Select page</button><button id="annPrev">←</button><span id="annPage"></span><button id="annNext">→</button><button id="annClose">Done</button></div>
+<div id="annGrid"></div><div class="selRow" id="annRatings"><span>Double-click to locate</span><button>Accepted</button><button>Uncertain</button><button>Rejected</button><button>Unrated</button></div></dialog><main>
 <div id="modTools"><b id="modActive"></b><button id="modPin" aria-pressed="false" title="Center selected particle in all planes"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h8l-1 6 3 3v1H4v-1l3-3zM10 12v6"/></svg>Pin</button><button id="modSelect">Select</button><button id="modAdd">+ Pick</button><button id="modFinish">Finish</button><button id="modBack" title="Undo last demo edit">↶ Undo</button><button id="modFocus">Focus</button></div>
 <div id="modManager">
 <div class="modHead"><strong>Model Manager</strong><span id="modelAuto">Auto</span></div>
@@ -1122,6 +1146,7 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <div id="starPick" hidden><select id="starNames" aria-label="Tomogram"></select><button id="starLoad">Open</button><button id="starCancel">Cancel</button></div>
 <input type="file" hidden id="modelFile" accept=".mod,.json,.star"><div id="modelStatus" role="status"></div>
 <input id="modSearch" type="search" placeholder="Search objects or instances" aria-label="Search model">
+<details id="annLayers"><summary>SEGMENTS</summary><div id="annList"></div></details>
 <div id="modTree"></div>
 <div id="modNotice"><div id="modActions"><button id="modNew">+ New object</button><button id="modDel">Del object</button></div></div>
 </div>
@@ -1157,6 +1182,35 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <details id="modInspector"><summary>OBJECT PROPERTIES</summary>
 <label>Name<input id="modName" maxlength="40"></label>
 <label>Type<select id="modType"><option>Particle</option><option>Filament</option><option>Membrane</option></select></label>
+<details id="annCurve" open><summary>GEOMETRY</summary>
+<small id="annLength"></small>
+<div class="selRow"><button id="annReverse">Reverse</button><button id="annExtend">Extend end</button></div>
+<div class="selRow"><button id="annInsert">Insert after</button><button id="annSplit">Split</button><button id="annJoin">Join</button></div>
+<div id="annFiber"><label><input type="checkbox" id="annSmooth"> Smooth curve</label><label>Interval (nm)<input id="annStep" type="number" min="0.01" step="any" value="4"></label>
+<button id="annSample">Sample particles</button><label>Radius (vox)<input type="number" id="annTube" value="3" min="1"></label><button id="annTubeMask">Create tube mask</button></div>
+<div id="annSurface"><label><input type="checkbox" id="annOpen"> Open contour</label><button id="annFill">Fill XY contours</button><button id="annMesh">Export loft OBJ</button></div>
+</details>
+<details id="annPanel" open><summary>PARTICLE PICKING</summary>
+<select id="annMode" aria-label="Placement"><option value="center">Center only</option><option value="pair">Tail → Head</option></select>
+<div class="selRow"><button id="annPick" class="on">Pick center</button><button id="annFlip">Flip</button></div>
+<small id="annDetails"></small>
+<div class="selRow"><select id="annPart" title="Right-click to move"><option value="center">Move center</option><option value="tail">Move tail</option><option value="head">Move head</option></select><button id="annCancel">Cancel tail</button></div>
+<div id="annThumbs"></div>
+<label><input type="checkbox" id="annContinuous"> Always add on click</label>
+<label><input type="checkbox" checked id="annAxis"> Show direction</label>
+<label>Warn within (vox)<input id="annDistance" type="number" value="0" min="0" step="any"></label>
+<div class="selRow"><button id="annReview">Review</button><button id="annToMask" title="Approximate all particles in this object with spheres">Create mask</button></div>
+<details id="annSpatial"><summary>SPATIAL SELECTION</summary>
+<select id="annRef" aria-label="Reference structure"></select>
+<select id="annRelation" aria-label="Relationship"><option>Inside label</option><option>Outside label</option><option>Near curve</option><option>Near surface</option></select>
+<label>Distance (nm)<input id="annRange" type="number" value="10" min="0"></label>
+<button id="annMatch">Select matching</button><button id="annGroup">Copy to group</button>
+<div id="annNormalTools" hidden><label>Axis length (nm)<input type="number" step="any" min="0.01" value="2" id="annSpan"></label><button id="annNormal">Preview normal</button><button id="annUseNormal" hidden>Accept axis</button><button id="annDropNormal" hidden>Cancel</button><small id="annNormalInfo"></small></div></details>
+<details id="annOutputs"><summary>EXPORT OPTIONS</summary>
+<label><input id="annAccepted" type="checkbox"> Accepted only</label>
+<label><input id="annRoll" type="checkbox"> Randomize axial roll</label>
+</details><small id="annCounts"></small>
+<button id="annExport">Export particles · ZIP</button></details>
 <label>Color<input type="color" id="modColor"></label>
 <label>Highlight<input type="color" id="modHighlight" value="#ff0000"></label>
 <div id="modRadiusRow"><div id="radiusUnits"><label for="modSize">Radius (vox)<input type="number" min="1" max="100" step="any" id="modSize"></label>
@@ -1238,6 +1292,7 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <select id="segLabel" aria-label="Active segment"></select>
 <input id="segName" placeholder="Label name" maxlength="48" aria-label="Label name">
 <div class="selRow"><button id="segNew">+ Label</button><button id="segBegin">Edit label</button></div>
+<details id="annConvert"><summary>LABEL TO PARTICLES</summary><label>Min voxels<input type="number" min="1" value="1" id="annMin"></label><button id="annCenters">Preview centers</button><button id="annAccept" hidden>Create particles</button><button id="annReject" hidden>Cancel</button><small id="annMsg"></small></details>
 <div id="segEdit" hidden>
 <small id="segPlane"></small>
 <div id="circleTools" hidden>
@@ -1250,9 +1305,15 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <label><input id="ballFill" type="checkbox"> Fill enclosed gaps</label>
 <small id="ballInfo"></small><button id="ballRun">Update preview</button>
 </div>
-<div id="manualActions">
+<div id="manualActions"><details id="annRefine"><summary>REFINE LABEL</summary>
+<select id="annOp"><option>Dilate</option><option>Erode</option><option>Open</option><option>Close</option><option>Invert</option><option>Union</option><option>Intersection</option><option>Subtract</option><option>Density range</option></select>
+<select id="annOther" aria-label="Other label"></select>
+<div class="selRow"><label>Low<input type="number" step="any" id="annLow" value="-1"></label><label>High<input type="number" step="any" id="annHigh" value="1"></label></div>
+<button id="annRun">Preview in crop</button></details>
+<details id="annSlices"><summary>MARKED SLICES</summary><select id="annZ" aria-label="Marked plane"></select><button id="annJump">Go to slice</button></details>
 <div class="selRow"><select id="segShape" aria-label="Segment tool"><option>Brush</option><option>Lasso</option><option>Polygon</option></select>
 <label>Radius · vox<input id="segRadius" type="number" min="1" max="512" value="8"></label></div>
+<div class="selRow"><select id="segExtent" aria-label="Brush depth"><option>Plane</option><option>Slab</option><option>Ball</option></select><label>Depth<input type="number" min="1" value="3" id="segLayers"></label></div>
 <div class="selRow"><button id="segErase">Erase · Alt</button><button id="segUndo">↶ Undo</button></div>
 <label><input type="checkbox" id="segOutline"> Outline only</label>
 <label>Overlay opacity<input id="segOpacity" type="range" min="0" max="100" value="45"></label>
@@ -2102,7 +2163,7 @@ window.welcomeProject = function (cfg, enter) {
   @media(max-width:850px){main{grid-template-columns:1fr}svg{position:absolute;right:6%;top:12%;width:48%;opacity:.18}footer,header{letter-spacing:1px}section{max-width:100%;min-width:0}}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.6.7</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.0</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
@@ -2247,7 +2308,7 @@ var Runtime = (function(exports) {
         host.addEventListener(
           "keydown",
           (e) => {
-            if (e.isComposing || host.document?.getElementById("workspaceWelcome") || host.document?.getElementById("library")?.hasAttribute("open"))
+            if (e.isComposing || host.document?.getElementById("workspaceWelcome") || host.document?.getElementById("annDialog")?.hasAttribute("open") || host.document?.getElementById("library")?.hasAttribute("open"))
               return;
             for (const callback of handlers.values()) {
               callback(e);
@@ -2268,7 +2329,7 @@ var Runtime = (function(exports) {
     }
     panel(root, id) {
       for (const p of root.querySelectorAll(
-        "aside details:not(#adjust)"
+        "aside > details:not(#adjust)"
       ))
         p.open = p.id === id;
       root.querySelector("#adjust").open = root.querySelector("#pinImage").checked || !id;
@@ -2923,10 +2984,10 @@ var Runtime = (function(exports) {
   function createMeasurement(ctx) {
     function measureText(m) {
       if (m.space) {
-        const delta = m.start.map((x, i2) => m.end[i2] - x), s = ctx.metric();
-        if (delta.some((d, i2) => d && !(Number.isFinite(s[i2]) && s[i2] > 0)))
-          return Math.hypot(...delta).toFixed(2) + " vox";
-        return (Math.hypot(...delta.map((d, i2) => d ? d * s[i2] : 0)) / 10).toFixed(
+        const delta2 = m.start.map((x, i2) => m.end[i2] - x), s = ctx.metric();
+        if (delta2.some((d, i2) => d && !(Number.isFinite(s[i2]) && s[i2] > 0)))
+          return Math.hypot(...delta2).toFixed(2) + " vox";
+        return (Math.hypot(...delta2.map((d, i2) => d ? d * s[i2] : 0)) / 10).toFixed(
           2
         ) + " nm";
       }
@@ -3018,10 +3079,10 @@ var Runtime = (function(exports) {
       const pts = [before.start.slice(), before.end.slice()], { l, u } = v.transform;
       for (let k = 0; k < 2; k++) {
         const d = v.a[k], a = pts[0][k], b = pts[1][k];
-        const delta = p[k] - anchor[k];
+        const delta2 = p[k] - anchor[k];
         if (edit.move) {
           const offset = ctx.clamp(
-            delta,
+            delta2,
             l[d] - Math.min(a, b),
             u[d] - Math.max(a, b)
           );
@@ -3030,7 +3091,7 @@ var Runtime = (function(exports) {
         } else {
           const index = edit.end ?? edit.edges[k];
           if (index >= 0)
-            pts[index][k] = ctx.clamp(pts[index][k] + delta, l[d], u[d]);
+            pts[index][k] = ctx.clamp(pts[index][k] + delta2, l[d], u[d]);
         }
       }
       [ctx.ruler.start, ctx.ruler.end] = pts;
@@ -3338,11 +3399,11 @@ var Runtime = (function(exports) {
     function moveBox(v, target, dx, dy) {
       const [lo, hi] = ctx.drag.b;
       function shift(d, n) {
-        const [a, b] = ctx.viewBox(), delta = ctx.clamp(Math.round(n), a[d] - lo[d], b[d] - hi[d]);
-        ctx.R[0][d] = lo[d] + delta;
-        ctx.R[1][d] = hi[d] + delta;
+        const [a, b] = ctx.viewBox(), delta2 = ctx.clamp(Math.round(n), a[d] - lo[d], b[d] - hi[d]);
+        ctx.R[0][d] = lo[d] + delta2;
+        ctx.R[1][d] = hi[d] + delta2;
         ctx.P[d] = ctx.clamp(
-          ctx.drag.point[d] + delta,
+          ctx.drag.point[d] + delta2,
           ctx.R[0][d],
           ctx.R[1][d] - 1
         );
@@ -3404,7 +3465,7 @@ var Runtime = (function(exports) {
     }
     function resize(v, target, x, y) {
       const { faces, basis, scale, dot } = target;
-      const set = ([d2, t], delta) => ctx.face(t, d2, Math.round(ctx.drag.b[t][d2] + delta));
+      const set = ([d2, t], delta2) => ctx.face(t, d2, Math.round(ctx.drag.b[t][d2] + delta2));
       if (dot) {
         const { a: a2, b: b2, d: d2, t } = dot;
         if (a2 * a2 + b2 * b2 < 1e-10) return;
@@ -3851,7 +3912,7 @@ var Runtime = (function(exports) {
         (k) => JSON.stringify(doc.image[k]) !== JSON.stringify(expected[k])
       ))
         throw Error("Check source, shape, spacing and origin.");
-      if (!Array.isArray(doc.labels) || !doc.labels.length || doc.labels.length > 32)
+      if (!Array.isArray(doc.labels) || !doc.labels.length || doc.labels.length > 512)
         throw Error("Invalid label count.");
       return doc.labels.map((m, index) => {
         if (typeof m.name !== "string" || typeof m.group !== "string" || !/^#[0-9a-f]{6}$/i.test(m.color) || !Array.isArray(m.strokes))
@@ -3884,6 +3945,8 @@ var Runtime = (function(exports) {
           };
         });
         return {
+          uid: typeof m.uid === "string" ? m.uid : crypto.randomUUID(),
+          origin: m.origin,
           name: m.name.slice(0, 48),
           group: m.group.slice(0, 48),
           serial: index + 1,
@@ -4009,6 +4072,328 @@ var Runtime = (function(exports) {
       strokePath
     };
   }
+  const annotationId = () => crypto.randomUUID();
+  function identify(o) {
+    o.uid ??= annotationId();
+    o.records ??= [];
+    while (o.records.length < o.items.length)
+      o.records.push({ uid: annotationId() });
+    return o;
+  }
+  const midpoint = (a, b) => a.map((x, k) => (x + b[k]) / 2);
+  const delta = (a, b) => a.map((x, k) => x - b[k]);
+  function direction(tail, head, spacing = [1, 1, 1]) {
+    const d = delta(head, tail).map((x, k) => x * spacing[k]), length = Math.hypot(...d);
+    if (!Number.isFinite(length) || length < 1e-8)
+      throw Error("Choose distinct endpoints.");
+    return { length, unit: d.map((x) => x / length) };
+  }
+  function validateRecords(o, ids) {
+    if (o.records !== void 0 && (!Array.isArray(o.records) || o.records.length !== o.items.length))
+      throw Error("Invalid annotation count");
+    identify(o);
+    for (const r of [o, ...o.records]) {
+      if (typeof r?.uid !== "string" || !/^[-a-zA-Z0-9_]{1,90}$/.test(r.uid) || ids.has(r.uid))
+        throw Error("Invalid or duplicate ID");
+      ids.add(r.uid);
+    }
+    o.records.forEach((r, i) => {
+      if (r.qc && !["Accepted", "Uncertain", "Rejected"].includes(r.qc))
+        throw Error("Invalid review");
+      if (!r.tail && !r.head) return;
+      if (o.type || ![r.tail, r.head].every(
+        (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite)
+      ))
+        throw Error("Invalid endpoints");
+      direction(r.tail, r.head);
+      if (midpoint(r.tail, r.head).some(
+        (x, k) => Math.abs(x - o.items[i][0][k]) > 1e-6
+      ))
+        throw Error("Center mismatch");
+    });
+  }
+  function moveParticle(record, center, part, p, dims) {
+    if (!record.tail) {
+      center.splice(0, 3, ...p);
+      return;
+    }
+    const shift = delta(p, center);
+    const moved = (k) => part === "center" ? record[k].map((x, i) => x + shift[i]) : part === k ? p : record[k];
+    const tail = moved("tail"), head = moved("head");
+    if ([tail, head].some((q) => q.some((x, k) => x < 0 || x > dims[k] - 1)))
+      throw Error("Endpoint outside volume.");
+    direction(tail, head);
+    Object.assign(record, { tail, head });
+    center.splice(0, 3, ...midpoint(tail, head));
+  }
+  function motiveAngles(axis, roll = 0) {
+    const [x, y, z] = axis, h = Math.hypot(x, y), n = Math.hypot(h, z);
+    if (!n) throw Error("Missing axis");
+    const a = h ? Math.atan2(-x, y) : -Math.PI / 2, b = Math.atan2(z, h);
+    const c = Math.cos(roll), s = Math.sin(roll), v = Math.cos(b), w = Math.sin(b);
+    const u = Math.cos(a), t = Math.sin(a), d = v * c;
+    const theta = Math.acos(Math.max(-1, Math.min(1, d)));
+    const singular = Math.abs(Math.sin(theta)) < 3e-8;
+    const phi = singular ? Math.atan2(Math.sign(d) * (t * c + u * w * s), u * c - t * w * s) : Math.atan2(-v * s, w);
+    const psi = singular ? 0 : Math.atan2(u * s + t * w * c, u * w * c - t * s);
+    return [phi, psi, theta].map((r) => r * 180 / Math.PI);
+  }
+  function particleTables(o, spacing, accepted = false, random = false) {
+    const rows = [], axes = [], motl = [
+      "CCC,reserved,reserved,pIndex,wedgeWT,adjCCC,NA,NA,NA,NA,xOffset,yOffset,zOffset,NA,NA,oldClass,EulerZ(1),EulerZ(3),EulerX(2),class,CREATED WITH TomoSpace"
+    ];
+    const coords = [
+      "id,mode,qc,centerX,centerY,centerZ,tailX,tailY,tailZ,headX,headY,headZ,unitX,unitY,unitZ,lengthAngstrom,peetRow"
+    ];
+    validateRecords(o, /* @__PURE__ */ new Set());
+    o.records.forEach((r, i) => {
+      if (accepted && r.qc !== "Accepted") return;
+      const center = o.items[i][0], row = { ...r, center };
+      rows.push(row);
+      let physical;
+      if (r.tail) {
+        const axis = delta(r.head, r.tail);
+        if (spacing.every((x) => x > 0 && Number.isFinite(x)))
+          physical = direction(r.tail, r.head, spacing);
+        axes.push(axis.join(","));
+        row.index = axes.length;
+        row.roll = random ? Math.random() * Math.PI * 2 : 0;
+        motl.push(
+          [
+            1,
+            0,
+            0,
+            row.index,
+            1,
+            ...Array(11).fill(0),
+            ...motiveAngles(axis, row.roll),
+            0
+          ].join(",")
+        );
+      }
+      const blank = ["", "", ""];
+      coords.push(
+        [
+          r.uid,
+          r.tail ? "directed" : "center",
+          r.qc || "",
+          ...center,
+          ...r.tail || blank,
+          ...r.head || blank,
+          ...physical?.unit || blank,
+          physical?.length ?? "",
+          row.index ?? ""
+        ].join(",")
+      );
+    });
+    if (!rows.length) throw Error("No matching particles.");
+    return {
+      rows,
+      directed: rows.filter((r) => r.tail),
+      motl: motl.join("\n"),
+      axes: axes.join("\n"),
+      coords: coords.join("\n")
+    };
+  }
+  function spherePlanes(point, radius, spacing, box, emit) {
+    const r = spacing.map((s) => radius / s);
+    const lo = point.map((p, k) => Math.max(box[0][k], Math.ceil(p - r[k])));
+    const hi = point.map((p, k) => Math.min(box[1][k], Math.floor(p + r[k]) + 1));
+    const [w, h, d] = delta(hi, lo);
+    if (Math.min(w, h, d) <= 0) return;
+    if (w * h * d > 32e6) throw Error("Reduce radius or crop first.");
+    for (let z = lo[2]; z < hi[2]; z++) {
+      const mask = new Uint8Array(w * h);
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++)
+          if (((lo[0] + x - point[0]) / r[0]) ** 2 + ((lo[1] + y - point[1]) / r[1]) ** 2 + ((z - point[2]) / r[2]) ** 2 <= 1)
+            mask[y * w + x] = 1;
+      emit(mask, z, [lo, hi]);
+    }
+  }
+  function components(mask, size, origin, minSize = 1) {
+    const [w, h] = size, plane = w * h, stack = [], out = [];
+    for (let start = 0; start < mask.length; start++) {
+      if (!mask[start]) continue;
+      const push = (i) => {
+        if (mask[i]) {
+          mask[i] = 0;
+          stack.push(i);
+        }
+      };
+      push(start);
+      let count = 0, X = 0, Y = 0, Z = 0;
+      while (stack.length) {
+        const p = stack.pop(), x = p % w, y = Math.floor(p / w) % h, z = Math.floor(p / plane);
+        count++;
+        X += x;
+        Y += y;
+        Z += z;
+        if (x) push(p - 1);
+        if (x < w - 1) push(p + 1);
+        if (y) push(p - w);
+        if (y < h - 1) push(p + w);
+        push(p - plane);
+        push(p + plane);
+      }
+      if (count >= minSize)
+        out.push({
+          point: [X, Y, Z].map((v, k) => v / count + origin[k]),
+          count
+        });
+      if (out.length > 1e4)
+        throw Error("Too many components. Increase minimum size.");
+    }
+    return out;
+  }
+  function refineMask(mask, size, op, other) {
+    const [w, h, d] = size, plane = w * h;
+    if (other)
+      return mask.map(
+        (v, i) => Number(
+          op === "Union" ? v || other[i] : op === "Intersection" ? v && other[i] : v && !other[i]
+        )
+      );
+    if (op === "Invert") return mask.map((v) => 1 - v);
+    if (op === "Open" || op === "Close") {
+      const open = op === "Open";
+      return refineMask(
+        refineMask(mask, size, open ? "Erode" : "Dilate"),
+        size,
+        open ? "Dilate" : "Erode"
+      );
+    }
+    const out = new Uint8Array(mask.length);
+    const dilate = op === "Dilate";
+    for (let i = 0; i < mask.length; i++) {
+      const x = i % w, y = Math.floor(i / w) % h;
+      if (dilate)
+        out[i] = mask[i] || x && mask[i - 1] || x < w - 1 && mask[i + 1] || y && mask[i - w] || y < h - 1 && mask[i + w] || mask[i - plane] || mask[i + plane] || 0;
+      else
+        out[i] = Number(
+          !!(mask[i] && x && x < w - 1 && y && y < h - 1 && mask[i + 1] && mask[i - 1] && mask[i + w] && mask[i - w] && mask[i - plane] && mask[i + plane])
+        );
+    }
+    return out;
+  }
+  function* maskTiles([lo, hi], edge = 64) {
+    for (let z = lo[2]; z < hi[2]; z += edge)
+      for (let y = lo[1]; y < hi[1]; y += edge)
+        for (let x = lo[0]; x < hi[0]; x += edge) {
+          const a = [x, y, z];
+          yield [a, a.map((n, k) => Math.min(n + edge, hi[k]))];
+        }
+  }
+  const physicalDistance = (a, b, spacing) => Math.hypot(...a.map((x, k) => (x - b[k]) * spacing[k]));
+  function tracePath(input, spacing, smooth) {
+    const points = input.filter(
+      (p, i) => !i || physicalDistance(p, input[i - 1], spacing) > 1e-7
+    );
+    if (!smooth || points.length < 3) return points;
+    const path = [points[0]], lerp = (a, b, f) => a.map((v, k) => v + (b[k] - v) * f);
+    for (let i = 1; i < points.length; i++) {
+      const b = points[i - 1], c = points[i], a = points[i - 2] || lerp(c, b, 2), d = points[i + 1] || lerp(b, c, 2);
+      const knot = (a2, b2) => Math.sqrt(physicalDistance(a2, b2, spacing));
+      const l = knot(a, b), m = knot(b, c), r = knot(c, d);
+      for (let k = 1; k <= 16; k++) {
+        const t = m * k / 16, left = lerp(a, b, 1 + t / l), mid = lerp(b, c, t / m), right = lerp(c, d, (t - m) / r);
+        path.push(
+          lerp(
+            lerp(left, mid, (t + l) / (l + m)),
+            lerp(mid, right, t / (m + r)),
+            t / m
+          )
+        );
+      }
+    }
+    return path;
+  }
+  function resample(path, spacing, step) {
+    if (!(Number.isFinite(step) && step > 0) || path.length < 2)
+      throw Error("Choose a curve and positive spacing.");
+    const samples = [];
+    let length = 0;
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i], segment = physicalDistance(a, b, spacing);
+      if (!segment) continue;
+      while (samples.length * step <= length + segment) {
+        if (samples.length >= 1e4) throw Error("Increase spacing.");
+        const f = (samples.length * step - length) / segment;
+        samples.push({
+          point: a.map((x, k) => x + (b[k] - x) * f),
+          tangent: direction(a, b, spacing).unit
+        });
+      }
+      length += segment;
+    }
+    if (!samples.length) throw Error("Degenerate curve.");
+    return { samples, length };
+  }
+  function rescaleObjects(objects, factor) {
+    if (!(factor > 0 && Number.isFinite(factor)))
+      throw Error("Invalid coordinate scale");
+    const point = (p) => p.map((x) => (x + 0.5) / factor - 0.5);
+    return structuredClone(objects).map((o) => {
+      identify(o);
+      o.items = o.items.map((a) => a.map(point));
+      for (const r of o.records)
+        if (r.tail) {
+          r.tail = point(r.tail);
+          r.head = point(r.head);
+        }
+      if (!o.type) o.size /= factor;
+      return o;
+    });
+  }
+  function loftTriangles(rows, open) {
+    if (rows.length < 2) throw Error("Draw at least two XY contours.");
+    const n = rows[0].length, faces = [];
+    if (n < (open ? 2 : 3) || rows.some(
+      (a, i) => a.length !== n || a.some((p) => Math.abs(a[0][2] - p[2]) > 0.01) || i && a[0][2] <= rows[i - 1][0][2]
+    ))
+      throw Error("Use matching vertex counts and one XY contour per layer.");
+    for (let j = 1; j < rows.length; j++)
+      for (let i = 0; i < n - Number(!!open); i++) {
+        const a = (j - 1) * n + i, b = (j - 1) * n + (i + 1) % n;
+        faces.push([a, b, a + n], [b, b + n, a + n]);
+      }
+    return faces;
+  }
+  function nearestSurface(p, vertices, faces, spacing) {
+    const dot = (a, b) => a.reduce((v, x, i) => v + x * b[i], 0);
+    const cross = (a, b) => a.map(
+      (_, k) => a[(k + 1) % 3] * b[(k + 2) % 3] - a[(k + 2) % 3] * b[(k + 1) % 3]
+    );
+    const subtract = (a, b) => a.map((x, k) => x - b[k]);
+    const rel = vertices.map((a) => a.map((x, k) => (x - p[k]) * spacing[k]));
+    let best = null;
+    for (const face of faces) {
+      const tri = face.map((i) => rel[i]), [a, b, c] = tri;
+      const normal = cross(subtract(b, a), subtract(c, a)), len = Math.hypot(...normal);
+      if (len < 1e-9) continue;
+      const unit = normal.map((x) => x / len), d = dot(a, unit);
+      if (best && Math.abs(d) >= best.distance) continue;
+      let closest = unit.map((x) => x * d);
+      const edges = tri.map((x, i) => subtract(tri[(i + 1) % 3], x));
+      if (edges.some(
+        (edge, i) => dot(normal, cross(edge, subtract(closest, tri[i]))) < 0
+      )) {
+        let min = Infinity;
+        edges.forEach((edge, i) => {
+          const a2 = tri[i], u = Math.min(1, Math.max(0, -dot(a2, edge) / dot(edge, edge)));
+          const q = a2.map((v, j) => v + u * edge[j]), dist = dot(q, q);
+          if (dist < min) {
+            min = dist;
+            closest = q;
+          }
+        });
+      }
+      const distance = Math.hypot(...closest);
+      if (!best || distance < best.distance) best = { distance, unit, face };
+    }
+    if (!best) throw Error("Degenerate surface.");
+    return best;
+  }
   function createModel(ctx) {
     function modelStem() {
       return ctx.source().replace(/\.[^.]+$/, "").replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").slice(0, 110) || "Volume";
@@ -4066,7 +4451,7 @@ var Runtime = (function(exports) {
       return JSON.stringify({
         ...includeCoordinates && ctx.items.length ? { roiCoordinates: particleCoordinates() } : {},
         format: "TomoSpace.Model",
-        version: 1,
+        version: 2,
         source: ctx.source(),
         dimensions: ctx.D,
         spacing: ctx.metric(),
@@ -4074,14 +4459,15 @@ var Runtime = (function(exports) {
         coordinates: "XYZ voxel centers",
         active: ctx.objects.indexOf(ctx.obj),
         instance: ctx.instance,
-        objects: ctx.objects
+        objects: ctx.objects.map(identify)
       });
     }
     function validateModel(data) {
-      if (data?.format !== "TomoSpace.Model" || data.version !== 1 || !Array.isArray(data.objects))
+      if (data?.format !== "TomoSpace.Model" || ![1, 2].includes(data.version) || !Array.isArray(data.objects))
         throw Error("Invalid model format");
       if (JSON.stringify(data.dimensions) !== JSON.stringify(ctx.D))
         throw Error("Volume dimensions differ");
+      const ids = /* @__PURE__ */ new Set();
       for (const o of data.objects) {
         if (!o || ![0, 1, 2].includes(o.type) || !["name", "base", "color"].every((k) => typeof o[k] === "string") || o.highlight !== void 0 && !/^#[\da-f]{6}$/i.test(o.highlight) || !/^#[\da-f]{6}$/i.test(o.color) || ![o.size, o.width].every((n) => Number.isFinite(n) && n > 0) || !["shown", "locked", "expanded"].every(
           (k) => typeof o[k] === "boolean"
@@ -4092,10 +4478,11 @@ var Runtime = (function(exports) {
             (p) => !Array.isArray(p) || p.length !== 3 || !p.every(Number.isFinite)
           ))
             throw Error("Invalid geometry");
+        validateRecords(o, ids);
       }
       return data;
     }
-    function encodeMod() {
+    function encodeMod(models = ctx.objects) {
       const enc = new TextEncoder(), parts = [];
       function block(n) {
         const bytes = new Uint8Array(n), dv = new DataView(bytes.buffer);
@@ -4111,7 +4498,7 @@ var Runtime = (function(exports) {
       h.str(0, 8, "IMODV1.2");
       h.str(8, 127, ctx.source());
       ctx.D.forEach((n, i) => h.int(136 + i * 4, n));
-      h.int(148, ctx.objects.length);
+      h.int(148, models.length);
       h.int(152, 15872);
       h.int(156, 1);
       h.int(160, 1);
@@ -4119,14 +4506,14 @@ var Runtime = (function(exports) {
       h.flt(184, 1);
       h.flt(188, 1);
       h.flt(192, sx > 0 && sz > 0 ? sz / sx : 1);
-      h.int(196, ctx.objects.length ? 0 : -1);
+      h.int(196, models.length ? 0 : -1);
       h.int(200, -1);
       h.int(204, -1);
       h.int(208, 3);
       h.int(212, 128);
       h.flt(216, sx > 0 ? sx : 1);
       h.int(220, sx > 0 ? -10 : 0);
-      for (const o of ctx.objects) {
+      for (const o of models) {
         const b = block(180);
         b.str(0, 4, "OBJT");
         b.str(4, 63, o.name);
@@ -4378,7 +4765,7 @@ var Runtime = (function(exports) {
     }
     function modelSnapshot() {
       return ctx.copy({
-        objects: ctx.objects,
+        objects: ctx.objects.map(identify),
         index: ctx.objects.indexOf(ctx.obj),
         instance: ctx.instance,
         modAnchor: ctx.modAnchor,
@@ -5052,7 +5439,7 @@ var Runtime = (function(exports) {
         if (o.shown)
           o.items.forEach((a, i) => {
             if (!ctx.visibleGeometry(a)) return;
-            const selected = ctx.modSelection.has(a), pts = a.map((p) => ctx.modProject(v, p)), highlight = ctx.highlightFor(o);
+            const selected = ctx.modSelection.has(a), path = o.type === 1 && o.smooth ? tracePath(a, ctx.metric().map((x2) => x2 > 0 ? x2 : 1), true) : a, pts = path.map((p) => ctx.modProject(v, p)), highlight = ctx.highlightFor(o);
             const [x, y, z] = pts[0];
             g.strokeStyle = o.color;
             g.fillStyle = o.color;
@@ -5086,21 +5473,21 @@ var Runtime = (function(exports) {
                 g.fillText(ctx.modId(o, i), left + 4, y + 4, w - 8);
               }
             } else {
-              const visible = (p, j) => ctx.inCrop(a[j]) && Math.abs(p[2]) <= 0.55;
+              const visible = (p, j) => ctx.inCrop(path[j]) && Math.abs(p[2]) <= 0.55;
               pts.forEach((p, j) => {
                 if (visible(p, j) && j && visible(pts[j - 1], j - 1))
                   g.lineTo(p[0], p[1]);
                 else g.moveTo(p[0], p[1]);
               });
-              if (o.type === 2 && pts.every(visible) && !(selected && ctx.drawingModel))
+              if (o.type === 2 && !o.open && pts.every(visible) && !(selected && ctx.drawingModel))
                 g.closePath();
               g.stroke();
               if (selected) g.fillStyle = highlight;
               if (selected)
                 pts.forEach((p, j) => {
-                  if (!visible(p, j)) return;
+                  if (!visible(p, j) || path !== a && j % 16) return;
                   g.fillRect(p[0] - 3, p[1] - 3, 6, 6);
-                  if (a[j] === ctx.modVertex) {
+                  if (a[path === a ? j : j / 16] === ctx.modVertex) {
                     g.strokeStyle = highlight;
                     g.lineWidth = 2;
                     g.beginPath();
@@ -5110,6 +5497,7 @@ var Runtime = (function(exports) {
                 });
             }
           });
+      ctx.drawAnnotation(v, g);
       g.restore();
     }
     function projectMeasure(v) {
@@ -5211,8 +5599,8 @@ var Runtime = (function(exports) {
           };
           svg2.onpointermove = (e) => {
             if (hold?.id !== e.pointerId) return;
-            const delta = hold.vertical ? e.clientY - hold.y : e.clientX - hold.x;
-            ctx.editCut(ctx.cutDrag, hold.z + delta / hold.step);
+            const delta2 = hold.vertical ? e.clientY - hold.y : e.clientX - hold.x;
+            ctx.editCut(ctx.cutDrag, hold.z + delta2 / hold.step);
           };
           svg2.onlostpointercapture = (e) => {
             if (hold?.id !== e.pointerId) return;
@@ -5531,8 +5919,8 @@ var Runtime = (function(exports) {
       if (!d.moved && Math.hypot(x, y) < 3) return;
       d.moved = true;
       const [lo, hi] = ctx.viewBox();
-      const delta = length < 0.1 * v.fit ? -y / Math.max(0.2, v.fit) : (a * x + b * y) / (length * length);
-      const n = ctx.clamp(Math.round(d.index + delta), lo[k], hi[k] - 1);
+      const delta2 = length < 0.1 * v.fit ? -y / Math.max(0.2, v.fit) : (a * x + b * y) / (length * length);
+      const n = ctx.clamp(Math.round(d.index + delta2), lo[k], hi[k] - 1);
       if (ctx.P[k] !== n) {
         ctx.P[k] = n;
         ctx.render();
@@ -5655,9 +6043,11 @@ var Runtime = (function(exports) {
   exports.ProjectState = ProjectState;
   exports.ToolManager = ToolManager;
   exports.Workspace = Workspace;
+  exports.annotationId = annotationId;
   exports.appendRevision = appendRevision;
   exports.camera = camera;
   exports.checkpoint = checkpoint;
+  exports.components = components;
   exports.createGallery = createGallery;
   exports.createHistory = createHistory;
   exports.createMeasurement = createMeasurement;
@@ -5668,21 +6058,37 @@ var Runtime = (function(exports) {
   exports.createRoi = createRoi;
   exports.createSegmentation = createSegmentation;
   exports.csvRecord = csvRecord;
+  exports.direction = direction;
   exports.expandSlab = expandSlab;
   exports.historyDirection = historyDirection;
+  exports.identify = identify;
+  exports.loftTriangles = loftTriangles;
+  exports.maskTiles = maskTiles;
   exports.matchRecord = matchRecord;
+  exports.midpoint = midpoint;
   exports.migrateProject = migrateProject;
   exports.modeLabel = modeLabel;
+  exports.motiveAngles = motiveAngles;
+  exports.moveParticle = moveParticle;
+  exports.nearestSurface = nearestSurface;
   exports.packSession = packSession;
   exports.parseTags = parseTags;
+  exports.particleTables = particleTables;
+  exports.physicalDistance = physicalDistance;
   exports.planes = planes;
+  exports.refineMask = refineMask;
   exports.rememberRedo = rememberRedo;
   exports.replayNext = replayNext;
+  exports.resample = resample;
+  exports.rescaleObjects = rescaleObjects;
   exports.sliceBasis = sliceBasis;
+  exports.spherePlanes = spherePlanes;
   exports.stepModel = stepModel;
   exports.stepRating = stepRating;
   exports.toggleRating = toggleRating;
+  exports.tracePath = tracePath;
   exports.unpackSession = unpackSession;
+  exports.validateRecords = validateRecords;
   exports.volume = volume;
   Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
   return exports;
@@ -5780,6 +6186,7 @@ get modAnchor(){return modAnchor},set modAnchor(value){modAnchor=value},
 get modChoose(){return modChoose},
 get modHistory(){return modHistory},
 get modId(){return modId},
+get drawAnnotation(){return drawAnnotation},
 get modOn(){return modOn},
 get modProject(){return modProject},
 get modSelection(){return modSelection},set modSelection(value){modSelection=value},
@@ -6844,6 +7251,7 @@ function paintBand(g,v,l,u){
 let layers=[],activeLayer=null,painting=false,paintRevision=0,paintUndo=[],polygonDraft=null
 const paintColors=['#31edd0','#ffbb59','#b399ff','#ff708e','#7fc9ff']
 function paintChange(undo){
+ if(undo)touchProject()
  if(segAnchor&&activeLayer!==segAnchor.m||ball&&activeLayer!==ball.m)clearGap()
  if(undo)paintUndo.push({stamp:++sequence,undo})
  paintRevision++
@@ -6862,7 +7270,7 @@ function dropBall(){
 }
 function ballTools(){
  $('#ballStart').hidden=!!ball
- $('#ballStart').disabled=draw||pending||segBusy||!!segPreview||exporting||(!activeLayer||!!activeLayer.strokes.length)&&layers.length>=32
+ $('#ballStart').disabled=draw||pending||segBusy||!!segPreview||exporting||(!activeLayer||!!activeLayer.strokes.length)&&layers.length>=512
  $('#circleTools').hidden=!ball
  $('#manualActions').hidden=!!ball
  if(!ball)return
@@ -7009,9 +7417,10 @@ function segTools(){
  label.selectedIndex=layers.indexOf(activeLayer)
  $('#segBegin').textContent=segActive?'Finish · Esc':'Edit label'
  $('#segBegin').classList.toggle('on',segActive)
- $('#segNew').disabled=layers.length>=32||draw||pending||segBusy||!!segPreview
- $('#segBegin').disabled=!activeLayer||draw||pending
+ $('#segNew').disabled=layers.length>=512||draw||pending||segBusy||!!segPreview
+ $('#segBegin').disabled=!activeLayer||draw||pending||segBusy||!!segPreview
  $('#segEdit').hidden=!segActive
+ syncLabelTools()
  $('#segShape').value=$('#paintShape').value
  if(document.activeElement!==$('#segRadius'))$('#segRadius').value=$('#paintRadius').value
  $('#segRadius').disabled=$('#segShape').value!=='Brush'
@@ -7020,13 +7429,13 @@ function segTools(){
  $('#segSave').disabled=!layers.length||segBusy||!!segPreview
  $('#segLoad').disabled=segBusy||draw||pending||exporting||!!segPreview
  $('#segAccept').hidden=!segPreview
- $('#segCancel').hidden=!segAnchor
+ $('#segCancel').hidden=!segAnchor&&!segPreview
  $('#segAnchor').disabled=!!segPreview||segBusy
  $('#segAnchor').textContent=segAnchor?'Preview gap':'Set first slice'
- $('#segPrevious').disabled=$('#segNext').disabled=!!segAnchor||segBusy
+ $('#segPrevious').disabled=$('#segNext').disabled=!!segAnchor||segBusy||!!segPreview
  $('#segLabel').disabled=!!segPreview||segBusy
  const k=imageView.a[2]
- $('#segPlane').textContent=planeName(imageView)+' · '+axes[k]+' '+P[k]+' · 1 slice'+(segAnchor?' · from '+axes[segAnchor.a[2]]+' '+segAnchor.z:'')
+ $('#segPlane').textContent=planeName(imageView)+' · '+axes[k]+' '+P[k]+' · '+$('#segExtent').value+(segAnchor?' · from '+axes[segAnchor.a[2]]+' '+segAnchor.z:'')
  $('#segName').disabled=!activeLayer
  if(document.activeElement!==$('#segName'))$('#segName').value=activeLayer?.name||''
  $('#segUndo').disabled=false;ballTools()
@@ -7040,7 +7449,7 @@ function beginSeg(){
  $('#paintGate').checked=false;$('#paintTint').checked=true
  $('#paintMode').value='Highlight';$('#dimOutside').value=100
  $('#mode').value='Mean';$('#depth').value=1
- segMsg('Draw on a single slice. Hold Space to hide the overlay.')
+ segMsg('Choose Plane, Slab or Ball. Hold Space to hide the overlay.')
  paintMode(true)
 }
 $('#segmentPanel').ontoggle=()=>{
@@ -7048,7 +7457,7 @@ $('#segmentPanel').ontoggle=()=>{
  else if(segActive&&!drag){paintMode(false);segMsg('')}
 }
 $('#segNew').onclick=()=>{
- if(layers.length>=32)return
+ if(layers.length>=512)return
  addLayer();beginSeg()
  $('#segName').focus();$('#segName').select()
 }
@@ -7066,7 +7475,7 @@ $('#segRadius').oninput=e=>{$('#paintRadius').value=e.target.value}
 $('#segShape').onchange=e=>{$('#paintShape').value=e.target.value;polygonDraft=null;hideBrush();render()}
 $('#segOpacity').oninput=()=>{if(segActive)render()}
 $('#segOutline').onchange=()=>render()
-$('#segUndo').onclick=()=>{if(segPreview)cancelGap();else jump7(logbook.pos-1)}
+$('#segUndo').onclick=()=>{if(segPreview)cancelGap();else annotationStep(false)}
 $('#segMrc').onclick=()=>exportPaint(true)
 function hideBrush(){for(const el of document.querySelectorAll('.segCursor'))el.hidden=true}
 function brushCursor(v,e){
@@ -7081,7 +7490,7 @@ function brushCursor(v,e){
 }
 appState.tools.shortcut('segment',e=>{
  if(!segActive||e.target.closest('input:not([type=range]),textarea,select,[contenteditable=true]'))return
- if(e.key==='Escape'&&(segAnchor||ball)&&!drag){e.stopImmediatePropagation();e.preventDefault();cancelGap();return}
+ if(e.key==='Escape'&&(segAnchor||ball||segPreview)&&!drag){e.stopImmediatePropagation();e.preventDefault();cancelGap();return}
  if(e.code==='Space'&&!drag){
   e.preventDefault();e.stopImmediatePropagation()
   if(!segPeek){segPeek=true;hideBrush();render()}
@@ -7142,7 +7551,7 @@ $('#segAccept').onclick=()=>{
  if(!segPreview||segPreview.m!==activeLayer)return
  const fromCircles=!!ball
  const {m,out}=segPreview
- m.strokes.push(...out);clearGap();paintChange(()=>m.strokes.splice(-out.length))
+ m.strokes=m.strokes.concat(out);clearGap();paintChange(()=>m.strokes.splice(-out.length))
  if(fromCircles){
   $('#paintShape').value='Brush';$('#eraseOn').classList.remove('on');segTools()
  }
@@ -7255,6 +7664,7 @@ function resetPaint(){
  paintList()
 }
 function paintList(){
+ for(const layer of layers)layer.uid??=Runtime.annotationId()
  const panel=$('#layerRows')
  panel.replaceChildren()
  $('#layerGroup').hidden=false
@@ -7351,8 +7761,8 @@ function paintList(){
 }
 
 function addLayer(){
- if(layers.length>=32)return
- const prev=activeLayer,layer={name:'Selection '+String(layers.reduce((n,l)=>Math.max(l.serial||0,n),0)+1).padStart(3,'0'),color:paintColors[layers.length%5],strokes:[]}
+ if(layers.length>=512)return
+ const prev=activeLayer,layer={uid:Runtime.annotationId(),name:'Selection '+String(layers.reduce((n,l)=>Math.max(l.serial||0,n),0)+1).padStart(3,'0'),color:paintColors[layers.length%5],strokes:[]}
  layer.serial=Number(layer.name.split(' ')[1])
  layer.group=selectionPath
  layers.push(layer);activeLayer=layer
@@ -7384,7 +7794,7 @@ function syncPaint(){
  $('#paintOn').classList.toggle('on',painting)
  $('#paintOn').textContent=painting?'Done · Esc':'Paint'
  $('#paintOn').disabled=$('#addLayer').disabled=draw||pending
- $('#addLayer').disabled||=layers.length>=32
+ $('#addLayer').disabled||=layers.length>=512
  $('#rightAdd').disabled=$('#addLayer').disabled
  if(document.activeElement!==$('#layerFolder'))$('#layerFolder').value=activeLayer?.group||''
  $('#paintExport').disabled=exporting||writing||!displaySelection()?.strokes.length
@@ -7433,7 +7843,7 @@ function startPaint(e,v){
  if(ball){startRing(e,v);return}
  if(segActive&&(segBusy||segPreview||segPeek))return
  hideBrush()
- if(segActive){$('#paintDepth').value=1;$('#paintIntersect').checked=false}
+ if(segActive){$('#paintDepth').value=$('#segExtent').value==='Slab'?$('#segLayers').value:1;$('#paintIntersect').checked=false}
  const p=measurePoint(e,v,false)
  if(!p||!activeLayer)return
  
@@ -7473,6 +7883,7 @@ function finishPaint(e,v){
  if(e.type==='pointerup'&&s.kind!=='Polygon')previewStroke(e,v)
  drag=null
  if(e.type!=='pointerup'||(s.kind==='Lasso'&&s.points.length<3)){render();return}
+ if(segActive&&s.kind==='Brush'&&$('#segExtent').value==='Ball'){ballStroke(s);return}
  const [l,u]=s.clip,[i,j,k]=s.a,lo=l.slice(),hi=u.slice()
  lo[k]=s.low;hi[k]=s.high
  for(const [n,axis] of [i,j].entries()){
@@ -8098,6 +8509,7 @@ function jump7(...args){return features.history.jump7(...args)}
 function historyKey(e){
  if(!(e.ctrlKey||e.metaKey)||e.altKey||modOn||drag||e.target.closest('dialog,textarea,input:not([type=range]),[contenteditable=true]'))return
  const key=e.key.toLowerCase()
+ if(segActive&&Runtime.historyDirection(e)){e.stopImmediatePropagation();e.preventDefault();annotationStep(Runtime.historyDirection(e)>0);return}
  if(Runtime.historyDirection(e)>0){e.stopImmediatePropagation();e.preventDefault();if(!pending&&!draw&&!Runtime.replayNext(items,sequence)&&logbook)jump7(logbook.pos+1)}
 }
 appState.tools.shortcut('images',historyKey,true)
@@ -8279,7 +8691,7 @@ $('#imageManager').onkeydown=e=>{
 }
 
 function showTool(id){appState.tools.panel(document,id)}
-for(const panel of document.querySelectorAll('aside details:not(#adjust)')){
+for(const panel of document.querySelectorAll('aside > details:not(#adjust)')){
  panel.querySelector('summary').addEventListener('click',e=>{
   e.preventDefault();showTool(panel.open?'':panel.id)
  })
@@ -10997,7 +11409,10 @@ async function createBinned(t,d){
  const stem=volumeStem(d.name||t.name)
  const name=await saveLocal(stem+'_bin'+d.target+'.mrc',blob,'Volume')
  const file=new File([blob],name)
- const next={file,name,originalName:name,binRecipe:{input:d.input,target:d.target},factor:d.target,selected:t.selected,include:t.include,previous:t}
+ if(t===currentTomo)rememberTomo()
+ const sourceObjects=t.state?.model?.objects||t.annotationObjects
+ const annotationObjects=sourceObjects?Runtime.rescaleObjects(sourceObjects,factor):null
+ const next={file,name,originalName:name,annotationObjects,binRecipe:{input:d.input,target:d.target},factor:d.target,selected:t.selected,include:t.include,previous:t}
  if(serverActive())next.saved={key:directoryKey,saved:name}
  await linkVolume(t,stem,d.input)
  await linkVolume(next,stem,d.target)
@@ -12150,7 +12565,15 @@ async function switchTomo(entry,navigate=false){
    logbook=state.logbook;imageStack=state.imageStack;nextImage=state.nextImage;refreshHistory()
    ;({zRange,slabIndex,profile,returnScope}=state)
    drawStack();useImage(state.currentImage,false);drawSlabs()
-  }else initStack()
+  }else{
+   if(entry.annotationLabels?.length){layers=entry.annotationLabels;activeLayer=layers[0];paintRevision++;paintList()}
+   initStack()
+  }
+  delete entry.annotationLabels
+  if(!state?.model&&entry.annotationObjects){
+   modSource=volume;objects=entry.annotationObjects;obj=objects[0]||null;instance=-1;singleInstance()
+  }
+  delete entry.annotationObjects
   if(keepModel)modelMode(true)
   if(state)views.forEach((v,i)=>Object.assign(v,state.planes[i]))
   render()
@@ -12491,6 +12914,7 @@ function recoveryStore(key,text){
 }
 function changedModel(){
  if(modSource!==volume)return
+ touchProject()
  dirtyModel=true;modelRevision++
  modelAuto.textContent='Pending'
  if(!saveTimer)saveTimer=setTimeout(flushModel,600)
@@ -12664,7 +13088,7 @@ function selectedEntries(){
 }
 function removeEntries(entries){
  for(const {o,i} of entries.reverse()){
-  o.items.splice(i,1);o.names.splice(i,1)
+  o.records?.splice(i,1);o.items.splice(i,1);o.names.splice(i,1)
  }
 }
 function selectRows(e,row,o,i){
@@ -12699,7 +13123,7 @@ function classify(target){
  for(const {o,a,i} of moving){
   let name=o.names[i]
   while(names.has(name))name=numbered(target.base,target.next++)
-  target.items.push(a);target.names.push(name);names.add(name)
+  Runtime.identify(target).records.push(Runtime.identify(o).records[i]);target.items.push(a);target.names.push(name);names.add(name)
  }
  removeEntries(moving)
  endClassify()
@@ -12780,7 +13204,9 @@ function modelMode(on){
   $('#local').textContent='Finish ROI or measurement before opening Model'
   return
  }
- modOn=on
+ if(on&&(segPreview||segBusy||ball||polygonDraft))return
+ if(on&&painting)paintMode(false)
+ annCancel();modOn=on
  for(const v of views)v.manualDetail=v.followParticle=false
  document.body.classList.toggle('modDemo',on)
  applyLayout()
@@ -12806,11 +13232,12 @@ function modelMode(on){
  render()
 }
 function modelSnapshot(...args){return features.model.modelSnapshot(...args)}
-function modRemember(...args){return features.model.modRemember(...args)}
+function modRemember(...args){features.model.modRemember(...args);modHistory.at(-1).stamp=++sequence;annBranch()}
 function modUpdate(){
  modelUI();modPaint()
 }
 function modChoose(o,n=-1,locate=true,row=null,keep=false){
+ annCancel()
  if((crop||zRange)&&n>=0&&!visibleGeometry(o.items[n])){n=-1;keep=false}
  objectSelected=!!row&&n<0
  obj=o;instance=n;modVertex=null;adding=drawingModel=false
@@ -12838,6 +13265,7 @@ function modColorDot(o){
   const d=document.createElement('i');d.style.background=o.color;return d
  }
 function modelUI(){
+ objects.forEach(Runtime.identify)
  if(crop||zRange){
   for(const a of modSelection)if(!visibleGeometry(a))modSelection.delete(a)
   if(obj?.items[instance]&&!visibleGeometry(obj.items[instance])){instance=-1;modVertex=null;drawingModel=false}
@@ -12884,7 +13312,8 @@ function modelUI(){
     b.objectRow=row;bindInstance(b,o,i)
     b.ondblclick=()=>inlineRename(b)
     const label=document.createElement('span');label.textContent=modId(o,i);b.append(label)
-    const info=document.createElement('span');info.textContent=type?a.length+' pts':'Z '+Math.round(a[0][2]);b.append(info)
+    const info=document.createElement('span'),r=o.records[i]
+    info.textContent=type?a.length+' pts':(r.tail?'↗ ':'')+(r.qc?({Accepted:'✓ ',Rejected:'× ',Uncertain:'? '}[r.qc]||''):'')+'Z '+Math.round(a[0][2]);b.append(info)
     })
     row.after(fragment)
    }
@@ -12901,15 +13330,17 @@ function previewNames(){
  return base
 }
 function modProperties(){
+ curvePanel()
  $('#modelRecover').hidden=!!(chosen||serverActive())
  $('#modManager .modHead strong').textContent=crop?'Model · '+roiName(current):'Model Manager'
  for(const id of ['modelSave','modelExport'])$('#'+id).title=crop?'Full model with ROI coordinates':''
  $('#modInspector').hidden=!obj
  $('#modDel').disabled=!obj||obj.locked
  $('#modDel').title=obj?'Delete '+obj.name+' and all '+obj.items.length+' instances':'No object selected'
- $('#modBack').disabled=!modHistory.length
+ $('#modBack').disabled=!modHistory.length&&!annDraft&&!logbook?.pos
  $('#modSelect').disabled=!obj
  if(!obj){
+  $('#annPanel').hidden=true
   $('#modActive').textContent='No object'
   $('#modAdd').disabled=true;$('#modFinish').hidden=true
 
@@ -12938,6 +13369,7 @@ function modProperties(){
  $('#modWidthBar').value=$('#modWidth').value=obj.width
  for(const el of $('#modInspector').querySelectorAll('input,select'))el.disabled=obj.locked
  syncRadius()
+ annotationPanel()
  $('#modType').disabled=obj.locked||!!obj.items.length
  $('#modInfo').textContent=a?modId(obj,instance)+' · '+(obj.type?a.length+' points':'XYZ '+a[0].map(n=>n.toFixed(1)).join(' ')):obj.items.length+' instances'
  if(multi){
@@ -13023,7 +13455,7 @@ function modClick(e,v){
  }
  const x=e.offsetX,y=e.offsetY
  if(![0,1,2].includes(e.button))return
- const hit=e.button===0?modHit(v,x,y):null
+ const hit=e.button===0&&!(adding&&!obj.type&&(obj.paired||$('#annContinuous').checked))?modHit(v,x,y):null
  if(!hit&&e.button===0&&!adding&&v!==oblique&&modPinned&&pinTarget()!==P){
   e.preventDefault();return
  }
@@ -13040,7 +13472,7 @@ function modClick(e,v){
  if(hit){
   const {o,n,point}=hit
   if(o!==obj||n!==instance)drawingModel=false
-  obj=o;instance=n;modVertex=point
+  annCancel();obj=o;instance=n;modVertex=point
   modReveal();return
  }
  if(obj.locked||!obj.shown)return
@@ -13050,13 +13482,20 @@ function modClick(e,v){
  const [lo,hi]=viewBox()
  if(!inBounds(p,[lo,hi])||p.some((n,k)=>n>D[k]-1))return
  if(e.button===2){
+  if(annDraft)return
   if(modSelection.size>1)return
   const points=obj.items[instance]
   const point=obj.type?modVertex:points?.[0]
   if(!point||!points?.includes(point)||!inCrop(point))return
-  modRemember();point.splice(0,3,...p);modVertex=point
+  if(!obj.type){
+   const r=Runtime.identify(obj).records[instance],draft=copy(r),center=point.slice()
+   try{Runtime.moveParticle(draft,center,$('#annPart').value,p,D)}catch(err){modelStatus.textContent=err.message;return}
+   modRemember();Object.assign(r,draft);point.splice(0,3,...center)
+  }else{modRemember();point.splice(0,3,...p)}
+  modVertex=point
   modReveal();return
  }
+ if(!obj.type){placeParticle(p);return}
  modRemember()
  if(!drawingModel)instance=appendInstance(obj)
  obj.items[instance].push(p);modVertex=p;drawingModel=!!obj.type
@@ -13079,7 +13518,7 @@ $('#modPin').onclick=()=>{
  render()
 }
 $('#modToggle').onclick=()=>modelMode(!modOn)
-$('#modSearch').oninput=()=>{objectSelected=false;instance=-1;modVertex=null;drawingModel=false;singleInstance();modUpdate()}
+$('#modSearch').oninput=()=>{annCancel();objectSelected=false;instance=-1;modVertex=null;drawingModel=false;singleInstance();modUpdate()}
 $('#modDel').onclick=deleteObject
 $('#modInstance').onchange=e=>renameInstance(e.target.value)
 $('#modBase').oninput=previewNames
@@ -13105,7 +13544,7 @@ $('#modName').onchange=e=>renameObject(e.target.value)
 $('#modType').onchange=e=>{
  modRemember()
  const useDefault=obj.color===typeColors[obj.type]
- obj.type=e.target.selectedIndex
+ obj.type=e.target.selectedIndex;obj.paired=false
  if(useDefault)obj.color=typeColors[obj.type]
  resetNames(obj);folded.clear();modChoose(obj)
 }
@@ -13162,10 +13601,10 @@ for(const [id,key] of [['modSize','size'],['modWidth','width']]){
 }
 $('#modHighlight').onchange=e=>{modRemember();obj.highlight=e.target.value;modUpdate()}
 $('#modColor').onchange=e=>{modRemember();obj.color=e.target.value;modUpdate()}
-$('#modSelect').onclick=()=>{adding=drawingModel=false;modUpdate()}
-$('#modAdd').onclick=()=>{objectSelected=false;adding=true;modelUI()}
+$('#modSelect').onclick=()=>{annCancel();adding=drawingModel=false;modUpdate()}
+$('#modAdd').onclick=()=>{objectSelected=false;adding=true;modelUI();modPaint()}
 $('#modFinish').onclick=()=>{drawingModel=false;modUpdate()}
-$('#modBack').onclick=()=>stepModel(false)
+$('#modBack').onclick=()=>annotationStep(false)
 function stepModel(...args){return features.model.stepModel(...args)}
 $('#modFocus').onclick=()=>{
  const compact=document.body.classList.toggle('compact')
@@ -13174,6 +13613,7 @@ $('#modFocus').onclick=()=>{
 for(const id of ['nav','measure','box'])$('#'+id).addEventListener('click',()=>{if(modOn)modelMode(false)},true)
 appState.tools.shortcut('model',e=>{
  if(!modOn||e.target.closest('dialog,textarea,select,input:not([type=range]),[contenteditable=true]'))return
+ if((annDraft||annSuggestion)&&['Escape','Delete'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();annCancel();modUpdate();return}
  if(e.key==='Delete'){
   e.preventDefault();e.stopImmediatePropagation()
   if(!e.repeat){if(objectSelected)deleteObject();else deleteInstance()}
@@ -13183,7 +13623,7 @@ appState.tools.shortcut('model',e=>{
  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&['d','r'].includes(e.key.toLowerCase()))modelMode(false)
  else if(e.key==='Escape'&&(adding||drawingModel)){e.stopImmediatePropagation();$('#modSelect').click()}
  else if(e.key==='Enter'&&drawingModel){e.stopImmediatePropagation();e.preventDefault();$('#modFinish').click()}
- else if(Runtime.historyDirection(e)){e.preventDefault();e.stopImmediatePropagation();stepModel(Runtime.historyDirection(e)>0)}
+ else if(Runtime.historyDirection(e)){e.preventDefault();e.stopImmediatePropagation();annotationStep(Runtime.historyDirection(e)>0)}
 },true)
 
 
@@ -13335,6 +13775,1201 @@ async function fingerprint(t){
  return t.digest
 }
 
+// Drafts never enter a saved model or an undo snapshot.
+let annDraft = null,
+  annCursor = null,
+  annWarning = "",
+  annFrame = 0;
+function annCancel() {
+  annSuggestion = null;
+  annDraft = annCursor = null;
+  annWarning = "";
+}
+function placeParticle(p) {
+  annSuggestion = null;
+  const o = Runtime.identify(obj);
+  if (o.paired && !annDraft) {
+    adding = true;
+    annDraft = { o, volume, tail: p };
+    annCursor = null;
+    annWarning = "";
+    modUpdate();
+    return;
+  }
+  const tail = o.paired ? annDraft?.tail : null;
+  if (tail) {
+    try {
+      Runtime.direction(tail, p);
+    } catch (e) {
+      modelStatus.textContent = e.message;
+      return;
+    }
+  }
+  const center = tail ? Runtime.midpoint(tail, p) : p;
+  annCancel();
+  const limit = $("#annDistance").valueAsNumber;
+  if (
+    limit > 0 &&
+    o.items.some(([q]) => Math.hypot(...q.map((x, i) => x - center[i])) < limit)
+  )
+    annWarning = "Nearby particle · check overlap";
+  modRemember();
+  instance = appendInstance(o);
+  o.items[instance].push(center);
+  const r = Runtime.identify(o).records[instance];
+  if (tail) Object.assign(r, { tail, head: p });
+  modVertex = center;
+  objectSelected = false;
+  drawingModel = false;
+  modReveal();
+}
+function drawAnnotation(v, g) {
+  if (!$("#annAxis").checked && !annDraft && !annSuggestion) return;
+  function marker(tail, head, color, selected, draft) {
+    const [x, y, z] = modProject(v, tail),
+      [u, w, d] = head ? modProject(v, head) : [x, y, z];
+    if (
+      !selected &&
+      !draft &&
+      Math.min(Math.abs(z), Math.abs(d)) > 1 &&
+      z * d > 0
+    )
+      return;
+    g.save();
+    g.strokeStyle = g.fillStyle = color;
+    g.lineWidth = 1.7;
+    g.shadowColor = "#071119";
+    g.shadowBlur = 3;
+    if (draft || Math.min(Math.abs(z), Math.abs(d)) > 0.55)
+      g.setLineDash([4, 3]);
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(u, w);
+    g.stroke();
+    g.setLineDash([]);
+    g.beginPath();
+    g.arc(x, y, 4, 0, Math.PI * 2);
+    g.stroke();
+    if (head) {
+      g.fillRect((x + u) / 2 - 2, (y + w) / 2 - 2, 4, 4);
+      g.translate(u, w);
+      if (Math.hypot(u - x, w - y) < 4) {
+        g.font = "bold 13px monospace";
+        g.fillText(d > z ? "+" : "−", 6, 4);
+      } else {
+        g.rotate(Math.atan2(w - y, u - x));
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(-10, 4);
+        g.lineTo(-10, -4);
+        g.closePath();
+        g.fill();
+      }
+    }
+    g.restore();
+  }
+  if ($("#annAxis").checked)
+    for (const o of objects)
+      if (!o.type && o.shown)
+        o.records?.forEach((r, i) => {
+          if (r.tail && inCrop(o.items[i][0]))
+            marker(
+              r.tail,
+              r.head,
+              modSelection.has(o.items[i]) ? "#ffcd67" : o.color,
+              modSelection.has(o.items[i]),
+            );
+        });
+  if (annSuggestion)
+    marker(annSuggestion.tail, annSuggestion.head, "#ffb565", true, true);
+  if (annDraft && annDraft.volume === volume)
+    marker(annDraft.tail, annCursor, "#ffcf69", true, true);
+}
+for (const v of [...views.filter((v) => v.a), oblique])
+  v.c.addEventListener("pointermove", (e) => {
+    if (
+      !modOn ||
+      !annDraft ||
+      drag ||
+      e.buttons ||
+      (v === oblique && (!v.screen || v.rotate))
+    )
+      return;
+    const base = v === oblique ? v.center : P,
+      [x, y] = modProject(v, base),
+      diff = modDelta(v, e.offsetX - x, e.offsetY - y);
+    annCursor = base.map((n, k) => n + diff[k]);
+    if (!annFrame)
+      annFrame = requestAnimationFrame(() => {
+        annFrame = 0;
+        if (modOn && annDraft) modPaint();
+      });
+  });
+function annThumb(p, [i, j, k], title) {
+  const c = document.createElement("canvas"),
+    n = (c.width = c.height = 80),
+    g = c.getContext("2d");
+  const s = Math.max(16, 2 * obj.size) / 40,
+    q = p.map(Math.round),
+    data = g.createImageData(n, n);
+  if (volume) {
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        q[i] = Math.round(p[i] + (x - 40) * s);
+        q[j] = Math.round(p[j] + (40 - y) * s);
+        const off = 4 * (x + y * n);
+        if (q.some((a, k) => a < 0 || a >= D[k])) continue;
+        const value = grayFor(
+          voxel(
+            volume,
+            q.reduce((sum, a, b) => sum + a * volume.stride[b], 0),
+          ),
+        );
+        data.data.fill(value, off, off + 3);
+        data.data[off + 3] = 255;
+      }
+    g.putImageData(data, 0, 0);
+  }
+  g.fillStyle = "#8af8dc";
+  g.font = "bold 11px monospace";
+  g.fillText(title, 3, 12);
+  for (const sign of [-1, 1]) {
+    g.fillRect(40 + sign * 5, 40, sign * 5, 1);
+    g.fillRect(40, 40 + sign * 5, 1, sign * 5);
+  }
+  return c;
+}
+function annotationPanel() {
+  if (
+    annDraft &&
+    (annDraft.o !== obj ||
+      annDraft.volume !== volume ||
+      !adding ||
+      !obj?.shown ||
+      obj.locked)
+  )
+    annCancel();
+  $("#annLayers").hidden = !volume || !layers.length;
+  $("#annList").replaceChildren(
+    ...layers.map((layer) => {
+      layer.uid ??= Runtime.annotationId();
+      const b = document.createElement("button");
+      b.textContent = layer.name;
+      b.classList.toggle("on", layer === activeLayer);
+      b.onclick = () => {
+        annCancel();
+        activeLayer = layer;
+        selectionPath = layer.group;
+        $("#paintTint").checked = true;
+        paintRevision++;
+        paintList();
+        modUpdate();
+      };
+      return b;
+    }),
+  );
+  syncSpatial();
+  $("#annPanel").hidden = !obj || !!obj.type;
+  if (!obj || obj.type) return;
+  const r = Runtime.identify(obj).records[instance],
+    p = obj.items[instance]?.[0];
+  $("#annMode").value = obj.paired ? "pair" : "center";
+  $("#modAdd").textContent = annDraft
+    ? "Pick head"
+    : obj.paired
+      ? "Pick tail"
+      : "+ Pick";
+  $("#annPick").textContent = annDraft
+    ? "Pick head"
+    : obj.paired
+      ? "Pick tail"
+      : "Pick center";
+  $("#annPick").disabled = obj.locked || !obj.shown;
+  $("#annCancel").hidden = !annDraft;
+  $("#annFlip").disabled = !selectedEntries().some(
+    ({ o, i }) => !o.locked && o.shown && o.records[i]?.tail,
+  );
+  const part = $("#annPart");
+  if (part.dataset.id !== r?.uid) part.value = "center";
+  part.dataset.id = r?.uid || "";
+  part.hidden = !r?.tail;
+  $("#annReview").disabled = !obj.items.length;
+  $("#annToMask").disabled = !volume || !obj.items.length || oblique.on;
+  const xyz = (p) => p.map((n) => +n.toFixed(2)).join("  ");
+  const detail = annDraft
+    ? "Tail   " + xyz(annDraft.tail) + "\nChange slice or place head"
+    : r?.head
+      ? "Tail   " +
+        xyz(r.tail) +
+        "\nCenter " +
+        xyz(p) +
+        "\nHead   " +
+        xyz(r.head) +
+        "\nLength " +
+        (metric().every((x) => x > 0)
+          ? (Runtime.direction(r.tail, r.head, metric()).length / 10).toFixed(
+              2,
+            ) + " nm"
+          : Runtime.direction(r.tail, r.head).length.toFixed(2) + " vox")
+      : p
+        ? "Center " + xyz(p) + " · Unknown orientation"
+        : "";
+  $("#annDetails").textContent = [detail, annWarning]
+    .filter(Boolean)
+    .join("\n");
+  $("#annThumbs").replaceChildren(
+    ...(volume && p
+      ? [
+          annThumb(p, [0, 1, 2], "XY"),
+          annThumb(p, [0, 2, 1], "XZ"),
+          annThumb(p, [1, 2, 0], "YZ"),
+        ]
+      : []),
+  );
+  annCount();
+}
+function annCount() {
+  const rows = obj.records.filter(
+    (r) => !$("#annAccepted").checked || r.qc === "Accepted",
+  );
+  const n = rows.filter((r) => r.tail).length;
+  $("#annCounts").textContent =
+    rows.length +
+    " total · " +
+    n +
+    " directed · " +
+    (rows.length - n) +
+    " undirected";
+  $("#annExport").disabled = !rows.length || !!annDraft;
+}
+$("#annAccepted").onchange = annCount;
+$("#annPick").onclick = () => $("#modAdd").click();
+$("#annMode").onchange = (e) => {
+  e.target.blur();
+  annCancel();
+  obj.paired = e.target.value === "pair";
+  changedModel();
+  $("#modAdd").click();
+};
+$("#annAxis").onchange = modPaint;
+$("#annCancel").onclick = () => {
+  annCancel();
+  modUpdate();
+};
+$("#annFlip").onclick = () => {
+  const rows = selectedEntries().filter(
+    ({ o, i }) => !o.locked && o.shown && o.records[i].tail,
+  );
+  if (!rows.length) return;
+  modRemember();
+  for (const { o, i } of rows) {
+    const r = o.records[i];
+    [r.head, r.tail] = [r.tail, r.head];
+  }
+  modUpdate();
+};
+let reviewPage = 0;
+const reviewSet = new Set();
+function renderPicks() {
+  const filter = $("#annFilter").value;
+  const list = obj.records
+    .map((r, i) => i)
+    .filter(
+      (i) => filter === "All" || (obj.records[i].qc || "Unrated") === filter,
+    );
+  const end = Math.max(0, Math.ceil(list.length / 30) - 1);
+  reviewPage = clamp(reviewPage, 0, end);
+  $("#annPage").textContent =
+    reviewPage + 1 + " / " + (end + 1) + " · " + list.length;
+  $("#annNext").disabled = reviewPage === end;
+  $("#annPrev").disabled = !reviewPage;
+  $("#annGrid").replaceChildren(
+    ...list.slice(reviewPage * 30, reviewPage * 30 + 30).map((i) => {
+      const b = document.createElement("button"),
+        r = obj.records[i];
+      b.dataset.item = i;
+      b.classList.toggle("on", reviewSet.has(i));
+      b.append(
+        annThumb(obj.items[i][0], [0, 1, 2], r.tail ? "Axis" : "XY"),
+        document.createTextNode(obj.names[i] + " · " + (r.qc || "Unrated")),
+      );
+      b.onclick = () => {
+        if (b.classList.toggle("on")) reviewSet.add(i);
+        else reviewSet.delete(i);
+      };
+      b.ondblclick = () => {
+        $("#annDialog").close();
+        modChoose(obj, i);
+      };
+      return b;
+    }),
+  );
+  $("#annRatings")
+    .querySelectorAll("button")
+    .forEach((b) => (b.disabled = obj.locked));
+}
+$("#annReview").onclick = () => {
+  annCancel();
+  annotationPanel();
+  reviewSet.clear();
+  reviewPage = 0;
+  $("#annFilter").value = "All";
+  renderPicks();
+  $("#annDialog").showModal();
+};
+$("#annClose").onclick = () => $("#annDialog").close();
+$("#annFilter").onchange = () => {
+  reviewPage = 0;
+  reviewSet.clear();
+  renderPicks();
+};
+$("#annAll").onclick = () =>
+  $("#annGrid")
+    .querySelectorAll("button:not(.on)")
+    .forEach((b) => b.click());
+for (const [id, step] of [
+  ["annNext", 1],
+  ["annPrev", -1],
+])
+  $("#" + id).onclick = () => {
+    reviewSet.clear();
+    reviewPage += step;
+    renderPicks();
+  };
+$("#annRatings").onclick = (e) => {
+  if (!reviewSet.size || obj.locked || e.target.tagName !== "BUTTON") return;
+  modRemember();
+  for (const i of reviewSet)
+    obj.records[i].qc =
+      e.target.textContent === "Unrated" ? "" : e.target.textContent;
+  reviewSet.clear();
+  renderPicks();
+  modelUI();
+};
+async function particleBundle(o, accepted, random) {
+  const { rows, directed, motl, axes, coords } = Runtime.particleTables(
+    o,
+    metric(),
+    accepted,
+    random,
+  );
+  const zip = roiArchive("Particles/"),
+    files = new Map();
+  const add = (key, text) => files.set(key, new Blob([text + "\n"]));
+  const mod = (name, pts, type = 0) =>
+    files.set(
+      name + ".mod",
+      encodeMod([demoObject(name, type, o.color, type ? 2 : o.size, pts)]),
+    );
+  add("coordinates.csv", coords);
+  mod("all_centers", [rows.map((r) => r.center)]);
+  if (directed.length) {
+    mod(
+      "pairs",
+      directed.map((r) => [r.head, r.tail]),
+      1,
+    );
+    for (const key of ["head", "center", "tail"])
+      mod(key === "center" ? "centroid" : key, [directed.map((r) => r[key])]);
+    add("pairs_InitMOTL.csv", motl);
+    add("pairs_RotAxes.csv", axes);
+  }
+  add(
+    "manifest.json",
+    JSON.stringify(
+      {
+        version: 1,
+        source: source(),
+        object: o.name,
+        objectId: o.uid,
+        dimensions: D,
+        spacing: metric(),
+        offset: volume?.offsetXYZ,
+        coordinates: "zero-based XYZ voxel centers; IMOD XY +0.5",
+        reference: "Y",
+        axis: "head minus tail in voxel coordinates",
+        roll: random ? "random radians" : "fixed zero",
+        rows,
+      },
+      null,
+      2,
+    ),
+  );
+  for (const [name, blob] of files) await zip.add(name, blob);
+  return zip.finish();
+}
+$("#annExport").onclick = async () => {
+  const b = $("#annExport"),
+    name = modelStem() + "_particles.zip",
+    src = volume,
+    dir = directoryKey,
+    target = chosen;
+  b.disabled = true;
+  try {
+    const file = await particleBundle(
+      obj,
+      $("#annAccepted").checked,
+      $("#annRoll").checked,
+    );
+    if (volume !== src || dir !== directoryKey || target !== chosen)
+      throw Error("Workspace changed. Retry export.");
+    if (chosen || serverActive())
+      modelStatus.textContent =
+        "Saved · Model/" + (await saveLocal(name, file, "Model"));
+    else {
+      downloadBlob(name, file);
+      modelStatus.textContent = name;
+    }
+  } catch (e) {
+    modelStatus.textContent = e.message;
+  } finally {
+    if (obj && !obj.type) annCount();
+    else b.disabled = false;
+  }
+};
+
+// Cross-editor history shares chronological ordering without copying image bytes.
+const annRedo = new WeakMap();
+function annBranch() {
+  annRedo.delete(logbook || modHistory);
+}
+function annotationStep(redo) {
+  if (annDraft) {
+    annCancel();
+    modUpdate();
+    return;
+  }
+
+  if (segPreview || drag || segBusy || polygonDraft) return;
+  if (!modOn && modSource !== volume) {
+    if (logbook) jump7(logbook.pos + (redo ? 1 : -1));
+    return;
+  }
+  const stack = annRedo.get(logbook || modHistory) || [];
+  const image = logbook?.entries[logbook.pos],
+    prior = modSource === volume ? modHistory.at(-1) : null;
+  if (redo) {
+    const next = stack.at(-1);
+    if (!next || next.rev !== sequence) return;
+    stack.pop();
+    if (next.model) {
+      stepModel(true);
+      if (modHistory.length) modHistory.at(-1).stamp = next.stamp;
+    } else jump7(logbook.pos + 1);
+  } else {
+    const model =
+      prior && (!image || !logbook.pos || (prior.stamp || 0) >= image.stamp);
+    if (!model && !logbook?.pos) return;
+    if (stack.at(-1)?.rev !== sequence) stack.length = 0;
+    stack.push({
+      model: !!model,
+      rev: sequence,
+      stamp: model ? prior.stamp : image.stamp,
+    });
+    annRedo.set(logbook || modHistory, stack);
+    if (model) stepModel(false);
+    else jump7(logbook.pos - 1);
+  }
+  if (modOn) modUpdate();
+  touchProject();
+}
+function sphereStrokes(centers, radius, erase, note) {
+  const strokes = [],
+    s = metric(),
+    spacing = s.every((x) => x > 0) ? s.map((v) => v / s[0]) : [1, 1, 1];
+  let bytes = 0;
+  for (const p of centers)
+    Runtime.spherePlanes(p, radius, spacing, viewBox(), (mask, z, box) => {
+      const stroke = planeStroke(mask, [0, 1, 2], z, box, note);
+      if (stroke) {
+        bytes += stroke.bits.length;
+        if (bytes > 32000000 || strokes.length >= 100000)
+          throw Error("Select fewer particles or a smaller radius.");
+        stroke.erase = erase;
+        strokes.push(stroke);
+      }
+    });
+  return strokes;
+}
+function ballStroke(s) {
+  const [i, j, k] = s.a,
+    points = [];
+  for (const [x, y] of s.points) {
+    const q = [];
+    q[i] = x - 0.5;
+    q[j] = y - 0.5;
+    q[k] = s.center;
+    const prev = points.at(-1);
+    if (prev) {
+      const steps = Math.ceil(
+        Math.hypot(x - 0.5 - prev[i], y - 0.5 - prev[j]) /
+          Math.max(0.5, s.radius / 2),
+      );
+      for (let t = 1; t < steps; t++)
+        points.push(q.map((v, a) => prev[a] + ((v - prev[a]) * t) / steps));
+    }
+    points.push(q);
+  }
+  try {
+    const out = sphereStrokes(
+      points,
+      s.radius,
+      s.erase,
+      s.erase ? "Erase ball" : "Ball brush",
+    );
+    if (!out.length) return;
+    s.layer.strokes = s.layer.strokes.concat(out);
+    paintChange(() => s.layer.strokes.splice(-out.length));
+  } catch (err) {
+    segMsg(err.message);
+    render();
+  }
+}
+function newDerivedLayer(name, strokes, origin) {
+  if (!strokes.length || layers.length >= 512)
+    throw Error("Empty mask or label limit reached.");
+  const prev = activeLayer;
+  const layer = {
+    uid: Runtime.annotationId(),
+    name: name.slice(0, 48),
+    group: selectionPath,
+    serial: layers.length + 1,
+    color: obj?.color || "#5ceace",
+    strokes,
+    origin,
+  };
+  layers.push(layer);
+  activeLayer = layer;
+  $("#paintTint").checked = true;
+  paintChange(() => {
+    layers.splice(layers.indexOf(layer), 1);
+    activeLayer = prev;
+  });
+  touchProject();
+  if (modOn) {
+    $("#annLayers").open = true;
+    modUpdate();
+  }
+}
+$("#annToMask").onclick = () => {
+  try {
+    const centers = obj.items.map((a) => a[0]);
+    newDerivedLayer(
+      obj.name + " · spheres",
+      sphereStrokes(centers, obj.size, false, "Particle approximation"),
+      { object: obj.uid, ids: obj.records.map((r) => r.uid), radius: obj.size },
+    );
+    modelStatus.textContent =
+      "Created approximate mask · " + centers.length + " centers";
+  } catch (e) {
+    modelStatus.textContent = e.message;
+  }
+};
+let annProposal;
+function clearCenters() {
+  annProposal = null;
+  $("#annAccept").hidden = $("#annReject").hidden = true;
+  $("#annMsg").textContent = "";
+}
+$("#annReject").onclick = clearCenters;
+$("#annCenters").onclick = () => {
+  clearCenters();
+  try {
+    if (
+      !activeLayer?.strokes.length ||
+      segBusy ||
+      segPreview ||
+      ball ||
+      polygonDraft
+    )
+      throw Error("Finish a label first.");
+    const box = viewBox().map((a) => a.slice());
+    for (let k = 0; k < 3; k++) {
+      const strokes = activeLayer.strokes;
+      box[0][k] = Math.max(
+        box[0][k],
+        strokes.reduce((n, s) => Math.min(n, s.lo[k]), Infinity),
+      );
+      box[1][k] = Math.min(
+        box[1][k],
+        strokes.reduce((n, s) => Math.max(n, s.hi[k]), -Infinity),
+      );
+    }
+    const dims = lengths(box);
+    if (dims.some((n) => n <= 0) || dims.reduce((n, v) => n * v, 1) > 16000000)
+      throw Error("Crop around the label (up to 16M voxels).");
+    const points = Runtime.components(
+      selectionGrid(...box, dims),
+      dims,
+      box[0],
+      Math.max(1, $("#annMin").valueAsNumber || 1),
+    );
+    if (!points.length) throw Error("No matching components.");
+    annProposal = {
+      points,
+      volume,
+      layer: activeLayer,
+      revision: paintRevision,
+      box: String(viewBox()),
+    };
+    $("#annMsg").textContent =
+      points.length +
+      " candidate centers · " +
+      points
+        .slice(0, 3)
+        .map((r) => r.point.map((x) => +x.toFixed(1)).join(", "))
+        .join(" / ");
+    $("#annAccept").hidden = $("#annReject").hidden = false;
+  } catch (e) {
+    $("#annMsg").textContent = e.message;
+  }
+};
+$("#annAccept").onclick = () => {
+  const proposal = annProposal;
+  clearCenters();
+  if (
+    !proposal ||
+    proposal.volume !== volume ||
+    proposal.layer !== activeLayer ||
+    proposal.revision !== paintRevision ||
+    proposal.box !== String(viewBox())
+  )
+    return segMsg("Label changed. Preview again.");
+  const o = Runtime.identify(
+    demoObject(
+      activeLayer.name + " centers",
+      0,
+      activeLayer.color,
+      5,
+      proposal.points.map((r) => [r.point]),
+    ),
+  );
+  o.originLabel = activeLayer.uid ??= Runtime.annotationId();
+  o.records.forEach((r, i) => {
+    r.qc = "Uncertain";
+    r.voxels = proposal.points[i].count;
+  });
+  modelMode(true);
+  if (!modOn) return;
+  modRemember();
+  objects.push(o);
+  o.expanded = true;
+  modChoose(o, 0);
+  touchProject();
+};
+function syncLabelTools() {
+  const other = $("#annOther"),
+    sel = $("#annZ"),
+    axis = imageView.a[2];
+  const key = JSON.stringify([
+    paintRevision,
+    axis,
+    layers.indexOf(activeLayer),
+  ]);
+  if (key === sel.dataset.key) return;
+  sel.dataset.key = key;
+  other.replaceChildren(
+    ...layers.flatMap((m, i) =>
+      m === activeLayer ? [] : [new Option(m.name, i)],
+    ),
+  );
+  const planes = new Map();
+  for (const s of activeLayer?.strokes || [])
+    if (s.a[2] === axis && !s.erase)
+      planes.set(
+        s.center ?? s.lo[axis],
+        s.note?.startsWith("Interpolate") ? "Suggested" : "Marked",
+      );
+  sel.replaceChildren(
+    ...[...planes]
+      .sort(([a], [b]) => a - b)
+      .map(([z, label]) => new Option(axes[axis] + " " + z + " · " + label, z)),
+  );
+  $("#annJump").disabled = !planes.size;
+}
+$("#annJump").onclick = () =>
+  setSlice(imageView.a[2], Number($("#annZ").value));
+$("#segExtent").onchange = () => segTools();
+$("#annRun").onclick = async () => {
+  if (
+    !segActive ||
+    !activeLayer ||
+    segPreview ||
+    segBusy ||
+    ball ||
+    polygonDraft
+  )
+    return;
+  const op = $("#annOp").value,
+    other = layers[$("#annOther").value],
+    otherNeeded = ["Intersection", "Union", "Subtract"].includes(op);
+  const range = [$("#annLow").valueAsNumber, $("#annHigh").valueAsNumber],
+    box = copy(viewBox()),
+    m = activeLayer,
+    version = paintRevision;
+  const out = [],
+    halo = ["Open", "Close"].includes(op) ? 2 : 1;
+  if (otherNeeded && !other) return segMsg("Choose another label.");
+  if (
+    op === "Density range" &&
+    (!range.every(Number.isFinite) || range[0] > range[1])
+  )
+    return segMsg("Check density limits.");
+  segBusy = true;
+  segTools();
+  try {
+    let bytes = 0,
+      count = 0;
+    for (const [a, b] of Runtime.maskTiles(box)) {
+      if (count++ % 4 === 0) {
+        segMsg("Preview · block " + count);
+        await new Promise((r) => setTimeout(r, 0));
+        if (
+          !segActive ||
+          activeLayer !== m ||
+          version !== paintRevision ||
+          String(box) !== String(viewBox())
+        ) {
+          segMsg("Preview canceled.");
+          return;
+        }
+      }
+      const lo = a.map((x, k) => Math.max(box[0][k], x - halo)),
+        hi = b.map((x, k) => Math.min(box[1][k], x + halo)),
+        size = lengths([lo, hi]);
+      const before = selectionGrid(lo, hi, size, m),
+        after =
+          op === "Density range"
+            ? null
+            : Runtime.refineMask(
+                before,
+                size,
+                op,
+                otherNeeded ? selectionGrid(lo, hi, size, other) : null,
+              );
+      const [w, h] = lengths([a, b]);
+      for (let z = a[2]; z < b[2]; z++) {
+        const delta = [new Uint8Array(w * h), new Uint8Array(w * h)];
+        let changed = false;
+        for (let y = a[1]; y < b[1]; y++)
+          for (let x = a[0]; x < b[0]; x++) {
+            const index =
+              x - lo[0] + size[0] * (y - lo[1] + size[1] * (z - lo[2]));
+            let next;
+            if (after) next = after[index];
+            else {
+              const [sx, sy, sz] = volume.stride,
+                value = voxel(volume, x * sx + y * sy + z * sz);
+              next = Number(value >= range[0] && value <= range[1]);
+            }
+            if (next === before[index]) continue;
+            changed = true;
+            delta[next][x - a[0] + w * (y - a[1])] = 1;
+          }
+        if (changed)
+          delta.forEach((mask, index) => {
+            const s = planeStroke(mask, [0, 1, 2], z, [a, b], op);
+            if (s) {
+              s.erase = !index;
+              out.push(s);
+              bytes += s.bits.length;
+            }
+          });
+        if (out.length > 30000 || bytes > 32000000)
+          throw Error("Preview too large. Use a smaller crop.");
+      }
+    }
+    if (!out.length) return segMsg("No change.");
+    segPreview = { m, out };
+    paintRevision++;
+    segMsg(op + " · inspect before applying.");
+    render();
+  } catch (e) {
+    segMsg(e.message);
+  } finally {
+    segBusy = false;
+    segTools();
+  }
+};
+
+function annRun(id, fn) {
+  $("#" + id).onclick = async () => {
+    try {
+      await fn();
+    } catch (e) {
+      modelStatus.textContent = e.message;
+    }
+  };
+}
+function annSpacing() {
+  const s = metric();
+  if (!s.every((x) => x > 0)) throw Error("Set voxel spacing first.");
+  return s.map((x) => x / 10);
+}
+function annPath(o, i) {
+  return Runtime.tracePath(o.items[i], annSpacing(), o.type === 1 && o.smooth);
+}
+function curvePanel() {
+  const a = obj?.items[instance];
+  $("#annCurve").hidden = !obj?.type;
+  if (!obj?.type) return;
+  $("#annFiber").hidden = obj.type !== 1;
+  $("#annSurface").hidden = obj.type !== 2;
+  $("#annSmooth").checked = !!obj.smooth;
+  $("#annOpen").checked = !!obj.open;
+  for (const b of $("#annCurve").querySelectorAll("button"))
+    b.disabled = obj.locked || !obj.shown;
+  const label = $("#annLength");
+  label.textContent = "Select a trace";
+  if (a?.length > 1)
+    try {
+      const path = annPath(obj, instance),
+        s = annSpacing();
+      const length = path
+        .slice(1)
+        .reduce((n, p, i) => n + Runtime.physicalDistance(path[i], p, s), 0);
+      label.textContent = length.toFixed(2) + " nm · " + a.length + " points";
+    } catch (e) {
+      label.textContent = e.message;
+    }
+}
+function activeTrace() {
+  const a = obj.items[instance];
+  if (!a || obj.locked || !obj.type) throw Error("Select an editable trace.");
+  return a;
+}
+for (const [id, key] of [
+  ["annSmooth", "smooth"],
+  ["annOpen", "open"],
+])
+  $("#" + id).onchange = (e) => {
+    modRemember();
+    obj[key] = e.target.checked;
+    modUpdate();
+  };
+annRun("annReverse", () => {
+  const a = activeTrace();
+  modRemember();
+  a.reverse();
+  modUpdate();
+});
+annRun("annExtend", () => {
+  activeTrace();
+  adding = drawingModel = true;
+  modUpdate();
+});
+annRun("annInsert", () => {
+  const a = activeTrace(),
+    i = a.indexOf(modVertex);
+  if (i < 0 || !a[i + 1]) throw Error("Select a point before the end.");
+  modRemember();
+  modVertex = Runtime.midpoint(a[i], a[i + 1]);
+  a.splice(i + 1, 0, modVertex);
+  modUpdate();
+});
+annRun("annSplit", () => {
+  const a = activeTrace(),
+    i = a.indexOf(modVertex);
+  if (i < 1 || i === a.length - 1) throw Error("Select an interior vertex.");
+  modRemember();
+  const j = appendInstance(obj);
+  obj.items[j] = [a[i].slice(), ...a.splice(i + 1)];
+  modChoose(obj, j, false);
+});
+annRun("annJoin", () => {
+  const a = selectedEntries();
+  if (a.length !== 2 || a.some((r) => r.o !== obj))
+    throw Error("Select two traces in the same object.");
+  if (a[0].a.length + a[1].a.length > 100000) throw Error("Trace too large.");
+  modRemember();
+  a[0].o.items[a[0].i] = a[0].a.concat(a[1].a);
+  removeEntries([a[1]]);
+  modChoose(obj, a[0].i, false);
+});
+annRun("annSample", () => {
+  activeTrace();
+  const { samples } = Runtime.resample(
+    annPath(obj, instance),
+    annSpacing(),
+    $("#annStep").valueAsNumber,
+  );
+  const o = Runtime.identify(
+    demoObject(
+      obj.name + " samples",
+      0,
+      obj.color,
+      3,
+      samples.map((s) => [s.point]),
+    ),
+  );
+  o.records.forEach((r, i) =>
+    Object.assign(r, {
+      parent: obj.records[instance].uid,
+      tangent: samples[i].tangent,
+    }),
+  );
+  modRemember();
+  objects.push(o);
+  modChoose(o, 0);
+});
+annRun("annTubeMask", () => {
+  activeTrace();
+  const spacing = annSpacing(),
+    radius = $("#annTube").valueAsNumber;
+  if (!volume || !(radius >= 1))
+    throw Error("Set a valid radius and load a volume.");
+  const path = annPath(obj, instance),
+    { samples } = Runtime.resample(
+      path,
+      spacing,
+      Math.min(...spacing) * Math.max(0.5, radius / 3),
+    );
+  const pts = [...samples.map((r) => r.point), path.at(-1)];
+  newDerivedLayer(
+    obj.name + " tube",
+    sphereStrokes(pts, radius, false, "Tube"),
+    { parent: obj.records[instance].uid, radius },
+  );
+});
+function xyContours(o = obj) {
+  if (!o.items.length) throw Error("Draw XY contours first.");
+  return o.items
+    .map((a) => {
+      if (
+        a.length < (o.open ? 2 : 3) ||
+        a.some((p) => Math.abs(p[2] - Math.round(a[0][2])) > 0.01)
+      )
+        throw Error("Use planar XY contours.");
+      return a;
+    })
+    .sort((a, b) => a[0][2] - b[0][2]);
+}
+annRun("annFill", () => {
+  if (!volume || obj.open)
+    throw Error("Choose closed XY contours in a loaded volume.");
+  const box = viewBox(),
+    [w, h] = lengths(box),
+    c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d"),
+    strokes = [];
+  for (const a of xyContours()) {
+    const z = Math.round(a[0][2]);
+    if (z < box[0][2] || z >= box[1][2]) continue;
+    g.clearRect(0, 0, w, h);
+    g.beginPath();
+    a.forEach(([x, y]) => g.lineTo(x + 0.5 - box[0][0], y + 0.5 - box[0][1]));
+    g.closePath();
+    g.fill();
+    const raw = g.getImageData(0, 0, w, h).data,
+      mask = Uint8Array.from({ length: w * h }, (_, i) =>
+        Number(raw[i * 4 + 3] > 127),
+      );
+    const s = planeStroke(mask, [0, 1, 2], z, box, "Membrane outline");
+    if (s) strokes.push(s);
+  }
+  newDerivedLayer(obj.name + " sections", strokes, { parent: obj.uid });
+});
+annRun("annMesh", async () => {
+  const rows = xyContours(),
+    faces = Runtime.loftTriangles(rows, obj.open);
+  const spacing = annSpacing(),
+    lines = ["# TomoSpace XYZ nm. Corresponding vertex order. Uncapped loft."];
+  for (const p of rows.flat())
+    lines.push("v " + p.map((x, k) => x * spacing[k]).join(" "));
+  for (const face of faces) lines.push("f " + face.map((i) => i + 1).join(" "));
+  const archive = roiArchive("Model/");
+  await archive.add("loft.obj", new Blob([lines.join("\n")]));
+  const name = modelStem() + "_loft.zip";
+  if (chosen || serverActive())
+    modelStatus.textContent =
+      "Saved · Model/" + (await saveLocal(name, archive.finish(), "Model"));
+  else downloadBlob(name, archive.finish());
+});
+function syncSpatial() {
+  const el = $("#annRef"),
+    prev = el.value;
+  el.replaceChildren(
+    ...layers.map((m, i) => new Option(m.name, "l" + i)),
+    ...objects.flatMap((o, i) =>
+      o.type ? [new Option(o.name, (o.type === 2 ? "m" : "f") + i)] : [],
+    ),
+  );
+  if ([...el.options].some((o) => o.value === prev)) el.value = prev;
+  annNormalTools();
+}
+annRun("annMatch", () => {
+  const ref = $("#annRef").value,
+    i = Number(ref.slice(1)),
+    op = $("#annRelation").value;
+  if (
+    !ref ||
+    ref[0] !== ({ "Near curve": "f", "Near surface": "m" }[op] || "l")
+  )
+    throw Error("Choose the matching reference type.");
+  let match;
+  if (ref[0] === "l") {
+    const layer = layers[i];
+    match = (p) => {
+      const lo = p.map(Math.round);
+      return (
+        inBounds(lo, [[0, 0, 0], D]) &&
+        !!selectionGrid(
+          lo,
+          lo.map((x) => x + 1),
+          [1, 1, 1],
+          layer,
+        )[0] ===
+          (op === "Inside label")
+      );
+    };
+  } else {
+    const s = annSpacing(),
+      limit = $("#annRange").valueAsNumber;
+    if (ref[0] === "m") {
+      const o = objects[i],
+        rows = xyContours(o),
+        faces = Runtime.loftTriangles(rows, o.open),
+        vertices = rows.flat();
+      if (faces.length * obj.items.length > 2000000)
+        throw Error("Select a smaller reference mesh.");
+      match = (p) =>
+        Runtime.nearestSurface(p, vertices, faces, s).distance <= limit;
+    } else {
+      const paths = objects[i].items.map((_, j) => annPath(objects[i], j));
+      match = (p) =>
+        paths.some((path) =>
+          path.some((b, j) => {
+            if (!j) return Runtime.physicalDistance(p, b, s) <= limit;
+            const a = path[j - 1],
+              d = b.map((x, k) => (x - a[k]) * s[k]);
+            const u = clamp(
+              d.reduce((n, x, k) => n + x * (p[k] - a[k]) * s[k], 0) /
+                (d.reduce((n, x) => n + x * x, 0) || 1),
+              0,
+              1,
+            );
+            return (
+              Runtime.physicalDistance(
+                p,
+                b.map((x, k) => a[k] + (x - a[k]) * u),
+                s,
+              ) <= limit
+            );
+          }),
+        );
+    }
+  }
+  modSelection = new Set(obj.items.filter((a) => inCrop(a[0]) && match(a[0])));
+  instance = obj.items.findIndex((a) => modSelection.has(a));
+  objectSelected = false;
+  modAnchor = obj.items[instance];
+  modUpdate();
+  modelStatus.textContent = modSelection.size + " matching particles";
+});
+annRun("annGroup", () => {
+  const entries = selectedEntries().filter((e) => e.o === obj);
+  if (!entries.length) throw Error("Select particles first.");
+  const o = Runtime.identify(
+    demoObject(
+      obj.name + " subset",
+      0,
+      obj.color,
+      obj.size,
+      entries.map((e) => copy(e.a)),
+    ),
+  );
+  o.records = entries.map(({ i }) => ({
+    ...copy(obj.records[i]),
+    parent: obj.records[i].uid,
+    uid: Runtime.annotationId(),
+  }));
+  modRemember();
+  objects.push(o);
+  modChoose(o, 0);
+});
+let annSuggestion = null;
+function annNormalTools() {
+  const ref = $("#annRef").value;
+  $("#annNormalTools").hidden = ref[0] !== "m";
+  const r = obj?.records?.[instance];
+  if (
+    annSuggestion &&
+    (annSuggestion.record !== r ||
+      annSuggestion.ref !== ref ||
+      obj.locked ||
+      !obj.shown ||
+      annSuggestion.rev !== modelRevision)
+  )
+    annSuggestion = null;
+  $("#annNormal").disabled =
+    !r || !!r.tail || obj.locked || !obj.shown || !!annDraft;
+  $("#annUseNormal").hidden = $("#annDropNormal").hidden = !annSuggestion;
+  $("#annNormalInfo").textContent = annSuggestion
+    ? "Derived endpoints · " +
+      annSuggestion.distance.toFixed(2) +
+      " nm from surface"
+    : "";
+}
+$("#annRef").onchange =
+  $("#annSpan").oninput =
+  $("#annDropNormal").onclick =
+    () => {
+      annSuggestion = null;
+      annNormalTools();
+      modPaint();
+    };
+annRun("annNormal", () => {
+  const ref = $("#annRef").value,
+    o = objects[+ref.slice(1)],
+    rows = xyContours(o);
+  const p = obj.items[instance][0],
+    s = annSpacing(),
+    span = $("#annSpan").valueAsNumber;
+  const { unit, distance } = Runtime.nearestSurface(
+    p,
+    rows.flat(),
+    Runtime.loftTriangles(rows, o.open),
+    s,
+  );
+  const end = (sign) =>
+    p.map((x, k) => x + (sign * span * 0.5 * unit[k]) / s[k]);
+  const tail = end(-1),
+    head = end(1);
+  if (
+    !(span > 0) ||
+    [tail, head].some((q) => q.some((x, k) => x < 0 || x > D[k] - 1))
+  )
+    throw Error("Check axis length and volume bounds.");
+  annSuggestion = {
+    tail,
+    head,
+    ref,
+    distance,
+    record: obj.records[instance],
+    uid: o.uid,
+    rev: modelRevision,
+  };
+  annNormalTools();
+  modPaint();
+});
+annRun("annUseNormal", () => {
+  annNormalTools();
+  if (!annSuggestion) return;
+  const { record, tail, head, uid, distance } = annSuggestion;
+  modRemember();
+  Object.assign(record, {
+    tail,
+    head,
+    axisSource: "loft normal",
+    parent: uid,
+    distanceNm: distance,
+  });
+  annSuggestion = null;
+  modUpdate();
+});
+
 async function projectRequest(action,body,name=''){
  const res=await fetch('/project/'+action,{method:'POST',body,headers:{'X-TomoSpace':local.key,'X-Directory':directoryKey,'X-Project':encodeURIComponent(name)}})
  if(!res.ok)throw Error(await res.text())
@@ -13410,7 +15045,7 @@ async function writeProject(auto=false,copy=false){
  }
  if(!projectAllowed()||currentTomo&&!queue.includes(currentTomo)||queue.length!==tomos.length||queue.some((t,i)=>t!==tomos[i]))throw Error('Workspace changed. Retry save.')
  rememberTomo()
- queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,library:t.library,tags:t.tags,originalName:t.originalName,calibration:t.calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,binRecipe:t.binRecipe,mdoc:t.mdoc,review:t.review,viewPosition:t.stack?.position||t.viewPosition,viewAngles:t.stack?.angles||t.viewAngles,navPicked:t.navPicked}))
+ queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,annotationObjects:t.annotationObjects,annotationLabels:t.annotationLabels,library:t.library,tags:t.tags,originalName:t.originalName,calibration:t.calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,binRecipe:t.binRecipe,mdoc:t.mdoc,review:t.review,viewPosition:t.stack?.position||t.viewPosition,viewAngles:t.stack?.angles||t.viewAngles,navPicked:t.navPicked}))
  const slice=oblique.on?Object.fromEntries(['axis','pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'].map(k=>[k,oblique[k]])):null
  if(slice){slice.depth=$('#slImg').value;slice.mode=$('#slMode').value}
  const rev=appState.project.revision,data=packSession({entries,ui:projectUI(),slabMargin,active:currentTomo?queue.indexOf(currentTomo):Math.max(0,browsing),reviewOnly:!currentTomo,reviewIndex:browsing,layerSerial,sequence,layout:layoutData(),model:modOn,slice,measuring,ruler})
@@ -13446,6 +15081,10 @@ async function decodeTsp(blob){
   }}))
   const raw=Runtime.migrateProject(await new Response(bounded).json(),marker)
   const name=projectTitle(raw.name),doc=unpackSession(raw.data)
+  for(const entry of doc.entries){
+   const ids=new Set()
+   for(const o of entry.state?.model?.objects||entry.annotationObjects||[])Runtime.validateRecords(o,ids)
+  }
   return {name,doc,raw}
 }
 function lockReload(on){
@@ -13544,7 +15183,7 @@ async function resumeProject(){
   const {index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing}=appState.project.pending.byEntry.get(src)||matches.get(hash)
   const recalibrated=digest!==hash
   if(recalibrated&&state)state.spacing=fileSpacing.slice()
-  return {name,originalName,state,previous:previousStub(src.prior),binRecipe:src.binRecipe,mdoc:src.mdoc,viewPosition:src.viewPosition,viewAngles:src.viewAngles,navPicked:src.navPicked,calibration:recalibrated?null:calibration,selected,include,factor,review,library,tags,index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing,recalibrated}
+  return {name,originalName,state,annotationObjects:src.annotationObjects,annotationLabels:src.annotationLabels,previous:previousStub(src.prior),binRecipe:src.binRecipe,mdoc:src.mdoc,viewPosition:src.viewPosition,viewAngles:src.viewAngles,navPicked:src.navPicked,calibration:recalibrated?null:calibration,selected,include,factor,review,library,tags,index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing,recalibrated}
  })
  if(warming){warmAbort.abort();await warmTask}
  if(gallery.open&&!startFirst)closeGallery()
@@ -15156,7 +16795,7 @@ async function previousVolumes(t){
   const ref=await projectVolumeRef(v)
   if(!ref)break
   list.push({ref,hash:await fingerprint(v),name:v.name,originalName:v.originalName,factor:v.factor,
-    calibration:v.calibration,library:v.library,tags:v.tags,binRecipe:v.binRecipe,review:v.review})
+    annotationObjects:v.state?.model?.objects||v.annotationObjects,annotationLabels:v.state?.layers||v.annotationLabels,calibration:v.calibration,library:v.library,tags:v.tags,binRecipe:v.binRecipe,review:v.review})
  }
  return list
 }
@@ -15169,7 +16808,7 @@ async function restorePrevious(t){
  const source=JSON.parse(await postLocal('/project/resolve',item.ref))
  if(!source||await fingerprint(source)!==item.hash)throw Error('Previous volume missing or changed · '+item.name)
  const prior={...source,name:item.name,originalName:item.originalName,factor:item.factor,calibration:item.calibration,
-   tags:item.tags,library:item.library,binRecipe:item.binRecipe,review:item.review,previous:previousStub(rest)}
+   annotationObjects:item.annotationObjects,annotationLabels:item.annotationLabels,tags:item.tags,library:item.library,binRecipe:item.binRecipe,review:item.review,previous:previousStub(rest)}
  await registerSources([prior],{},true)
  return prior
 }

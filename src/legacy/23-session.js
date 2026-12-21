@@ -111,7 +111,7 @@ async function previousVolumes(t){
   const ref=await projectVolumeRef(v)
   if(!ref)break
   list.push({ref,hash:await fingerprint(v),name:v.name,originalName:v.originalName,factor:v.factor,
-    calibration:v.calibration,library:v.library,tags:v.tags,binRecipe:v.binRecipe,review:v.review})
+    annotationObjects:v.state?.model?.objects||v.annotationObjects,annotationLabels:v.state?.layers||v.annotationLabels,calibration:v.calibration,library:v.library,tags:v.tags,binRecipe:v.binRecipe,review:v.review})
  }
  return list
 }
@@ -124,7 +124,7 @@ async function restorePrevious(t){
  const source=JSON.parse(await postLocal('/project/resolve',item.ref))
  if(!source||await fingerprint(source)!==item.hash)throw Error('Previous volume missing or changed · '+item.name)
  const prior={...source,name:item.name,originalName:item.originalName,factor:item.factor,calibration:item.calibration,
-   tags:item.tags,library:item.library,binRecipe:item.binRecipe,review:item.review,previous:previousStub(rest)}
+   annotationObjects:item.annotationObjects,annotationLabels:item.annotationLabels,tags:item.tags,library:item.library,binRecipe:item.binRecipe,review:item.review,previous:previousStub(rest)}
  await registerSources([prior],{},true)
  return prior
 }

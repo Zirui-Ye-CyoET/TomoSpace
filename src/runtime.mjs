@@ -13,3 +13,4 @@ export { createOverlays } from "./engine/overlays.mjs";
 export { createPlanes } from "./engine/planes.mjs";
 export { createHistory } from "./features/history.mjs";
 export * from "./features/library.mjs"
+export * from "./features/annotations.mjs"
