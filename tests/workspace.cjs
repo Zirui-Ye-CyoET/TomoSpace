@@ -22,7 +22,7 @@ const fs = require("fs"),
     fs.symlinkSync(temp + "/outside.mrc", data + "/outside.mrc");
     execFileSync("bash", ["setup.sh", data], { cwd: dir, env });
     async function start() {
-      server = spawn("bash", ["TomoSpace/start.sh", "0"], {
+      server = spawn("bash", ["TomoSpace/start.sh", "0", "--slices"], {
         cwd: home,
         env,
         stdio: ["ignore", "pipe", "inherit"],

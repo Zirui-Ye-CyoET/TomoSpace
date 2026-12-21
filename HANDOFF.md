@@ -1,3 +1,7 @@
+# TomoSpace v0.7.2
+
+Build the client from src and package with sh build-server.sh. Set TS_TAR to the absolute archive path for tests/cli.cjs and tests/workspace.cjs. Use tests/day1.cjs for slice mode. The workstation command uses a private Linux socket, loopback HTTP and an SSH tunnel. Windows OpenSSH and actual lab network behavior still need native testing. Keep the per-user profile distinct from a shared installation.
+
 # TomoSpace v0.7.1
 
 RELION STA uses src/features/relion.mjs and src/legacy/16-relion.js. Build from src, run npm test, tests/relion.cjs and tests/picking.cjs. Synthetic Chromium, Python and JS tests passed. Compared 4096 frames against the scalar function in RELION ver5.0 src/jaz/math/Euler_angles_relion.h. Check ParticleSet::getPosition and getMatrix3x3 before changing conventions. Verify on a native Windows machine and independent RELION 5 and 3 projects before production use. Grid handling assumes parallel isotropic axes. Export covers picks, not full refinement metadata. See guides/TomoSpace-v0.7.1-zh.md.

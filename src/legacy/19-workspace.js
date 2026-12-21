@@ -14,6 +14,17 @@ window.analysisSession = {
     else if(ws.title)startWorkspace()
     else if(local?.inputCount)await loadInitialVolumes()
   },
+  async launch(records){
+    // Attach metadata for the entire selection. Fetch density only for the first volume.
+    for(const r of records){
+      const t={name:r.alias||r.name,originalName:r.name,index:r.index,label:r.label,tags:r.tags||[]}
+      if(r.review)t.review={marks:[],shots:[],...r.review}
+      attachRecord(t,r);tomos.push(t)
+    }
+    listTomos()
+    await this.open(records[0],null,window.parent.launchProgress)
+    if(records.length>1)$("#tomoPanel").open=true
+  },
   async addRecords(records){
     const fresh=[]
     for(const r of records){
@@ -25,7 +36,7 @@ window.analysisSession = {
     if(fresh.length)await addTomos(fresh)
     else startMessage.textContent='Already added'
   },
-  async open(r, xyz) {
+  async open(r, xyz, progress) {
     if (!r){
       if(window!==window.top&&!gallery.open&&!tomos.length&&projectPanel.hidden&&!appState.project.pending)startWorkspace()
       return
@@ -49,7 +60,7 @@ window.analysisSession = {
       entry.review = { marks: [], shots: [], ...entry.review, ...r.review };
     if (currentTomo !== entry) {
       if (gallery.open) closeGallery();
-      if (!(await switchTomo(entry, true))) {
+      if (!(await switchTomo(entry, true, progress))) {
         if (fresh) tomos.splice(tomos.indexOf(entry), 1);
         listTomos();
         throw Error(tomoNote.textContent || "Finish the active edit before switching volumes.");

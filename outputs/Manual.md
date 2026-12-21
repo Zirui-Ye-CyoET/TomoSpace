@@ -1,4 +1,4 @@
-# TomoSpace 0.7.1 field guide
+# TomoSpace 0.7.2 field guide
 
 ## Start a session
 
@@ -70,7 +70,7 @@ Create a layer before experimenting. History retains up to 100 layer and selecti
 - Automatic saves and rotated copies are written directly into Project/.recovery and are available in Recent & recovery after exit. Back up hidden files too. Legacy files stay in place.
 - Save the project to preserve Start membership, binning choices, View and Summary settings. A completed 4x to 8x conversion shows an 8x current input and the applied recipe. Use previous volume checks the prior source when available. If sources are unavailable, check the saved list and locate the originals. Older files cannot supply settings that were never recorded.
 
-## Annotation workspace in 0.7.1
+## Annotation workspace in 0.7.2
 
 Press M in Navigate. In Object Properties choose Center only and Pick center, or Tail → Head. Middle-click adds directly. In Pick mode use left clicks. After the tail you can scroll to another depth. Click the head to commit one particle. Escape cancels a draft. Use Flip to swap endpoints. Select Move center, Move head or Move tail and right-click the new position. Review shows XY crops with batch ratings. Double-click to locate. Native Model JSON v2 keeps IDs, QC and named endpoints. Use new filenames when upgrading.
 
@@ -85,3 +85,7 @@ Filament tools edit traces, smooth, sample by arc length and form tube masks. Me
 Navigate > M > Particle Picking > RELION · STA exchanges positions and poses. Choose Full for tail, head and an off-axis +X point. Inspect the local planes. Use Project folder for a local optimisation set or Load STAR files for the tomograms and particles tables. Check the exact names, original pixel size, picking bin and XYZ grid. Offset is the low crop edge in bin-1 pixels. Axis signs reverse around the local voxel grid. Use parallel isotropic volumes. Save a project copy before appending matched particles. Export scope defaults to one object and all reviews.
 
 RELION 5 uses centered Angstroms and local-to-tomogram rotations. Imported origins are baked into positions. RELION 3 uses zero-based coordinates at the specified STAR bin and a single combined rotation. Preview before exporting. Unknown orientations are written separately without angle columns. Verify landmarks and handedness with your own tools. These files contain picks and initial poses only. The older coordinates-only commands omit angles.
+
+## Workstation CLI
+
+Use bash install-cli.sh /path/to/data from the extracted server package with your preferred Python environment active. Keep the Windows TomoSpace-Bridge.cmd session running. Run tomospace from the same SSH account to reach Start, or supply one or more MRC files for Navigate. Use --slices for low-bandwidth streaming. Full analysis transfers the active volume to the browser. Avoid concurrent editing of the same project. Run TomoSpace-Bridge.cmd -Configure to change the SSH target.

@@ -248,6 +248,13 @@
       background: #10151c;
       z-index: 5;
     }
+    body.direct #analysis {inset:0;height:100%;z-index:100}
+    body.direct > header,body.direct > main,body.direct > footer {display:none}
+    #launchWait {position:fixed;inset:0;z-index:150;background:#09121c;color:#dceef2;place-content:center;text-align:center}
+    #launchWait:not([hidden]) {display:grid}
+    #launchWait b {color:#78e6d0;letter-spacing:3px;font:12px monospace}
+    #launchWait progress {margin:14px auto;width:min(360px,72vw);accent-color:#78e6d0}
+    #launchWait span {overflow-wrap:anywhere;max-width:78vw;font:14px system-ui}
     #meter {
       line-height: 2;
       font-size: 15px;
@@ -296,7 +303,7 @@
     </div>
   </dialog>
   <header>
-    <strong>TomoSpace</strong><b id="workspaceName" style="max-width:22vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">0.7.1</b
+    <strong>TomoSpace</strong><b id="workspaceName" style="max-width:22vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">0.7.2</b
     ><span id="title" class="stretch"></span><span id="save"></span
     ><button id="monitor">Performance</button><button id="full">Full analysis</button>
   </header>
@@ -330,6 +337,7 @@
       >Counts slice data and caches only. Analysis memory, OS page cache and temporary arrays are excluded.</small
     >
   </dialog>
+  <div id="launchWait" hidden role="status"><b>TOMOSPACE</b><progress max="100"></progress><span>Opening workspace…</span></div>
   <iframe hidden id="analysis" title="TomoSpace analysis workspace"></iframe>
   <main>
     <aside>
@@ -1006,7 +1014,7 @@
     }
     $("#metricClear").onclick=()=>{timings.length=0;firstSlice=null;metrics()};
     $("#metricSave").onclick=()=>{
-      const payload={version:"0.7.1",at:new Date().toISOString(),firstSlice,scrollP95:percentile("scroll"),switchP95:percentile("switch"),timings,server:lastStats,used,limit,hits,bytes,loads,evictions,retries:api.retries||0,cancelled:queue.cancelled};
+      const payload={version:"0.7.2",at:new Date().toISOString(),firstSlice,scrollP95:percentile("scroll"),switchP95:percentile("switch"),timings,server:lastStats,used,limit,hits,bytes,loads,evictions,retries:api.retries||0,cancelled:queue.cancelled};
       const a=document.createElement("a");
       a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
       a.download="TomoSpace-performance.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
@@ -1508,7 +1516,7 @@
               panel.contentWindow.analysisSession
                 ? resolve()
                 : reject(Error("Could not load analysis tools."));
-            panel.src = location.href.split("#")[0] + "&full=1";
+            panel.src = location.href.split("#")[0].split("&launch=")[0] + "&full=1";
           });
           await panel.contentWindow.analysisSession.setup(workspace);
           analysisReady = true;
@@ -1549,10 +1557,48 @@
         /* An offline next volume must never interrupt the current view. */
       }
     }
-    window.welcomeProject(cfg,async ws=>{
+    async function startDirect([indices,slices]){
+      workspace=await (await request("/workspace/prepare",{path:cfg.path,remember:false})).json();
+      cfg.dir=api.dir=workspace.key;
+      $("#workspaceName").title=workspace.path;
+      if(indices.length){
+        rows=await (await request("/library/register",{items:indices.map(index=>({index}))})).json();
+      }
+      if(slices){
+        if(!indices.length)rows=await (await request("/library/list",{lazy:true})).json();
+        list();groups();
+        if(rows.length)await choose(rows[0]);
+        else $("#openPick").click();
+        return;
+      }
+      if(rows.length){
+        const info=await api.meta(rows[0].index);
+        if(!info.canAnalyze||info.size>3*2**30){
+          list();groups();await choose(rows[0]);
+          $("#save").textContent="Volume exceeds analysis limits · slice preview";
+          return;
+        }
+      }
+      await $("#full").onclick({preventDefault(){}});
+      if(!analysisReady)throw Error($("#save").textContent);
+      document.body.classList.add("direct");
+      if(rows.length)await panel.contentWindow.analysisSession.launch(rows);
+    }
+    window.launchProgress=(fraction)=>{
+      const value=Math.floor(fraction*100);
+      $("#launchWait progress").value=value;
+      $("#launchWait span").textContent=(fraction<.8?"Transferring":"Reading")+" · "+value+"% · "+rows[0].name;
+    };
+    if(cfg.launch)$("#launchWait").hidden=false;
+    if(cfg.launch)startDirect(cfg.launch).catch(err=>{
+      document.body.classList.remove("direct");
+      $("#save").textContent=err.message;
+      console.error(err);
+    }).finally(()=>$("#launchWait").hidden=true);
+    else window.welcomeProject(cfg,async ws=>{
       workspace=ws;
       $("#workspaceName").title=ws.path;
-      $("#workspaceName").textContent=ws.title||"0.7.1";
+      $("#workspaceName").textContent=ws.title||"0.7.2";
       cfg.dir=api.dir=ws.key;cfg.path=ws.path;
       if(ws.title||ws.importing){
         await $("#full").onclick({preventDefault(){}});

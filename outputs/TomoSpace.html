@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.1</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.2</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--ui-bg,#0a0d11);color:var(--ui-text,#dce2ea);font:13px "Segoe UI",sans-serif;min-width:970px;display:grid;grid-template-rows:54px 1fr 36px;height:100vh;min-height:660px}header,footer,.bar{display:flex;align-items:center;gap:12px;background:var(--ui-panel,#191f27);padding:0 16px}strong{font-size:18px;letter-spacing:-.6px}b,em{color:var(--ui-accent,#64dec8);font-style:normal}small,label{color:var(--ui-soft,#99a9bb);font-size:12px}small{margin-right:auto}button,input{font:inherit;color:inherit;background:var(--ui-raised,#262f3a);border:1px solid var(--ui-line,#394452);border-radius:5px;padding:7px;cursor:pointer}button:hover{border-color:var(--ui-accent,#64dec8)}.on{color:var(--ui-accent,#64dec8);background:var(--ui-active,#173939);border-color:var(--ui-accent,#31766c)}main{display:grid;grid-template-columns:1fr 252px;gap:4px;min-height:0}section{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:1fr 1fr;gap:4px;min-height:0}article{position:relative;background:#10151c;overflow:hidden}canvas{position:absolute;top:33px;left:0;width:100%;height:calc(100% - 33px);cursor:crosshair;touch-action:none}.bar{height:33px;padding:0 12px;font:12px Consolas,monospace;justify-content:space-between}.bar span{color:var(--ui-soft,#a6b6c8)}aside{padding:16px;background:var(--ui-panel,#191f27);overflow:auto}h3{font-size:11px;color:var(--ui-soft,#a7b7ca);letter-spacing:1.5px;margin:0 0 12px}hr{border:none;border-top:1px solid var(--ui-line,#303844);margin:18px 0}p{line-height:1.55;color:var(--ui-soft,#adbaca);font-size:12px}aside button{width:100%;margin-top:8px}#focus{background:var(--ui-accent,#63dcc5);color:var(--ui-ink,#102823);font-weight:600}#grid{display:grid;grid-template-columns:20px 1fr 1fr;align-items:center;gap:6px}input{width:100%;min-width:0;accent-color:var(--ui-accent,#64dec8)}output,footer{font:12px Consolas,monospace}output{display:block;margin-top:12px;color:#ffbd76}footer{justify-content:space-between}#note{color:#ffbd76}
 section{grid-template-columns:3fr 2fr;grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -2194,7 +2194,7 @@ window.welcomeProject = function (cfg, enter) {
   @media(max-width:850px){main{grid-template-columns:1fr}svg{position:absolute;right:6%;top:12%;width:48%;opacity:.18}footer,header{letter-spacing:1px}section{max-width:100%;min-width:0}}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.1</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.2</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
@@ -12828,7 +12828,7 @@ $('#tomoRemove').onclick=()=>{
   if(await switchTomo(tomos[i+1]||tomos[i-1])){tomos.splice(i,1);listTomos()}
  })
 }
-async function switchTomo(entry,navigate=false){
+async function switchTomo(entry,navigate=false,progress=null){
  if(!entry||switching||entry===currentTomo)return false
  if(drag||draw||pending||ruler?.waiting||exporting||writing||capturing){
   tomoNote.textContent='Finish the current operation first';listTomos();return false
@@ -12839,8 +12839,8 @@ async function switchTomo(entry,navigate=false){
  tomoNote.textContent='Loading · '+entry.name
  try{
   const cached=entry.stack?.full
-  const f=cached?.file||await entryFile(entry),handle=entry.handle||null
-  const loaded=cached||await readMRC(f)
+  const f=cached?.file||await entryFile(entry,undefined,progress ? fraction=>progress(fraction*.8) : undefined),handle=entry.handle||null
+  const loaded=cached||await readMRC(f,progress ? fraction=>progress(.8+fraction*.2) : undefined)
   if(dirtyModel){await flushModel();if(dirtyModel)throw Error('Model not saved')}
   slicerMode(false);oblique.demo=null
   movePreview=null;transfer=null
@@ -17013,6 +17013,17 @@ window.analysisSession = {
     else if(ws.title)startWorkspace()
     else if(local?.inputCount)await loadInitialVolumes()
   },
+  async launch(records){
+    // Attach metadata for the entire selection. Fetch density only for the first volume.
+    for(const r of records){
+      const t={name:r.alias||r.name,originalName:r.name,index:r.index,label:r.label,tags:r.tags||[]}
+      if(r.review)t.review={marks:[],shots:[],...r.review}
+      attachRecord(t,r);tomos.push(t)
+    }
+    listTomos()
+    await this.open(records[0],null,window.parent.launchProgress)
+    if(records.length>1)$("#tomoPanel").open=true
+  },
   async addRecords(records){
     const fresh=[]
     for(const r of records){
@@ -17024,7 +17035,7 @@ window.analysisSession = {
     if(fresh.length)await addTomos(fresh)
     else startMessage.textContent='Already added'
   },
-  async open(r, xyz) {
+  async open(r, xyz, progress) {
     if (!r){
       if(window!==window.top&&!gallery.open&&!tomos.length&&projectPanel.hidden&&!appState.project.pending)startWorkspace()
       return
@@ -17048,7 +17059,7 @@ window.analysisSession = {
       entry.review = { marks: [], shots: [], ...entry.review, ...r.review };
     if (currentTomo !== entry) {
       if (gallery.open) closeGallery();
-      if (!(await switchTomo(entry, true))) {
+      if (!(await switchTomo(entry, true, progress))) {
         if (fresh) tomos.splice(tomos.indexOf(entry), 1);
         listTomos();
         throw Error(tomoNote.textContent || "Finish the active edit before switching volumes.");

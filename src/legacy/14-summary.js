@@ -150,7 +150,7 @@ $('#tomoRemove').onclick=()=>{
   if(await switchTomo(tomos[i+1]||tomos[i-1])){tomos.splice(i,1);listTomos()}
  })
 }
-async function switchTomo(entry,navigate=false){
+async function switchTomo(entry,navigate=false,progress=null){
  if(!entry||switching||entry===currentTomo)return false
  if(drag||draw||pending||ruler?.waiting||exporting||writing||capturing){
   tomoNote.textContent='Finish the current operation first';listTomos();return false
@@ -161,8 +161,8 @@ async function switchTomo(entry,navigate=false){
  tomoNote.textContent='Loading · '+entry.name
  try{
   const cached=entry.stack?.full
-  const f=cached?.file||await entryFile(entry),handle=entry.handle||null
-  const loaded=cached||await readMRC(f)
+  const f=cached?.file||await entryFile(entry,undefined,progress ? fraction=>progress(fraction*.8) : undefined),handle=entry.handle||null
+  const loaded=cached||await readMRC(f,progress ? fraction=>progress(.8+fraction*.2) : undefined)
   if(dirtyModel){await flushModel();if(dirtyModel)throw Error('Model not saved')}
   slicerMode(false);oblique.demo=null
   movePreview=null;transfer=null

@@ -1,5 +1,11 @@
 # Release history
 
+## v0.7.2
+
+- Add personal Linux CLI installation and a per-user SSH bridge to the Windows browser.
+- Open the shared desktop Start or Navigate directly and show transfer progress.
+- Keep slice mode available with --slices. Load the first full volume on batch launch.
+
 ## v0.7.1
 
 - Add RELION 5 and 3 STAR pose exchange, batch review filtering and project matching.

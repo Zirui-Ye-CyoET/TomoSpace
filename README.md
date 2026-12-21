@@ -1,4 +1,4 @@
-# TomoSpace v0.7.1
+# TomoSpace v0.7.2
 
 A personal cryo-ET workspace for MRC browsing, multi-volume review, QC and detailed inspection. Start with the [field guide](outputs/Manual.md).
 
@@ -7,6 +7,8 @@ A personal cryo-ET workspace for MRC browsing, multi-volume review, QC and detai
 Extract the Desktop ZIP to a writable folder. Install 64-bit Python 3.11 or 3.12 and use a current Edge or Chrome browser. Run Start_TomoSpace.cmd. If NumPy is missing, the launcher offers an isolated environment. Try_Demo.cmd uses synthetic data in the Desktop ZIP. In a source checkout, first run python scripts/demo.py to generate examples.
 
 ## Linux
+
+For workstation CLI access, extract the Server archive as your own user. Activate the desired environment and run bash install-cli.sh /absolute/data/folder. Add ~/.local/bin to PATH. On Windows keep TomoSpace-Bridge.cmd open while running tomospace from any SSH shell on that same host and account. Run tomospace for Start, tomospace *.mrc for Navigate, or tomospace --slices *.mrc for slice streaming. Use only one editor per project.
 
 For a local desktop, run sh install.sh from the source tree and launch ~/.local/bin/tomospace. Use Python 3.11 with NumPy. No root access is needed.
 

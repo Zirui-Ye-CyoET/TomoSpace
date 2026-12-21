@@ -17,7 +17,7 @@ const { chromium } = require("playwright"),
     fs.writeFileSync(file, buf);
     inputs.push(file);
   }
-  const server = spawn("python3", ["TomoSpace.py", "--no-browser", ...inputs], {
+  const server = spawn("python3", ["TomoSpace.py", "--no-browser", "--slices", ...inputs], {
     env: { ...process.env, HOME: home },
     stdio: ["ignore", "pipe", "inherit"],
   });

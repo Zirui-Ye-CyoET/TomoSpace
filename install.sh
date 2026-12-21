@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 app="$HOME/.local/lib/tomospace"
 bin="$HOME/.local/bin/tomospace"
 menu="${XDG_DATA_HOME:-$HOME/.local/share}/applications/tomospace.desktop"
-files="tomospace volume-api.js volume_source.py browser_files.py remote.py remote.html TomoSpace.py library_store.py README.md outputs/TomoSpace.html outputs/Manual.md install.sh"
+files="tomospace cli_bridge.py volume-api.js volume_source.py browser_files.py remote.py remote.html TomoSpace.py library_store.py README.md outputs/TomoSpace.html outputs/Manual.md install.sh"
 if [ "${1:-}" = --uninstall ]; then
     [ -f "$app/.tomospace-linux" ] || { echo "No managed installation."; exit 1; }
     if [ "$(readlink "$bin" || :)" = "$app/tomospace" ]; then rm "$bin"; fi
