@@ -108,7 +108,14 @@ async function openModel(file,star=null,tomo=null){
  try{
   closeStar()
   if(file&&/\.star$/i.test(file.name)&&!star){
-   star=readStar(await file.text())
+   const contents=await file.text()
+   if(volume!==sourceVolume||!modOn)return
+   if(/_rln(?:TomoSubtomogramRot|AngleRot|TomoSizeX|TomoParticlesFile|TomoTomogramsFile|Origin[XYZ])/i.test(contents)){
+    if(!obj||obj.type){modelStatus.textContent='Select a particle object first';return}
+    $('#annPanel').open=$('#relPanel').open=true
+    await relRead([file]);$('#relPanel').scrollIntoView({block:'nearest'});return
+   }
+   star=readStar(contents)
    if(volume!==sourceVolume||!modOn)return
    if(star.groups.size>1){
     const names=$('#starNames')
@@ -654,7 +661,7 @@ $('#modName').onchange=e=>renameObject(e.target.value)
 $('#modType').onchange=e=>{
  modRemember()
  const useDefault=obj.color===typeColors[obj.type]
- obj.type=e.target.selectedIndex;obj.paired=false
+ obj.type=e.target.selectedIndex;obj.full=obj.paired=false
  if(useDefault)obj.color=typeColors[obj.type]
  resetNames(obj);folded.clear();modChoose(obj)
 }

@@ -3035,6 +3035,9 @@
         "modAnchor",
         "modelMode"
       ],
+      "16-relion.js": [
+        "relInfo"
+      ],
       "17-project.js": [
         "projectMenu"
       ],
@@ -3209,15 +3212,7 @@
         "onkeydown"
       ],
       [
-        645,
-        "onclick"
-      ],
-      [
-        747,
-        "onclick"
-      ],
-      [
-        748,
+        650,
         "onclick"
       ],
       [
@@ -3226,50 +3221,58 @@
       ],
       [
         753,
-        "ondblclick"
+        "onclick"
       ],
       [
-        754,
-        "onkeydown"
+        757,
+        "onclick"
+      ],
+      [
+        758,
+        "ondblclick"
       ],
       [
         759,
+        "onkeydown"
+      ],
+      [
+        764,
         "onclick"
       ],
       [
-        772,
+        777,
         "ondblclick"
       ],
       [
-        1003,
+        1008,
         "onclick"
       ],
       [
-        1031,
+        1036,
         "onfocus"
       ],
       [
-        1031,
+        1036,
         "onfocus"
       ],
       [
-        1032,
+        1037,
         "oninput"
       ],
       [
-        1032,
+        1037,
         "oninput"
       ],
       [
-        1033,
+        1038,
         "onblur"
       ],
       [
-        1034,
+        1039,
         "wheel"
       ],
       [
-        1035,
+        1040,
         "ondblclick"
       ]
     ]
@@ -4215,6 +4218,9 @@
         "placeParticle",
         "annotationPanel"
       ],
+      "16-relion.js": [
+        "relRead"
+      ],
       "16-segments.js": [
         "annBranch",
         "annotationStep"
@@ -4262,259 +4268,259 @@
         "onclick"
       ],
       [
-        141,
-        "onclick"
-      ],
-      [
-        142,
-        "onchange"
-      ],
-      [
-        143,
+        148,
         "onclick"
       ],
       [
         149,
+        "onchange"
+      ],
+      [
+        150,
         "onclick"
       ],
       [
-        151,
+        156,
         "onclick"
       ],
       [
-        153,
+        158,
         "onclick"
       ],
       [
-        248,
-        "ondragover"
-      ],
-      [
-        254,
-        "ondragleave"
+        160,
+        "onclick"
       ],
       [
         255,
+        "ondragover"
+      ],
+      [
+        261,
+        "ondragleave"
+      ],
+      [
+        262,
         "ondrop"
       ],
       [
-        259,
+        266,
         "ondragstart"
       ],
       [
-        266,
+        273,
         "ondragend"
       ],
       [
-        303,
+        310,
         "onkeydown"
       ],
       [
-        308,
+        315,
         "onblur"
       ],
       [
-        387,
+        394,
         "onclick"
       ],
       [
-        393,
+        400,
         "onclick"
       ],
       [
-        409,
+        416,
         "ondblclick"
       ],
       [
-        423,
+        430,
         "ondblclick"
-      ],
-      [
-        617,
-        "pointerdown"
-      ],
-      [
-        618,
-        "contextmenu"
-      ],
-      [
-        619,
-        "auxclick"
       ],
       [
         624,
-        "onclick"
+        "pointerdown"
       ],
       [
-        630,
-        "onclick"
+        625,
+        "contextmenu"
+      ],
+      [
+        626,
+        "auxclick"
       ],
       [
         631,
-        "oninput"
-      ],
-      [
-        632,
         "onclick"
       ],
       [
-        633,
-        "onchange"
+        637,
+        "onclick"
       ],
       [
-        634,
+        638,
         "oninput"
+      ],
+      [
+        639,
+        "onclick"
       ],
       [
         640,
-        "onkeydown"
-      ],
-      [
-        645,
-        "onkeydown"
-      ],
-      [
-        646,
-        "onkeydown"
-      ],
-      [
-        647,
-        "onclick"
-      ],
-      [
-        653,
         "onchange"
       ],
       [
-        654,
-        "onchange"
-      ],
-      [
-        684,
-        "onchange"
-      ],
-      [
-        685,
-        "onkeydown"
-      ],
-      [
-        689,
+        641,
         "oninput"
       ],
       [
-        695,
-        "onchange"
-      ],
-      [
-        695,
-        "onblur"
-      ],
-      [
-        696,
-        "wheel"
-      ],
-      [
-        704,
-        "onchange"
-      ],
-      [
-        710,
+        647,
         "onkeydown"
       ],
       [
-        712,
+        652,
+        "onkeydown"
+      ],
+      [
+        653,
+        "onkeydown"
+      ],
+      [
+        654,
+        "onclick"
+      ],
+      [
+        660,
         "onchange"
       ],
       [
-        713,
+        661,
         "onchange"
       ],
       [
-        714,
-        "onclick"
+        691,
+        "onchange"
       ],
       [
-        715,
-        "onclick"
+        692,
+        "onkeydown"
       ],
       [
-        716,
-        "onclick"
+        696,
+        "oninput"
+      ],
+      [
+        702,
+        "onchange"
+      ],
+      [
+        702,
+        "onblur"
+      ],
+      [
+        703,
+        "wheel"
+      ],
+      [
+        711,
+        "onchange"
       ],
       [
         717,
-        "onclick"
+        "onkeydown"
       ],
       [
         719,
+        "onchange"
+      ],
+      [
+        720,
+        "onchange"
+      ],
+      [
+        721,
+        "onclick"
+      ],
+      [
+        722,
         "onclick"
       ],
       [
         723,
+        "onclick"
+      ],
+      [
+        724,
+        "onclick"
+      ],
+      [
+        726,
+        "onclick"
+      ],
+      [
+        730,
         "click"
       ],
       [
-        748,
+        755,
         "onchange"
-      ],
-      [
-        803,
-        "onclick"
-      ],
-      [
-        803,
-        "onclick"
-      ],
-      [
-        805,
-        "onclick"
-      ],
-      [
-        809,
-        "ondblclick"
       ],
       [
         810,
-        "onpointerdown"
+        "onclick"
       ],
       [
-        811,
-        "onlostpointercapture"
+        810,
+        "onclick"
       ],
       [
         812,
-        "onpointermove"
+        "onclick"
+      ],
+      [
+        816,
+        "ondblclick"
+      ],
+      [
+        817,
+        "onpointerdown"
       ],
       [
         818,
-        "lostpointercapture"
+        "onlostpointercapture"
       ],
       [
         819,
+        "onpointermove"
+      ],
+      [
+        825,
+        "lostpointercapture"
+      ],
+      [
+        826,
         "click"
       ],
       [
-        820,
+        827,
         "change"
       ],
       [
-        821,
+        828,
         "onchange"
-      ],
-      [
-        822,
-        "onchange"
-      ],
-      [
-        823,
-        "onclick"
       ],
       [
         829,
+        "onchange"
+      ],
+      [
+        830,
         "onclick"
       ],
       [
-        833,
+        836,
+        "onclick"
+      ],
+      [
+        840,
         "resize"
       ]
     ]
@@ -4605,6 +4611,10 @@
         "modReveal",
         "modPaint"
       ],
+      "16-relion.js": [
+        "relPose",
+        "relInspect"
+      ],
       "16-structures.js": [
         "syncSpatial",
         "annSuggestion"
@@ -4612,71 +4622,191 @@
     },
     "events": [
       [
-        112,
+        158,
         "pointermove"
       ],
       [
-        182,
+        235,
         "onclick"
       ],
       [
-        268,
+        331,
         "onchange"
       ],
       [
-        269,
+        332,
         "onclick"
       ],
       [
-        270,
+        333,
         "onchange"
       ],
       [
-        277,
+        341,
         "onchange"
       ],
       [
-        278,
+        342,
         "onclick"
       ],
       [
-        282,
+        346,
         "onclick"
       ],
       [
-        319,
+        383,
         "onclick"
       ],
       [
-        323,
+        387,
         "ondblclick"
       ],
       [
-        334,
+        398,
         "onclick"
       ],
       [
-        343,
+        407,
         "onclick"
       ],
       [
-        344,
+        408,
         "onchange"
       ],
       [
-        349,
+        413,
         "onclick"
       ],
       [
-        357,
+        421,
         "onclick"
       ],
       [
-        362,
+        426,
         "onclick"
       ],
       [
-        424,
+        488,
+        "onclick"
+      ]
+    ]
+  },
+  "16-relion.js": {
+    "functions": [
+      "relInfo",
+      "relGet",
+      "relMaps",
+      "relClear",
+      "relGuard",
+      "relScopeChange",
+      "relRead",
+      "relOpenSet",
+      "relGrids",
+      "relRotation",
+      "relPose",
+      "relInspect",
+      "relBuild"
+    ],
+    "bindings": [
+      "relRows",
+      "relOwner",
+      "relRolls",
+      "relCatalog",
+      "relSets",
+      "relMsg",
+      "relTargets",
+      "relModels",
+      "relPath"
+    ],
+    "dependsOn": {
+      "01-startup.js": [
+        "directoryKey",
+        "chosen",
+        "serverActive",
+        "downloadBlob",
+        "saveLocal",
+        "$",
+        "D",
+        "volume"
+      ],
+      "11-display.js": [
+        "tomos",
+        "currentTomo"
+      ],
+      "12-gallery.js": [
+        "startSpacing",
+        "binInfo"
+      ],
+      "15-export.js": [
+        "roiArchive"
+      ],
+      "16-model.js": [
+        "starValue",
+        "typeColors",
+        "demoObject",
+        "objects",
+        "obj",
+        "instance",
+        "appendInstance",
+        "selectedEntries",
+        "modRemember",
+        "modUpdate",
+        "modChoose",
+        "modPaint",
+        "touchProject"
+      ],
+      "16-picking.js": [
+        "annDraft",
+        "annThumb"
+      ]
+    },
+    "events": [
+      [
+        78,
+        "onchange"
+      ],
+      [
+        127,
+        "onchange"
+      ],
+      [
+        128,
+        "ontoggle"
+      ],
+      [
+        135,
+        "onclick"
+      ],
+      [
+        136,
+        "onclick"
+      ],
+      [
+        221,
+        "onchange"
+      ],
+      [
+        223,
+        "onchange"
+      ],
+      [
+        268,
+        "onclick"
+      ],
+      [
+        397,
+        "onchange"
+      ],
+      [
+        402,
+        "onclick"
+      ],
+      [
+        471,
+        "onclick"
+      ],
+      [
+        472,
         "onclick"
       ]
     ]

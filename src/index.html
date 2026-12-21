@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.0</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.1</title>
 <style>/*CSS1*/</style><style>/*CSS2*/</style>
 
 <style>/*CSS3*/</style>
@@ -27,8 +27,8 @@
 <div id="exportFormats" hidden>
 <button id="exportMod">IMOD .mod</button>
 <label>Tomo name<input id="starTomo" maxlength="160"></label>
-<button id="exportR3">RELION 3 .star</button>
-<button id="exportR5">RELION 5 .star</button>
+<button id="exportR3">R3 · coordinates only</button>
+<button id="exportR5">R5 · coordinates only</button>
 </div>
 <div id="starPick" hidden><select id="starNames" aria-label="Tomogram"></select><button id="starLoad">Open</button><button id="starCancel">Cancel</button></div>
 <input type="file" hidden id="modelFile" accept=".mod,.json,.star"><div id="modelStatus" role="status"></div>
@@ -78,10 +78,10 @@
 <div id="annSurface"><label><input type="checkbox" id="annOpen"> Open contour</label><button id="annFill">Fill XY contours</button><button id="annMesh">Export loft OBJ</button></div>
 </details>
 <details id="annPanel" open><summary>PARTICLE PICKING</summary>
-<select id="annMode" aria-label="Placement"><option value="center">Center only</option><option value="pair">Tail → Head</option></select>
+<select id="annMode" aria-label="Placement"><option value="center">Center only</option><option value="pair">Tail → Head</option><option value="full">Full · Tail → Head → +X</option></select>
 <div class="selRow"><button id="annPick" class="on">Pick center</button><button id="annFlip">Flip</button></div>
 <small id="annDetails"></small>
-<div class="selRow"><select id="annPart" title="Right-click to move"><option value="center">Move center</option><option value="tail">Move tail</option><option value="head">Move head</option></select><button id="annCancel">Cancel tail</button></div>
+<div class="selRow"><select id="annPart" title="Right-click to move"><option value="center">Move center</option><option value="tail">Move tail</option><option value="head">Move head</option><option value="side">Move +X</option></select><button id="annCancel">Cancel pick</button></div>
 <div id="annThumbs"></div>
 <label><input type="checkbox" id="annContinuous"> Always add on click</label>
 <label><input type="checkbox" checked id="annAxis"> Show direction</label>
@@ -93,6 +93,27 @@
 <label>Distance (nm)<input id="annRange" type="number" value="10" min="0"></label>
 <button id="annMatch">Select matching</button><button id="annGroup">Copy to group</button>
 <div id="annNormalTools" hidden><label>Axis length (nm)<input type="number" step="any" min="0.01" value="2" id="annSpan"></label><button id="annNormal">Preview normal</button><button id="annUseNormal" hidden>Accept axis</button><button id="annDropNormal" hidden>Cancel</button><small id="annNormalInfo"></small></div></details>
+<details id="relPanel"><summary>RELION · STA</summary>
+<select id="relVersion"><option value="5">RELION 5 · centered Å</option><option value="3">RELION 3 · pixels</option></select>
+<select id="relScope"><option value="object">Current object</option><option value="one">Current tomogram</option><option value="selected">Selected tomograms</option><option value="all">All tomograms</option></select>
+<div class="selRow"><button id="relFiles">Load STAR files</button><button id="relFolder">Project folder</button></div>
+<input hidden type="file" multiple accept=".star" id="relInput"><input hidden type="file" webkitdirectory multiple id="relDir">
+<select id="relSet" hidden aria-label="Optimisation set"></select>
+<small id="relSummary">Load particles, tomograms or an optimisation set with its referenced files.</small>
+<details id="relMapping"><summary>GRID &amp; MATCHES</summary><small>Check bin-1 size and crop offsets before import. XYZ triples use spaces.</small><div id="relMaps"></div></details>
+<label>R3 STAR bin<input type="number" min="0.01" step="any" value="1" id="relOut"></label>
+<button id="relImport" disabled>Append matched particles</button>
+<select id="relQC"><option value="">All reviews</option><option>Accepted</option><option>Uncertain</option><option>Rejected</option><option>Unreviewed</option></select>
+<details id="relOrientation" open><summary>ORIENTATION</summary>
+<label>Center % from tail<input type="number" min="0" max="100" value="50" id="relCenter"></label>
+<label><input type="checkbox" id="relFlip"> Reverse Z on export</label>
+<select id="relRoll"><option value="keep">Keep frame · zero for axis</option><option value="manual">Rotate by angle</option><option value="random">Randomize axis-only roll</option></select>
+<label>Roll °<input type="number" step="any" value="0" id="relAngle"></label>
+<button id="relApply">Apply roll to selection</button>
+<div id="relViews"></div><small id="relAngles"></small>
+</details>
+<div class="selRow"><button id="relPreview">Preview STAR</button><button id="relSave" class="on">Export STAR</button></div>
+<small id="relStatus" role="status"></small><pre id="relText" hidden></pre></details>
 <details id="annOutputs"><summary>EXPORT OPTIONS</summary>
 <label><input id="annAccepted" type="checkbox"> Accepted only</label>
 <label><input id="annRoll" type="checkbox"> Randomize axial roll</label>

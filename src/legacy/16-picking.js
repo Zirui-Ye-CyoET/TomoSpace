@@ -22,13 +22,28 @@ function placeParticle(p) {
   const tail = o.paired ? annDraft?.tail : null;
   if (tail) {
     try {
-      Runtime.direction(tail, p);
+      if (!annDraft.head) Runtime.direction(tail, p);
     } catch (e) {
       modelStatus.textContent = e.message;
       return;
     }
   }
-  const center = tail ? Runtime.midpoint(tail, p) : p;
+  if (tail && o.full && !annDraft.head) {
+    annDraft.head = p;
+    annCursor = null;
+    modUpdate();
+    return;
+  }
+  const side = annDraft?.head ? p : null,
+    head = annDraft?.head || p;
+  if (side)
+    try {
+      Runtime.relFrame({ tail, head, side }, [1, 1, 1]);
+    } catch (e) {
+      modelStatus.textContent = e.message;
+      return;
+    }
+  const center = tail ? Runtime.midpoint(tail, head) : p;
   annCancel();
   const limit = $("#annDistance").valueAsNumber;
   if (
@@ -40,7 +55,7 @@ function placeParticle(p) {
   instance = appendInstance(o);
   o.items[instance].push(center);
   const r = Runtime.identify(o).records[instance];
-  if (tail) Object.assign(r, { tail, head: p });
+  if (tail) Object.assign(r, { tail, head, side });
   modVertex = center;
   objectSelected = false;
   drawingModel = false;
@@ -105,8 +120,39 @@ function drawAnnotation(v, g) {
         });
   if (annSuggestion)
     marker(annSuggestion.tail, annSuggestion.head, "#ffb565", true, true);
-  if (annDraft && annDraft.volume === volume)
-    marker(annDraft.tail, annCursor, "#ffcf69", true, true);
+  if (annDraft && annDraft.volume === volume) {
+    marker(annDraft.tail, annDraft.head || annCursor, "#ffcf69", true, true);
+    if (annDraft.head)
+      marker(
+        Runtime.midpoint(annDraft.tail, annDraft.head),
+        annCursor,
+        "#ff8795",
+        true,
+        true,
+      );
+  }
+  if (
+    $("#relPanel").open &&
+    obj &&
+    !obj.type &&
+    obj.records?.[instance]?.head
+  ) {
+    try {
+      const { center: p, frame } = relPose(
+        obj.records[instance],
+        obj.items[instance][0],
+      );
+      frame.forEach((a, i) =>
+        marker(
+          p,
+          p.map((v, k) => v + a[k] * 8),
+          ["#ff8795", "#8ae590", "#70bcff"][i],
+          true,
+          false,
+        ),
+      );
+    } catch {}
+  }
 }
 for (const v of [...views.filter((v) => v.a), oblique])
   v.c.addEventListener("pointermove", (e) => {
@@ -128,7 +174,7 @@ for (const v of [...views.filter((v) => v.a), oblique])
         if (modOn && annDraft) modPaint();
       });
   });
-function annThumb(p, [i, j, k], title) {
+function annThumb(p, [i, j, k], title, frame = null) {
   const c = document.createElement("canvas"),
     n = (c.width = c.height = 80),
     g = c.getContext("2d");
@@ -138,8 +184,15 @@ function annThumb(p, [i, j, k], title) {
   if (volume) {
     for (let y = 0; y < n; y++)
       for (let x = 0; x < n; x++) {
-        q[i] = Math.round(p[i] + (x - 40) * s);
-        q[j] = Math.round(p[j] + (40 - y) * s);
+        if (frame) {
+          for (let a = 0; a < 3; a++)
+            q[a] = Math.round(
+              p[a] + s * ((x - 40) * frame[i][a] + (40 - y) * frame[j][a]),
+            );
+        } else {
+          q[i] = Math.round(p[i] + (x - 40) * s);
+          q[j] = Math.round(p[j] + (40 - y) * s);
+        }
         const off = 4 * (x + y * n);
         if (q.some((a, k) => a < 0 || a >= D[k])) continue;
         const value = grayFor(
@@ -196,14 +249,18 @@ function annotationPanel() {
   if (!obj || obj.type) return;
   const r = Runtime.identify(obj).records[instance],
     p = obj.items[instance]?.[0];
-  $("#annMode").value = obj.paired ? "pair" : "center";
+  $("#annMode").value = obj.paired ? (obj.full ? "full" : "pair") : "center";
   $("#modAdd").textContent = annDraft
-    ? "Pick head"
+    ? annDraft.head
+      ? "Pick +X"
+      : "Pick head"
     : obj.paired
       ? "Pick tail"
       : "+ Pick";
   $("#annPick").textContent = annDraft
-    ? "Pick head"
+    ? annDraft.head
+      ? "Pick +X"
+      : "Pick head"
     : obj.paired
       ? "Pick tail"
       : "Pick center";
@@ -216,11 +273,17 @@ function annotationPanel() {
   if (part.dataset.id !== r?.uid) part.value = "center";
   part.dataset.id = r?.uid || "";
   part.hidden = !r?.tail;
+  part.lastElementChild.disabled = !r?.side;
+  if ($("#relPanel").open) relInspect();
   $("#annReview").disabled = !obj.items.length;
   $("#annToMask").disabled = !volume || !obj.items.length || oblique.on;
   const xyz = (p) => p.map((n) => +n.toFixed(2)).join("  ");
   const detail = annDraft
-    ? "Tail   " + xyz(annDraft.tail) + "\nChange slice or place head"
+    ? "Tail   " +
+      xyz(annDraft.tail) +
+      (annDraft.head
+        ? "\nPlace off-axis +X point"
+        : "\nChange slice or place head")
     : r?.head
       ? "Tail   " +
         xyz(r.tail) +
@@ -270,7 +333,8 @@ $("#annPick").onclick = () => $("#modAdd").click();
 $("#annMode").onchange = (e) => {
   e.target.blur();
   annCancel();
-  obj.paired = e.target.value === "pair";
+  obj.full = e.target.value === "full";
+  obj.paired = e.target.value !== "center";
   changedModel();
   $("#modAdd").click();
 };

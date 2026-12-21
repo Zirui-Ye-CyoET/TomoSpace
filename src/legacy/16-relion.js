@@ -1,0 +1,497 @@
+// The file picker grants access only to explicitly selected files.
+let relRows = [],
+  relOwner = null,
+  relRolls = new Map(),
+  relCatalog = [],
+  relSets = [];
+const relMsg = (s) => ($("#relStatus").textContent = s);
+const relTargets = () =>
+  ["one", "object"].includes($("#relScope").value)
+    ? [currentTomo]
+    : tomos.filter((t) => $("#relScope").value === "all" || t.selected);
+const relModels = (t) =>
+  t === currentTomo
+    ? objects
+    : t.state?.model?.objects || t.annotationObjects || [];
+function relInfo(t) {
+  if (!t) throw Error("Open a tomogram first");
+  const dims = t === currentTomo ? D : t.cover?.shape || t.stack?.shape,
+    spacing = startSpacing(t);
+  if (!dims || !spacing) throw Error("Wait for the Start list to load");
+  const bin = +binInfo(t) || 1;
+  return {
+    dims,
+    spacing,
+    bin,
+    name: Runtime.relStem(t.name),
+    size: dims.map((n) => n * bin),
+    pixel: spacing[0] / bin,
+    offset: [0, 0, 0],
+    sign: [1, 1, 1],
+    ...t.relGrid,
+  };
+}
+function relGet(t) {
+  return Runtime.relGrid({ ...relInfo(t), out: $("#relOut").valueAsNumber });
+}
+function relMaps() {
+  const list = $("#relMaps");
+  list.replaceChildren();
+  for (const t of relTargets()) {
+    const info = relInfo(t),
+      card = document.createElement("details"),
+      title = document.createElement("summary");
+    const update = () => {
+      let warning = "";
+      try {
+        relGet(t);
+      } catch {
+        warning = "⚠ ";
+      }
+      title.textContent = warning + t.name + " → " + relInfo(t).name;
+    };
+    update();
+    card.append(title);
+    const original = document.createElement("small");
+    original.textContent =
+      info.dims.join(" × ") +
+      " · " +
+      info.spacing.map((x) => +x.toFixed(4)).join(" / ") +
+      " Å";
+    card.append(original);
+    for (const [key, label] of Object.entries({
+      name: "STAR name",
+      pixel: "Bin-1 Å/px",
+      bin: "Picking bin",
+      size: "Bin-1 XYZ",
+      offset: "Offset px",
+      sign: "Signs ±1",
+      confirmed: "Confirm grid override",
+    })) {
+      const el = document.createElement("label"),
+        input = document.createElement("input");
+      el.textContent = label;
+      input.type = key === "confirmed" ? "checkbox" : "text";
+      input.dataset.key = key;
+      input.value = Array.isArray(info[key]) ? info[key].join(" ") : info[key];
+      input.checked = !!info[key];
+      input.onchange = () => {
+        const val = input.value.trim();
+        let value =
+          input.type === "checkbox"
+            ? input.checked
+            : key === "name"
+              ? val
+              : Array.isArray(info[key])
+                ? val.split(/[ ,]+/).map(Number)
+                : Number(val);
+        if (
+          Array.isArray(value) &&
+          (value.length !== 3 || !value.every(Number.isFinite))
+        ) {
+          relMsg("Enter three XYZ values");
+          input.value = relInfo(t)[key].join(" ");
+          return;
+        }
+        t.relGrid = { ...t.relGrid, [key]: value };
+        if (key !== "confirmed") {
+          t.relGrid.confirmed = false;
+          card.querySelector("[data-key=confirmed]").checked = false;
+        }
+        update();
+        touchProject();
+        relClear();
+        relInspect();
+      };
+      el.append(input);
+      card.append(el);
+    }
+    list.append(card);
+  }
+}
+function relClear() {
+  $("#relText").hidden = true;
+  relMsg("");
+}
+async function relGuard(fn) {
+  try {
+    await fn();
+  } catch (e) {
+    relMsg(e.message);
+  }
+}
+function relScopeChange() {
+  relClear();
+  relGuard(relMaps);
+}
+$("#relScope").onchange = relScopeChange;
+$("#relPanel").ontoggle = () => {
+  if ($("#relPanel").open) {
+    relScopeChange();
+    relInspect();
+  }
+  modPaint();
+};
+$("#relFiles").onclick = () => $("#relInput").click();
+$("#relFolder").onclick = () => $("#relDir").click();
+const relPath = (f) => (f.webkitRelativePath || f.name).replaceAll("\\", "/");
+async function relRead(files) {
+  const owner = currentTomo;
+  $("#relImport").disabled = true;
+  relRows = [];
+  const meta = [],
+    rows = [],
+    refs = [];
+  for (const f of files) {
+    if (f.size > 128 * 1024 * 1024)
+      throw Error("STAR exceeds 128 MiB: " + f.name);
+    const result = Runtime.relParse(await f.text());
+    for (const m of result.meta) meta.push(m);
+    for (const row of result.rows) rows.push(row);
+    refs.push(...result.refs);
+  }
+  if (owner !== currentTomo) throw Error("Tomogram changed. Retry.");
+  if (refs.length && !rows.length && !meta.length)
+    throw Error("Select the referenced STAR files too: " + refs.join(", "));
+  if (!rows.length && !meta.length) throw Error("No supported STAR tables");
+  const names = [...new Set(rows.map((r) => r.name))];
+  if (new Set(rows.map((r) => r.centered)).size > 1)
+    throw Error("Load one STAR coordinate convention at a time");
+  if (rows.length) $("#relVersion").value = rows[0].centered ? "5" : "3";
+  const candidates = meta.concat(
+    names
+      .filter((name) => !meta.some((m) => m.name === name))
+      .map((name) => ({ name })),
+  );
+  const matches = [];
+  for (const t of tomos) {
+    const m = Runtime.relMatch(t.name, candidates);
+    if (!m) continue;
+    const patch = { name: m.name };
+    if (m.size)
+      Object.assign(patch, {
+        size: m.size,
+        pixel: m.pixel,
+        bin: m.bin || +binInfo(t) || startSpacing(t)[0] / m.pixel,
+        confirmed: false,
+      });
+    matches.push([t, patch]);
+  }
+  for (const [t, patch] of matches) t.relGrid = { ...t.relGrid, ...patch };
+  if (matches.length) touchProject();
+  relRows = rows;
+  relOwner = tomos.slice();
+  $("#relImport").disabled = !rows.length;
+  $("#relSummary").textContent =
+    matches.length +
+    " matched · " +
+    rows.length +
+    " particles · " +
+    meta.length +
+    " grids\n" +
+    names.slice(0, 6).join(", ") +
+    (refs.length ? "\n" + refs.join("\n") : "");
+  if (names.length > 1 || meta.length > 1) $("#relScope").value = "all";
+  $("#relMapping").open = true;
+  relScopeChange();
+  relMsg("Review grid matches before appending. Existing picks are kept.");
+}
+function relOpenSet() {
+  return relGuard(async () => {
+    $("#relImport").disabled = true;
+    relRows = [];
+    const set = relSets[$("#relSet").value];
+    if (!set) return;
+    const refs = Runtime.relParse(await set.text()).refs;
+    const linked = refs.map((ref) => {
+      const path = ref.replaceAll("\\", "/").replace(/^\.\//, "");
+      let candidates = relCatalog.filter(
+        (f) => relPath(f).endsWith("/" + path) || relPath(f) === path,
+      );
+      if (candidates.length !== 1)
+        candidates = relCatalog.filter((f) => f.name === path.split("/").pop());
+      if (candidates.length !== 1)
+        throw Error("Missing or ambiguous project file: " + ref);
+      return candidates[0];
+    });
+    if (!linked.length) throw Error("No supported links in optimisation set");
+    await relRead(linked);
+  });
+}
+$("#relSet").onchange = relOpenSet;
+for (const id of ["#relInput", "#relDir"])
+  $(id).onchange = (e) =>
+    relGuard(async () => {
+      relCatalog = Array.from(e.target.files).filter((f) =>
+        /\.star$/i.test(f.name),
+      );
+      e.target.value = "";
+      relSets = relCatalog.filter((f) =>
+        /optimisation_set\.star$/i.test(f.name),
+      );
+      $("#relSet").hidden = true;
+      $("#relImport").disabled = true;
+      relRows = [];
+      if (id === "#relInput") return relRead(relCatalog);
+      if (relSets.length) {
+        $("#relSet").replaceChildren(
+          new Option("Choose optimisation set", ""),
+          ...relSets.map((f, i) => new Option(relPath(f), String(i))),
+        );
+        $("#relSet").hidden = false;
+        if (relSets.length === 1) {
+          $("#relSet").value = "0";
+          await relOpenSet();
+        } else relMsg("Choose a job's optimisation set");
+      } else {
+        const picks = relCatalog.filter((f) =>
+          /^(particles|tomograms)\.star$/i.test(f.name),
+        );
+        if (
+          !picks.length ||
+          new Set(picks.map((f) => f.name)).size !== picks.length
+        )
+          throw Error("Select the specific STAR files for one job");
+        await relRead(picks);
+      }
+    });
+function relGrids() {
+  const map = new Map();
+  for (const t of relTargets()) {
+    const grid = relGet(t);
+    if (map.has(grid.name)) throw Error("Duplicate mapping: " + grid.name);
+    map.set(grid.name, { grid, t });
+  }
+  if (!map.size) throw Error("No tomograms selected");
+  return map;
+}
+$("#relImport").onclick = () =>
+  relGuard(() => {
+    if (
+      !relOwner ||
+      !relOwner.includes(currentTomo) ||
+      relOwner.some((t) => !tomos.includes(t))
+    )
+      throw Error("Reload STAR files for this project");
+    const map = relGrids(),
+      groups = new Map();
+    let count = 0;
+    for (const row of relRows) {
+      const match = map.get(row.name);
+      if (!match) {
+        if ($("#relScope").value === "all")
+          throw Error("Unmatched: " + row.name);
+        continue;
+      }
+      const { grid, t } = match,
+        { center, r } = grid.decode(row);
+      if (!groups.has(t)) groups.set(t, new Map());
+      const classes = groups.get(t);
+      if (!classes.has(row.cls)) {
+        const o = demoObject("RELION · " + row.cls, 0, typeColors[0], 10);
+        o.starClass = row.cls;
+        o.records = [];
+        classes.set(row.cls, o);
+      }
+      const o = classes.get(row.cls),
+        i = appendInstance(o, true);
+      o.items[i].push(center);
+      o.records.push({ ...r, uid: Runtime.annotationId() });
+      if (row.id) o.names[i] = row.id;
+      count++;
+    }
+    if (!count)
+      throw Error("No matching particles. Check STAR names and scope.");
+    for (const [t, classes] of groups) {
+      const added = Array.from(classes.values(), (o) => Runtime.identify(o));
+      if (t === currentTomo) {
+        modRemember();
+        objects.push(...added);
+        modChoose(added[0], 0);
+      } else {
+        const target = t.state?.model?.objects || (t.annotationObjects ??= []);
+        target.push(...added);
+      }
+    }
+    touchProject();
+    $("#relImport").disabled = true;
+    relMsg(
+      "Appended " +
+        count +
+        " particles in " +
+        groups.size +
+        " tomograms · " +
+        (relRows.length - count) +
+        " outside scope",
+    );
+  });
+function relRotation(r) {
+  const mode = $("#relRoll").value;
+  if (mode === "random" && !r.side) {
+    if (!relRolls.has(r.uid)) relRolls.set(r.uid, Math.random() * 360);
+    return relRolls.get(r.uid);
+  }
+  const angle = mode === "manual" ? $("#relAngle").valueAsNumber : 0;
+  if (!Number.isFinite(angle)) throw Error("Set roll angle");
+  return angle;
+}
+function relPose(r, p) {
+  const f = r.rel ? 0.5 : $("#relCenter").valueAsNumber / 100;
+  if (!(f >= 0 && f <= 1)) throw Error("Set center between 0 and 100%");
+  const center = r.tail ? r.tail.map((x, i) => x + (r.head[i] - x) * f) : p;
+  const frame = Runtime.relFrame(
+    r,
+    [1, 1, 1],
+    relRotation(r),
+    $("#relFlip").checked,
+  );
+  return { center, frame };
+}
+function relInspect() {
+  if (!$("#relPanel").open) return;
+  const views = $("#relViews"),
+    msg = $("#relAngles");
+  views.replaceChildren();
+  msg.textContent = "";
+  if (!relOwner?.includes(currentTomo) && relOwner) {
+    relRows = [];
+    relOwner = null;
+    relCatalog = [];
+    relSets = [];
+    $("#relSet").hidden = true;
+    $("#relImport").disabled = true;
+    $("#relSummary").textContent = "Load project STAR files";
+  }
+  if (relInspect.t !== currentTomo) {
+    relInspect.t = currentTomo;
+    relScopeChange();
+  }
+  const r = obj?.records?.[instance];
+  if (!r?.head || !volume || obj.type) return;
+  try {
+    const { center, frame } = relPose(r, obj.items[instance][0]);
+    for (const [i, j, k, title] of [
+      [0, 1, 2, "XY"],
+      [0, 2, 1, "XZ"],
+      [1, 2, 0, "YZ"],
+    ])
+      views.append(annThumb(center, [i, j, k], title, frame));
+    msg.textContent =
+      "Local planes · X red / Y green / Z blue\nZYZ °  " +
+      Runtime.relAngles(relGet(currentTomo).transform(frame))
+        .map((v) => v.toFixed(2))
+        .join("  ");
+  } catch (e) {
+    msg.textContent = e.message;
+  }
+}
+for (const id of [
+  "relRoll",
+  "relAngle",
+  "relCenter",
+  "relFlip",
+  "relQC",
+  "relVersion",
+  "relOut",
+])
+  $("#" + id).onchange = () => {
+    relClear();
+    relInspect();
+    modPaint();
+  };
+$("#relApply").onclick = () =>
+  relGuard(() => {
+    const angle = $("#relAngle").valueAsNumber;
+    if (!Number.isFinite(angle) || $("#relRoll").value !== "manual")
+      throw Error("Choose Rotate by angle and set roll");
+    const edits = selectedEntries()
+      .filter(({ o, i }) => !o.type && !o.locked && o.records[i].tail)
+      .map(({ o, i }) => {
+        const r = o.records[i],
+          x = Runtime.relFrame(r, [1, 1, 1], angle)[0];
+        return [r, o.items[i][0].map((v, k) => v + x[k] * 4)];
+      });
+    if (!edits.length) throw Error("Select directed particles");
+    modRemember();
+    for (const [r, side] of edits) r.side = side;
+    $("#relRoll").value = "keep";
+    modUpdate();
+    relMsg("Adjusted " + edits.length + " frames");
+  });
+function relBuild() {
+  relClear();
+  if (annDraft) throw Error("Finish or cancel the current pick");
+  const version = +$("#relVersion").value,
+    qc = $("#relQC").value,
+    groups = [[], []],
+    names = new Set();
+  for (const [name, { t, grid }] of relGrids()) {
+    const models = $("#relScope").value === "object" ? [obj] : relModels(t);
+    models
+      .filter((o) => !o.type)
+      .forEach((o, j) => {
+        Runtime.identify(o).records.forEach((r, i) => {
+          if (qc && (r.qc || "Unreviewed") !== qc) return;
+          const { center, frame } = relPose(r, o.items[i][0]);
+          const pos = grid.encode(center, version);
+          groups[+!!frame].push({
+            name,
+            pos,
+            cls: o.starClass ?? j + 1,
+            frame: frame && grid.transform(frame),
+            rel: r.rel,
+          });
+          names.add(name);
+        });
+      });
+  }
+  const files = [];
+  groups.forEach((rows, i) => {
+    if (rows.length)
+      files.push([
+        i ? "particles.star" : "centers.star",
+        Runtime.relWrite(rows, version, starValue),
+      ]);
+  });
+  if (!files.length) throw Error("No matching particles");
+  $("#relText").hidden = false;
+  $("#relText").textContent = files
+    .map(([name, text]) => name + "\n" + text.split("\n", 19).join("\n"))
+    .join("\n");
+  relMsg(
+    names.size +
+      " tomograms · " +
+      groups[1].length +
+      " oriented · " +
+      groups[0].length +
+      " centers",
+  );
+  return files;
+}
+$("#relPreview").onclick = () => relGuard(relBuild);
+$("#relSave").onclick = () =>
+  relGuard(async () => {
+    const files = relBuild(),
+      dir = directoryKey,
+      src = volume,
+      target = chosen;
+    let blob,
+      name = "relion" + $("#relVersion").value + "_";
+    if (files.length === 1) {
+      name += files[0][0];
+      blob = new Blob([files[0][1]]);
+    } else {
+      const zip = roiArchive("RELION/");
+      for (const [key, text] of files) await zip.add(key, new Blob([text]));
+      blob = await zip.finish();
+      name += "picks.zip";
+    }
+    if (dir !== directoryKey || src !== volume || target !== chosen)
+      throw Error("Workspace changed");
+    if (chosen || serverActive())
+      relMsg("Saved · Model/" + (await saveLocal(name, blob, "Model")));
+    else {
+      downloadBlob(name, blob);
+      relMsg("Download · " + name);
+    }
+  });

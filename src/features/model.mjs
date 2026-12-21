@@ -362,7 +362,7 @@ export function createModel(ctx) {
       used.add(cls);
       for (const [p] of o.items) {
         const xyz = p.map((x, i) =>
-          centered ? (x - Math.floor(ctx.D[i] / 2)) * spacing[i] : x,
+          centered ? (x - (ctx.D[i] / 2)) * spacing[i] : x,
         );
         lines.push(
           [tomo, ...xyz.map((n) => Number(n.toFixed(8))), cls].join(" "),
@@ -434,7 +434,7 @@ export function createModel(ctx) {
         n = ctx.appendInstance(o, true);
       if (Number.isSafeInteger(+group) && +group > 0) o.starClass = +group;
       const pt = xyz.map((x, k) =>
-        centered ? x / spacing[k] + Math.floor(ctx.D[k] / 2) : x,
+        centered ? x / spacing[k] + (ctx.D[k] / 2) : x,
       );
       if (pt.some((x, k) => x < -0.5 || x > ctx.D[k] - 0.5)) outside++;
       if (id) o.names[n] = id;

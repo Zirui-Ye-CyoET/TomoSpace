@@ -1,3 +1,7 @@
+# TomoSpace v0.7.1
+
+RELION STA uses src/features/relion.mjs and src/legacy/16-relion.js. Build from src, run npm test, tests/relion.cjs and tests/picking.cjs. Synthetic Chromium, Python and JS tests passed. Compared 4096 frames against the scalar function in RELION ver5.0 src/jaz/math/Euler_angles_relion.h. Check ParticleSet::getPosition and getMatrix3x3 before changing conventions. Verify on a native Windows machine and independent RELION 5 and 3 projects before production use. Grid handling assumes parallel isotropic axes. Export covers picks, not full refinement metadata. See guides/TomoSpace-v0.7.1-zh.md.
+
 # TomoSpace v0.7.0
 
 The 0.6.7 design docs describe the broader roadmap. Implemented shared IDs, editor history routing, label previews, paired picking, particle review, PEET-style exports, curve controls, XY lofts and spatial queries. The live page is built from src. Read outputs/Manual.md and run tests/picking.cjs, structures.cjs, projects.cjs and start-desktop.cjs. Synthetic Chromium and geometry tests cover the new paths. The PEET executable, native Windows and real laboratory data still need independent validation.

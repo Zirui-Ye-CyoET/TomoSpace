@@ -634,6 +634,11 @@ async function createBinned(t,d){
  const sourceObjects=t.state?.model?.objects||t.annotationObjects
  const annotationObjects=sourceObjects?Runtime.rescaleObjects(sourceObjects,factor):null
  const next={file,name,originalName:name,annotationObjects,binRecipe:{input:d.input,target:d.target},factor:d.target,selected:t.selected,include:t.include,previous:t}
+ if(sourceObjects?.length||t.relGrid){
+  const g=relInfo(t),step=t.relGrid?.bin||d.input
+  next.relGrid={...t.relGrid,name:g.name,bin:step*factor,size:t.relGrid?.size||g.dims.map(n=>n*step),pixel:t.relGrid?.pixel||sourceVolume.spacing[0]/step,
+   offset:g.offset.map((v,i)=>v+step*((factor-1)/2+(g.sign[i]<0?g.dims[i]%factor:0))),confirmed:false}
+ }
  if(serverActive())next.saved={key:directoryKey,saved:name}
  await linkVolume(t,stem,d.input)
  await linkVolume(next,stem,d.target)

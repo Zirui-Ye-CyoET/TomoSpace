@@ -1,5 +1,11 @@
 # Release history
 
+## v0.7.1
+
+- Add RELION 5 and 3 STAR pose exchange, batch review filtering and project matching.
+- Add three-point picking, local reslicing, batch roll and grid checks.
+- Use the unrounded half-size for centered STAR coordinates on odd grids.
+
 ## v0.7.0
 
 - Add named particle endpoints, persistent IDs, flip, review and directed export bundles.

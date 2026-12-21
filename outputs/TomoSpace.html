@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.0</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--ui-bg,#0a0d11);color:var(--ui-text,#dce2ea);font:13px "Segoe UI",sans-serif;min-width:970px;display:grid;grid-template-rows:54px 1fr 36px;height:100vh;min-height:660px}header,footer,.bar{display:flex;align-items:center;gap:12px;background:var(--ui-panel,#191f27);padding:0 16px}strong{font-size:18px;letter-spacing:-.6px}b,em{color:var(--ui-accent,#64dec8);font-style:normal}small,label{color:var(--ui-soft,#99a9bb);font-size:12px}small{margin-right:auto}button,input{font:inherit;color:inherit;background:var(--ui-raised,#262f3a);border:1px solid var(--ui-line,#394452);border-radius:5px;padding:7px;cursor:pointer}button:hover{border-color:var(--ui-accent,#64dec8)}.on{color:var(--ui-accent,#64dec8);background:var(--ui-active,#173939);border-color:var(--ui-accent,#31766c)}main{display:grid;grid-template-columns:1fr 252px;gap:4px;min-height:0}section{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:1fr 1fr;gap:4px;min-height:0}article{position:relative;background:#10151c;overflow:hidden}canvas{position:absolute;top:33px;left:0;width:100%;height:calc(100% - 33px);cursor:crosshair;touch-action:none}.bar{height:33px;padding:0 12px;font:12px Consolas,monospace;justify-content:space-between}.bar span{color:var(--ui-soft,#a6b6c8)}aside{padding:16px;background:var(--ui-panel,#191f27);overflow:auto}h3{font-size:11px;color:var(--ui-soft,#a7b7ca);letter-spacing:1.5px;margin:0 0 12px}hr{border:none;border-top:1px solid var(--ui-line,#303844);margin:18px 0}p{line-height:1.55;color:var(--ui-soft,#adbaca);font-size:12px}aside button{width:100%;margin-top:8px}#focus{background:var(--ui-accent,#63dcc5);color:var(--ui-ink,#102823);font-weight:600}#grid{display:grid;grid-template-columns:20px 1fr 1fr;align-items:center;gap:6px}input{width:100%;min-width:0;accent-color:var(--ui-accent,#64dec8)}output,footer{font:12px Consolas,monospace}output{display:block;margin-top:12px;color:#ffbd76}footer{justify-content:space-between}#note{color:#ffbd76}
 section{grid-template-columns:3fr 2fr;grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -1115,6 +1115,16 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 #annGrid canvas{width:100%;height:auto}
 #modInspector #annPanel input[type=checkbox],#modInspector #annCurve input[type=checkbox]{width:auto;padding:0}
 #annPart[hidden],#annCancel[hidden],#annSurface[hidden],#annFiber[hidden]{display:none!important}
+#relPanel{margin:6px 0;border-block:1px solid #40505a;padding:6px 0}
+#relPanel small{display:block;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;margin:5px 0;color:#b9ccda}
+#relPanel label{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:4px 0}
+#modInspector #relPanel input:not([type=checkbox]){width:48%;min-width:0}
+#relPanel #relMaps input[type=text]{width:64%}
+#relMaps details{border-left:2px solid #408c82;padding-left:5px}
+#relMaps summary{overflow-wrap:anywhere}
+#relText{overflow:auto;max-height:175px;font-size:11px;user-select:text}
+#relViews{display:flex;gap:3px}
+#relViews canvas{position:static;width:32%;height:auto;aspect-ratio:1;pointer-events:none}
 </style><div id="navTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong><nav><button id="projectsBtn">Project</button><button id="openLibrary">Library</button><button id="navStart">Start</button><button id="galleryBtn">Gallery</button><button id="navView">View</button><button id="navSummary">Summary</button></nav></div><header><button class="on" id="open" title="Use desktop picker for Library and original header updates. Shift-click for browser files.">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small></small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><div id="layoutBtns"><button id="leftBtn" title="Left panel">◧</button><button id="focusAll" title="Toggle panels (F)">Focus</button><button id="rightBtn" title="Right panel">◨</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure · D</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header><div id="projectMenu" hidden role="region" aria-label="Project">
 <h3>Project <button id="closeProject" title="Close">×</button></h3>
 <label>Project name<input id="projectName" type="text" maxlength="64" placeholder="My project"></label>
@@ -1140,8 +1150,8 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <div id="exportFormats" hidden>
 <button id="exportMod">IMOD .mod</button>
 <label>Tomo name<input id="starTomo" maxlength="160"></label>
-<button id="exportR3">RELION 3 .star</button>
-<button id="exportR5">RELION 5 .star</button>
+<button id="exportR3">R3 · coordinates only</button>
+<button id="exportR5">R5 · coordinates only</button>
 </div>
 <div id="starPick" hidden><select id="starNames" aria-label="Tomogram"></select><button id="starLoad">Open</button><button id="starCancel">Cancel</button></div>
 <input type="file" hidden id="modelFile" accept=".mod,.json,.star"><div id="modelStatus" role="status"></div>
@@ -1191,10 +1201,10 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <div id="annSurface"><label><input type="checkbox" id="annOpen"> Open contour</label><button id="annFill">Fill XY contours</button><button id="annMesh">Export loft OBJ</button></div>
 </details>
 <details id="annPanel" open><summary>PARTICLE PICKING</summary>
-<select id="annMode" aria-label="Placement"><option value="center">Center only</option><option value="pair">Tail → Head</option></select>
+<select id="annMode" aria-label="Placement"><option value="center">Center only</option><option value="pair">Tail → Head</option><option value="full">Full · Tail → Head → +X</option></select>
 <div class="selRow"><button id="annPick" class="on">Pick center</button><button id="annFlip">Flip</button></div>
 <small id="annDetails"></small>
-<div class="selRow"><select id="annPart" title="Right-click to move"><option value="center">Move center</option><option value="tail">Move tail</option><option value="head">Move head</option></select><button id="annCancel">Cancel tail</button></div>
+<div class="selRow"><select id="annPart" title="Right-click to move"><option value="center">Move center</option><option value="tail">Move tail</option><option value="head">Move head</option><option value="side">Move +X</option></select><button id="annCancel">Cancel pick</button></div>
 <div id="annThumbs"></div>
 <label><input type="checkbox" id="annContinuous"> Always add on click</label>
 <label><input type="checkbox" checked id="annAxis"> Show direction</label>
@@ -1206,6 +1216,27 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <label>Distance (nm)<input id="annRange" type="number" value="10" min="0"></label>
 <button id="annMatch">Select matching</button><button id="annGroup">Copy to group</button>
 <div id="annNormalTools" hidden><label>Axis length (nm)<input type="number" step="any" min="0.01" value="2" id="annSpan"></label><button id="annNormal">Preview normal</button><button id="annUseNormal" hidden>Accept axis</button><button id="annDropNormal" hidden>Cancel</button><small id="annNormalInfo"></small></div></details>
+<details id="relPanel"><summary>RELION · STA</summary>
+<select id="relVersion"><option value="5">RELION 5 · centered Å</option><option value="3">RELION 3 · pixels</option></select>
+<select id="relScope"><option value="object">Current object</option><option value="one">Current tomogram</option><option value="selected">Selected tomograms</option><option value="all">All tomograms</option></select>
+<div class="selRow"><button id="relFiles">Load STAR files</button><button id="relFolder">Project folder</button></div>
+<input hidden type="file" multiple accept=".star" id="relInput"><input hidden type="file" webkitdirectory multiple id="relDir">
+<select id="relSet" hidden aria-label="Optimisation set"></select>
+<small id="relSummary">Load particles, tomograms or an optimisation set with its referenced files.</small>
+<details id="relMapping"><summary>GRID &amp; MATCHES</summary><small>Check bin-1 size and crop offsets before import. XYZ triples use spaces.</small><div id="relMaps"></div></details>
+<label>R3 STAR bin<input type="number" min="0.01" step="any" value="1" id="relOut"></label>
+<button id="relImport" disabled>Append matched particles</button>
+<select id="relQC"><option value="">All reviews</option><option>Accepted</option><option>Uncertain</option><option>Rejected</option><option>Unreviewed</option></select>
+<details id="relOrientation" open><summary>ORIENTATION</summary>
+<label>Center % from tail<input type="number" min="0" max="100" value="50" id="relCenter"></label>
+<label><input type="checkbox" id="relFlip"> Reverse Z on export</label>
+<select id="relRoll"><option value="keep">Keep frame · zero for axis</option><option value="manual">Rotate by angle</option><option value="random">Randomize axis-only roll</option></select>
+<label>Roll °<input type="number" step="any" value="0" id="relAngle"></label>
+<button id="relApply">Apply roll to selection</button>
+<div id="relViews"></div><small id="relAngles"></small>
+</details>
+<div class="selRow"><button id="relPreview">Preview STAR</button><button id="relSave" class="on">Export STAR</button></div>
+<small id="relStatus" role="status"></small><pre id="relText" hidden></pre></details>
 <details id="annOutputs"><summary>EXPORT OPTIONS</summary>
 <label><input id="annAccepted" type="checkbox"> Accepted only</label>
 <label><input id="annRoll" type="checkbox"> Randomize axial roll</label>
@@ -2163,7 +2194,7 @@ window.welcomeProject = function (cfg, enter) {
   @media(max-width:850px){main{grid-template-columns:1fr}svg{position:absolute;right:6%;top:12%;width:48%;opacity:.18}footer,header{letter-spacing:1px}section{max-width:100%;min-width:0}}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.0</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.1</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
@@ -2948,14 +2979,14 @@ var Runtime = (function(exports) {
               W * (0.5 + v.pan[0] / w),
               H * (0.5 - v.pan[1] / h)
             );
-            for (const [name, dir, mul] of [
+            for (const [name, dir, mul2] of [
               ["dx", right, w / W / m],
               ["dy", down, h / H / m],
               ["ray", toward, -1]
             ]) {
               gl.uniform3fv(
                 loc(name),
-                dir.map((d, i) => mul * d / (units[i] * shape[i]))
+                dir.map((d, i) => mul2 * d / (units[i] * shape[i]))
               );
             }
             gl.uniform2f(loc("limits"), ...bandLocal);
@@ -3445,8 +3476,8 @@ var Runtime = (function(exports) {
         const cx = (v.handles[0].x + v.handles[1].x) / 2, cy = (v.handles[0].y + v.handles[1].y) / 2;
         if (Math.hypot(x - cx, y - cy) < 5)
           return { translate: true, basis: v.basis, cursor: "move" };
-        const dot = v.handles.find((h) => Math.hypot(x - h.x, y - h.y) < 9);
-        if (dot) return { dot, cursor: "grab" };
+        const dot2 = v.handles.find((h) => Math.hypot(x - h.x, y - h.y) < 9);
+        if (dot2) return { dot: dot2, cursor: "grab" };
         let best = 7, result;
         for (const { p, q, faces } of v.edges) {
           const a = q[0] - p[0], b = q[1] - p[1], u = ctx.clamp(
@@ -3464,10 +3495,10 @@ var Runtime = (function(exports) {
       }
     }
     function resize(v, target, x, y) {
-      const { faces, basis, scale, dot } = target;
+      const { faces, basis, scale, dot: dot2 } = target;
       const set = ([d2, t], delta2) => ctx.face(t, d2, Math.round(ctx.drag.b[t][d2] + delta2));
-      if (dot) {
-        const { a: a2, b: b2, d: d2, t } = dot;
+      if (dot2) {
+        const { a: a2, b: b2, d: d2, t } = dot2;
         if (a2 * a2 + b2 * b2 < 1e-10) return;
         set([d2, t], (x * a2 + y * b2) / (a2 * a2 + b2 * b2));
         return;
@@ -3511,16 +3542,16 @@ var Runtime = (function(exports) {
       for (let z = guides[0].z; z <= guides.at(-1).z; z++) {
         while (j + 1 < guides.length - 1 && z > guides[j + 1].z) j++;
         const s = guides[j], t = guides[j + 1] || s, u = (z - s.z) / (t.z - s.z || 1);
-        let rad = s.r + (t.r - s.r) * u;
+        let rad2 = s.r + (t.r - s.r) * u;
         if (guides.length === 3 && !guides.some((g) => g.points)) {
           const [p, q, r] = guides, f = (a, c, d) => a.r * a.r * (z - c.z) * (z - d.z) / ((a.z - c.z) * (a.z - d.z));
           const fit = Math.sqrt(f(p, q, r) + f(q, p, r) + f(r, p, q));
-          if (fit >= 0.8 * rad && fit <= 1.5 * Math.max(p.r, q.r, r.r)) rad = fit;
+          if (fit >= 0.8 * rad2 && fit <= 1.5 * Math.max(p.r, q.r, r.r)) rad2 = fit;
         }
         sections.push({
           x: s.x + u * (t.x - s.x),
           y: s.y + u * (t.y - s.y),
-          r: rad * (1 + extra) + 0.5,
+          r: rad2 * (1 + extra) + 0.5,
           z,
           s,
           t,
@@ -4072,6 +4103,266 @@ var Runtime = (function(exports) {
       strokePath
     };
   }
+  const rad = Math.PI / 180, xyz = ["X", "Y", "Z"], abc = ["Rot", "Tilt", "Psi"];
+  const mul = (v, s) => v.map((x) => x * s), dot = (v, w) => v.reduce((s, x, i) => s + x * w[i], 0);
+  const add = (a, b) => a.map((x, i) => x + b[i]), sub = (a, b) => a.map((x, i) => x - b[i]);
+  const cross = ([a, b, c], [d, e, f]) => [
+    b * f - c * e,
+    c * d - a * f,
+    a * e - b * d
+  ];
+  function unit(v) {
+    const n = Math.hypot(...v);
+    if (!Number.isFinite(n) || n < 1e-7)
+      throw Error("Choose distinct, non-collinear points");
+    return mul(v, 1 / n);
+  }
+  function relMatrix([r, t, p]) {
+    const [a, b, c] = [r, t, p].map((v) => Math.cos(v * rad)), [d, e, f] = [r, t, p].map((v) => Math.sin(v * rad));
+    return [
+      [c * b * a - f * d, -f * b * a - c * d, e * a],
+      [c * b * d + f * a, -f * b * d + c * a, e * d],
+      [-c * e, f * e, b]
+    ];
+  }
+  function relAngles([x, y, z]) {
+    const s = Math.hypot(z[0], z[1]);
+    return [
+      s < 1e-10 ? 0 : Math.atan2(y[2], x[2]),
+      Math.atan2(s, z[2]),
+      s < 1e-10 ? Math.atan2(y[0], y[1]) : Math.atan2(z[1], -z[0])
+    ].map((v) => v / rad);
+  }
+  function relApply(m, p) {
+    return p.map(
+      (_, i) => dot(
+        m.map((a) => a[i]),
+        p
+      )
+    );
+  }
+  const product = (a, b) => b.map((v) => relApply(a, v));
+  function relFrame(r, spacing, roll = 0, flip = false) {
+    if (!r.tail) return null;
+    const physical = (v) => v.map((x2, i) => x2 * spacing[i]);
+    const z = unit(physical(sub(flip ? r.tail : r.head, flip ? r.head : r.tail)));
+    const ref = r.side ? physical(sub(r.side, r.tail)) : Math.abs(z[2]) > 0.999999 ? [1, 0, 0] : [0, 0, 1];
+    const y = unit(cross(z, ref)), x = cross(y, z);
+    const u = add(mul(x, Math.cos(roll * rad)), mul(y, Math.sin(roll * rad)));
+    return [u, cross(z, u), z];
+  }
+  function num(v) {
+    if (v == null || !String(v).trim() || !Number.isFinite(+v))
+      throw Error("Invalid or missing STAR number: " + String(v).slice(0, 32));
+    return +v;
+  }
+  function triple(row, keys) {
+    return keys.some((k) => k in row) ? keys.map((k) => num(row[k])) : null;
+  }
+  function relParse(text) {
+    const words = [];
+    for (const line of text.replace(/^\uFEFF/, "").split(/\r?\n/)) {
+      if (line.startsWith(";"))
+        throw Error("Multiline STAR values are unsupported");
+      const re = /\s*(?:'([^']*)'(?=\s|$)|"([^"]*)"(?=\s|$)|(\S+))/gy;
+      let m;
+      while (m = re.exec(line)) {
+        if (m[3]?.startsWith("#")) break;
+        if (/^['"]/.test(m[3])) throw Error("Bad STAR quotes");
+        words.push({ v: m[1] ?? m[2] ?? m[3], key: m[3] || "" });
+      }
+    }
+    const meta = [], rows = [], refs = [];
+    const control = (i) => i >= words.length || /^(?:_|data_|loop_|stop_)/i.test(words[i].key);
+    for (let i = 0; i < words.length; ) {
+      const token = words[i++].key;
+      if (/^_rlnTomo(Particles|Tomograms)File$/i.test(token)) {
+        refs.push(words[i++]?.v);
+        continue;
+      }
+      if (!/^loop_$/i.test(token)) continue;
+      const keys = [];
+      while (words[i]?.key.startsWith("_"))
+        keys.push(words[i++].key.replace(/^_rln/, ""));
+      if (!keys.length || new Set(keys).size !== keys.length)
+        throw Error("Bad STAR labels");
+      const particle = keys.includes("CenteredCoordinateXAngst") || keys.includes("CoordinateX");
+      const global = keys.includes("TomoName") && keys.includes("TomoSizeX");
+      while (!control(i)) {
+        const o = /* @__PURE__ */ Object.create(null);
+        for (const k of keys) {
+          if (control(i) && !words[i]?.key.startsWith("_"))
+            throw Error("Incomplete STAR row");
+          o[k] = words[i++].v;
+        }
+        if (global) {
+          meta.push({
+            name: o.TomoName,
+            size: triple(
+              o,
+              xyz.map((x) => "TomoSize" + x)
+            ),
+            pixel: num(o.TomoTiltSeriesPixelSize),
+            bin: o.TomoTomogramBinning ? num(o.TomoTomogramBinning) : null,
+            files: Object.keys(o).filter(
+              (k) => /^Tomo(ReconstructedTomogram|DenoisedTomogram)/.test(k)
+            ).map((k) => o[k])
+          });
+        }
+        if (!particle) continue;
+        const centered = "CenteredCoordinateXAngst" in o;
+        const name = o.TomoName || o.MicrographName;
+        if (!name || ["?", "."].includes(name))
+          throw Error("Missing tomogram name");
+        const pos = triple(
+          o,
+          xyz.map(
+            (x) => centered ? "CenteredCoordinate" + x + "Angst" : "Coordinate" + x
+          )
+        );
+        const a = triple(
+          o,
+          abc.map((x) => "TomoSubtomogram" + x)
+        ), b = triple(
+          o,
+          abc.map((x) => "Angle" + x)
+        );
+        const origin = xyz.map((x) => num(o["Origin" + x + "Angst"] ?? 0)), px = xyz.map((x) => num(o["Origin" + x] ?? 0));
+        if (centered && px.some(Boolean))
+          throw Error("Use Angstrom origins for RELION 5");
+        rows.push({
+          name,
+          pos,
+          centered,
+          a,
+          b,
+          origin,
+          px,
+          cls: num(o.ClassNumber ?? 1),
+          id: o.TomoParticleName || o.ImageName
+        });
+      }
+    }
+    return { meta, rows, refs };
+  }
+  const relStem = (s) => s.split(/[\\/]/).pop().replace(/\.(mrcs?|rec|map|st)$/i, "");
+  function relMatch(file, meta) {
+    const stem = relStem(file).toLowerCase();
+    const exact = meta.filter(
+      (m) => [m.name, ...m.files || []].some((n) => relStem(n).toLowerCase() === stem)
+    );
+    const match = exact.length ? exact : meta.filter((m) => {
+      const n = relStem(m.name).toLowerCase();
+      return n.length >= 3 && (" " + stem + " ").split(n).some(
+        (part, i, all) => i > 0 && /[^a-z0-9]$/.test(all[i - 1]) && /^[^a-z0-9]/.test(part)
+      );
+    });
+    if (match.length > 1) throw Error("Ambiguous match: " + file);
+    return match[0];
+  }
+  function relGrid({
+    dims,
+    spacing,
+    name,
+    bin,
+    pixel,
+    size,
+    offset = [0, 0, 0],
+    sign = [1, 1, 1],
+    out = 1,
+    confirmed = false
+  }) {
+    const steps = [bin, pixel, out, ...size, ...dims];
+    if (!name.trim() || [size, dims, spacing, offset, sign].some((v) => v.length !== 3) || !size.every(Number.isInteger) || steps.some((x) => !Number.isFinite(x) || x <= 0) || !offset.every(Number.isFinite) || !sign.every((x) => Math.abs(x) === 1))
+      throw Error("Check name, binning, dimensions and pixel size");
+    if (!confirmed && (dims.some((x, i) => Math.abs(x * bin - size[i]) > 1e-3) || spacing.some((x) => !(x > 0) || Math.abs(x / (pixel * bin) - 1) > 5e-3)))
+      throw Error(
+        name + ": grid mismatch. Check crop, pixel size and flips, then confirm mapping."
+      );
+    const point = (p, inverse) => p.map((x, k) => {
+      const origin = offset[k] + (sign[k] < 0 ? (dims[k] - 1) * bin : 0);
+      return inverse ? (x - origin) * sign[k] / bin : origin + sign[k] * x * bin;
+    });
+    const transform = (m) => m.map(
+      (u, j) => u.map(
+        (x, i) => x * sign[i] * (j === 1 ? sign[0] * sign[1] * sign[2] : 1)
+      )
+    );
+    return {
+      name,
+      step: pixel * bin,
+      transform,
+      encode: (p, v) => {
+        const q = point(p, false);
+        if (q.some(
+          (x, i) => !Number.isFinite(x) || x < -0.500001 || x > size[i] - 0.499999
+        ))
+          throw Error(name + ": outside bin-1 grid. Check crop and offset.");
+        return q.map((x, i) => v === 5 ? (x - size[i] / 2) * pixel : x / out);
+      },
+      decode: (row) => {
+        const A = relMatrix(row.a || [0, 0, 0]);
+        const shift = relApply(A, row.origin);
+        const q = row.pos.map(
+          (x, i) => row.centered ? (x - shift[i]) / pixel + size[i] / 2 : (x - row.px[i]) * out - shift[i] / pixel
+        );
+        const center = point(q, true);
+        if (center.some((x, i) => x < -0.500001 || x > dims[i] - 0.499999))
+          throw Error(
+            name + ": particle outside grid. Check origin and binning."
+          );
+        const r = {};
+        if (row.a || row.b) {
+          const M = product(A, relMatrix(row.b || [0, 0, 0])), [x, , z] = transform(M);
+          Object.assign(r, {
+            tail: sub(center, mul(z, 4)),
+            head: add(center, mul(z, 4)),
+            side: add(center, mul(x, 4)),
+            rel: { a: row.a, b: row.b }
+          });
+        }
+        return { center, r };
+      }
+    };
+  }
+  function relWrite(rows, v, quote) {
+    if (!rows.length) throw Error("No particles match the selection");
+    const directed = !!rows[0].frame;
+    const keys = [
+      v === 5 ? "TomoName" : "MicrographName",
+      ...xyz.map(
+        (x) => v === 5 ? "CenteredCoordinate" + x + "Angst" : "Coordinate" + x
+      ),
+      "ClassNumber"
+    ];
+    if (directed)
+      keys.push(
+        ...v === 5 ? abc.map((k) => "TomoSubtomogram" + k) : [],
+        ...abc.map((k) => "Angle" + k)
+      );
+    const lines = [
+      v === 5 ? "data_particles" : "data_",
+      "",
+      "loop_",
+      ...keys.map((k, i) => "_rln" + k + " #" + (i + 1))
+    ];
+    for (const { name, pos, frame, cls, rel } of rows) {
+      if (!!frame !== directed)
+        throw Error("Separate undirected particles before writing STAR");
+      const values = [...pos, cls];
+      if (frame) {
+        const zero = [0, 0, 0], a = rel?.a || zero, b = rel?.b || zero;
+        const keep = rel && product(relMatrix(a), relMatrix(b)).flat().every((x, i) => Math.abs(x - frame.flat()[i]) < 1e-8);
+        values.push(
+          ...v === 5 ? keep ? [...a, ...b] : [...relAngles(frame), ...zero] : relAngles(frame)
+        );
+      }
+      lines.push(
+        [quote(name), ...values.map((n) => Number(num(n).toFixed(9)))].join(" ")
+      );
+    }
+    return lines.join("\n") + "\n";
+  }
   const annotationId = () => crypto.randomUUID();
   function identify(o) {
     o.uid ??= annotationId();
@@ -4100,6 +4391,11 @@ var Runtime = (function(exports) {
     o.records.forEach((r, i) => {
       if (r.qc && !["Accepted", "Uncertain", "Rejected"].includes(r.qc))
         throw Error("Invalid review");
+      if (r.side) {
+        if (!r.tail || !Array.isArray(r.side) || r.side.length !== 3 || !r.side.every(Number.isFinite))
+          throw Error("Invalid side point");
+        relFrame(r, [1, 1, 1]);
+      }
       if (!r.tail && !r.head) return;
       if (o.type || ![r.tail, r.head].every(
         (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite)
@@ -4123,6 +4419,11 @@ var Runtime = (function(exports) {
     if ([tail, head].some((q) => q.some((x, k) => x < 0 || x > dims[k] - 1)))
       throw Error("Endpoint outside volume.");
     direction(tail, head);
+    if (record.side) {
+      const side = moved("side");
+      relFrame({ tail, head, side }, [1, 1, 1]);
+      record.side = side;
+    }
     Object.assign(record, { tail, head });
     center.splice(0, 3, ...midpoint(tail, head));
   }
@@ -4340,6 +4641,7 @@ var Runtime = (function(exports) {
         if (r.tail) {
           r.tail = point(r.tail);
           r.head = point(r.head);
+          if (r.side) r.side = point(r.side);
         }
       if (!o.type) o.size /= factor;
       return o;
@@ -4360,8 +4662,8 @@ var Runtime = (function(exports) {
     return faces;
   }
   function nearestSurface(p, vertices, faces, spacing) {
-    const dot = (a, b) => a.reduce((v, x, i) => v + x * b[i], 0);
-    const cross = (a, b) => a.map(
+    const dot2 = (a, b) => a.reduce((v, x, i) => v + x * b[i], 0);
+    const cross2 = (a, b) => a.map(
       (_, k) => a[(k + 1) % 3] * b[(k + 2) % 3] - a[(k + 2) % 3] * b[(k + 1) % 3]
     );
     const subtract = (a, b) => a.map((x, k) => x - b[k]);
@@ -4369,19 +4671,19 @@ var Runtime = (function(exports) {
     let best = null;
     for (const face of faces) {
       const tri = face.map((i) => rel[i]), [a, b, c] = tri;
-      const normal = cross(subtract(b, a), subtract(c, a)), len = Math.hypot(...normal);
+      const normal = cross2(subtract(b, a), subtract(c, a)), len = Math.hypot(...normal);
       if (len < 1e-9) continue;
-      const unit = normal.map((x) => x / len), d = dot(a, unit);
+      const unit2 = normal.map((x) => x / len), d = dot2(a, unit2);
       if (best && Math.abs(d) >= best.distance) continue;
-      let closest = unit.map((x) => x * d);
+      let closest = unit2.map((x) => x * d);
       const edges = tri.map((x, i) => subtract(tri[(i + 1) % 3], x));
       if (edges.some(
-        (edge, i) => dot(normal, cross(edge, subtract(closest, tri[i]))) < 0
+        (edge, i) => dot2(normal, cross2(edge, subtract(closest, tri[i]))) < 0
       )) {
         let min = Infinity;
         edges.forEach((edge, i) => {
-          const a2 = tri[i], u = Math.min(1, Math.max(0, -dot(a2, edge) / dot(edge, edge)));
-          const q = a2.map((v, j) => v + u * edge[j]), dist = dot(q, q);
+          const a2 = tri[i], u = Math.min(1, Math.max(0, -dot2(a2, edge) / dot2(edge, edge)));
+          const q = a2.map((v, j) => v + u * edge[j]), dist = dot2(q, q);
           if (dist < min) {
             min = dist;
             closest = q;
@@ -4389,7 +4691,7 @@ var Runtime = (function(exports) {
         });
       }
       const distance = Math.hypot(...closest);
-      if (!best || distance < best.distance) best = { distance, unit, face };
+      if (!best || distance < best.distance) best = { distance, unit: unit2, face };
     }
     if (!best) throw Error("Degenerate surface.");
     return best;
@@ -4417,11 +4719,11 @@ var Runtime = (function(exports) {
       let row = 0;
       ctx.objects.forEach((o, objectIndex) => {
         if (o.type) return;
-        o.items.forEach(([xyz], instanceIndex) => {
+        o.items.forEach(([xyz2], instanceIndex) => {
           row++;
-          const parentXYZ = xyz.map((n, i) => n + offset[i]);
+          const parentXYZ = xyz2.map((n, i) => n + offset[i]);
           ctx.items.forEach(({ bounds }, j) => {
-            if (!ctx.inBounds(xyz, bounds)) return;
+            if (!ctx.inBounds(xyz2, bounds)) return;
             const roi = regions[j];
             roi.particles.push({
               particleRow: row,
@@ -4430,8 +4732,8 @@ var Runtime = (function(exports) {
               object: o.name,
               instance: ctx.modId(o, instanceIndex),
               parentXYZ,
-              volumeXYZ: xyz,
-              localXYZ: xyz.map((n, i) => n - roi.start[i])
+              volumeXYZ: xyz2,
+              localXYZ: xyz2.map((n, i) => n - roi.start[i])
             });
           });
         });
@@ -4685,11 +4987,11 @@ var Runtime = (function(exports) {
         const cls = reserved.has(o.starClass) && !used.has(o.starClass) ? o.starClass : next;
         used.add(cls);
         for (const [p] of o.items) {
-          const xyz = p.map(
-            (x, i) => centered ? (x - Math.floor(ctx.D[i] / 2)) * spacing[i] : x
+          const xyz2 = p.map(
+            (x, i) => centered ? (x - ctx.D[i] / 2) * spacing[i] : x
           );
           lines.push(
-            [tomo, ...xyz.map((n) => Number(n.toFixed(8))), cls].join(" ")
+            [tomo, ...xyz2.map((n) => Number(n.toFixed(8))), cls].join(" ")
           );
         }
       }
@@ -4717,11 +5019,11 @@ var Runtime = (function(exports) {
           const row = words.slice(j, j + cols.length).map(unquote);
           j += cols.length;
           const tomo = row[name] ?? modelStem();
-          const xyz = axes.map((k) => row[k].trim() ? Number(row[k]) : NaN);
-          if (!xyz.every(Number.isFinite))
+          const xyz2 = axes.map((k) => row[k].trim() ? Number(row[k]) : NaN);
+          if (!xyz2.every(Number.isFinite))
             throw Error("Invalid STAR coordinates");
           if (!groups.has(tomo)) groups.set(tomo, []);
-          groups.get(tomo).push({ xyz, group: row[cls] || "1", id: row[id] });
+          groups.get(tomo).push({ xyz: xyz2, group: row[cls] || "1", id: row[id] });
         }
         if (groups.size) return { groups, centered };
       }
@@ -4731,7 +5033,7 @@ var Runtime = (function(exports) {
       const { groups, centered } = star, spacing = centered ? starSpacing() : null;
       const classes = /* @__PURE__ */ new Map(), palette = ["#56eed0", "#ffba67", "#8bb4ff", "#d9a6ff"];
       let outside = 0;
-      for (const { xyz, group, id } of groups.get(tomo)) {
+      for (const { xyz: xyz2, group, id } of groups.get(tomo)) {
         if (!classes.has(group))
           classes.set(
             group,
@@ -4744,8 +5046,8 @@ var Runtime = (function(exports) {
           );
         const o = classes.get(group), n = ctx.appendInstance(o, true);
         if (Number.isSafeInteger(+group) && +group > 0) o.starClass = +group;
-        const pt = xyz.map(
-          (x, k) => centered ? x / spacing[k] + Math.floor(ctx.D[k] / 2) : x
+        const pt = xyz2.map(
+          (x, k) => centered ? x / spacing[k] + ctx.D[k] / 2 : x
         );
         if (pt.some((x, k) => x < -0.5 || x > ctx.D[k] - 0.5)) outside++;
         if (id) o.names[n] = id;
@@ -4911,10 +5213,10 @@ var Runtime = (function(exports) {
       flag.className = full ? "done" : "";
       tip.className = "qcTip";
       if (r.grade) {
-        const dot = document.createElement("i");
-        dot.dataset.grade = r.grade;
-        dot.title = r.grade;
-        status.append(dot);
+        const dot2 = document.createElement("i");
+        dot2.dataset.grade = r.grade;
+        dot2.title = r.grade;
+        status.append(dot2);
       }
       for (const [label, value] of entries) {
         const line = document.createElement("span"), mark = document.createElement("b");
@@ -4982,7 +5284,7 @@ var Runtime = (function(exports) {
         [-90, 0, 0],
         [-90, 0, -90]
       ][mode];
-      const xyz = mode === 4 ? ctx.rvFrame.center : mode === 3 ? s.shape.map((n) => (n - 1) / 2) : s.position.map(
+      const xyz2 = mode === 4 ? ctx.rvFrame.center : mode === 3 ? s.shape.map((n) => (n - 1) / 2) : s.position.map(
         (n, i) => i === ctx.viewPlanes[mode][2] ? n : Math.floor(s.shape[i] / 2)
       );
       const axis = mode === 4 ? ctx.rvFrame.u : mode === 3 ? null : s.shape.map((_, i) => Number(i === ctx.viewPlanes[mode][0]));
@@ -4995,8 +5297,8 @@ var Runtime = (function(exports) {
         index: ctx.browsing + 1,
         mode,
         plane: ["XY", "XZ", "YZ", "Volume", "Slicer"][mode],
-        xyz: xyz.slice(),
-        parentXYZ: xyz.map((x, i) => x + (s.offsetXYZ?.[i] || 0)),
+        xyz: xyz2.slice(),
+        parentXYZ: xyz2.map((x, i) => x + (s.offsetXYZ?.[i] || 0)),
         coordinateConvention: "XYZ zero-based voxel centers; angles degrees; position voxels; zoom relative to fit",
         angles: angles.slice(),
         position: mode === 4 ? pose.offset : mode === 3 ? null : s.position[ctx.viewPlanes[mode][2]],
@@ -5540,7 +5842,7 @@ var Runtime = (function(exports) {
       g.lineTo(...b);
       g.stroke();
       g.setLineDash([]);
-      function dot(p, fill, r) {
+      function dot2(p, fill, r) {
         const [x2, y2] = project(p);
         g.beginPath();
         g.arc(x2, y2, r, 0, 2 * Math.PI);
@@ -5548,11 +5850,11 @@ var Runtime = (function(exports) {
         g.fill();
         g.stroke();
       }
-      for (const p of endpoints) dot(p, on(p), 4);
+      for (const p of endpoints) dot2(p, on(p), 4);
       if (v.a && m.start[k] !== m.end[k]) {
         const t = (ctx.P[k] + 0.5 - m.start[k]) / (m.end[k] - m.start[k]);
         if (t > 0 && t < 1)
-          dot(
+          dot2(
             m.start.map((n, i) => n + t * (m.end[i] - n)),
             true,
             3
@@ -6077,6 +6379,15 @@ var Runtime = (function(exports) {
   exports.physicalDistance = physicalDistance;
   exports.planes = planes;
   exports.refineMask = refineMask;
+  exports.relAngles = relAngles;
+  exports.relApply = relApply;
+  exports.relFrame = relFrame;
+  exports.relGrid = relGrid;
+  exports.relMatch = relMatch;
+  exports.relMatrix = relMatrix;
+  exports.relParse = relParse;
+  exports.relStem = relStem;
+  exports.relWrite = relWrite;
   exports.rememberRedo = rememberRedo;
   exports.replayNext = replayNext;
   exports.resample = resample;
@@ -11413,6 +11724,11 @@ async function createBinned(t,d){
  const sourceObjects=t.state?.model?.objects||t.annotationObjects
  const annotationObjects=sourceObjects?Runtime.rescaleObjects(sourceObjects,factor):null
  const next={file,name,originalName:name,annotationObjects,binRecipe:{input:d.input,target:d.target},factor:d.target,selected:t.selected,include:t.include,previous:t}
+ if(sourceObjects?.length||t.relGrid){
+  const g=relInfo(t),step=t.relGrid?.bin||d.input
+  next.relGrid={...t.relGrid,name:g.name,bin:step*factor,size:t.relGrid?.size||g.dims.map(n=>n*step),pixel:t.relGrid?.pixel||sourceVolume.spacing[0]/step,
+   offset:g.offset.map((v,i)=>v+step*((factor-1)/2+(g.sign[i]<0?g.dims[i]%factor:0))),confirmed:false}
+ }
  if(serverActive())next.saved={key:directoryKey,saved:name}
  await linkVolume(t,stem,d.input)
  await linkVolume(next,stem,d.target)
@@ -12998,7 +13314,14 @@ async function openModel(file,star=null,tomo=null){
  try{
   closeStar()
   if(file&&/\.star$/i.test(file.name)&&!star){
-   star=readStar(await file.text())
+   const contents=await file.text()
+   if(volume!==sourceVolume||!modOn)return
+   if(/_rln(?:TomoSubtomogramRot|AngleRot|TomoSizeX|TomoParticlesFile|TomoTomogramsFile|Origin[XYZ])/i.test(contents)){
+    if(!obj||obj.type){modelStatus.textContent='Select a particle object first';return}
+    $('#annPanel').open=$('#relPanel').open=true
+    await relRead([file]);$('#relPanel').scrollIntoView({block:'nearest'});return
+   }
+   star=readStar(contents)
    if(volume!==sourceVolume||!modOn)return
    if(star.groups.size>1){
     const names=$('#starNames')
@@ -13544,7 +13867,7 @@ $('#modName').onchange=e=>renameObject(e.target.value)
 $('#modType').onchange=e=>{
  modRemember()
  const useDefault=obj.color===typeColors[obj.type]
- obj.type=e.target.selectedIndex;obj.paired=false
+ obj.type=e.target.selectedIndex;obj.full=obj.paired=false
  if(useDefault)obj.color=typeColors[obj.type]
  resetNames(obj);folded.clear();modChoose(obj)
 }
@@ -13799,13 +14122,28 @@ function placeParticle(p) {
   const tail = o.paired ? annDraft?.tail : null;
   if (tail) {
     try {
-      Runtime.direction(tail, p);
+      if (!annDraft.head) Runtime.direction(tail, p);
     } catch (e) {
       modelStatus.textContent = e.message;
       return;
     }
   }
-  const center = tail ? Runtime.midpoint(tail, p) : p;
+  if (tail && o.full && !annDraft.head) {
+    annDraft.head = p;
+    annCursor = null;
+    modUpdate();
+    return;
+  }
+  const side = annDraft?.head ? p : null,
+    head = annDraft?.head || p;
+  if (side)
+    try {
+      Runtime.relFrame({ tail, head, side }, [1, 1, 1]);
+    } catch (e) {
+      modelStatus.textContent = e.message;
+      return;
+    }
+  const center = tail ? Runtime.midpoint(tail, head) : p;
   annCancel();
   const limit = $("#annDistance").valueAsNumber;
   if (
@@ -13817,7 +14155,7 @@ function placeParticle(p) {
   instance = appendInstance(o);
   o.items[instance].push(center);
   const r = Runtime.identify(o).records[instance];
-  if (tail) Object.assign(r, { tail, head: p });
+  if (tail) Object.assign(r, { tail, head, side });
   modVertex = center;
   objectSelected = false;
   drawingModel = false;
@@ -13882,8 +14220,39 @@ function drawAnnotation(v, g) {
         });
   if (annSuggestion)
     marker(annSuggestion.tail, annSuggestion.head, "#ffb565", true, true);
-  if (annDraft && annDraft.volume === volume)
-    marker(annDraft.tail, annCursor, "#ffcf69", true, true);
+  if (annDraft && annDraft.volume === volume) {
+    marker(annDraft.tail, annDraft.head || annCursor, "#ffcf69", true, true);
+    if (annDraft.head)
+      marker(
+        Runtime.midpoint(annDraft.tail, annDraft.head),
+        annCursor,
+        "#ff8795",
+        true,
+        true,
+      );
+  }
+  if (
+    $("#relPanel").open &&
+    obj &&
+    !obj.type &&
+    obj.records?.[instance]?.head
+  ) {
+    try {
+      const { center: p, frame } = relPose(
+        obj.records[instance],
+        obj.items[instance][0],
+      );
+      frame.forEach((a, i) =>
+        marker(
+          p,
+          p.map((v, k) => v + a[k] * 8),
+          ["#ff8795", "#8ae590", "#70bcff"][i],
+          true,
+          false,
+        ),
+      );
+    } catch {}
+  }
 }
 for (const v of [...views.filter((v) => v.a), oblique])
   v.c.addEventListener("pointermove", (e) => {
@@ -13905,7 +14274,7 @@ for (const v of [...views.filter((v) => v.a), oblique])
         if (modOn && annDraft) modPaint();
       });
   });
-function annThumb(p, [i, j, k], title) {
+function annThumb(p, [i, j, k], title, frame = null) {
   const c = document.createElement("canvas"),
     n = (c.width = c.height = 80),
     g = c.getContext("2d");
@@ -13915,8 +14284,15 @@ function annThumb(p, [i, j, k], title) {
   if (volume) {
     for (let y = 0; y < n; y++)
       for (let x = 0; x < n; x++) {
-        q[i] = Math.round(p[i] + (x - 40) * s);
-        q[j] = Math.round(p[j] + (40 - y) * s);
+        if (frame) {
+          for (let a = 0; a < 3; a++)
+            q[a] = Math.round(
+              p[a] + s * ((x - 40) * frame[i][a] + (40 - y) * frame[j][a]),
+            );
+        } else {
+          q[i] = Math.round(p[i] + (x - 40) * s);
+          q[j] = Math.round(p[j] + (40 - y) * s);
+        }
         const off = 4 * (x + y * n);
         if (q.some((a, k) => a < 0 || a >= D[k])) continue;
         const value = grayFor(
@@ -13973,14 +14349,18 @@ function annotationPanel() {
   if (!obj || obj.type) return;
   const r = Runtime.identify(obj).records[instance],
     p = obj.items[instance]?.[0];
-  $("#annMode").value = obj.paired ? "pair" : "center";
+  $("#annMode").value = obj.paired ? (obj.full ? "full" : "pair") : "center";
   $("#modAdd").textContent = annDraft
-    ? "Pick head"
+    ? annDraft.head
+      ? "Pick +X"
+      : "Pick head"
     : obj.paired
       ? "Pick tail"
       : "+ Pick";
   $("#annPick").textContent = annDraft
-    ? "Pick head"
+    ? annDraft.head
+      ? "Pick +X"
+      : "Pick head"
     : obj.paired
       ? "Pick tail"
       : "Pick center";
@@ -13993,11 +14373,17 @@ function annotationPanel() {
   if (part.dataset.id !== r?.uid) part.value = "center";
   part.dataset.id = r?.uid || "";
   part.hidden = !r?.tail;
+  part.lastElementChild.disabled = !r?.side;
+  if ($("#relPanel").open) relInspect();
   $("#annReview").disabled = !obj.items.length;
   $("#annToMask").disabled = !volume || !obj.items.length || oblique.on;
   const xyz = (p) => p.map((n) => +n.toFixed(2)).join("  ");
   const detail = annDraft
-    ? "Tail   " + xyz(annDraft.tail) + "\nChange slice or place head"
+    ? "Tail   " +
+      xyz(annDraft.tail) +
+      (annDraft.head
+        ? "\nPlace off-axis +X point"
+        : "\nChange slice or place head")
     : r?.head
       ? "Tail   " +
         xyz(r.tail) +
@@ -14047,7 +14433,8 @@ $("#annPick").onclick = () => $("#modAdd").click();
 $("#annMode").onchange = (e) => {
   e.target.blur();
   annCancel();
-  obj.paired = e.target.value === "pair";
+  obj.full = e.target.value === "full";
+  obj.paired = e.target.value !== "center";
   changedModel();
   $("#modAdd").click();
 };
@@ -14227,6 +14614,504 @@ $("#annExport").onclick = async () => {
     else b.disabled = false;
   }
 };
+
+// The file picker grants access only to explicitly selected files.
+let relRows = [],
+  relOwner = null,
+  relRolls = new Map(),
+  relCatalog = [],
+  relSets = [];
+const relMsg = (s) => ($("#relStatus").textContent = s);
+const relTargets = () =>
+  ["one", "object"].includes($("#relScope").value)
+    ? [currentTomo]
+    : tomos.filter((t) => $("#relScope").value === "all" || t.selected);
+const relModels = (t) =>
+  t === currentTomo
+    ? objects
+    : t.state?.model?.objects || t.annotationObjects || [];
+function relInfo(t) {
+  if (!t) throw Error("Open a tomogram first");
+  const dims = t === currentTomo ? D : t.cover?.shape || t.stack?.shape,
+    spacing = startSpacing(t);
+  if (!dims || !spacing) throw Error("Wait for the Start list to load");
+  const bin = +binInfo(t) || 1;
+  return {
+    dims,
+    spacing,
+    bin,
+    name: Runtime.relStem(t.name),
+    size: dims.map((n) => n * bin),
+    pixel: spacing[0] / bin,
+    offset: [0, 0, 0],
+    sign: [1, 1, 1],
+    ...t.relGrid,
+  };
+}
+function relGet(t) {
+  return Runtime.relGrid({ ...relInfo(t), out: $("#relOut").valueAsNumber });
+}
+function relMaps() {
+  const list = $("#relMaps");
+  list.replaceChildren();
+  for (const t of relTargets()) {
+    const info = relInfo(t),
+      card = document.createElement("details"),
+      title = document.createElement("summary");
+    const update = () => {
+      let warning = "";
+      try {
+        relGet(t);
+      } catch {
+        warning = "⚠ ";
+      }
+      title.textContent = warning + t.name + " → " + relInfo(t).name;
+    };
+    update();
+    card.append(title);
+    const original = document.createElement("small");
+    original.textContent =
+      info.dims.join(" × ") +
+      " · " +
+      info.spacing.map((x) => +x.toFixed(4)).join(" / ") +
+      " Å";
+    card.append(original);
+    for (const [key, label] of Object.entries({
+      name: "STAR name",
+      pixel: "Bin-1 Å/px",
+      bin: "Picking bin",
+      size: "Bin-1 XYZ",
+      offset: "Offset px",
+      sign: "Signs ±1",
+      confirmed: "Confirm grid override",
+    })) {
+      const el = document.createElement("label"),
+        input = document.createElement("input");
+      el.textContent = label;
+      input.type = key === "confirmed" ? "checkbox" : "text";
+      input.dataset.key = key;
+      input.value = Array.isArray(info[key]) ? info[key].join(" ") : info[key];
+      input.checked = !!info[key];
+      input.onchange = () => {
+        const val = input.value.trim();
+        let value =
+          input.type === "checkbox"
+            ? input.checked
+            : key === "name"
+              ? val
+              : Array.isArray(info[key])
+                ? val.split(/[ ,]+/).map(Number)
+                : Number(val);
+        if (
+          Array.isArray(value) &&
+          (value.length !== 3 || !value.every(Number.isFinite))
+        ) {
+          relMsg("Enter three XYZ values");
+          input.value = relInfo(t)[key].join(" ");
+          return;
+        }
+        t.relGrid = { ...t.relGrid, [key]: value };
+        if (key !== "confirmed") {
+          t.relGrid.confirmed = false;
+          card.querySelector("[data-key=confirmed]").checked = false;
+        }
+        update();
+        touchProject();
+        relClear();
+        relInspect();
+      };
+      el.append(input);
+      card.append(el);
+    }
+    list.append(card);
+  }
+}
+function relClear() {
+  $("#relText").hidden = true;
+  relMsg("");
+}
+async function relGuard(fn) {
+  try {
+    await fn();
+  } catch (e) {
+    relMsg(e.message);
+  }
+}
+function relScopeChange() {
+  relClear();
+  relGuard(relMaps);
+}
+$("#relScope").onchange = relScopeChange;
+$("#relPanel").ontoggle = () => {
+  if ($("#relPanel").open) {
+    relScopeChange();
+    relInspect();
+  }
+  modPaint();
+};
+$("#relFiles").onclick = () => $("#relInput").click();
+$("#relFolder").onclick = () => $("#relDir").click();
+const relPath = (f) => (f.webkitRelativePath || f.name).replaceAll("\\", "/");
+async function relRead(files) {
+  const owner = currentTomo;
+  $("#relImport").disabled = true;
+  relRows = [];
+  const meta = [],
+    rows = [],
+    refs = [];
+  for (const f of files) {
+    if (f.size > 128 * 1024 * 1024)
+      throw Error("STAR exceeds 128 MiB: " + f.name);
+    const result = Runtime.relParse(await f.text());
+    for (const m of result.meta) meta.push(m);
+    for (const row of result.rows) rows.push(row);
+    refs.push(...result.refs);
+  }
+  if (owner !== currentTomo) throw Error("Tomogram changed. Retry.");
+  if (refs.length && !rows.length && !meta.length)
+    throw Error("Select the referenced STAR files too: " + refs.join(", "));
+  if (!rows.length && !meta.length) throw Error("No supported STAR tables");
+  const names = [...new Set(rows.map((r) => r.name))];
+  if (new Set(rows.map((r) => r.centered)).size > 1)
+    throw Error("Load one STAR coordinate convention at a time");
+  if (rows.length) $("#relVersion").value = rows[0].centered ? "5" : "3";
+  const candidates = meta.concat(
+    names
+      .filter((name) => !meta.some((m) => m.name === name))
+      .map((name) => ({ name })),
+  );
+  const matches = [];
+  for (const t of tomos) {
+    const m = Runtime.relMatch(t.name, candidates);
+    if (!m) continue;
+    const patch = { name: m.name };
+    if (m.size)
+      Object.assign(patch, {
+        size: m.size,
+        pixel: m.pixel,
+        bin: m.bin || +binInfo(t) || startSpacing(t)[0] / m.pixel,
+        confirmed: false,
+      });
+    matches.push([t, patch]);
+  }
+  for (const [t, patch] of matches) t.relGrid = { ...t.relGrid, ...patch };
+  if (matches.length) touchProject();
+  relRows = rows;
+  relOwner = tomos.slice();
+  $("#relImport").disabled = !rows.length;
+  $("#relSummary").textContent =
+    matches.length +
+    " matched · " +
+    rows.length +
+    " particles · " +
+    meta.length +
+    " grids\n" +
+    names.slice(0, 6).join(", ") +
+    (refs.length ? "\n" + refs.join("\n") : "");
+  if (names.length > 1 || meta.length > 1) $("#relScope").value = "all";
+  $("#relMapping").open = true;
+  relScopeChange();
+  relMsg("Review grid matches before appending. Existing picks are kept.");
+}
+function relOpenSet() {
+  return relGuard(async () => {
+    $("#relImport").disabled = true;
+    relRows = [];
+    const set = relSets[$("#relSet").value];
+    if (!set) return;
+    const refs = Runtime.relParse(await set.text()).refs;
+    const linked = refs.map((ref) => {
+      const path = ref.replaceAll("\\", "/").replace(/^\.\//, "");
+      let candidates = relCatalog.filter(
+        (f) => relPath(f).endsWith("/" + path) || relPath(f) === path,
+      );
+      if (candidates.length !== 1)
+        candidates = relCatalog.filter((f) => f.name === path.split("/").pop());
+      if (candidates.length !== 1)
+        throw Error("Missing or ambiguous project file: " + ref);
+      return candidates[0];
+    });
+    if (!linked.length) throw Error("No supported links in optimisation set");
+    await relRead(linked);
+  });
+}
+$("#relSet").onchange = relOpenSet;
+for (const id of ["#relInput", "#relDir"])
+  $(id).onchange = (e) =>
+    relGuard(async () => {
+      relCatalog = Array.from(e.target.files).filter((f) =>
+        /\.star$/i.test(f.name),
+      );
+      e.target.value = "";
+      relSets = relCatalog.filter((f) =>
+        /optimisation_set\.star$/i.test(f.name),
+      );
+      $("#relSet").hidden = true;
+      $("#relImport").disabled = true;
+      relRows = [];
+      if (id === "#relInput") return relRead(relCatalog);
+      if (relSets.length) {
+        $("#relSet").replaceChildren(
+          new Option("Choose optimisation set", ""),
+          ...relSets.map((f, i) => new Option(relPath(f), String(i))),
+        );
+        $("#relSet").hidden = false;
+        if (relSets.length === 1) {
+          $("#relSet").value = "0";
+          await relOpenSet();
+        } else relMsg("Choose a job's optimisation set");
+      } else {
+        const picks = relCatalog.filter((f) =>
+          /^(particles|tomograms)\.star$/i.test(f.name),
+        );
+        if (
+          !picks.length ||
+          new Set(picks.map((f) => f.name)).size !== picks.length
+        )
+          throw Error("Select the specific STAR files for one job");
+        await relRead(picks);
+      }
+    });
+function relGrids() {
+  const map = new Map();
+  for (const t of relTargets()) {
+    const grid = relGet(t);
+    if (map.has(grid.name)) throw Error("Duplicate mapping: " + grid.name);
+    map.set(grid.name, { grid, t });
+  }
+  if (!map.size) throw Error("No tomograms selected");
+  return map;
+}
+$("#relImport").onclick = () =>
+  relGuard(() => {
+    if (
+      !relOwner ||
+      !relOwner.includes(currentTomo) ||
+      relOwner.some((t) => !tomos.includes(t))
+    )
+      throw Error("Reload STAR files for this project");
+    const map = relGrids(),
+      groups = new Map();
+    let count = 0;
+    for (const row of relRows) {
+      const match = map.get(row.name);
+      if (!match) {
+        if ($("#relScope").value === "all")
+          throw Error("Unmatched: " + row.name);
+        continue;
+      }
+      const { grid, t } = match,
+        { center, r } = grid.decode(row);
+      if (!groups.has(t)) groups.set(t, new Map());
+      const classes = groups.get(t);
+      if (!classes.has(row.cls)) {
+        const o = demoObject("RELION · " + row.cls, 0, typeColors[0], 10);
+        o.starClass = row.cls;
+        o.records = [];
+        classes.set(row.cls, o);
+      }
+      const o = classes.get(row.cls),
+        i = appendInstance(o, true);
+      o.items[i].push(center);
+      o.records.push({ ...r, uid: Runtime.annotationId() });
+      if (row.id) o.names[i] = row.id;
+      count++;
+    }
+    if (!count)
+      throw Error("No matching particles. Check STAR names and scope.");
+    for (const [t, classes] of groups) {
+      const added = Array.from(classes.values(), (o) => Runtime.identify(o));
+      if (t === currentTomo) {
+        modRemember();
+        objects.push(...added);
+        modChoose(added[0], 0);
+      } else {
+        const target = t.state?.model?.objects || (t.annotationObjects ??= []);
+        target.push(...added);
+      }
+    }
+    touchProject();
+    $("#relImport").disabled = true;
+    relMsg(
+      "Appended " +
+        count +
+        " particles in " +
+        groups.size +
+        " tomograms · " +
+        (relRows.length - count) +
+        " outside scope",
+    );
+  });
+function relRotation(r) {
+  const mode = $("#relRoll").value;
+  if (mode === "random" && !r.side) {
+    if (!relRolls.has(r.uid)) relRolls.set(r.uid, Math.random() * 360);
+    return relRolls.get(r.uid);
+  }
+  const angle = mode === "manual" ? $("#relAngle").valueAsNumber : 0;
+  if (!Number.isFinite(angle)) throw Error("Set roll angle");
+  return angle;
+}
+function relPose(r, p) {
+  const f = r.rel ? 0.5 : $("#relCenter").valueAsNumber / 100;
+  if (!(f >= 0 && f <= 1)) throw Error("Set center between 0 and 100%");
+  const center = r.tail ? r.tail.map((x, i) => x + (r.head[i] - x) * f) : p;
+  const frame = Runtime.relFrame(
+    r,
+    [1, 1, 1],
+    relRotation(r),
+    $("#relFlip").checked,
+  );
+  return { center, frame };
+}
+function relInspect() {
+  if (!$("#relPanel").open) return;
+  const views = $("#relViews"),
+    msg = $("#relAngles");
+  views.replaceChildren();
+  msg.textContent = "";
+  if (!relOwner?.includes(currentTomo) && relOwner) {
+    relRows = [];
+    relOwner = null;
+    relCatalog = [];
+    relSets = [];
+    $("#relSet").hidden = true;
+    $("#relImport").disabled = true;
+    $("#relSummary").textContent = "Load project STAR files";
+  }
+  if (relInspect.t !== currentTomo) {
+    relInspect.t = currentTomo;
+    relScopeChange();
+  }
+  const r = obj?.records?.[instance];
+  if (!r?.head || !volume || obj.type) return;
+  try {
+    const { center, frame } = relPose(r, obj.items[instance][0]);
+    for (const [i, j, k, title] of [
+      [0, 1, 2, "XY"],
+      [0, 2, 1, "XZ"],
+      [1, 2, 0, "YZ"],
+    ])
+      views.append(annThumb(center, [i, j, k], title, frame));
+    msg.textContent =
+      "Local planes · X red / Y green / Z blue\nZYZ °  " +
+      Runtime.relAngles(relGet(currentTomo).transform(frame))
+        .map((v) => v.toFixed(2))
+        .join("  ");
+  } catch (e) {
+    msg.textContent = e.message;
+  }
+}
+for (const id of [
+  "relRoll",
+  "relAngle",
+  "relCenter",
+  "relFlip",
+  "relQC",
+  "relVersion",
+  "relOut",
+])
+  $("#" + id).onchange = () => {
+    relClear();
+    relInspect();
+    modPaint();
+  };
+$("#relApply").onclick = () =>
+  relGuard(() => {
+    const angle = $("#relAngle").valueAsNumber;
+    if (!Number.isFinite(angle) || $("#relRoll").value !== "manual")
+      throw Error("Choose Rotate by angle and set roll");
+    const edits = selectedEntries()
+      .filter(({ o, i }) => !o.type && !o.locked && o.records[i].tail)
+      .map(({ o, i }) => {
+        const r = o.records[i],
+          x = Runtime.relFrame(r, [1, 1, 1], angle)[0];
+        return [r, o.items[i][0].map((v, k) => v + x[k] * 4)];
+      });
+    if (!edits.length) throw Error("Select directed particles");
+    modRemember();
+    for (const [r, side] of edits) r.side = side;
+    $("#relRoll").value = "keep";
+    modUpdate();
+    relMsg("Adjusted " + edits.length + " frames");
+  });
+function relBuild() {
+  relClear();
+  if (annDraft) throw Error("Finish or cancel the current pick");
+  const version = +$("#relVersion").value,
+    qc = $("#relQC").value,
+    groups = [[], []],
+    names = new Set();
+  for (const [name, { t, grid }] of relGrids()) {
+    const models = $("#relScope").value === "object" ? [obj] : relModels(t);
+    models
+      .filter((o) => !o.type)
+      .forEach((o, j) => {
+        Runtime.identify(o).records.forEach((r, i) => {
+          if (qc && (r.qc || "Unreviewed") !== qc) return;
+          const { center, frame } = relPose(r, o.items[i][0]);
+          const pos = grid.encode(center, version);
+          groups[+!!frame].push({
+            name,
+            pos,
+            cls: o.starClass ?? j + 1,
+            frame: frame && grid.transform(frame),
+            rel: r.rel,
+          });
+          names.add(name);
+        });
+      });
+  }
+  const files = [];
+  groups.forEach((rows, i) => {
+    if (rows.length)
+      files.push([
+        i ? "particles.star" : "centers.star",
+        Runtime.relWrite(rows, version, starValue),
+      ]);
+  });
+  if (!files.length) throw Error("No matching particles");
+  $("#relText").hidden = false;
+  $("#relText").textContent = files
+    .map(([name, text]) => name + "\n" + text.split("\n", 19).join("\n"))
+    .join("\n");
+  relMsg(
+    names.size +
+      " tomograms · " +
+      groups[1].length +
+      " oriented · " +
+      groups[0].length +
+      " centers",
+  );
+  return files;
+}
+$("#relPreview").onclick = () => relGuard(relBuild);
+$("#relSave").onclick = () =>
+  relGuard(async () => {
+    const files = relBuild(),
+      dir = directoryKey,
+      src = volume,
+      target = chosen;
+    let blob,
+      name = "relion" + $("#relVersion").value + "_";
+    if (files.length === 1) {
+      name += files[0][0];
+      blob = new Blob([files[0][1]]);
+    } else {
+      const zip = roiArchive("RELION/");
+      for (const [key, text] of files) await zip.add(key, new Blob([text]));
+      blob = await zip.finish();
+      name += "picks.zip";
+    }
+    if (dir !== directoryKey || src !== volume || target !== chosen)
+      throw Error("Workspace changed");
+    if (chosen || serverActive())
+      relMsg("Saved · Model/" + (await saveLocal(name, blob, "Model")));
+    else {
+      downloadBlob(name, blob);
+      relMsg("Download · " + name);
+    }
+  });
 
 // Cross-editor history shares chronological ordering without copying image bytes.
 const annRedo = new WeakMap();
@@ -15045,7 +15930,7 @@ async function writeProject(auto=false,copy=false){
  }
  if(!projectAllowed()||currentTomo&&!queue.includes(currentTomo)||queue.length!==tomos.length||queue.some((t,i)=>t!==tomos[i]))throw Error('Workspace changed. Retry save.')
  rememberTomo()
- queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,annotationObjects:t.annotationObjects,annotationLabels:t.annotationLabels,library:t.library,tags:t.tags,originalName:t.originalName,calibration:t.calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,binRecipe:t.binRecipe,mdoc:t.mdoc,review:t.review,viewPosition:t.stack?.position||t.viewPosition,viewAngles:t.stack?.angles||t.viewAngles,navPicked:t.navPicked}))
+ queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,relGrid:t.relGrid,annotationObjects:t.annotationObjects,annotationLabels:t.annotationLabels,library:t.library,tags:t.tags,originalName:t.originalName,calibration:t.calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,binRecipe:t.binRecipe,mdoc:t.mdoc,review:t.review,viewPosition:t.stack?.position||t.viewPosition,viewAngles:t.stack?.angles||t.viewAngles,navPicked:t.navPicked}))
  const slice=oblique.on?Object.fromEntries(['axis','pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'].map(k=>[k,oblique[k]])):null
  if(slice){slice.depth=$('#slImg').value;slice.mode=$('#slMode').value}
  const rev=appState.project.revision,data=packSession({entries,ui:projectUI(),slabMargin,active:currentTomo?queue.indexOf(currentTomo):Math.max(0,browsing),reviewOnly:!currentTomo,reviewIndex:browsing,layerSerial,sequence,layout:layoutData(),model:modOn,slice,measuring,ruler})
@@ -15183,7 +16068,7 @@ async function resumeProject(){
   const {index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing}=appState.project.pending.byEntry.get(src)||matches.get(hash)
   const recalibrated=digest!==hash
   if(recalibrated&&state)state.spacing=fileSpacing.slice()
-  return {name,originalName,state,annotationObjects:src.annotationObjects,annotationLabels:src.annotationLabels,previous:previousStub(src.prior),binRecipe:src.binRecipe,mdoc:src.mdoc,viewPosition:src.viewPosition,viewAngles:src.viewAngles,navPicked:src.navPicked,calibration:recalibrated?null:calibration,selected,include,factor,review,library,tags,index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing,recalibrated}
+  return {name,originalName,state,relGrid:src.relGrid,annotationObjects:src.annotationObjects,annotationLabels:src.annotationLabels,previous:previousStub(src.prior),binRecipe:src.binRecipe,mdoc:src.mdoc,viewPosition:src.viewPosition,viewAngles:src.viewAngles,navPicked:src.navPicked,calibration:recalibrated?null:calibration,selected,include,factor,review,library,tags,index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing,recalibrated}
  })
  if(warming){warmAbort.abort();await warmTask}
  if(gallery.open&&!startFirst)closeGallery()
@@ -16795,7 +17680,7 @@ async function previousVolumes(t){
   const ref=await projectVolumeRef(v)
   if(!ref)break
   list.push({ref,hash:await fingerprint(v),name:v.name,originalName:v.originalName,factor:v.factor,
-    annotationObjects:v.state?.model?.objects||v.annotationObjects,annotationLabels:v.state?.layers||v.annotationLabels,calibration:v.calibration,library:v.library,tags:v.tags,binRecipe:v.binRecipe,review:v.review})
+    relGrid:v.relGrid,annotationObjects:v.state?.model?.objects||v.annotationObjects,annotationLabels:v.state?.layers||v.annotationLabels,calibration:v.calibration,library:v.library,tags:v.tags,binRecipe:v.binRecipe,review:v.review})
  }
  return list
 }
@@ -16808,7 +17693,7 @@ async function restorePrevious(t){
  const source=JSON.parse(await postLocal('/project/resolve',item.ref))
  if(!source||await fingerprint(source)!==item.hash)throw Error('Previous volume missing or changed · '+item.name)
  const prior={...source,name:item.name,originalName:item.originalName,factor:item.factor,calibration:item.calibration,
-   annotationObjects:item.annotationObjects,annotationLabels:item.annotationLabels,tags:item.tags,library:item.library,binRecipe:item.binRecipe,review:item.review,previous:previousStub(rest)}
+   relGrid:item.relGrid,annotationObjects:item.annotationObjects,annotationLabels:item.annotationLabels,tags:item.tags,library:item.library,binRecipe:item.binRecipe,review:item.review,previous:previousStub(rest)}
  await registerSources([prior],{},true)
  return prior
 }

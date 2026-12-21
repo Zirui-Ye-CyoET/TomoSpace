@@ -1,3 +1,4 @@
+import { relFrame } from "./relion.mjs";
 // Source XYZ voxel centers. Labels, display names and array positions are mutable.
 export const annotationId = () => crypto.randomUUID();
 export function identify(o) {
@@ -35,6 +36,16 @@ export function validateRecords(o, ids) {
   o.records.forEach((r, i) => {
     if (r.qc && !["Accepted", "Uncertain", "Rejected"].includes(r.qc))
       throw Error("Invalid review");
+    if (r.side) {
+      if (
+        !r.tail ||
+        !Array.isArray(r.side) ||
+        r.side.length !== 3 ||
+        !r.side.every(Number.isFinite)
+      )
+        throw Error("Invalid side point");
+      relFrame(r, [1, 1, 1]);
+    }
     if (!r.tail && !r.head) return;
     if (
       o.type ||
@@ -69,6 +80,11 @@ export function moveParticle(record, center, part, p, dims) {
   if ([tail, head].some((q) => q.some((x, k) => x < 0 || x > dims[k] - 1)))
     throw Error("Endpoint outside volume.");
   direction(tail, head);
+  if (record.side) {
+    const side = moved("side");
+    relFrame({ tail, head, side }, [1, 1, 1]);
+    record.side = side;
+  }
   Object.assign(record, { tail, head });
   center.splice(0, 3, ...midpoint(tail, head));
 }
@@ -359,6 +375,7 @@ export function rescaleObjects(objects, factor) {
       if (r.tail) {
         r.tail = point(r.tail);
         r.head = point(r.head);
+        if (r.side) r.side = point(r.side);
       }
     if (!o.type) o.size /= factor;
     return o;

@@ -387,3 +387,13 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 #annGrid canvas{width:100%;height:auto}
 #modInspector #annPanel input[type=checkbox],#modInspector #annCurve input[type=checkbox]{width:auto;padding:0}
 #annPart[hidden],#annCancel[hidden],#annSurface[hidden],#annFiber[hidden]{display:none!important}
+#relPanel{margin:6px 0;border-block:1px solid #40505a;padding:6px 0}
+#relPanel small{display:block;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;margin:5px 0;color:#b9ccda}
+#relPanel label{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:4px 0}
+#modInspector #relPanel input:not([type=checkbox]){width:48%;min-width:0}
+#relPanel #relMaps input[type=text]{width:64%}
+#relMaps details{border-left:2px solid #408c82;padding-left:5px}
+#relMaps summary{overflow-wrap:anywhere}
+#relText{overflow:auto;max-height:175px;font-size:11px;user-select:text}
+#relViews{display:flex;gap:3px}
+#relViews canvas{position:static;width:32%;height:auto;aspect-ratio:1;pointer-events:none}
