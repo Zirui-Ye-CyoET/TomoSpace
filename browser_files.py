@@ -23,7 +23,7 @@ def handle(server,base,action,body,directory=None):
             for f in files:
                 if f.name.startswith('.') or f.is_symlink():continue
                 directory=f.is_dir(follow_symlinks=False)
-                if directory or (Path(f.name).suffix.lower() in lib.FORMATS and f.is_file(follow_symlinks=False)):
+                if directory or (not body.get('foldersOnly') and Path(f.name).suffix.lower() in lib.FORMATS and f.is_file(follow_symlinks=False)):
                     entries.append(dict(name=f.name,dir=directory))
         return sorted(entries,key=lambda r:(not r['dir'],r['name'].casefold()))
     if action!='import':raise ValueError('Unsupported action')

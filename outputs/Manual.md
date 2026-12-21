@@ -1,8 +1,8 @@
-# TomoSpace 0.7.3 field guide
+# TomoSpace 0.7.4 field guide
 
 ## Start a session
 
-Launch the application through the supplied launcher. Keep the terminal open and keep the local session URL private. Use one writer per workspace. New Project asks for a writable working folder and creates the project structure. Continue in Start. Choose Import Project, select the workspace root and use Choose .tsp… to select a file. Check its name and click Done. Project > Open… also uses Done. Start displays the saved list and binning while sources are verified. Editing becomes available after verification. Browse saved projects & recovery opens the workspace list without choosing a file. If a source moved, relink the original volume and verify its identity before editing. A project file alone does not replace the raw data.
+Launch the application through the supplied launcher. Keep the terminal open and keep the local session URL private. Use one writer per workspace. New Project asks for a writable working folder and creates the project structure. On a workstation, click Browse…, open folders or use the path buttons, then confirm the displayed path with Select Folder. Cancel or Escape leaves the original path unchanged. Continue in Start. Choose Import Project, select the workspace root and use Choose .tsp… to select a file. Check its name and click Done. Project > Open… also uses Done. Start displays the saved list and binning while sources are verified. Editing becomes available after verification. Browse saved projects & recovery opens the workspace list without choosing a file. If a source moved, relink the original volume and verify its identity before editing. A project file alone does not replace the raw data.
 
 The green check in Start and Navigate identifies a configured path. Double-click the path to edit it. Changing the output path does not move earlier results.
 
@@ -70,7 +70,7 @@ Create a layer before experimenting. History retains up to 100 layer and selecti
 - Automatic saves and rotated copies are written directly into Project/.recovery and are available in Recent & recovery after exit. Back up hidden files too. Legacy files stay in place.
 - Save the project to preserve Start membership, binning choices, View and Summary settings. A completed 4x to 8x conversion shows an 8x current input and the applied recipe. Use previous volume checks the prior source when available. If sources are unavailable, check the saved list and locate the originals. Older files cannot supply settings that were never recorded.
 
-## Annotation workspace in 0.7.3
+## Annotation workspace in 0.7.4
 
 Press M in Navigate. In Object Properties choose Center only and Pick center, or Tail → Head. Middle-click adds directly. In Pick mode use left clicks. After the tail you can scroll to another depth. Click the head to commit one particle. Escape cancels a draft. Use Flip to swap endpoints. Select Move center, Move head or Move tail and right-click the new position. Review shows XY crops with batch ratings. Double-click to locate. Native Model JSON v2 keeps IDs, QC and named endpoints. Use new filenames when upgrading.
 

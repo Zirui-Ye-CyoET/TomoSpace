@@ -134,9 +134,27 @@ window.welcomeProject = function (cfg, enter) {
   svg{width:100%;overflow:visible}
   [hidden]{display:none!important}
   @media(max-width:850px){main{grid-template-columns:1fr}svg{position:absolute;right:6%;top:12%;width:48%;opacity:.18}footer,header{letter-spacing:1px}section{max-width:100%;min-width:0}}
+  #folderBrowser{margin:auto;width:min(680px,94vw);height:min(560px,92dvh);border:1px solid #37535b;border-radius:14px;background:#0e1822;padding:18px;box-shadow:0 24px 90px #0009}
+  #folderBrowser[open]{display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;gap:10px}
+  #folderBrowser::backdrop{background:#03080eba}
+  #folderBrowser button,#folderBrowser input{font-size:13px;padding:8px 12px}
+  #folderBrowser button:disabled{cursor:default}
+  .dirTop,#dirRoots{display:flex;align-items:center;gap:8px;justify-content:space-between}
+  #dirRoots{justify-content:start;overflow:auto;flex-shrink:0}
+  #dirRoots button[aria-pressed=true]{background:#163932;color:#8de6cf;border-color:#347263}
+  #dirTrail{flex:1;max-height:75px;overflow:auto;color:#82a3b4;overflow-wrap:anywhere}
+  #dirTrail button{border:none;background:transparent;white-space:normal;overflow-wrap:anywhere;padding:4px 6px;color:#cbe3e7}
+  #dirTrail button:hover{text-decoration:underline}
+  #dirBody{overflow:auto;border:1px solid #263946;border-radius:8px;background:#09121b}
+  #dirList button{display:flex;gap:12px;align-items:center;text-align:left;width:100%;white-space:normal;overflow-wrap:anywhere;background:transparent;border:0;border-radius:0;padding:11px 14px}
+  #dirList button:hover,#dirList button:focus-visible{background:#1b303a;outline-offset:-2px}
+  #dirList button::before{content:"";width:17px;height:13px;flex:none;background:#78d6c3;clip-path:polygon(0 0,40% 0,55% 18%,100% 18%,100% 100%,0 100%)}
+  #dirList button::after{content:"›";margin-left:auto;color:#87a6b9}
+  #dirStatus:not(:empty){padding:24px;text-align:center;color:#a7bbc7}
+  #dirPath{font:13px/1.5 monospace;max-height:72px;overflow:auto;overflow-wrap:anywhere;color:#9ddcca}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.3</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.4</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
@@ -149,8 +167,6 @@ window.welcomeProject = function (cfg, enter) {
         <h2></h2>
         <label id="nlabel">Project name<input id="name" maxlength="64" placeholder="e.g. Zooxanthellae" autocomplete="off"></label>
         <label><span id="pathLabel"></span><span class="line"><input id="path" spellcheck="false"><button id="pick" type="button">Browse…</button></span></label>
-        <div id="remotePath" hidden><select id="rootChoice" style="width:100%"></select>
-        <div class="line"><button type="button" id="upDir">Up</button><select id="children" style="width:100%"></select></div></div>
         <div id="preview"></div>
         <div id="sources">
           <input type="file" accept=".tsp" id="welcomeFile" hidden>
@@ -169,7 +185,16 @@ window.welcomeProject = function (cfg, enter) {
       <path d="M34 70h18M43 61v18M445 432h18M454 423v18" stroke="#659b9e"/>
     </svg>
     <footer><span>WORKSPACE</span><span>XY / XZ / YZ</span></footer>
-  </main></dialog>`;
+  </main></dialog>
+  <dialog id="folderBrowser" aria-labelledby="dirHeading">
+    <div class="dirTop"><strong id="dirHeading">Select folder</strong><button id="cancelFolder">Cancel</button></div>
+    <div id="dirRoots" aria-label="Server locations"></div>
+    <div class="dirTop"><button id="dirUp">↑ Up</button><nav id="dirTrail" aria-label="Folder path"></nav></div>
+    <input id="dirFilter" type="search" placeholder="Filter folders" aria-label="Filter folders">
+    <div id="dirBody"><div id="dirList"></div><div id="dirStatus" role="status"></div></div>
+    <div class="dirTop"><output id="dirPath"></output><button class="primary" id="useFolder">Select Folder</button></div>
+  </dialog>
+`;
   // Contour stack with a highlighted central section.
   for(let i=-22;i<=22;i++){
     const z=i/23,scale=Math.sqrt(1-z*z);
@@ -208,7 +233,7 @@ window.welcomeProject = function (cfg, enter) {
     q('#go').textContent=create?'Create project →':'Done';
     q('#go').disabled=!create;q('#fileName').textContent='No project selected';
     path.value=cfg?.path||'';path.readOnly=!cfg;handle=null;file.value='';
-    q('#remotePath').hidden=true;
+
     preview();(create?name:path).focus();
   }
   q('#newProject').onclick=()=>screen('new');
@@ -233,24 +258,76 @@ window.welcomeProject = function (cfg, enter) {
   };
   q('#savedList').onclick=()=>run(()=>start(true));
   const api=cfg&&new VolumeAPI(cfg.key,cfg.dir||cfg.directory);
-  let folders=[],rel='',rootIndex=0
-  async function chooseRemote(folder){
-    const list=await (await api.request('/stream/browse',{root:rootIndex,folder})).json()
-    rel=folder
-    path.value=folders[rootIndex]+(folder?'/'+folder:'')
-    q('#children').replaceChildren(new Option('Choose subfolder…',''),...list.filter(e=>e.dir).map(e=>new Option(e.name,e.name)))
-    q('#remotePath').hidden=false;preview()
+  const browser=q('#folderBrowser'),list=q('#dirList'),filter=q('#dirFilter'),accept=q('#useFolder')
+  let roots=[],current='',ticket=0
+  function dirButton(label,action){
+    const button=document.createElement('button')
+    button.type='button';button.textContent=label;button.title=label;button.onclick=action
+    return button
   }
-  q('#rootChoice').onchange=()=>run(()=>{rootIndex=+q('#rootChoice').value;return chooseRemote('')})
-  q('#upDir').onclick=()=>run(()=>chooseRemote(rel.split('/').slice(0,-1).join('/')))
-  q('#children').onchange=()=>run(()=>chooseRemote([rel,q('#children').value].filter(Boolean).join('/')))
-  q('#pick').onclick=()=>run(async()=>{
-    if(cfg?.desktop===false){
-      folders=await (await api.request('/stream/roots',{})).json()
-      if(!folders.length)throw Error('Enter an absolute server path.')
-      q('#rootChoice').replaceChildren(...folders.map((v,i)=>new Option(v,String(i))))
-      rootIndex=0;return chooseRemote('')
+  filter.oninput=()=>{
+    const value=filter.value.trim().toLowerCase()
+    let matches=0
+    for(const item of list.children){
+      item.hidden=!item.textContent.toLowerCase().includes(value)
+      if(!item.hidden)matches++
     }
+    q('#dirStatus').textContent=matches?'':list.children.length?'No matching folders':'No subfolders'
+  }
+  async function visit(index,folder){
+    const id=++ticket
+    current='';accept.disabled=true;filter.value='';filter.disabled=true
+    list.replaceChildren();q('#dirStatus').textContent='Reading folders…'
+    const base=roots[index],parts=folder?folder.split('/'):[]
+    const crumbs=q('#dirTrail')
+    crumbs.replaceChildren(dirButton(base,()=>visit(index,'')))
+    parts.forEach((part,i)=>crumbs.append(' / ',dirButton(part,()=>visit(index,parts.slice(0,i+1).join('/')))))
+    q('#dirUp').disabled=!parts.length
+    q('#dirUp').onclick=()=>visit(index,parts.slice(0,-1).join('/'))
+    Array.from(q('#dirRoots').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+    const full=base+(folder?'/'+folder:'')
+    q('#dirPath').textContent=full
+    try{
+      const data=await (await api.request('/stream/browse',{root:index,folder,foldersOnly:true})).json()
+      if(id!==ticket)return
+      const nodes=document.createDocumentFragment()
+      for(const entry of data)if(entry.dir)
+        nodes.append(dirButton(entry.name,()=>visit(index,folder?folder+'/'+entry.name:entry.name)))
+      list.replaceChildren(nodes);list.scrollTop=0
+      current=full;filter.disabled=false;accept.disabled=false;filter.oninput()
+    }catch(err){
+      if(id===ticket)q('#dirStatus').textContent=err.message
+    }
+  }
+  browser.onkeydown=e=>e.stopPropagation()
+  browser.onclose=()=>{ticket++;current='';q('#pick').focus()}
+  q('#cancelFolder').onclick=()=>browser.close()
+  accept.onclick=()=>{
+    if(!current)return
+    path.value=current;preview();browser.close()
+  }
+  async function showFolders(){
+    const id=++ticket
+    current='';accept.disabled=filter.disabled=q('#dirUp').disabled=true
+    filter.value='';list.replaceChildren();q('#dirRoots').replaceChildren();q('#dirTrail').replaceChildren()
+    q('#dirPath').textContent='';q('#dirStatus').textContent='Loading locations…'
+    q('#dirHeading').textContent=mode==='new'?'Select parent folder':'Select project folder'
+    browser.showModal()
+    try{
+      const locations=await (await api.request('/stream/roots',{})).json()
+      if(id!==ticket)return
+      roots=locations
+      if(!roots.length)throw Error('No configured locations. Cancel and enter an absolute path.')
+      const start=path.value.trim().replace(/\/+$/,'')
+      let index=-1
+      roots.forEach((base,i)=>{
+        q('#dirRoots').append(dirButton(base,()=>visit(i,'')))
+        if((start===base||start.startsWith(base+'/'))&&(index<0||base.length>roots[index].length))index=i
+      })
+      await visit(Math.max(index,0),index<0?'':start.slice(roots[index].length+1))
+    }catch(err){if(id===ticket)q('#dirStatus').textContent=err.message}
+  }
+  q('#pick').onclick=()=>cfg?.desktop===false?showFolders():run(async()=>{
     if(cfg){
       const res=await fetch('/pick/output',{method:'POST',headers:{'X-TomoSpace':cfg.key,'X-Directory':api.dir},body:''});
       if(!res.ok)throw Error('Folder picker unavailable. Enter the full path.');

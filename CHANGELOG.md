@@ -1,5 +1,9 @@
 # Release history
 
+## v0.7.4
+
+- Replace the remote welcome subfolder menu with a folder browser for New Project and Import Project. Filter folders, navigate via breadcrumbs and confirm the displayed server path. Cancel or Escape keeps the previous value.
+
 ## v0.7.3
 
 - Open project selection for a bare workstation command. Keep file launches direct.

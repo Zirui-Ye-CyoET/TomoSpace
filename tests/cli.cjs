@@ -27,7 +27,7 @@ const { createInterface } = require("node:readline");
     const cli =
       home +
       (system ? "/shared install/bin/tomospace" : "/.local/bin/tomospace");
-    assert.match(run(cli, ["--check"]), /TomoSpace 0.7.3/);
+    assert.match(run(cli, ["--check"]), /TomoSpace 0.7.4/);
     for (const [i, name] of ["a test.mrc", "b.mrc"].entries())
       fs.copyFileSync("Demo/Phantom-" + (i + 1) + ".mrc", path.join(cwd, name));
     for (const name of ["A", "B", "C"]) {
@@ -88,11 +88,36 @@ const { createInterface } = require("node:readline");
     const p = await open([]);
     await p.waitForSelector("#newProject");
     assert(!(await p.isVisible("#resume")));
+    await p.click("#importProject");
+    await p.click("#pick");
+    await p.click("#dirList button:text-is('A')");
+    await p.click("#dirList button:text-is('nested')");
+    await p.click("#dirTrail button:text-is('A')");
+    await p.click("#useFolder");
+    assert.equal(await p.inputValue("#path"), path.join(cwd, "A"));
+    await p.click("#welcomeBack");
     await p.click("#newProject");
     await p.click("#pick");
-    await p.waitForSelector("#rootChoice");
-    assert.equal(await p.inputValue("#path"), cwd);
-    await p.fill("#path", home);
+    await p.waitForSelector("#dirList button")
+    const original=await p.inputValue("#path")
+    await p.fill("#dirFilter","A")
+    assert.equal(await p.locator("#dirList button:visible").count(),1)
+    await p.click("#dirList button:visible")
+    await p.click("#dirList button:text-is('nested')")
+    await p.waitForSelector("#useFolder:enabled")
+    assert.equal(await p.textContent("#dirPath"),path.join(cwd,"A","nested"))
+    await p.click("#dirUp")
+    await p.click("#cancelFolder")
+    assert.equal(await p.inputValue("#path"),original)
+    await p.click("#pick")
+    await p.click("#dirList button:text-is('B')")
+    await p.click("#useFolder")
+    assert.equal(await p.inputValue("#path"),path.join(cwd,"B"))
+    await p.click("#pick")
+    await p.waitForSelector("#useFolder:enabled")
+    assert.equal(await p.textContent("#dirPath"),path.join(cwd,"B"))
+    await p.keyboard.press("Escape")
+    assert.equal(await p.inputValue("#path"),path.join(cwd,"B"))
     await p.fill("#name", "Testing");
     await p.click("#go");
     const a = await full(p);

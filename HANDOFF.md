@@ -1,3 +1,7 @@
+# TomoSpace v0.7.4
+
+The remote welcome picker uses configured server roots and /stream/browse with foldersOnly. Both CLI install modes passed, along with 47 JS and 16 Python tests, welcome, workspace, workbench and simulated desktop checks. Next, verify the configured roots on the target workstation. Test with synthetic data only. Native Windows and the lab workstation have not been tested for this release.
+
 # TomoSpace v0.7.3
 
 Rebuild from src. Run tests/cli.cjs with TS_TAR set to the built archive and TS_SYSTEM=1 for the custom-prefix system install, then without TS_SYSTEM for personal mode. Check tests/review.cjs and tomograms.cjs for guides and early summary availability. The Linux installer and synthetic queued imports ran in an isolated prefix. PowerShell parsing and a mock SSH stdout launch passed. Native Windows tray behavior and lab deployment remain unverified. The Model tools retain 0.7.1 functionality, with real STA toolchain verification outstanding.
