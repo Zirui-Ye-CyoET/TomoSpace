@@ -91,3 +91,9 @@ RELION 5 uses centered Angstroms and local-to-tomogram rotations. Imported origi
 For Ubuntu with system Python 3.9+ and python3-numpy, extract the Server archive and run sudo bash install-system.sh once. Start /usr/local/bin/tomospace as a normal user. The personal alternative is bash install-cli.sh /path/to/data. On Windows run TomoSpace-Bridge.cmd. After authentication use the tray menu to exit. With a verified host and working keys use TomoSpace-Background.cmd. Keep the SSH connection active. Run tomospace for project selection or give filenames to open Navigate. Use --slices for streaming.
 
 In Start, add batches while previews are pending. Choose + Folders, tick folders or Shift-select a range. Open enters a directory. Recursive import skips hidden entries and symlinks. Limit matches by file name to avoid masks or half maps. Submit before navigating to another folder.
+
+## Lamella Leveling
+
+Use a launcher-registered isotropic volume with NumPy. Open Z slab in View or Navigate, then Lamella Leveling. Check Auto Level in XZ and YZ or use Draw slopes in both planes and Finish. Z limits are signed distances from the rotated center with a default 15% margin per side. Apply to View enables virtual picking inside this workspace. Scroll to slice and Shift-click to recenter. Pick a center, tail and head, or a third side point. Model stores the inverse-mapped source points. Close to return to the original views. Save Project to retain the virtual settings.
+
+Generate Leveled Tomogram writes a separate float32 MRC and transform JSON under Volume/Derived. A separate reimport has its own grid. Pick in the original project's virtual view for automatic source mapping. Check the original RELION name, binning, offsets, signs and centered grid and verify extraction on known particles. The fit is rigid and confidence is heuristic.

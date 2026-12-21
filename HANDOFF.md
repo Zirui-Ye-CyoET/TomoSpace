@@ -1,6 +1,6 @@
 # TomoSpace v0.7.4
 
-The remote welcome picker uses configured server roots and /stream/browse with foldersOnly. Both CLI install modes passed, along with 47 JS and 16 Python tests, welcome, workspace, workbench and simulated desktop checks. Next, verify the configured roots on the target workstation. Test with synthetic data only. Native Windows and the lab workstation have not been tested for this release.
+The remote welcome picker uses configured server roots and /stream/browse with foldersOnly. Both CLI install modes passed, along with 47 JS and 20 Python tests, welcome, workspace, workbench and simulated desktop checks. Leveling uses launcher-backed isotropic volumes. Test with tests/test_leveling.py, cli.cjs and workbench.cjs. Picking stores inverse-mapped original points. The dedicated leveling window does not modify regular views. Next, verify RELION extraction and the configured roots on the target workstation. Test with synthetic data only. Native Windows and the lab workstation have not been tested for this release.
 
 # TomoSpace v0.7.3
 

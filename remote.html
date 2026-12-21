@@ -585,6 +585,7 @@
       const ticket = ++browseId;
       selected.clear();
       entries = [];
+      $("#pattern").value = "";
       summary();
       $("#files").textContent = "Reading folder…";
       try {
@@ -595,7 +596,6 @@
         if (ticket !== browseId) return;
         folder = target;
         entries = result;
-        $("#pattern").value = "";
         $("#pwd").textContent = "/" + folder;
         $("#up").disabled = !folder;
         renderEntries();
@@ -615,6 +615,8 @@
     };
     pick.addEventListener("close",()=>{startPicker=null});
     $("#openPick").onclick = async () => {
+      entries = [];
+      ++browseId;
       pick.showModal();
       $("#folderMatch").value="";
       $("#files").textContent = "Connecting…";

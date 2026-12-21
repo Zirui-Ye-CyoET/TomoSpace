@@ -295,6 +295,16 @@ class Handler(BaseHTTPRequestHandler):
             if self.server.guard:
                 dest=self.server.destinations[self.headers.get('X-Directory','')]
                 if not self.server.guard(dest,True):raise ValueError('Outside work root')
+            if self.path=="/level":
+                length=int(self.headers["Content-Length"])
+                if not 0<length<=32768:raise ValueError("Invalid leveling request")
+                try:
+                    import leveling
+                except ImportError:
+                    raise ValueError("Install NumPy in the launcher Python environment")
+                root=self.server.destinations[self.headers.get("X-Directory","")]
+                result=leveling.handle(self.server,root,json.loads(self.rfile.read(length)))
+                return self.reply(json.dumps(result),"application/json")
             if self.path=='/workspace/prepare':
                 return self.prepare_workspace()
             if self.path.startswith('/library/'):

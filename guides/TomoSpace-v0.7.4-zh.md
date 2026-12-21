@@ -215,6 +215,16 @@ View 支持 XY、XZ、YZ、3D 和 Slicer。先看中心层，再沿深度检查�
 4. 导出的 QC 坐标按零起点、上界不含在内。有效厚度可按层数乘 Z 方向 Å/voxel 再除以 10 得到 nm。自动结果若提示 Check，应人工核实。带 margin 的选区厚度不能直接当成样品真实厚度。
 5. Captures 可设置比例尺。View 的 PNG 截图可供 Summary 选择。Navigate 的 Snapshot 可选择 PNG、TIFF、JPEG、WebP 等输出。
 
+### Lamella Leveling 三维刚性调平
+
+1. 通过工作站启动器或带 NumPy 的桌面启动器导入原始 MRC。在 View 的 Z slab · XZ 或 Navigate 的 Z SLABS 中点击 Lamella Leveling。三个切面使用同一个空间位置。调平在独立工作区生效，关闭后主视图仍是原始坐标；再次进入可接着上次操作。仅支持启动器登记的原始三维网格、各向同性体素。浏览器直接打开的文件、会话内重新分箱的副本和单纯的 --slices 模式不支持调平。
+2. 点 Auto Level，检查 XZ 和 YZ。自动估计使用局部纹理与鲁棒平面拟合，置信度是启发式指标。弯曲薄片、污染或信号弱时可能估错。也可点 Draw slopes，分别在原始 XZ、YZ 拖线，点 Finish。未画的方向按 0° 处理。滑块与角度输入框用于微调。Reset 预览原始网格，点 Apply to View 才覆盖已保存的设置。
+3. 完整保留旋转后 XY 包围范围，外部填零。勾选 Fit Z 后，Lower、Upper 为相对旋转中心的有符号体素距离，向两端各加 15% 余量，可改为 0–100%。角度调整后请重新核对上下边界。未勾选时保留完整旋转体积。原 Z slab 和 QC 厚度不随调平改变。
+4. 点 Apply to View 进入虚拟调平。单击定位、滚轮切片、Shift 加滚轮跨五层。可围绕当前位置放大到 8 倍。Guides 显隐辅助线。选择 Particle 模式后单击中心，或依次点击尾、头、可选的侧向点。Shift 加单击只移动切面。Undo last point 撤销草稿点或本次最后一个颗粒。切换模式会清空未完成的点。
+5. 已完成的点立即映射回原图，进入 Model 中的 Leveled 对象。保存 Project 以保留设置、标注与派生文件记录。导出时回到原始数据的 Navigate → Model → RELION，核对 STAR name、bin-1 尺寸、像素大小、轴符号与偏移，再选择 Current tomogram。两点只确定主轴，三点才确定完整局部坐标系。不要对导出的坐标再次逆旋转。
+6. 可选的 Generate Leveled Tomogram 在当前项目 Volume/Derived 写出独立 float32 MRC 与同名 .transform.json。大体积写入时请保持连接。Library 中展开原数据的 Virtual level 可查看本项目记录的路径。矩阵作用于从零开始的 XYZ 体素中心列向量，forward 从原图到新图，inverse 从新图回原图。新 MRC 自有局部原点，未复制原文件的扩展头或倾转元数据。裁剪、插值不可逆。单独重新导入派生 MRC 不会自动套用 sidecar，需在原项目的调平工作区内挑选才能自动回映。
+7. TomoSpace 不更改 RELION 对齐。真实使用前用少量已知颗粒试提取、核对中心和朝向。若去噪前后发生过裁剪、翻转或重采样，须另行确认网格关系。此版本不做非刚性展开，也不在调平工作区变形分割掩膜。
+
 ## 07　Navigate 精细观察
 
 在 XY、XZ、YZ 中定位同一体素。滚轮翻层，+ / − 缩放，Fit 恢复取景。Ctrl 加左右方向键切换主视图。**XY 标题栏的 T** 控制各导航视图的辅助线，不改变坐标或标注。主菜单没有这个按钮。Project 内可选 Reset layout、Analysis layout 并设置工具开启时保留 Image 面板。

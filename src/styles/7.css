@@ -401,3 +401,27 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 #relText{overflow:auto;max-height:175px;font-size:11px;user-select:text}
 #relViews{display:flex;gap:3px}
 #relViews canvas{position:static;width:32%;height:auto;aspect-ratio:1;pointer-events:none}
+
+#lamella{background:#10171f;color:#dce7ee;border:1px solid #354755;padding:0;border-radius:12px;width:96vw;height:93vh;max-width:1600px;margin:auto}
+#lamella::backdrop{background:#03090ee8}
+#lamella[open]{display:grid;grid-template-columns:minmax(0,1fr) 303px;grid-template-rows:48px minmax(0,1fr)}
+#lamella .lvTop{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:0 15px;background:#1b2631}
+#lvName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#lvPlanes{display:grid;grid-template-columns:55% 45%;grid-template-rows:50% 50%;padding:6px;min-height:0}
+#lvPlanes figure{position:relative;display:grid;place-items:center;min-height:0;min-width:0;margin:2px;background:#070c11;overflow:hidden}
+#lvPlanes figure:first-child{grid-row:span 2}
+#lvPlanes figcaption{position:absolute;top:7px;left:8px;color:#93dcd1;background:#111b24cc;padding:4px 8px;border-radius:4px;pointer-events:none;font:12px monospace}
+#lvPlanes canvas{position:static;width:auto;height:auto;max-width:100%;max-height:100%;touch-action:none}
+#lvTools{overflow:auto;background:#18212b;padding:14px;line-height:1.55}
+#lvTools button,#lvTools select{padding:7px;width:100%;margin:4px 0}
+#lvTools label{display:flex;gap:7px;align-items:center;margin:6px 0}
+#lvTools input[type=number]{width:74px;padding:5px}
+#lvTools input[type=checkbox]{width:auto}
+#lvTools hr{margin:12px 0}
+#lvTools .lvPair{display:flex;gap:6px}
+#lvTools .lvPair>*{flex:1}
+#lvTools output,#lvTools p{margin:6px 0;overflow-wrap:anywhere;white-space:pre-line;line-height:1.5}
+#lvTools button:disabled{opacity:.5}
+#lvTools select{background:#253442;color:inherit;border:1px solid #415568;border-radius:5px}
+#lvTools #lvInfo{color:#93dcd1}
+#levelView,#levelNav{width:100%;margin:6px 0}

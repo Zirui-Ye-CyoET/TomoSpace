@@ -2,6 +2,9 @@
 
 ## v0.7.4
 
+- Add rigid lamella leveling, two-plane line input, robust estimates, virtual particle picking, project restoration and separate float32 MRC plus XYZ transform output.
+- Clear stale file lists before reconnecting to server folders.
+
 - Replace the remote welcome subfolder menu with a folder browser for New Project and Import Project. Filter folders, navigate via breadcrumbs and confirm the displayed server path. Cancel or Escape keeps the previous value.
 
 ## v0.7.3

@@ -98,26 +98,29 @@ const { createInterface } = require("node:readline");
     await p.click("#welcomeBack");
     await p.click("#newProject");
     await p.click("#pick");
-    await p.waitForSelector("#dirList button")
-    const original=await p.inputValue("#path")
-    await p.fill("#dirFilter","A")
-    assert.equal(await p.locator("#dirList button:visible").count(),1)
-    await p.click("#dirList button:visible")
-    await p.click("#dirList button:text-is('nested')")
-    await p.waitForSelector("#useFolder:enabled")
-    assert.equal(await p.textContent("#dirPath"),path.join(cwd,"A","nested"))
-    await p.click("#dirUp")
-    await p.click("#cancelFolder")
-    assert.equal(await p.inputValue("#path"),original)
-    await p.click("#pick")
-    await p.click("#dirList button:text-is('B')")
-    await p.click("#useFolder")
-    assert.equal(await p.inputValue("#path"),path.join(cwd,"B"))
-    await p.click("#pick")
-    await p.waitForSelector("#useFolder:enabled")
-    assert.equal(await p.textContent("#dirPath"),path.join(cwd,"B"))
-    await p.keyboard.press("Escape")
-    assert.equal(await p.inputValue("#path"),path.join(cwd,"B"))
+    await p.waitForSelector("#dirList button");
+    const original = await p.inputValue("#path");
+    await p.fill("#dirFilter", "A");
+    assert.equal(await p.locator("#dirList button:visible").count(), 1);
+    await p.click("#dirList button:visible");
+    await p.click("#dirList button:text-is('nested')");
+    await p.waitForSelector("#useFolder:enabled");
+    assert.equal(
+      await p.textContent("#dirPath"),
+      path.join(cwd, "A", "nested"),
+    );
+    await p.click("#dirUp");
+    await p.click("#cancelFolder");
+    assert.equal(await p.inputValue("#path"), original);
+    await p.click("#pick");
+    await p.click("#dirList button:text-is('B')");
+    await p.click("#useFolder");
+    assert.equal(await p.inputValue("#path"), path.join(cwd, "B"));
+    await p.click("#pick");
+    await p.waitForSelector("#useFolder:enabled");
+    assert.equal(await p.textContent("#dirPath"), path.join(cwd, "B"));
+    await p.keyboard.press("Escape");
+    assert.equal(await p.inputValue("#path"), path.join(cwd, "B"));
     await p.fill("#name", "Testing");
     await p.click("#go");
     const a = await full(p);
@@ -174,6 +177,97 @@ const { createInterface } = require("node:readline");
     );
     assert.equal(await f.evaluate(() => tomos.length), 2);
     assert.equal(await f.isVisible("#gallery"), false);
+    await f.evaluate(() => {
+      document.querySelector("#slabPanel").open = true;
+    });
+    await f.click("#levelNav");
+    const waitLevel = async () => {
+      await f.waitForFunction(
+        () =>
+          !document.querySelector("#lvApply").disabled ||
+          /error|unavailable|invalid|before leveling|original 3D|Install/i.test(
+            document.querySelector("#lvStatus").textContent,
+          ),
+      );
+      assert.equal(await f.textContent("#lvStatus"), "");
+    };
+    await waitLevel();
+    await f.click("#lvAuto");
+    await waitLevel();
+    assert.match(await f.textContent("#lvConfidence"), /confidence/);
+    await f.click("#lvLines");
+    await f.waitForFunction(
+      () => document.querySelector("#lvStatus").textContent === "",
+    );
+    for (const a of [1, 2]) {
+      const cv = f.locator("#lvPlanes canvas").nth(a);
+      const r = await cv.boundingBox();
+      await q.mouse.move(r.x + 0.25 * r.width, r.y + 0.6 * r.height);
+      await q.mouse.down();
+      await q.mouse.move(r.x + 0.75 * r.width, r.y + 0.4 * r.height);
+      await q.mouse.up();
+    }
+    await f.click("#lvLines");
+    await waitLevel();
+    assert((await f.inputValue("#lvAngles input[type=number] >> nth=0")) > 1);
+    await f.fill("#lvAngles input[type=number] >> nth=0", "7.25");
+    await f.fill("#lvAngles input[type=number] >> nth=1", "-3.5");
+    await f.fill("#lvLow", "-17");
+    await f.fill("#lvHigh", "18");
+    await waitLevel();
+    await f.click("#lvApply");
+    await f.selectOption("#lvZoom", "2");
+    await waitLevel();
+    await f.selectOption("#lvMode", "2");
+    if (process.env.SHOTS)
+      await q.screenshot({ path: process.env.SHOTS + "/level.png" });
+    const xy = f.locator("#lvPlanes canvas").first();
+    const box = await xy.boundingBox();
+    for (const x of [0.46, 0.53])
+      await xy.click({ position: { x: x * box.width, y: box.height * 0.5 } });
+    const picked = await f.evaluate(() => ({
+      r: obj?.records?.[instance],
+      s: currentTomo.leveling,
+      center: obj?.items?.[instance]?.[0],
+      message: document.querySelector("#lvStatus").textContent,
+    }));
+    assert(picked.r?.head, picked.message);
+    const work = (p) =>
+      picked.s.forward
+        .slice(0, 3)
+        .map((row) => row[3] + p.reduce((n, d, i) => n + row[i] * d, 0));
+    assert(Math.abs(work(picked.r.head)[2] - work(picked.r.tail)[2]) < 1e-6);
+    assert(picked.r.head[2] > picked.r.tail[2]);
+    const star = await f.evaluate(() => {
+      currentTomo.relGrid = { name: "TS_005" };
+      return relBuild()[0][1];
+    });
+    assert(
+      star.includes("TS_005") &&
+        star.includes("_rlnCenteredCoordinateXAngst") &&
+        star.includes("Tilt"),
+    );
+    await f.click("#lvGenerate");
+    await f.waitForFunction(() => !document.querySelector("#lvClose").disabled);
+    assert.match(await f.textContent("#lvStatus"), /Saved transform/);
+    const out = await f.textContent("#lvFiles");
+    assert.equal(
+      fs.statSync(out).size,
+      1024 + 4 * picked.s.shape.reduce((s, d) => s * d),
+    );
+    assert.deepEqual(
+      JSON.parse(fs.readFileSync(out.replace(".mrc", ".transform.json")))
+        .inverse,
+      picked.s.inverse,
+    );
+    await f.click("#lvClose");
+    await f.click("#levelNav");
+    await waitLevel();
+    assert.equal(await f.inputValue("#lvLow"), "-17");
+    await f.click("#lvClose");
+    console.log(
+      "PASS leveling, axis picking, projected coordinates, derived MRC and sidecar",
+    );
     await f.click("#tomoNext");
     await f.waitForFunction(() => currentTomo?.name === "b.mrc" && !switching);
     await f.click("#modToggle");

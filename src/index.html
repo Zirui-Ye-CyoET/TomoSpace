@@ -153,6 +153,7 @@
 <div class="pair" id="zCuts"><label>Start Z · 2<input type="number" id="cut0"></label><label>Start Z · 3<input type="number" id="cut1"></label></div>
 <p id="zNote"></p>
 <div id="zRows"><button></button><button></button><button></button></div>
+<button id="levelNav">Lamella Leveling…</button>
 <div class="marginPair" title="Percent of the raw thickness added to each end, rounded outward"><span>Margin %</span><label>−Z <input type="number" min="0" max="100" step="1" id="zBefore" value="15"></label><label>+Z <input type="number" min="0" max="100" step="1" id="zAfter" value="15"></label></div><div class="pair"><button id="zAuto">Estimate</button><button id="zFull">Full depth</button></div>
 </details>
 <details id="scenePanel"><summary>3D · DENSITY</summary>
@@ -359,6 +360,7 @@
 <label>XZ only<input id="rvContrast" type="range" min=".1" max="5" step=".05" value="1"></label><button id="rvFace">3D · Face XZ</button>
 <div class="marginPair" title="Percent of the raw thickness added to each end, rounded outward"><span>Margin %</span><label>−Z <input type="number" min="0" max="100" step="1" id="rvBefore" value="15"></label><label>+Z <input type="number" min="0" max="100" step="1" id="rvAfter" value="15"></label></div><div class="line"><span id="rvThickness" style="flex:3"></span><button id="rvAuto">Auto</button></div>
 <canvas width="560" height="106" id="rvChart" title="Drag either edge of the central slab"></canvas>
+<button id="levelView">Lamella Leveling…</button>
 <div class="line">Z <input type="number" id="rvLo" min="0" step="1" aria-label="First Z"> to <input type="number" id="rvHi" step="1" aria-label="Last Z"> incl.</div>
 </details><details open><summary>Captures</summary><div class="line"><button id="rvShot" class="on">PNG · S</button></div>
 <div class="line"><label style="flex:2"><input type="checkbox" id="rvScale" checked>Scale bar</label><input type="number" min="0" step="any" id="rvLength" placeholder="Auto" aria-label="Scale bar length"><span style="flex:0 0 auto" id="rvUnit">nm</span></div>

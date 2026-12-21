@@ -284,6 +284,18 @@ function drawLibrary() {
     smartCells(r,td,name);
     name.title = r.label || r.name;
     name.append(libNode("small", r.project));
+    const lev=libLoaded(r)?.leveling;
+    if(lev){
+      const derived=libNode("details","")
+      derived.append(libNode("summary","Virtual level · "+lev.files.length+" derived"))
+      derived.onclick=e=>e.stopPropagation()
+      for(const file of lev.files){
+        const item=libNode("small",file.path+" · "+file.transform)
+        item.style.cssText="display:block;overflow-wrap:anywhere;white-space:normal;user-select:text"
+        derived.append(item)
+      }
+      name.append(derived)
+    }
     tr.append(td, name, libNode("td", r.date));
     for (const [key] of libQ) {
       const v = qc[key] || "—";
