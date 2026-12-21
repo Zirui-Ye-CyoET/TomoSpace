@@ -1,3 +1,7 @@
+# Annotation priority
+
+See the [shared redesign backlog](docs/ANNOTATION.md) and [particle picking contract](docs/PARTICLE-PICKING.md). Refactor Segment and Model together, then prioritize center-only and tail-first picking.
+
 # Evaluation milestones
 
 1. Measure first preview, scrolling, switching and peak memory on Windows integrated graphics and an Ubuntu SSH session. Compare cold and warm starts.

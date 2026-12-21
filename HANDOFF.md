@@ -1,3 +1,7 @@
+# Design after v0.6.7
+
+Read docs/ANNOTATION.md and docs/PARTICLE-PICKING.md before changing either editor. Design only. Runtime unchanged. Check the PEET reference fixture before claiming export compatibility.
+
 # TomoSpace v0.6.7
 
 Based on windows/v0.6.6. Explicit .tsp imports go to Start. Recent projects still restore the saved page. The desktop Library supports calendar date corrections within a project. Check tests/start-desktop.cjs for a blocked source request under a Chinese browser locale and tests/workbench.cjs for rename and reopen. Build from src with npm run build. Verified with synthetic data, JS and Python tests and Chromium. Native Windows, production storage and large real volumes still need validation.
