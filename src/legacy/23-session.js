@@ -1,5 +1,5 @@
 // Optional TSP2 fields. Only known, passive form controls can be restored.
-const projectFields='paintMode qualityMode qualityAhead qualityLimit autoOriginal sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder rvScale rvLength setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
+const projectFields='paintMode qualityMode qualityAhead qualityLimit autoOriginal originalBudget sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder rvScale rvLength setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
 function projectUI(){
  const panel=$('#galleryView')
  const fast=$('#fastNav[open]')?.session?.()
@@ -37,7 +37,8 @@ function restoreProjectUI(ui,entries){
  trimPlanes()
  $('#sumLength').disabled=['auto','off'].includes($('#sumUnits').value)
  document.querySelectorAll('#startTools details,#summaryTools details,#reviewDock details,#reviewPanel details').forEach((d,i)=>{
-  if(typeof ui.sections?.[i]==='boolean')d.open=ui.sections[i]
+  const slot=ui.fields?.originalBudget===undefined?i-1:i
+  if(typeof ui.sections?.[slot]==='boolean')d.open=ui.sections[slot]
  })
  $('#galleryView').classList.toggle('viewFocus',!!ui.focus)
  $('#viewFocus').textContent=ui.focus?'Panels':'Focus'

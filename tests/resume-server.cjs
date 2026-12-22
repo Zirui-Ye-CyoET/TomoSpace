@@ -97,7 +97,7 @@ const { chromium } = require("playwright"),
     await a.locator("#galleryGrid button").first().dblclick();
     await a.waitForSelector("#qualityMode");
     if (process.env.TS_OLD) await a.click("#qualityLoad");
-    await a.waitForFunction(() => qualitySlot?.volume && !viewFrame);
+    await a.waitForFunction(() => localDensity(tomos[browsing]) && !viewFrame);
     if (!process.env.TS_OLD)
       assert.equal(await a.inputValue("#qualityMode"), "Adaptive");
     assert.equal(full, 1);
@@ -152,7 +152,7 @@ const { chromium } = require("playwright"),
       ]),
       [155, process.env.TS_OLD ? "Adaptive" : "Original", "Good"],
     );
-    await restored.waitForFunction(() => qualitySlot?.volume);
+    await restored.waitForFunction(() => localDensity(tomos[browsing]));
     await restored.click("#goNavigate");
     await restored.waitForFunction(
       () => currentTomo && !gallery.open && !switching,

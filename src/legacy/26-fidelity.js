@@ -1,156 +1,270 @@
-// Only the current View can start an automatic transfer. Streamed planes
-// remain available while the original downloads and decodes in a worker.
-let qualitySlot = null,
-  qualityAheadJob,
-  qualitySource,
-  loadTimer;
+// The project owns the queue. A view change never cancels a transfer.
+let qualityAheadJob, qualitySource, runningOriginal;
 const quality = () => $("#qualityMode").value;
-const heldVolumes = new WeakSet();
+const originals = new Map(),
+  pendingOriginals = [],
+  heldVolumes = new WeakSet();
+const preloadEnabled = () =>
+  $("#autoOriginal").checked && quality() !== "Preview";
+function originalJob(t) {
+  const job = originals.get(t);
+  return job && (!job.stamp || job.stamp === t.stamp) ? job : null;
+}
 function localDensity(t) {
   if (!t) return null;
   if (t === currentTomo && volume) return volume;
-  return (
-    t.stack?.full ||
-    (qualitySlot?.t === t && qualitySlot.stamp === t.stamp
-      ? qualitySlot.volume
-      : null)
-  );
+  const job = originalJob(t);
+  if (job?.volume) job.used = performance.now();
+  return t.stack?.full || job?.volume || null;
+}
+function calibratedFile(file, header) {
+  return new File([header.bytes, file.slice(1024)], file.name, {
+    lastModified: +header.stamp.split(",")[1],
+  });
+}
+function originalStatus(t) {
+  const j = originalJob(t);
+  if (!j) return "";
+  if (j.volume) return "Ready";
+  if (j.error) return "Failed";
+  if (j.done) return "Cached";
+  return j === runningOriginal ? j.percent + "%" : "Queued";
+}
+function originalRow(t, i) {
+  const row = $("#startRows").children[i];
+  if (row) {
+    row.dataset.original = originalStatus(t);
+    const cell = row.children[1];
+    if (cell) cell.dataset.state = row.dataset.original;
+  }
 }
 function qualityControls() {
   const t = tomos[browsing],
     b = $("#qualityLoad");
+  $("#startPreload").checked = $("#autoOriginal").checked;
+  const jobs = [...originals.values()];
+  $("#originalCount").textContent =
+    jobs.filter((j) => j.volume || (j.file && j.done)).length +
+    " / " +
+    jobs.length +
+    " cached" +
+    (quality() === "Preview" ? " · Preview" : "");
   if (!t?.stack) return;
-  const job = qualitySlot?.t === t ? qualitySlot : null;
+  const j = originalJob(t);
   b.disabled = !!t.stack.full || t === currentTomo;
   b.textContent = b.disabled
     ? "Local volume"
-    : job
-      ? job.volume
-        ? "Release Full Volume"
-        : (job.auto ? "Preloading" : "Loading") +
-          " · " +
-          job.percent +
-          "% · Cancel"
-      : "Load Full Volume" +
-        (t.streamHeader
-          ? " · " + (t.streamHeader.size / 1024 ** 3).toFixed(2) + " GiB"
-          : "");
+    : j?.volume
+      ? "Release Full Volume"
+      : j && !j.done
+        ? (j === runningOriginal ? "Loading · " + j.percent + "%" : "Queued") +
+          " · Cancel"
+        : j?.file
+          ? "Decode cached volume"
+          : "Load Full Volume" +
+            (t.streamHeader
+              ? " · " + (t.streamHeader.size / 1024 ** 3).toFixed(2) + " GiB"
+              : "");
+}
+function discardOriginal(t) {
+  const j = originals.get(t);
+  if (!j) return;
+  originals.delete(t);
+  j.controller.abort();
+  const i = pendingOriginals.indexOf(j);
+  if (i >= 0) pendingOriginals.splice(i, 1);
+  if (runningOriginal !== j) j.resolve();
+  originalRow(t, tomos.indexOf(t));
 }
 function releaseOriginal() {
-  clearTimeout(loadTimer);
-  const prior = qualitySlot;
-  qualitySlot = null;
-  prior?.controller.abort();
+  for (const t of originals.keys()) discardOriginal(t);
+  streamViews.clear();
   qualityControls();
 }
-function scheduleOriginal() {
-  clearTimeout(loadTimer);
-  const t = tomos[browsing];
-  if (qualitySlot && qualitySlot.t !== t && !qualitySlot.volume)
-    releaseOriginal();
-  if (
-    !gallery.open ||
-    !t?.stack ||
-    quality() === "Preview" ||
-    !$("#autoOriginal").checked ||
-    heldVolumes.has(t) ||
-    localDensity(t) ||
-    qualitySlot?.t === t
-  )
-    return;
-  loadTimer = setTimeout(() => {
-    if (
-      gallery.open &&
-      tomos[browsing] === t &&
-      !opening &&
-      !switching &&
-      !localDensity(t) &&
-      qualitySlot?.t !== t
-    )
-      startOriginal(t, true);
-  }, 650);
+// Retain the File separately. Returning to a cold entry only costs local decode.
+function trimOriginals(reserve = 0, keep = null) {
+  const jobs = [...originals.values()]
+    .filter((j) => j.volume)
+    .sort((a, b) => a.used - b.used);
+  let total = reserve + jobs.reduce((n, j) => n + j.bytes, 0);
+  const limit = Number($("#originalBudget").value) * 1024 ** 3;
+  for (const j of jobs) {
+    if (total <= limit) break;
+    if (j.t === currentTomo || j.t === tomos[browsing] || j.t === keep)
+      continue;
+    total -= j.bytes;
+    j.volume = null;
+    originalRow(j.t, tomos.indexOf(j.t));
+  }
+  return total <= limit;
 }
-function startOriginal(t, auto) {
-  releaseOriginal();
-  const job = (qualitySlot = {
+function scheduleOriginal() {
+  for (const t of originals.keys())
+    if (!tomos.includes(t) || !originalJob(t)) discardOriginal(t);
+  if (preloadEnabled())
+    for (const t of tomos) {
+      if (
+        !local?.streaming ||
+        t.index == null ||
+        heldVolumes.has(t) ||
+        t === currentTomo ||
+        t.stack?.full ||
+        (t.streamHeader && !t.streamHeader.large)
+      )
+        continue;
+      const j = originalJob(t);
+      if (!j || (j.file && j.done && !j.volume && t === tomos[browsing]))
+        startOriginal(t, true);
+    }
+  qualityControls();
+}
+function startOriginal(t, auto, priority = !auto) {
+  const old = originalJob(t);
+  if (old?.volume) return old.ready;
+  if (old && !old.done) {
+    if (priority) {
+      old.auto = false;
+      const i = pendingOriginals.indexOf(old);
+      if (i > 0) pendingOriginals.unshift(...pendingOriginals.splice(i, 1));
+    }
+    return old.ready;
+  }
+  const j = {
     t,
     auto,
     stamp: t.stamp,
+    file: old?.file,
     controller: new AbortController(),
     percent: 0,
-  });
+  };
+  j.ready = new Promise((resolve) => (j.resolve = resolve));
+  originals.set(t, j);
+  if (priority || (old?.file && t === tomos[browsing]))
+    pendingOriginals.unshift(j);
+  else pendingOriginals.push(j);
+  originalRow(t, tomos.indexOf(t));
+  pumpOriginals();
+  return j.ready;
+}
+async function pumpOriginals() {
+  if (runningOriginal || !pendingOriginals.length) return;
+  const j = (runningOriginal = pendingOriginals.shift());
+  const {
+    t,
+    controller: { signal },
+  } = j;
   function progress(x) {
-    if (job !== qualitySlot) throw new DOMException("Cancelled", "AbortError");
+    if (signal.aborted || !tomos.includes(t))
+      throw new DOMException("Cancelled", "AbortError");
     const n = Math.floor(x * 100);
-    if (n !== job.percent) {
-      job.percent = n;
+    if (j.percent !== n) {
+      j.percent = n;
+      originalRow(t, tomos.indexOf(t));
       qualityControls();
     }
   }
-  qualityControls();
-  job.ready = (async () => {
-    try {
-      const f = await entryFile(t, job.controller.signal, (x) =>
-        progress(0.8 * x),
-      );
-      progress(0.8);
-      const v = await features.gallery.decodeGalleryStack(
-        f,
-        0,
-        job.controller.signal,
-        (x) => progress(0.8 + 0.2 * x),
-        true,
-      );
-      if (job !== qualitySlot) return;
-      if (
-        t.stamp !== job.stamp ||
-        v.shape.some((x, i) => x !== t.stack.shape[i])
-      )
-        throw Error("Source changed · reload the volume");
-      job.volume = v;
-      if (t === tomos[browsing]) {
-        if (!job.auto) $("#qualityMode").value = "Original";
-        releaseStream();
-        queueView();
-      }
-    } catch (e) {
-      if (job === qualitySlot) {
-        qualitySlot = null;
-        heldVolumes.add(t);
-        if (t === tomos[browsing])
-          $("#galleryMessage").textContent =
-            "Original unavailable · " + e.message;
-      }
-    } finally {
-      qualityControls();
+  try {
+    const h = await inspectInput(t);
+    if (j.auto && h && !h.large) {
+      discardOriginal(t);
+      return;
     }
-  })();
-  return job.ready;
+    progress(0);
+    j.stamp = t.stamp;
+    if (!j.file)
+      j.file = await entryFile(
+        t,
+        signal,
+        (x) => progress(0.8 * x),
+        (f, stamp) => {
+          if (!j.previousStamps?.has(stamp)) return f;
+          return calibratedFile(f, j.header);
+        },
+      );
+    progress(0.8);
+    const shape = h?.shape || t.stack.shape;
+    const fits = trimOriginals(j.file.size, t);
+    if (!fits && j.auto && t !== tomos[browsing]) return;
+    const v = await features.gallery.decodeGalleryStack(
+      j.file,
+      0,
+      signal,
+      (x) => progress(0.8 + 0.2 * x),
+      true,
+    );
+    progress(1);
+    if (t.stamp !== j.stamp || v.shape.some((x, i) => x !== shape[i]))
+      throw Error("Source changed · reload the volume");
+    if (j.header) {
+      v.file = j.file;
+      v.spacing = j.header.spacing.slice();
+      v.disk = v.spacing.slice();
+      v.header = new DataView(j.header.bytes.buffer);
+    }
+    j.volume = v;
+    j.bytes = v.blocks.reduce((n, b) => n + b.byteLength, 0);
+    j.used = performance.now();
+    if (t === tomos[browsing] && gallery.open && t.stack) {
+      if (j.manual) $("#qualityMode").value = "Original";
+      queueView();
+    }
+  } catch (e) {
+    if (!signal.aborted) {
+      j.error = e.message;
+      heldVolumes.add(t);
+      if (t === tomos[browsing])
+        $("#galleryMessage").textContent =
+          "Original unavailable · " + e.message;
+    }
+  } finally {
+    j.done = true;
+    runningOriginal = null;
+    j.resolve();
+    originalRow(t, tomos.indexOf(t));
+    qualityControls();
+    pumpOriginals();
+  }
 }
 $("#qualityLoad").onclick = () => {
-  const t = tomos[browsing];
+  const t = tomos[browsing],
+    j = originalJob(t);
   if (!t || t.stack.full || t === currentTomo) return;
-  if (qualitySlot?.t === t) {
+  if (j && (!j.done || j.volume)) {
     heldVolumes.add(t);
-    releaseOriginal();
+    discardOriginal(t);
+    qualityControls();
     queueView();
     return;
   }
   heldVolumes.delete(t);
-  return startOriginal(t, false);
+  startOriginal(t, false);
+  originals.get(t).manual = true;
+  qualityControls();
 };
-$("#autoOriginal").onchange = (e) => {
-  if (!e.target.checked && qualitySlot?.auto && !qualitySlot.volume)
-    releaseOriginal();
-  if (tomos[browsing]) heldVolumes.delete(tomos[browsing]);
+function updatePreload() {
+  if (!preloadEnabled()) {
+    for (const [t, j] of originals)
+      if (j.auto && !j.done) {
+        if (j.file) {
+          j.controller.abort();
+          j.done = true;
+        } else discardOriginal(t);
+      }
+  }
   scheduleOriginal();
+}
+$("#startPreload").onchange = (e) => {
+  $("#autoOriginal").checked = e.target.checked;
+  if (e.target.checked && quality() === "Preview")
+    $("#qualityMode").value = "Adaptive";
+  updatePreload();
 };
+$("#originalBudget").onchange = () => trimOriginals();
+$("#autoOriginal").onchange = updatePreload;
 $("#qualityMode").onchange = () => {
-  if (quality() === "Preview" && qualitySlot?.auto && !qualitySlot.volume)
-    releaseOriginal();
   releaseStream();
   queueView();
-  scheduleOriginal();
+  updatePreload();
 };
 function trimPlanes() {
   while (streamBytes > +$("#qualityLimit").value * 1024 ** 2) {

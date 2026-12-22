@@ -46,8 +46,8 @@ html:not(.hasTomo) body>header>:not(strong,#open,#openLibrary,#projectsBtn,#file
 #noVolume{position:fixed;inset:25% 0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#93adbb}
 .hasTomo #noVolume{display:none}
 #backStart{background:#88e0cf;color:#0a2126;padding:10px 22px}
-#startBody:has(#startEmpty:not([hidden])){grid-template-columns:1fr}
-#startBody:has(#startEmpty:not([hidden])) :is(#startTable,#startTools){display:none}
+#startBody:has(#startEmpty:not([hidden])){grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(70px,105px)}
+#startBody:has(#startEmpty:not([hidden])) :is(#startTable,#startTools details:not(:first-child)){display:none}
 #startEmpty{flex:1;min-height:190px;display:flex;justify-content:center;align-items:center;flex-direction:column;gap:10px;border-top:1px solid #2b3a47;color:#99adbd;font-size:14px}
 #startEmpty strong{color:#ddeaf0;font-size:19px;font-weight:500}
 #startEmpty svg{color:var(--accent)}

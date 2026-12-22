@@ -107,7 +107,7 @@ async function openStreamView(i) {
   $("#galleryTotal").textContent = "Preparing View · " + t.name;
   if (browsing >= 0) $("#galleryMessage").textContent = "Preparing " + t.name;
   try {
-    if (browsing < 0 && !restoredView && quality()==="Adaptive")
+    if (!localDensity(t) && browsing < 0 && !restoredView && quality()==="Adaptive")
       getPlane(t, 0, s.position[2], streamLoader.signal).catch(() => {});
     const { data, w, h, low, high } = await streamRead(
       t,
@@ -120,9 +120,11 @@ async function openStreamView(i) {
     Object.assign(s, { w, h, lo: low, gain: 255 / (high - low), data });
     buildProjection(s, 2000000);
     streamViews.set(s, true);
-    while (streamViews.size > 4) {
+    let proxyBytes = [...streamViews.keys()].reduce((n,x)=>n+(x.data?.byteLength||0),0);
+    while (streamViews.size > 1 && proxyBytes > 512 * 1024 ** 2) {
       const first = streamViews.keys().next().value;
       streamViews.delete(first);
+      proxyBytes -= first.data?.byteLength||0;
       delete first.data;
       delete first.projection;
     }
@@ -405,8 +407,8 @@ function streamNavigate(index, saved=null) {
     " GiB";
   el("#fastFull").title =
     "Download this volume for full Model, Segment, Slicer and export tools";
-  if(qualitySlot?.t===entry){
-    const job=qualitySlot
+  if(originalJob(entry)){
+    const job=originalJob(entry)
     el("#fastFull").textContent="Full analysis · Preloading…"
     job.ready.then(()=>{
       if(dialog.open)el("#fastFull").textContent=localDensity(entry)?"Full analysis · Ready":"Full analysis"

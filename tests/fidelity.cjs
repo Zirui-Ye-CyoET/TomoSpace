@@ -83,6 +83,7 @@ const { chromium } = require("playwright"),
       }
       await r.continue();
     });
+    await a.evaluate(()=>document.querySelector("#autoOriginal").checked=false);
     await a.click("#galleryAdd");
     await p.waitForSelector("#files label");
     await p.click("#allFiles");
@@ -91,9 +92,7 @@ const { chromium } = require("playwright"),
     release();
     await a.waitForFunction(() => !warming);
     await a.click("#startAll");
-    await a.evaluate(
-      () => (document.querySelector("#autoOriginal").checked = false),
-    );
+
     await a.click("#startConfirm");
     await a.locator("#galleryGrid button").first().dblclick();
     await a.waitForSelector("#qualityMode");
@@ -122,7 +121,7 @@ const { chromium } = require("playwright"),
     await a.click("#qualityLoad");
     await a.waitForFunction(
       () =>
-        qualitySlot?.volume && !viewFrame && qualitySource.startsWith("Local"),
+        localDensity(tomos[browsing]) && !viewFrame && qualitySource.startsWith("Local"),
     );
     const after = await a.evaluate(() => Array.from(viewRaw.slice(0, 100)));
     assert(
@@ -132,7 +131,7 @@ const { chromium } = require("playwright"),
     );
     assert.equal(full, 1);
     await a.click("#qualityLoad");
-    assert(await a.evaluate(() => !qualitySlot));
+    assert(await a.evaluate(() => !originalJob(tomos[browsing])));
     await a.selectOption("#qualityMode", "Preview");
     await a.waitForFunction(() => qualitySource === "Preview");
     await a.click("#goNavigate");

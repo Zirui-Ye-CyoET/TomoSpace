@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.7</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.8</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--ui-bg,#0a0d11);color:var(--ui-text,#dce2ea);font:13px "Segoe UI",sans-serif;min-width:970px;display:grid;grid-template-rows:54px 1fr 36px;height:100vh;min-height:660px}header,footer,.bar{display:flex;align-items:center;gap:12px;background:var(--ui-panel,#191f27);padding:0 16px}strong{font-size:18px;letter-spacing:-.6px}b,em{color:var(--ui-accent,#64dec8);font-style:normal}small,label{color:var(--ui-soft,#99a9bb);font-size:12px}small{margin-right:auto}button,input{font:inherit;color:inherit;background:var(--ui-raised,#262f3a);border:1px solid var(--ui-line,#394452);border-radius:5px;padding:7px;cursor:pointer}button:hover{border-color:var(--ui-accent,#64dec8)}.on{color:var(--ui-accent,#64dec8);background:var(--ui-active,#173939);border-color:var(--ui-accent,#31766c)}main{display:grid;grid-template-columns:1fr 252px;gap:4px;min-height:0}section{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:1fr 1fr;gap:4px;min-height:0}article{position:relative;background:#10151c;overflow:hidden}canvas{position:absolute;top:33px;left:0;width:100%;height:calc(100% - 33px);cursor:crosshair;touch-action:none}.bar{height:33px;padding:0 12px;font:12px Consolas,monospace;justify-content:space-between}.bar span{color:var(--ui-soft,#a6b6c8)}aside{padding:16px;background:var(--ui-panel,#191f27);overflow:auto}h3{font-size:11px;color:var(--ui-soft,#a7b7ca);letter-spacing:1.5px;margin:0 0 12px}hr{border:none;border-top:1px solid var(--ui-line,#303844);margin:18px 0}p{line-height:1.55;color:var(--ui-soft,#adbaca);font-size:12px}aside button{width:100%;margin-top:8px}#focus{background:var(--ui-accent,#63dcc5);color:var(--ui-ink,#102823);font-weight:600}#grid{display:grid;grid-template-columns:20px 1fr 1fr;align-items:center;gap:6px}input{width:100%;min-width:0;accent-color:var(--ui-accent,#64dec8)}output,footer{font:12px Consolas,monospace}output{display:block;margin-top:12px;color:#ffbd76}footer{justify-content:space-between}#note{color:#ffbd76}
 section{grid-template-columns:3fr 2fr;grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -700,8 +700,8 @@ html:not(.hasTomo) body>header>:not(strong,#open,#openLibrary,#projectsBtn,#file
 #noVolume{position:fixed;inset:25% 0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#93adbb}
 .hasTomo #noVolume{display:none}
 #backStart{background:#88e0cf;color:#0a2126;padding:10px 22px}
-#startBody:has(#startEmpty:not([hidden])){grid-template-columns:1fr}
-#startBody:has(#startEmpty:not([hidden])) :is(#startTable,#startTools){display:none}
+#startBody:has(#startEmpty:not([hidden])){grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(70px,105px)}
+#startBody:has(#startEmpty:not([hidden])) :is(#startTable,#startTools details:not(:first-child)){display:none}
 #startEmpty{flex:1;min-height:190px;display:flex;justify-content:center;align-items:center;flex-direction:column;gap:10px;border-top:1px solid #2b3a47;color:#99adbd;font-size:14px}
 #startEmpty strong{color:#ddeaf0;font-size:19px;font-weight:500}
 #startEmpty svg{color:var(--accent)}
@@ -1179,6 +1179,13 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 #qualityInfo{font:12px/1.5 monospace;overflow-wrap:anywhere}
 #linkedPick canvas{position:static;height:auto;aspect-ratio:1;transform:none}
 #gallery #reviewPanel #densityPlot{pointer-events:none;transform:none;position:static;width:100%;height:44px;display:block;background:#0d141c}
+#startRows span[data-state]:not([data-state=""])::before{
+  content:attr(data-state);float:right;color:var(--accent);font:11px monospace;margin-left:6px
+}
+#startBody:has(#startEmpty:not([hidden])) #startTools details:first-child[open]{
+  display:flex;align-items:center;gap:22px;flex-wrap:wrap
+}
+#startBody:has(#startEmpty:not([hidden])) #startTools .startLine{margin-top:0}
 </style><div id="navTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong><nav><button id="projectsBtn">Project</button><button id="openLibrary">Library</button><button id="navStart">Start</button><button id="galleryBtn">Gallery</button><button id="navView">View</button><button id="navSummary">Summary</button></nav></div><header><button class="on" id="open" title="Use desktop picker for Library and original header updates. Shift-click for browser files.">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small></small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><div id="layoutBtns"><button id="leftBtn" title="Left panel">◧</button><button id="focusAll" title="Toggle panels (F)">Focus</button><button id="rightBtn" title="Right panel">◨</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure · D</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header><div id="projectMenu" hidden role="region" aria-label="Project">
 <h3>Project <button id="closeProject" title="Close">×</button></h3>
 <label>Project name<input id="projectName" type="text" maxlength="64" placeholder="My project"></label>
@@ -1507,6 +1514,7 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <strong>Add tomograms</strong><span>Use +Tomo to add one or more volumes</span><small>.mrc  .rec  .map  .st</small>
 </button></div><div id="startTable"><div class="startCols" id="startHead"><span>#</span><span>Name</span><span>XYZ · vox</span><span>Voxel · Å</span><span>Bin</span></div><div id="startRows"></div></div>
 </div><div id="startTools">
+<details open><summary>ORIGINALS</summary><div class="startLine"><label><input id="startPreload" type="checkbox" checked> Preload original</label><select id="originalBudget" title="Decoded volume cache (active volumes stay in memory)"><option value="2">2 GiB</option><option value="4">4 GiB</option><option value="8">8 GiB</option><option value="16" selected>16 GiB</option><option value="32">32 GiB</option></select></div><div class="startLine"><span id="originalCount">0 / 0 cached</span></div></details>
 <details open><summary>VOXEL SIZE · Å</summary>
 <div class="startLine"><label>X<input id="setupX" type="number" step="any" min="0"></label><label>Y<input id="setupY" type="number" step="any" min="0"></label><label>Z<input id="setupZ" type="number" step="any" min="0"></label></div>
 <div class="startLine"><label><input type="checkbox" id="setupLink" checked> Link XYZ</label><button id="setVoxel">Write original</button></div>
@@ -2286,7 +2294,7 @@ window.welcomeProject = function (cfg, enter) {
   #dirPath{font:13px/1.5 monospace;max-height:72px;overflow:auto;overflow-wrap:anywhere;color:#9ddcca}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.7</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.8</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
@@ -5796,7 +5804,7 @@ var Runtime = (function(exports) {
       img.close();
       plate.replaceChildren(canvas);
     }
-    async function entryFile(entry, signal, onProgress) {
+    async function entryFile(entry, signal, onProgress, reconcileHeader) {
       let f;
       if (entry.index != null) {
         const result = await new window.VolumeAPI(ctx.local.key).full(entry.index, signal);
@@ -5820,6 +5828,7 @@ var Runtime = (function(exports) {
           lastModified: Number(result.headers.get("X-Modified"))
         });
       } else f = entry.handle ? await entry.handle.getFile() : entry.file;
+      if (reconcileHeader) f = reconcileHeader(f, [f.size, f.lastModified].join());
       const stamp = [f.size, f.lastModified].join();
       if (entry.stamp && entry.stamp !== stamp)
         throw Error("File changed · Add it again");
@@ -11317,13 +11326,14 @@ $('#download').onclick=()=>{
  a.href=URL.createObjectURL(new Blob([volume.file.slice(0,40),patch(),volume.file.slice(52)]))
  a.download='edited-'+volume.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
-// Keep file references and annotation state, never the decoded voxel blocks, for inactive volumes.
+// Session originals are managed separately from annotation state.
 const tomos=appState.tomos,tomoList=$('#tomoList'),tomoNote=$('#tomoNote')
 let currentTomo=null,switching=false
 appState.tools.shortcut('display',e=>{
  if(switching){e.stopImmediatePropagation();e.preventDefault()}
 },true)
 function listTomos(){
+ for(const t of originals.keys())if(!tomos.includes(t))discardOriginal(t)
  const i=tomos.indexOf(currentTomo)
  $('#tomoPanel').hidden=!tomos.length
  $('#tomoCount').textContent=(i+1)+' / '+tomos.length
@@ -11780,6 +11790,7 @@ function drawStartRow(t,i){
   row.lastChild.title=t.mdoc.note
   row.lastChild.textContent+=t.mdoc.input?' · MDOC':' · Check'
  }
+ originalRow(t,i)
  row.title=(t.label||t.originalName)+(t.binRecipe?' · Applied '+t.binRecipe.input+'× → '+t.binRecipe.target+'×':'')
  row.classList.toggle('chosen',startSelection.has(t))
  row.setAttribute('aria-selected',String(startSelection.has(t)))
@@ -11989,7 +12000,8 @@ async function createBinned(t,d){
  const factor=d.target/d.input
  if(!Number.isSafeInteger(factor)||factor<2||!t.cover||factor>Math.min(...t.cover.shape))throw Error('Check binning for '+t.name)
  if(!chosen&&!serverActive())throw Error('Select a working directory')
- const v=t===currentTomo?volume:t.stack?.full||await readMRC(await entryFile(t),()=>{})
+ if(originalJob(t)&&!localDensity(t))await startOriginal(t,false,true)
+ const v=localDensity(t)||await readMRC(await entryFile(t),()=>{})
  const sourceVolume={...v,spacing:d.spacing||startSpacing(t)||v.spacing}
  const blob=await binMRC(sourceVolume,factor,n=>startMessage.textContent=t.name+' · '+n+'%',d.target)
  const stem=volumeStem(d.name||t.name)
@@ -12159,8 +12171,7 @@ function galleryMode(i){
  $('#gallerySelect').hidden=i>=0
  $('#summaryWorkspace').hidden=$('#summaryFooter').hidden=true
  $('#summaryTab').classList.remove('on')
- pointFit=rvDrag=null;alignHint();enterTime=null;browsing=i;clearTimeout(loadTimer)
- if(qualitySlot?.auto&&!qualitySlot.volume&&qualitySlot.t!==tomos[i])releaseOriginal()
+ pointFit=rvDrag=null;alignHint();enterTime=null;browsing=i
  const view=i>=0
  $('#galleryTab').classList.toggle('on',!view);$('#viewTab').classList.toggle('on',view)
  if(!warming)$('#galleryTotal').textContent=tomos.length+' tomograms'
@@ -12241,8 +12252,6 @@ function closeGallery(){
  if(opening||savingSummary||applyingStart)return
  releaseStream()
  if(warming)warmAbort.abort()
- clearTimeout(loadTimer)
- if(qualitySlot?.auto&&!qualitySlot.volume)releaseOriginal()
  pointFit=rvDrag=null;alignHint();cancelAnimationFrame(viewFrame);viewFrame=0;browsing=-1;viewXY.width=1
  viewRaw=null;endFaceXZ();projectMenu(false);gallery.close()
 }
@@ -12252,10 +12261,8 @@ async function navigateXY(i=browsing,fullVolume=false){
  const message=$(browsing<0?'#galleryTotal':'#galleryMessage')
  if(!entry.stack)return
  if(browsing===i)rvFlush()
- clearTimeout(loadTimer)
  if(entry.stack.remote&&!localDensity(entry)&&!fullVolume&&entry!==currentTomo){
   releaseStream()
-  if(i===browsing&&$('#autoOriginal').checked&&quality()!=='Preview'&&!heldVolumes.has(entry)&&qualitySlot?.t!==entry)startOriginal(entry,true)
   return streamNavigate(i)
  }
  opening=true
@@ -13115,6 +13122,7 @@ async function appendTomos(entries,target){
  if(warming&&warmAbort.signal.aborted)await warmTask
  const offset=tomos.length
  for(const t of entries)tomos.push(t)
+ scheduleOriginal()
  if(warming)entries.forEach((entry,i)=>appendGalleryTile(entry,offset+i))
  if(entries.length>1)showTool('')
  listTomos()
@@ -13176,7 +13184,10 @@ async function switchTomo(entry,navigate=false,progress=null){
  $('main').inert=$('header').inert=true
  tomoNote.textContent='Loading · '+entry.name
  try{
-  if(qualitySlot?.t===entry&&!qualitySlot.volume)await qualitySlot.ready
+  if(!entry.resumeVolume&&!localDensity(entry)&&(entry.streamHeader?.large||originalJob(entry))){
+   await startOriginal(entry,false,true)
+   if(!localDensity(entry))throw Error(originalJob(entry)?.error||"Loading cancelled")
+  }
   const cached=entry.resumeVolume||localDensity(entry)
   const f=cached?.file||await entryFile(entry,undefined,progress ? fraction=>progress(fraction*.8) : undefined),handle=entry.handle||null
   const loaded=cached||await readMRC(f,progress ? fraction=>progress(.8+fraction*.2) : undefined)
@@ -13189,6 +13200,11 @@ async function switchTomo(entry,navigate=false,progress=null){
   modSource=undefined;objects=[];modHistory=[];obj=null;instance=-1;singleInstance();endClassify()
   releaseRenderers()
   currentTomo=entry
+  if(local?.streaming&&entry.index!=null&&!originalJob(entry)&&loaded.file.size>=streamThreshold){
+   originals.set(entry,{t:entry,stamp:entry.stamp,volume:loaded,file:loaded.file,done:true,
+    bytes:loaded.blocks.reduce((n,b)=>n+b.byteLength,0),used:performance.now(),controller:new AbortController(),ready:Promise.resolve()})
+  }
+  trimOriginals()
   if(entry.state)loaded.spacing=entry.state.spacing.slice()
   if(entry.calibration&&!entry.state)loaded.spacing=entry.calibration.slice()
   loaded.sessionCalibration=!!entry.calibration;loaded.name=entry.name
@@ -16481,6 +16497,7 @@ async function resumeProject(){
  appState.project.pending=null;$('#relinkBox').hidden=$('#saveNameRow').hidden=true
  projectNote('Opened · '+name+(entries.some(t=>t.recalibrated)?' · Updated MRC calibration':''));projectMenu(false)
  restoreProjectUI(doc.ui,entries)
+ scheduleOriginal()
  lockReload(false)
  const ui=doc.ui, page=ui?.page||(doc.reviewIndex>=0?'view':doc.reviewOnly?'start':'navigate')
  const viewIndex=page==='view'&&entries[doc.reviewIndex]?doc.reviewIndex:-1
@@ -17290,6 +17307,7 @@ $("#libCsv").onclick = libRun(() => {
 });
 
 function useDiskHeader(t, info) {
+  const cached = originalJob(t);
   t.stamp = info.stamp;
   if(t.streamHeader)t.streamHeader.spacing=info.spacing.slice();
   delete t.digest;
@@ -17301,7 +17319,13 @@ function useDiskHeader(t, info) {
   const bytes = Uint8Array.from(info.header.match(/../g), (s) =>
     parseInt(s, 16),
   );
-  for (const v of new Set([t.stack?.full, t === currentTomo ? volume : null])) {
+  if (cached) {
+    (cached.previousStamps ??= new Set()).add(cached.stamp);
+    cached.stamp=info.stamp;
+    cached.header={stamp:info.stamp,spacing:info.spacing,bytes};
+    if(cached.file)cached.file=calibratedFile(cached.file,cached.header);
+  }
+  for (const v of new Set([cached?.volume,t.stack?.full, t === currentTomo ? volume : null])) {
     if (!v) continue;
     v.spacing = info.spacing.slice();
     v.disk = info.spacing.slice();
@@ -17525,7 +17549,7 @@ window.analysisSession = {
     entry.tags = r.tags || [];
     if (r.review)
       entry.review = { marks: [], shots: [], ...entry.review, ...r.review };
-    if (currentTomo !== entry && (await inspectInput(entry))?.large) {
+    if (currentTomo !== entry && !localDensity(entry) && (await inspectInput(entry))?.large) {
       showGallery()
       if(xyz?.length===3)entry.viewPosition=xyz
       await warmTask
@@ -18055,7 +18079,7 @@ $('#thumbSwitch').onchange=drawLibrary
 libraryDialog.addEventListener('close',()=>{thumbObserver.disconnect();thumbEpoch++;thumbQueue=[]})
 
 // Optional TSP2 fields. Only known, passive form controls can be restored.
-const projectFields='paintMode qualityMode qualityAhead qualityLimit autoOriginal sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder rvScale rvLength setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
+const projectFields='paintMode qualityMode qualityAhead qualityLimit autoOriginal originalBudget sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder rvScale rvLength setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
 function projectUI(){
  const panel=$('#galleryView')
  const fast=$('#fastNav[open]')?.session?.()
@@ -18093,7 +18117,8 @@ function restoreProjectUI(ui,entries){
  trimPlanes()
  $('#sumLength').disabled=['auto','off'].includes($('#sumUnits').value)
  document.querySelectorAll('#startTools details,#summaryTools details,#reviewDock details,#reviewPanel details').forEach((d,i)=>{
-  if(typeof ui.sections?.[i]==='boolean')d.open=ui.sections[i]
+  const slot=ui.fields?.originalBudget===undefined?i-1:i
+  if(typeof ui.sections?.[slot]==='boolean')d.open=ui.sections[slot]
  })
  $('#galleryView').classList.toggle('viewFocus',!!ui.focus)
  $('#viewFocus').textContent=ui.focus?'Panels':'Focus'
@@ -18851,7 +18876,7 @@ async function openStreamView(i) {
   $("#galleryTotal").textContent = "Preparing View · " + t.name;
   if (browsing >= 0) $("#galleryMessage").textContent = "Preparing " + t.name;
   try {
-    if (browsing < 0 && !restoredView && quality()==="Adaptive")
+    if (!localDensity(t) && browsing < 0 && !restoredView && quality()==="Adaptive")
       getPlane(t, 0, s.position[2], streamLoader.signal).catch(() => {});
     const { data, w, h, low, high } = await streamRead(
       t,
@@ -18864,9 +18889,11 @@ async function openStreamView(i) {
     Object.assign(s, { w, h, lo: low, gain: 255 / (high - low), data });
     buildProjection(s, 2000000);
     streamViews.set(s, true);
-    while (streamViews.size > 4) {
+    let proxyBytes = [...streamViews.keys()].reduce((n,x)=>n+(x.data?.byteLength||0),0);
+    while (streamViews.size > 1 && proxyBytes > 512 * 1024 ** 2) {
       const first = streamViews.keys().next().value;
       streamViews.delete(first);
+      proxyBytes -= first.data?.byteLength||0;
       delete first.data;
       delete first.projection;
     }
@@ -19149,8 +19176,8 @@ function streamNavigate(index, saved=null) {
     " GiB";
   el("#fastFull").title =
     "Download this volume for full Model, Segment, Slicer and export tools";
-  if(qualitySlot?.t===entry){
-    const job=qualitySlot
+  if(originalJob(entry)){
+    const job=originalJob(entry)
     el("#fastFull").textContent="Full analysis · Preloading…"
     job.ready.then(()=>{
       if(dialog.open)el("#fastFull").textContent=localDensity(entry)?"Full analysis · Ready":"Full analysis"
@@ -19183,159 +19210,273 @@ function streamNavigate(index, saved=null) {
   change();
 }
 
-// Only the current View can start an automatic transfer. Streamed planes
-// remain available while the original downloads and decodes in a worker.
-let qualitySlot = null,
-  qualityAheadJob,
-  qualitySource,
-  loadTimer;
+// The project owns the queue. A view change never cancels a transfer.
+let qualityAheadJob, qualitySource, runningOriginal;
 const quality = () => $("#qualityMode").value;
-const heldVolumes = new WeakSet();
+const originals = new Map(),
+  pendingOriginals = [],
+  heldVolumes = new WeakSet();
+const preloadEnabled = () =>
+  $("#autoOriginal").checked && quality() !== "Preview";
+function originalJob(t) {
+  const job = originals.get(t);
+  return job && (!job.stamp || job.stamp === t.stamp) ? job : null;
+}
 function localDensity(t) {
   if (!t) return null;
   if (t === currentTomo && volume) return volume;
-  return (
-    t.stack?.full ||
-    (qualitySlot?.t === t && qualitySlot.stamp === t.stamp
-      ? qualitySlot.volume
-      : null)
-  );
+  const job = originalJob(t);
+  if (job?.volume) job.used = performance.now();
+  return t.stack?.full || job?.volume || null;
+}
+function calibratedFile(file, header) {
+  return new File([header.bytes, file.slice(1024)], file.name, {
+    lastModified: +header.stamp.split(",")[1],
+  });
+}
+function originalStatus(t) {
+  const j = originalJob(t);
+  if (!j) return "";
+  if (j.volume) return "Ready";
+  if (j.error) return "Failed";
+  if (j.done) return "Cached";
+  return j === runningOriginal ? j.percent + "%" : "Queued";
+}
+function originalRow(t, i) {
+  const row = $("#startRows").children[i];
+  if (row) {
+    row.dataset.original = originalStatus(t);
+    const cell = row.children[1];
+    if (cell) cell.dataset.state = row.dataset.original;
+  }
 }
 function qualityControls() {
   const t = tomos[browsing],
     b = $("#qualityLoad");
+  $("#startPreload").checked = $("#autoOriginal").checked;
+  const jobs = [...originals.values()];
+  $("#originalCount").textContent =
+    jobs.filter((j) => j.volume || (j.file && j.done)).length +
+    " / " +
+    jobs.length +
+    " cached" +
+    (quality() === "Preview" ? " · Preview" : "");
   if (!t?.stack) return;
-  const job = qualitySlot?.t === t ? qualitySlot : null;
+  const j = originalJob(t);
   b.disabled = !!t.stack.full || t === currentTomo;
   b.textContent = b.disabled
     ? "Local volume"
-    : job
-      ? job.volume
-        ? "Release Full Volume"
-        : (job.auto ? "Preloading" : "Loading") +
-          " · " +
-          job.percent +
-          "% · Cancel"
-      : "Load Full Volume" +
-        (t.streamHeader
-          ? " · " + (t.streamHeader.size / 1024 ** 3).toFixed(2) + " GiB"
-          : "");
+    : j?.volume
+      ? "Release Full Volume"
+      : j && !j.done
+        ? (j === runningOriginal ? "Loading · " + j.percent + "%" : "Queued") +
+          " · Cancel"
+        : j?.file
+          ? "Decode cached volume"
+          : "Load Full Volume" +
+            (t.streamHeader
+              ? " · " + (t.streamHeader.size / 1024 ** 3).toFixed(2) + " GiB"
+              : "");
+}
+function discardOriginal(t) {
+  const j = originals.get(t);
+  if (!j) return;
+  originals.delete(t);
+  j.controller.abort();
+  const i = pendingOriginals.indexOf(j);
+  if (i >= 0) pendingOriginals.splice(i, 1);
+  if (runningOriginal !== j) j.resolve();
+  originalRow(t, tomos.indexOf(t));
 }
 function releaseOriginal() {
-  clearTimeout(loadTimer);
-  const prior = qualitySlot;
-  qualitySlot = null;
-  prior?.controller.abort();
+  for (const t of originals.keys()) discardOriginal(t);
+  streamViews.clear();
   qualityControls();
 }
-function scheduleOriginal() {
-  clearTimeout(loadTimer);
-  const t = tomos[browsing];
-  if (qualitySlot && qualitySlot.t !== t && !qualitySlot.volume)
-    releaseOriginal();
-  if (
-    !gallery.open ||
-    !t?.stack ||
-    quality() === "Preview" ||
-    !$("#autoOriginal").checked ||
-    heldVolumes.has(t) ||
-    localDensity(t) ||
-    qualitySlot?.t === t
-  )
-    return;
-  loadTimer = setTimeout(() => {
-    if (
-      gallery.open &&
-      tomos[browsing] === t &&
-      !opening &&
-      !switching &&
-      !localDensity(t) &&
-      qualitySlot?.t !== t
-    )
-      startOriginal(t, true);
-  }, 650);
+// Retain the File separately. Returning to a cold entry only costs local decode.
+function trimOriginals(reserve = 0, keep = null) {
+  const jobs = [...originals.values()]
+    .filter((j) => j.volume)
+    .sort((a, b) => a.used - b.used);
+  let total = reserve + jobs.reduce((n, j) => n + j.bytes, 0);
+  const limit = Number($("#originalBudget").value) * 1024 ** 3;
+  for (const j of jobs) {
+    if (total <= limit) break;
+    if (j.t === currentTomo || j.t === tomos[browsing] || j.t === keep)
+      continue;
+    total -= j.bytes;
+    j.volume = null;
+    originalRow(j.t, tomos.indexOf(j.t));
+  }
+  return total <= limit;
 }
-function startOriginal(t, auto) {
-  releaseOriginal();
-  const job = (qualitySlot = {
+function scheduleOriginal() {
+  for (const t of originals.keys())
+    if (!tomos.includes(t) || !originalJob(t)) discardOriginal(t);
+  if (preloadEnabled())
+    for (const t of tomos) {
+      if (
+        !local?.streaming ||
+        t.index == null ||
+        heldVolumes.has(t) ||
+        t === currentTomo ||
+        t.stack?.full ||
+        (t.streamHeader && !t.streamHeader.large)
+      )
+        continue;
+      const j = originalJob(t);
+      if (!j || (j.file && j.done && !j.volume && t === tomos[browsing]))
+        startOriginal(t, true);
+    }
+  qualityControls();
+}
+function startOriginal(t, auto, priority = !auto) {
+  const old = originalJob(t);
+  if (old?.volume) return old.ready;
+  if (old && !old.done) {
+    if (priority) {
+      old.auto = false;
+      const i = pendingOriginals.indexOf(old);
+      if (i > 0) pendingOriginals.unshift(...pendingOriginals.splice(i, 1));
+    }
+    return old.ready;
+  }
+  const j = {
     t,
     auto,
     stamp: t.stamp,
+    file: old?.file,
     controller: new AbortController(),
     percent: 0,
-  });
+  };
+  j.ready = new Promise((resolve) => (j.resolve = resolve));
+  originals.set(t, j);
+  if (priority || (old?.file && t === tomos[browsing]))
+    pendingOriginals.unshift(j);
+  else pendingOriginals.push(j);
+  originalRow(t, tomos.indexOf(t));
+  pumpOriginals();
+  return j.ready;
+}
+async function pumpOriginals() {
+  if (runningOriginal || !pendingOriginals.length) return;
+  const j = (runningOriginal = pendingOriginals.shift());
+  const {
+    t,
+    controller: { signal },
+  } = j;
   function progress(x) {
-    if (job !== qualitySlot) throw new DOMException("Cancelled", "AbortError");
+    if (signal.aborted || !tomos.includes(t))
+      throw new DOMException("Cancelled", "AbortError");
     const n = Math.floor(x * 100);
-    if (n !== job.percent) {
-      job.percent = n;
+    if (j.percent !== n) {
+      j.percent = n;
+      originalRow(t, tomos.indexOf(t));
       qualityControls();
     }
   }
-  qualityControls();
-  job.ready = (async () => {
-    try {
-      const f = await entryFile(t, job.controller.signal, (x) =>
-        progress(0.8 * x),
-      );
-      progress(0.8);
-      const v = await features.gallery.decodeGalleryStack(
-        f,
-        0,
-        job.controller.signal,
-        (x) => progress(0.8 + 0.2 * x),
-        true,
-      );
-      if (job !== qualitySlot) return;
-      if (
-        t.stamp !== job.stamp ||
-        v.shape.some((x, i) => x !== t.stack.shape[i])
-      )
-        throw Error("Source changed · reload the volume");
-      job.volume = v;
-      if (t === tomos[browsing]) {
-        if (!job.auto) $("#qualityMode").value = "Original";
-        releaseStream();
-        queueView();
-      }
-    } catch (e) {
-      if (job === qualitySlot) {
-        qualitySlot = null;
-        heldVolumes.add(t);
-        if (t === tomos[browsing])
-          $("#galleryMessage").textContent =
-            "Original unavailable · " + e.message;
-      }
-    } finally {
-      qualityControls();
+  try {
+    const h = await inspectInput(t);
+    if (j.auto && h && !h.large) {
+      discardOriginal(t);
+      return;
     }
-  })();
-  return job.ready;
+    progress(0);
+    j.stamp = t.stamp;
+    if (!j.file)
+      j.file = await entryFile(
+        t,
+        signal,
+        (x) => progress(0.8 * x),
+        (f, stamp) => {
+          if (!j.previousStamps?.has(stamp)) return f;
+          return calibratedFile(f, j.header);
+        },
+      );
+    progress(0.8);
+    const shape = h?.shape || t.stack.shape;
+    const fits = trimOriginals(j.file.size, t);
+    if (!fits && j.auto && t !== tomos[browsing]) return;
+    const v = await features.gallery.decodeGalleryStack(
+      j.file,
+      0,
+      signal,
+      (x) => progress(0.8 + 0.2 * x),
+      true,
+    );
+    progress(1);
+    if (t.stamp !== j.stamp || v.shape.some((x, i) => x !== shape[i]))
+      throw Error("Source changed · reload the volume");
+    if (j.header) {
+      v.file = j.file;
+      v.spacing = j.header.spacing.slice();
+      v.disk = v.spacing.slice();
+      v.header = new DataView(j.header.bytes.buffer);
+    }
+    j.volume = v;
+    j.bytes = v.blocks.reduce((n, b) => n + b.byteLength, 0);
+    j.used = performance.now();
+    if (t === tomos[browsing] && gallery.open && t.stack) {
+      if (j.manual) $("#qualityMode").value = "Original";
+      queueView();
+    }
+  } catch (e) {
+    if (!signal.aborted) {
+      j.error = e.message;
+      heldVolumes.add(t);
+      if (t === tomos[browsing])
+        $("#galleryMessage").textContent =
+          "Original unavailable · " + e.message;
+    }
+  } finally {
+    j.done = true;
+    runningOriginal = null;
+    j.resolve();
+    originalRow(t, tomos.indexOf(t));
+    qualityControls();
+    pumpOriginals();
+  }
 }
 $("#qualityLoad").onclick = () => {
-  const t = tomos[browsing];
+  const t = tomos[browsing],
+    j = originalJob(t);
   if (!t || t.stack.full || t === currentTomo) return;
-  if (qualitySlot?.t === t) {
+  if (j && (!j.done || j.volume)) {
     heldVolumes.add(t);
-    releaseOriginal();
+    discardOriginal(t);
+    qualityControls();
     queueView();
     return;
   }
   heldVolumes.delete(t);
-  return startOriginal(t, false);
+  startOriginal(t, false);
+  originals.get(t).manual = true;
+  qualityControls();
 };
-$("#autoOriginal").onchange = (e) => {
-  if (!e.target.checked && qualitySlot?.auto && !qualitySlot.volume)
-    releaseOriginal();
-  if (tomos[browsing]) heldVolumes.delete(tomos[browsing]);
+function updatePreload() {
+  if (!preloadEnabled()) {
+    for (const [t, j] of originals)
+      if (j.auto && !j.done) {
+        if (j.file) {
+          j.controller.abort();
+          j.done = true;
+        } else discardOriginal(t);
+      }
+  }
   scheduleOriginal();
+}
+$("#startPreload").onchange = (e) => {
+  $("#autoOriginal").checked = e.target.checked;
+  if (e.target.checked && quality() === "Preview")
+    $("#qualityMode").value = "Adaptive";
+  updatePreload();
 };
+$("#originalBudget").onchange = () => trimOriginals();
+$("#autoOriginal").onchange = updatePreload;
 $("#qualityMode").onchange = () => {
-  if (quality() === "Preview" && qualitySlot?.auto && !qualitySlot.volume)
-    releaseOriginal();
   releaseStream();
   queueView();
-  scheduleOriginal();
+  updatePreload();
 };
 function trimPlanes() {
   while (streamBytes > +$("#qualityLimit").value * 1024 ** 2) {

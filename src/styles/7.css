@@ -451,3 +451,10 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 #qualityInfo{font:12px/1.5 monospace;overflow-wrap:anywhere}
 #linkedPick canvas{position:static;height:auto;aspect-ratio:1;transform:none}
 #gallery #reviewPanel #densityPlot{pointer-events:none;transform:none;position:static;width:100%;height:44px;display:block;background:#0d141c}
+#startRows span[data-state]:not([data-state=""])::before{
+  content:attr(data-state);float:right;color:var(--accent);font:11px monospace;margin-left:6px
+}
+#startBody:has(#startEmpty:not([hidden])) #startTools details:first-child[open]{
+  display:flex;align-items:center;gap:22px;flex-wrap:wrap
+}
+#startBody:has(#startEmpty:not([hidden])) #startTools .startLine{margin-top:0}

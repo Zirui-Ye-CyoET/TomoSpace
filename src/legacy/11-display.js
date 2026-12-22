@@ -300,13 +300,14 @@ $('#download').onclick=()=>{
  a.href=URL.createObjectURL(new Blob([volume.file.slice(0,40),patch(),volume.file.slice(52)]))
  a.download='edited-'+volume.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
-// Keep file references and annotation state, never the decoded voxel blocks, for inactive volumes.
+// Session originals are managed separately from annotation state.
 const tomos=appState.tomos,tomoList=$('#tomoList'),tomoNote=$('#tomoNote')
 let currentTomo=null,switching=false
 appState.tools.shortcut('display',e=>{
  if(switching){e.stopImmediatePropagation();e.preventDefault()}
 },true)
 function listTomos(){
+ for(const t of originals.keys())if(!tomos.includes(t))discardOriginal(t)
  const i=tomos.indexOf(currentTomo)
  $('#tomoPanel').hidden=!tomos.length
  $('#tomoCount').textContent=(i+1)+' / '+tomos.length

@@ -1,5 +1,11 @@
 # Release history
 
+## v0.7.8
+
+- Queue streaming originals from Start, keeping queued work alive across view changes and subsequent imports.
+- Share original files and decoded volumes between View and Navigate. Retain local copies after decoded cache eviction and refresh their metadata after verified header edits.
+- Show per-row progress, preload controls and a configurable decoded cache budget. Preserve the slice-only path and the previous project panel layout.
+
 ## v0.7.7
 
 - Browse Linux projects and recovery files from the welcome screen, Project menu and Library. Relink moved MRCs on the server and reuse verified Linux file identities across launches.

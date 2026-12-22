@@ -1,4 +1,4 @@
-# TomoSpace 0.7.7 field guide
+# TomoSpace 0.7.8 field guide
 
 ## Start a session
 
@@ -70,7 +70,7 @@ Create a layer before experimenting. History retains up to 100 layer and selecti
 - Automatic saves and rotated copies are written directly into Project/.recovery and are available in Recent & recovery after exit. Back up hidden files too. Legacy files stay in place.
 - Save the project to preserve Start membership, binning choices, View and Summary settings. A completed 4x to 8x conversion shows an 8x current input and the applied recipe. Use previous volume checks the prior source when available. If sources are unavailable, check the saved list and locate the originals. Older files cannot supply settings that were never recorded.
 
-## Annotation workspace in 0.7.7
+## Annotation workspace in 0.7.8
 
 Press M in Navigate. In Object Properties choose Center only and Pick center, or Tail → Head. Middle-click adds directly. In Pick mode use left clicks. After the tail you can scroll to another depth. Click the head to commit one particle. Escape cancels a draft. Use Flip to swap endpoints. Select Move center, Move head or Move tail and right-click the new position. Review shows XY crops with batch ratings. Double-click to locate. Native Model JSON v2 keeps IDs, QC and named endpoints. Use new filenames when upgrading.
 
@@ -104,7 +104,7 @@ Restart the Windows bridge after an upgrade. For launcher-backed volumes of 16 M
 
 ## View fidelity and linked tracing
 
-Image Quality defaults to Adaptive. Original requests Float32 source sections on streaming launchers. The Slicer averages trilinear samples, with a maximum output edge of 1800 pixels. 3D remains a preview. Preload original starts after 650 ms in Adaptive or Original. It transfers only the active volume. Navigate reuses it. Turn off preloading or select Preview to conserve bandwidth. Use Cancel or Release Full Volume to stop a transfer or free the View copy.
+Image Quality defaults to Adaptive. Original requests Float32 source sections on streaming launchers. The Slicer averages trilinear samples, with a maximum output edge of 1800 pixels. 3D remains a preview. Start queues large streaming originals at import, one at a time. Ready entries reuse decoded data in View and Navigate. Cached entries re-decode locally. Set the decoded cache budget in Start → Originals (default 16 GiB). Active volumes may exceed the target. Browser file storage, previews and rendering use additional resources. Reloading or leaving the project ends the cache session. Turn off preloading or select Preview to conserve bandwidth. Use Cancel or Release Full Volume to stop a transfer or free the View copy.
 
 In Navigate, use Full analysis for a streamed input. Center near the target, press M, and select a Filament object. Under Geometry choose Trace. Rotate the local projection by dragging. Click a dark or bright feature and verify its depth in XY. The projection uses an extremum along the ray, so overlapping fibers can produce an incorrect depth. Scroll on the left for center Z, Shift-click on the right to refine the center. Click along the fiber in XY and scroll on the right for end Z. Add & continue extends the trace. Reverse changes polarity. Finish filament commits one editable curve. Cancel discards the draft. Sample particles creates a separate group. In RELION export, Use filament tangent as +Z optionally initializes the axis for that group. Validate polarity, spacing and roll before extraction.
 

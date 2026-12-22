@@ -423,6 +423,7 @@ function drawStartRow(t,i){
   row.lastChild.title=t.mdoc.note
   row.lastChild.textContent+=t.mdoc.input?' · MDOC':' · Check'
  }
+ originalRow(t,i)
  row.title=(t.label||t.originalName)+(t.binRecipe?' · Applied '+t.binRecipe.input+'× → '+t.binRecipe.target+'×':'')
  row.classList.toggle('chosen',startSelection.has(t))
  row.setAttribute('aria-selected',String(startSelection.has(t)))
@@ -632,7 +633,8 @@ async function createBinned(t,d){
  const factor=d.target/d.input
  if(!Number.isSafeInteger(factor)||factor<2||!t.cover||factor>Math.min(...t.cover.shape))throw Error('Check binning for '+t.name)
  if(!chosen&&!serverActive())throw Error('Select a working directory')
- const v=t===currentTomo?volume:t.stack?.full||await readMRC(await entryFile(t),()=>{})
+ if(originalJob(t)&&!localDensity(t))await startOriginal(t,false,true)
+ const v=localDensity(t)||await readMRC(await entryFile(t),()=>{})
  const sourceVolume={...v,spacing:d.spacing||startSpacing(t)||v.spacing}
  const blob=await binMRC(sourceVolume,factor,n=>startMessage.textContent=t.name+' · '+n+'%',d.target)
  const stem=volumeStem(d.name||t.name)
@@ -802,8 +804,7 @@ function galleryMode(i){
  $('#gallerySelect').hidden=i>=0
  $('#summaryWorkspace').hidden=$('#summaryFooter').hidden=true
  $('#summaryTab').classList.remove('on')
- pointFit=rvDrag=null;alignHint();enterTime=null;browsing=i;clearTimeout(loadTimer)
- if(qualitySlot?.auto&&!qualitySlot.volume&&qualitySlot.t!==tomos[i])releaseOriginal()
+ pointFit=rvDrag=null;alignHint();enterTime=null;browsing=i
  const view=i>=0
  $('#galleryTab').classList.toggle('on',!view);$('#viewTab').classList.toggle('on',view)
  if(!warming)$('#galleryTotal').textContent=tomos.length+' tomograms'
@@ -884,8 +885,6 @@ function closeGallery(){
  if(opening||savingSummary||applyingStart)return
  releaseStream()
  if(warming)warmAbort.abort()
- clearTimeout(loadTimer)
- if(qualitySlot?.auto&&!qualitySlot.volume)releaseOriginal()
  pointFit=rvDrag=null;alignHint();cancelAnimationFrame(viewFrame);viewFrame=0;browsing=-1;viewXY.width=1
  viewRaw=null;endFaceXZ();projectMenu(false);gallery.close()
 }
@@ -895,10 +894,8 @@ async function navigateXY(i=browsing,fullVolume=false){
  const message=$(browsing<0?'#galleryTotal':'#galleryMessage')
  if(!entry.stack)return
  if(browsing===i)rvFlush()
- clearTimeout(loadTimer)
  if(entry.stack.remote&&!localDensity(entry)&&!fullVolume&&entry!==currentTomo){
   releaseStream()
-  if(i===browsing&&$('#autoOriginal').checked&&quality()!=='Preview'&&!heldVolumes.has(entry)&&qualitySlot?.t!==entry)startOriginal(entry,true)
   return streamNavigate(i)
  }
  opening=true

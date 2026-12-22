@@ -1,3 +1,9 @@
+# TomoSpace v0.7.8
+
+Start queues streaming originals serially on import. The session retains browser Files and trims inactive decoded blocks to a configurable target. View and Navigate share jobs. Verified header edits patch the cached copy. Release the original explicitly or end the session to drop it. Do not persist buffers in project files.
+
+Synthetic Chromium tests cover three 24 MiB volumes in Start, A-B-A block identity, header edits, forced local re-decode and Navigate with exactly three full requests. The sparse 11 x 1.25 GiB test disables preloading before import. The empty Start panel needed a layout fix to keep +Tomo accessible on compact screens. JS 47 and Python 22 unit checks passed. Verify sustained browser memory, temporary file capacity and tray reconnect on the Windows workstation connection. No real MRC data tested.
+
 # TomoSpace v0.7.7
 
 Linux sessions use the server project picker. Reopen through Import Project or Project > Open server. Inspect tests/resume-server.cjs for a full server restart, moved sources, View and Model restore, and reuse of one background transfer. TS_OLD can point to the v0.7.6 launcher. Fidelity covers stream navigation restore. Default preloading transfers the active file after 650 ms. The 11-volume slice-only regression explicitly disables this option. 47 JS and 22 Python checks passed. Synthetic Linux Chromium only. Verify Windows tray startup, original project integrity and transfer latency on the target workstation.

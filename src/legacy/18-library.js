@@ -651,6 +651,7 @@ $("#libCsv").onclick = libRun(() => {
 });
 
 function useDiskHeader(t, info) {
+  const cached = originalJob(t);
   t.stamp = info.stamp;
   if(t.streamHeader)t.streamHeader.spacing=info.spacing.slice();
   delete t.digest;
@@ -662,7 +663,13 @@ function useDiskHeader(t, info) {
   const bytes = Uint8Array.from(info.header.match(/../g), (s) =>
     parseInt(s, 16),
   );
-  for (const v of new Set([t.stack?.full, t === currentTomo ? volume : null])) {
+  if (cached) {
+    (cached.previousStamps ??= new Set()).add(cached.stamp);
+    cached.stamp=info.stamp;
+    cached.header={stamp:info.stamp,spacing:info.spacing,bytes};
+    if(cached.file)cached.file=calibratedFile(cached.file,cached.header);
+  }
+  for (const v of new Set([cached?.volume,t.stack?.full, t === currentTomo ? volume : null])) {
     if (!v) continue;
     v.spacing = info.spacing.slice();
     v.disk = info.spacing.slice();

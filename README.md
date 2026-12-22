@@ -1,12 +1,16 @@
-# TomoSpace v0.7.7
+# TomoSpace v0.7.8
 
 A personal cryo-ET workspace for MRC browsing, multi-volume review, QC and detailed inspection. Start with the [field guide](outputs/Manual.md).
 
 ## Resume a project
 
-Use **Import Project → Choose server .tsp…** over SSH. Select a Linux workspace and click **Done**. Use **Locate on server…** to reconnect moved volumes. In View, **Preload original** loads one volume in the background for Original and Navigate. Disable this option for slice-only access.
+Use **Import Project → Choose server .tsp…** over SSH. Select a Linux workspace and click **Done**. Use **Locate on server…** to reconnect moved volumes.
 
-[Chinese manual](guides/TomoSpace-v0.7.7-zh.md) · [Packages](packages)
+## Preload from Start
+
+Start queues streaming originals (16 MiB or larger) one by one on import. View and Navigate reuse decoded data. **Ready** means decoded, **Cached** means the browser can decode the local file again without another whole-volume transfer. The 16 GiB default is a decoded cache target, excluding active tools, previews and browser file storage. Reduce it on smaller computers. Disable **Preload original** before import for slice-only work. Refreshing the tab or reopening the project starts a new cache session.
+
+[Chinese manual](guides/TomoSpace-v0.7.8-zh.md) · [Packages](packages)
 
 ## Windows
 

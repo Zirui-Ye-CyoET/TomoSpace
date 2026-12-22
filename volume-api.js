@@ -154,7 +154,7 @@ window.welcomeProject = function (cfg, enter) {
   #dirPath{font:13px/1.5 monospace;max-height:72px;overflow:auto;overflow-wrap:anywhere;color:#9ddcca}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.7</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.8</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>

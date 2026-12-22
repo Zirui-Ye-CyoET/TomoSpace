@@ -226,7 +226,7 @@ export function createGallery(ctx) {
     img.close();
     plate.replaceChildren(canvas);
   }
-  async function entryFile(entry, signal, onProgress) {
+  async function entryFile(entry, signal, onProgress, reconcileHeader) {
     let f;
     if (entry.index != null) {
       const result = await new window.VolumeAPI(ctx.local.key).full(entry.index,signal);
@@ -250,6 +250,7 @@ export function createGallery(ctx) {
         lastModified: Number(result.headers.get("X-Modified")),
       });
     } else f = entry.handle ? await entry.handle.getFile() : entry.file;
+    if (reconcileHeader) f=reconcileHeader(f,[f.size,f.lastModified].join());
     const stamp = [f.size, f.lastModified].join();
     if (entry.stamp && entry.stamp !== stamp)
       throw Error("File changed · Add it again");

@@ -134,6 +134,7 @@ async function appendTomos(entries,target){
  if(warming&&warmAbort.signal.aborted)await warmTask
  const offset=tomos.length
  for(const t of entries)tomos.push(t)
+ scheduleOriginal()
  if(warming)entries.forEach((entry,i)=>appendGalleryTile(entry,offset+i))
  if(entries.length>1)showTool('')
  listTomos()
@@ -195,7 +196,10 @@ async function switchTomo(entry,navigate=false,progress=null){
  $('main').inert=$('header').inert=true
  tomoNote.textContent='Loading · '+entry.name
  try{
-  if(qualitySlot?.t===entry&&!qualitySlot.volume)await qualitySlot.ready
+  if(!entry.resumeVolume&&!localDensity(entry)&&(entry.streamHeader?.large||originalJob(entry))){
+   await startOriginal(entry,false,true)
+   if(!localDensity(entry))throw Error(originalJob(entry)?.error||"Loading cancelled")
+  }
   const cached=entry.resumeVolume||localDensity(entry)
   const f=cached?.file||await entryFile(entry,undefined,progress ? fraction=>progress(fraction*.8) : undefined),handle=entry.handle||null
   const loaded=cached||await readMRC(f,progress ? fraction=>progress(.8+fraction*.2) : undefined)
@@ -208,6 +212,11 @@ async function switchTomo(entry,navigate=false,progress=null){
   modSource=undefined;objects=[];modHistory=[];obj=null;instance=-1;singleInstance();endClassify()
   releaseRenderers()
   currentTomo=entry
+  if(local?.streaming&&entry.index!=null&&!originalJob(entry)&&loaded.file.size>=streamThreshold){
+   originals.set(entry,{t:entry,stamp:entry.stamp,volume:loaded,file:loaded.file,done:true,
+    bytes:loaded.blocks.reduce((n,b)=>n+b.byteLength,0),used:performance.now(),controller:new AbortController(),ready:Promise.resolve()})
+  }
+  trimOriginals()
   if(entry.state)loaded.spacing=entry.state.spacing.slice()
   if(entry.calibration&&!entry.state)loaded.spacing=entry.calibration.slice()
   loaded.sessionCalibration=!!entry.calibration;loaded.name=entry.name
