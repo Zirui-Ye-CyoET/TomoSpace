@@ -1,0 +1,4 @@
+faaec0e6445c2baf066ea65e5087f18a72a8fd5060e59321f210e5defa0b6e7d  TomoSpace-v0.8.2-Desktop.zip
+81846f7d6632a1c7696e93525373c27da14235e5574d88a7f9545aa10ed8101f  TomoSpace-v0.8.2-Server.tar.gz
+51c39a7f37b2a2d3fdf5d8f2d82f5c8c30488d994a6bbbdaffcad3077d8243c8  TomoSpace-v0.8.2-Source.tar.gz
+0ce912541d1a7da7b32b489901e36eee095fd19499895ca39003d9f746050fe0  TomoSpace-v0.8.2-Workstation.zip

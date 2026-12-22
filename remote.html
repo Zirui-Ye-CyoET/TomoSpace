@@ -309,7 +309,7 @@
     </div>
   </dialog>
   <header>
-    <strong>TomoSpace</strong><b id="workspaceName" style="max-width:22vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">0.8.1</b
+    <strong>TomoSpace</strong><b id="workspaceName" style="max-width:22vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">0.8.2</b
     ><span id="title" class="stretch"></span><span id="save"></span
     ><button id="monitor">Performance</button><button id="full">Full analysis</button>
   </header>
@@ -1060,7 +1060,7 @@
     }
     $("#metricClear").onclick=()=>{timings.length=0;firstSlice=null;metrics()};
     $("#metricSave").onclick=()=>{
-      const payload={version:"0.8.1",at:new Date().toISOString(),firstSlice,scrollP95:percentile("scroll"),switchP95:percentile("switch"),timings,server:lastStats,used,limit,hits,bytes,loads,evictions,retries:api.retries||0,cancelled:queue.cancelled};
+      const payload={version:"0.8.2",at:new Date().toISOString(),firstSlice,scrollP95:percentile("scroll"),switchP95:percentile("switch"),timings,server:lastStats,used,limit,hits,bytes,loads,evictions,retries:api.retries||0,cancelled:queue.cancelled};
       const a=document.createElement("a");
       a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
       a.download="TomoSpace-performance.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
@@ -1652,7 +1652,7 @@
     else window.welcomeProject(cfg,async ws=>{
       workspace=ws;
       $("#workspaceName").title=ws.path;
-      $("#workspaceName").textContent=ws.title||"0.8.1";
+      $("#workspaceName").textContent=ws.title||"0.8.2";
       cfg.dir=api.dir=ws.key;cfg.path=ws.path;
       if(ws.title||ws.importing){
         await $("#full").onclick({preventDefault(){}});

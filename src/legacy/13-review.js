@@ -67,7 +67,8 @@ function reviewInit(t){
  $('#rvContrast').value=r.contrast??1
  $('#rvStatus').textContent=''
  reviewGrade()
- if(!t.qProfile)t.qProfile=t.stack.rawProfile||reviewProfile(t.stack)
+ if(!t.qProfile&&!t.stack.remote)t.qProfile=t.stack.rawProfile||reviewProfile(t.stack)
+ if(t.stack.remote)prepareSide(t)
  if(!r.slab)autoSlab(t)
  if(!t.qProfile){$('#rvLo').value=$('#rvHi').value=''}
  drawReviewSlab();rvList();alignHint()
@@ -100,10 +101,10 @@ function rvRender(s){
  const sample=full?i=>(voxel(full,i)-s.lo)*s.gain:i=>s.data[i]
  const dx=u[0]*fx,dy=u[1]*fx,dz=u[2]*fx
  const count=pose.img||1
- const native=!full&&quality()!=="Preview"&&s.remote&&refineSection(s,rvFrame,count)
+ const native=!full&&s.remote&&refineSection(s,rvFrame,count)
  qualityLabel(s,native)
  if(native)raw.set(native)
- else if(quality()==="Original"&&!full)raw.fill(NaN)
+ else if((s.remote||quality()==="Original")&&!full)raw.fill(NaN)
  else for(let y=0,k=0;y<H;y++){
   let [X,Y,Z]=point(0,y)
   for(let x=0;x<W;x++,X+=dx,Y+=dy,Z+=dz,k+=4){
@@ -335,7 +336,7 @@ $('#rvShot').onclick=async()=>{
  if(rvBusy)return
  rvFlush()
  const t=tomos[browsing],r=reviewOf(t),status=$('#rvStatus')
- if(!localDensity(t)&&viewMode!==3&&quality()!=='Preview'&&(t.stack.remote?!detailJob?.value:quality()==='Original')){
+ if((viewFrame&&t.stack.remote)|| (viewMode===3&&t.stack.remote&&!serverRay?.value)||!localDensity(t)&&viewMode!==3&&(t.stack.remote?!detailJob?.value:quality()==='Original')){
   status.textContent='Wait for source detail before saving a snapshot.'
   return
  }

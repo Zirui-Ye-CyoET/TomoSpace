@@ -123,6 +123,7 @@ function volumeOptions(){
  return reviewNow().volume??={low:0,high:110,opacity:34,invert:false}
 }
 function reviewVolume(s,c,side=false){
+ if(s.remote&&side){c.width=s.side.width;c.height=s.side.height;c.getContext("2d").putImageData(s.side,0,0);return}
  const {w,h,d,samples}=s.projection,settings=side?{low:0,high:170,opacity:Math.sqrt(2/h)*100}:volumeOptions()
  const [u,v,n]=side?[[1,0,0],[0,0,1],[0,-1,0]]:sliceBasis(s.angles)
  const spacing=startSpacing(tomos[browsing])
@@ -135,6 +136,7 @@ function reviewVolume(s,c,side=false){
  const scale=side?[units[0],units[1],H/m/s.shape[2]]:units
  const pan=[0,0]
  if(!side)slabCamera={s,u,down,m,dims,W,H}
+ if(s.remote)return paintServerRay(s,c,u,down,n,W,H,m,scale,dims,settings)
  try{
   if(reviewRay===undefined)reviewRay=makeRayRenderer(true)
   if(reviewRay){
@@ -224,6 +226,7 @@ function miniImage(c,r){
 function slabMini(){
  const t=tomos[browsing],r=reviewNow(),c=$('#rvXZ')
  if(!t?.stack)return
+ if(t.stack.remote&&!t.stack.side){c.getContext("2d").clearRect(0,0,c.width,c.height);return}
  if(c.stack!==t.stack||c.metric!==String(startSpacing(t))){
   c.metric=String(startSpacing(t))
   reviewVolume(t.stack,c,true);c.stack=t.stack
@@ -259,6 +262,8 @@ function paintView(){
  if(!gallery.open||!s)return
  $('#rvCursor').hidden=true;$('#rvGuide').hidden=true;guideEdges=[]
  qualityControls()
+ viewXY.style.opacity=''
+ if(viewXY.frameMode!==viewMode)viewXY.frameStack=null
  const projection=viewMode===3
  $('#rvMag').textContent=+reviewZoom().toFixed(2)+'×'
  $('#rvVol').hidden=!projection
@@ -280,7 +285,8 @@ function paintView(){
  $('#rvUnit').textContent=projection?'—':rvState(tomos[browsing]).unit
  depthBar.min=0;depthBar.step=1
  if(projection){
-  reviewVolume(s,viewXY);qualityLabel(s,false)
+  const rendered=reviewVolume(s,viewXY);qualityLabel(s,false)
+  if(s.remote&&!rendered){$('#galleryPlane').textContent='3D · Rendering on server';return}
   const im=viewXY.getContext('2d').getImageData(0,0,viewXY.width,viewXY.height)
   const raw=new Float32Array(im.width*im.height)
   for(let i=0;i<raw.length;i++)raw[i]=im.data[4*i+1]
@@ -292,9 +298,20 @@ function paintView(){
  const width=Math.min(box.clientWidth,box.clientHeight*aspect)
  viewXY.style.width=width+'px';viewXY.style.height=width/aspect+'px'
  const localV=quality()!=='Preview'&&localDensity(tomos[browsing])
- const refined=!localV&&quality()!=='Preview'&&s.remote&&paintStreamPlane(s,viewMode)
+ const refined=!localV&&s.remote&&paintStreamPlane(s,viewMode)
  if(localV&&(quality()==='Original'||!s.full))localOriginal(s,viewMode,localV)
- else if(!refined&&quality()==='Original'){$('#densityRange').hidden=true;viewXY.width=s.shape[i];viewXY.height=s.shape[j]}
+ else if(!refined&&(s.remote||quality()==='Original')){
+  $('#densityRange').hidden=true
+  if(s.remote){
+   // Keep a dimmed last frame only within the same plane and source.
+   if(viewXY.frameStack!==s||viewXY.frameMode!==viewMode){viewXY.width=1;viewXY.height=1}
+   viewXY.style.opacity='.55'
+   $('#galleryPlane').textContent=axes[i]+axes[j]+' · Loading '+axes[k]+' '+s.position[k]
+   $('#qualityInfo').textContent='Waiting for server frame'
+   return
+  }
+  viewXY.width=s.shape[i];viewXY.height=s.shape[j]
+ }
  else if(!refined)planeImage(viewXY,s,viewMode,Math.ceil(Math.max(width,width/aspect)*devicePixelRatio))
  qualityLabel(s,refined)
  const zoom=reviewZoom()
@@ -308,6 +325,7 @@ function paintView(){
 }
 function queueView(){if(!viewFrame)viewFrame=requestAnimationFrame(paintView)}
 function chooseView(mode){
+ if(mode!==3){serverRay?.controller.abort();serverRay=null}
  if(mode!==3)endFaceXZ()
  pointFit=rvDrag=null;alignHint()
  viewXY.style.cursor='';viewMode=mode;guideDrag=orbit=null
@@ -883,8 +901,6 @@ function showXY(i){
  const list=chosenViews(),pos=list.indexOf(i)
  if(pos<0||opening||switching)return
  const st=tomos[i].stack
- if(st?.remote&&!st.data)return openStreamView(i)
- if(st?.remote){streamViews.delete(st);streamViews.set(st,true)}
  if(browsing!==i)visitVolume(tomos[i])
  const first=browsing<0
  if(first&&rvRotateOn)$('#rvRotate').click()

@@ -1,5 +1,11 @@
 # Release history
 
+## v0.8.2
+
+- Linux workstations now open supported MRC files of 16 MiB or larger on demand. Leave **Download originals** off. Start reads headers and thumbnails. View requests the current plane immediately and Navigate draws XY before XZ and YZ. Hot slices are reused.
+- The server computes the Z profile and renders a bounded 3D preview on demand. Z slab now shows a central XZ section. The browser still handles display adjustments, guides and interaction. Original requests a float section. Avoid Full analysis for routine inspection.
+- Full analysis, restoring active editing sessions, binning and some exports may still transfer the volume. Smaller inputs retain the local path. Previous automatic download settings are ignored on project import.
+
 ## v0.8.1
 
 - **Rapid QC** in View highlights the active rating. Use Tab or Shift+Tab, Z/X/C for low to high, 1/2 for previous and next, Space for Snapshot, B for Bookmark and Ctrl+Z for rating undo. Save tone presets and recall snapshot settings.

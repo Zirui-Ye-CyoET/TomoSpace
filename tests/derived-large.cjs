@@ -146,7 +146,7 @@ const { chromium } = require("playwright"),
       });
     await a.click("#compare81 .deskTitle>button");
     await a.locator("#galleryGrid button").first().dblclick();
-    await a.waitForFunction(() => browsing === 0 && !!tomos[0].stack.data);
+    await a.waitForFunction(() => browsing === 0 && !!detailJob?.value);
     assert.equal(full, 0);
     assert.deepEqual(errors, []);
     console.log(

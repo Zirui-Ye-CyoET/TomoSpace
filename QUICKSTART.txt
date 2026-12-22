@@ -1,4 +1,10 @@
-TomoSpace 0.8.1
+TomoSpace 0.8.2
+
+## v0.8.2
+
+- Linux workstations now open supported MRC files of 16 MiB or larger on demand. Leave **Download originals** off. Start reads headers and thumbnails. View requests the current plane immediately and Navigate draws XY before XZ and YZ. Hot slices are reused.
+- The server computes the Z profile and renders a bounded 3D preview on demand. Z slab now shows a central XZ section. The browser still handles display adjustments, guides and interaction. Original requests a float section. Avoid Full analysis for routine inspection.
+- Full analysis, restoring active editing sessions, binning and some exports may still transfer the volume. Smaller inputs retain the local path. Previous automatic download settings are ignored on project import.
 
 1. Extract the Desktop ZIP. Run Start_TomoSpace.cmd with Python 3.11 or 3.12 installed.
 2. Keep the terminal open. Choose New Project and a writable folder, or Import Project > Choose .tsp… > Done. Done restores the saved screen. For SSH sessions choose the server .tsp in the Linux workspace.
@@ -14,11 +20,3 @@ Library 2.0: star a row or save filters under Smart collections. Open Batch prog
 In Navigate press M. Choose Center only or Tail → Head. Use Pick to add with the left button. Export particles writes a ZIP. See outputs/Manual.md before using PEET tables.
 
 On Linux run tomospace from your working directory. The default workspace is ./TomoSpace/.
-
-## v0.8.1
-
-- **Rapid QC** in View highlights the active rating. Use Tab or Shift+Tab, Z/X/C for low to high, 1/2 for previous and next, Space for Snapshot, B for Bookmark and Ctrl+Z for rating undo. Save tone presets and recall snapshot settings.
-- **Start and Library** add import warnings, spreadsheet editing, tag exclusions and depth filters. Gallery adds batch ratings, custom covers and Alt+wheel depth. Return to the last Navigate workspace from the top bar. Bookmark locations under ROI/Measure.
-- **Score / Mask and Compare** link maps by suggested or manual matches. Check ambiguous names before saving with the launcher. Compare up to four sources with synchronized slice, zoom and contrast. External grids can use relative positions. Verify registration independently before drawing spatial conclusions.
-- **View particles** in full analysis pairs a switchable density view with a 3D overview. Ctrl+Left/Right cycles planes. Drag a box, add with Shift or Ctrl, delete selected records with Delete and undo with Ctrl+Z. Axis-only picks have an arbitrary reference roll.
-- **Jobs** opens on hover and pins on click. Gallery reserves Ready for decoded data. Preload overlaps transfer and decoding. Keep the session open for background leveling and save after completion. Full analysis supports up to 8 GiB of voxel data, 2^32 voxels, 16 MP per plane and 16384 per axis, subject to available memory.

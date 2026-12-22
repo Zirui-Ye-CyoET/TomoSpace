@@ -74,7 +74,7 @@ class PersonalHandler(app.Handler):
         super().end_headers()
 
 def main():
-    parser = argparse.ArgumentParser(description="TomoSpace v0.8.1 Linux · local desktop")
+    parser = argparse.ArgumentParser(description="TomoSpace v0.8.2 Linux · local desktop")
     parser.add_argument("--workspace", type=Path, help="use this directory instead of the pinned workspace")
     parser.add_argument("--no-browser", action="store_true", help="print the private URL without opening a browser")
     parser.add_argument("--check", action="store_true", help="check runtime and exit")
@@ -164,7 +164,7 @@ def main():
     if not args.remote and (not desktop or not (tk or shutil.which("zenity"))):
         print("Desktop picker may be unavailable. Use --workspace DIR and MRC paths.", file=sys.stderr)
     if args.check:
-        print("TomoSpace 0.8.1 | Python", sys.version.split()[0], "| SQLite", app.sqlite3.sqlite_version,
+        print("TomoSpace 0.8.2 | Python", sys.version.split()[0], "| SQLite", app.sqlite3.sqlite_version,
               "| Tk", tk, "| Zenity", bool(shutil.which("zenity")), "| display", bool(desktop))
         return
     try:

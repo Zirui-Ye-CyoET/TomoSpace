@@ -1,4 +1,10 @@
-# TomoSpace v0.8.1
+# TomoSpace v0.8.2
+
+## v0.8.2
+
+- Linux workstations now open supported MRC files of 16 MiB or larger on demand. Leave **Download originals** off. Start reads headers and thumbnails. View requests the current plane immediately and Navigate draws XY before XZ and YZ. Hot slices are reused.
+- The server computes the Z profile and renders a bounded 3D preview on demand. Z slab now shows a central XZ section. The browser still handles display adjustments, guides and interaction. Original requests a float section. Avoid Full analysis for routine inspection.
+- Full analysis, restoring active editing sessions, binning and some exports may still transfer the volume. Smaller inputs retain the local path. Previous automatic download settings are ignored on project import.
 
 ## v0.8.1
 
@@ -23,11 +29,11 @@ A personal cryo-ET workspace for MRC browsing, multi-volume review, QC and detai
 
 Use **Import Project → Choose server .tsp…** over SSH. Select a Linux workspace and click **Done**. Use **Locate on server…** to reconnect moved volumes.
 
-## Preload from Start
+## Optional full-volume caching
 
-Start queues streaming originals (16 MiB or larger) one by one on import. View and Navigate reuse decoded data. **Ready** means decoded, **Cached** means the browser can decode the local file again without another whole-volume transfer. The 16 GiB default is a decoded cache target, excluding active tools, previews and browser file storage. Reduce it on smaller computers. Disable **Preload original** before import for slice-only work. Refreshing the tab or reopening the project starts a new cache session.
+Enable **Download originals** to queue streaming originals (16 MiB or larger) one by one on import. View and Navigate reuse decoded data. **Ready** means decoded, **Cached** means the browser can decode the local file again without another whole-volume transfer. The 16 GiB default is a decoded cache target, excluding active tools, previews and browser file storage. Reduce it on smaller computers. Leave downloads off for slice-only work. Refreshing the tab or reopening the project starts a new cache session.
 
-[Chinese manual](guides/TomoSpace-v0.8.1-zh.md) · [Packages](packages)
+[Chinese manual](guides/TomoSpace-v0.8.2-zh.md) · [Packages](packages)
 
 ## Windows
 

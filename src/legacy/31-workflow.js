@@ -251,8 +251,7 @@ async function galleryCover(tile, z = null) {
         t.stack.rawProfile ||
         (t.stack.data ? reviewProfile(t.stack) : null);
       if (!prof && t.stack.remote) {
-        const frame = await streamRead(t, "proxy", null, "display", signal);
-        prof = reviewProfile(frame);
+        prof = await serverProfile(t,signal);
         if (prof) t.qProfile = prof;
       }
       if (!r.slab && prof?.cuts) range = prof.cuts;

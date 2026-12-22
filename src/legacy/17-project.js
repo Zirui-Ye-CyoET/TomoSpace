@@ -249,7 +249,9 @@ async function resumeProject(){
  await registerSources(entries,{},true)
  for(let i=0;i<entries.length;i++)entries[i]=await restoreGrid(entries[i],doc.entries[i])
  const prev=tomos.slice(),entry=entries[doc.active],state=entry.state
- const defer=!currentTomo&&doc.ui?.page!=='navigate'&&(await inspectInput(entry))?.large
+ const streamRestore=!currentTomo&&doc.ui?.page==='navigate'&&!doc.model&&!doc.slice&&!doc.measuring&&!doc.ui.painting&&!doc.reviewOnly&&(await inspectInput(entry))?.large
+ const defer=!currentTomo&&(streamRestore||doc.ui?.page!=='navigate')&&(await inspectInput(entry))?.large
+ if(streamRestore&&state?.P)entry.viewPosition=state.P.slice()
  const cached=localDensity(currentTomo)
  if(cached&&currentTomo.index!=null&&entry.index===currentTomo.index&&entry.stamp===currentTomo.stamp&&entry.digest===currentTomo.digest)entry.resumeVolume=cached
  releaseOriginal()
@@ -286,10 +288,10 @@ async function resumeProject(){
  lockReload(false)
  const ui=doc.ui, page=ui?.page||(doc.reviewIndex>=0?'view':doc.reviewOnly?'start':'navigate')
  const viewIndex=page==='view'&&entries[doc.reviewIndex]?doc.reviewIndex:-1
- const streamIndex=page==='stream'&&Number.isInteger(ui?.fast?.index)&&entries[ui.fast.index]?ui.fast.index:-1
+ const streamIndex=streamRestore?doc.active:page==='stream'&&Number.isInteger(ui?.fast?.index)&&entries[ui.fast.index]?ui.fast.index:-1
  const target=entries[streamIndex]||entries[viewIndex]||entry
  restoredView=null
- if(page==='navigate'&&!doc.reviewOnly){
+ if(page==='navigate'&&!doc.reviewOnly&&!streamRestore){
   if(gallery.open)closeGallery()
   if(ui?.painting&&activeLayer)paintMode(true)
   render()

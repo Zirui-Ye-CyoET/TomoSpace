@@ -1,4 +1,10 @@
-# TomoSpace 0.8.1 field guide
+# TomoSpace 0.8.2 field guide
+
+## v0.8.2
+
+- Linux workstations now open supported MRC files of 16 MiB or larger on demand. Leave **Download originals** off. Start reads headers and thumbnails. View requests the current plane immediately and Navigate draws XY before XZ and YZ. Hot slices are reused.
+- The server computes the Z profile and renders a bounded 3D preview on demand. Z slab now shows a central XZ section. The browser still handles display adjustments, guides and interaction. Original requests a float section. Avoid Full analysis for routine inspection.
+- Full analysis, restoring active editing sessions, binning and some exports may still transfer the volume. Smaller inputs retain the local path. Previous automatic download settings are ignored on project import.
 
 ## v0.8.1
 
@@ -117,11 +123,11 @@ Generate Leveled Tomogram writes a separate float32 MRC and transform JSON under
 
 ## Large workstation inputs
 
-Restart the Windows bridge after an upgrade. For launcher-backed volumes of 16 MiB and above, import reads headers and server thumbnails. Write original can finish while large-volume previews are pending. Small files retain the legacy path. View uses a bounded display proxy for 3D and slab estimation. Wait for Stream for detailed orthogonal and oblique slices. For thick slabs reduce Img if refinement exceeds 16 million samples. Stream Navigate links three planes. Scroll for depth and click to locate. Full analysis loads the active file for all tools. Binning can also transfer full volumes. First project verification reads density locally on the server.
+Restart the Windows bridge after an upgrade. For launcher-backed volumes of 16 MiB and above, import reads headers and server thumbnails. Write original can finish while large-volume previews are pending. Small files retain the legacy path. View requests a rendered 3D frame and per-section statistics from the server. Wait for Stream for detailed orthogonal and oblique slices. For thick slabs reduce Img if refinement exceeds 16 million samples. Stream Navigate links three planes. Scroll for depth and click to locate. Full analysis loads the active file for all tools. Binning can also transfer full volumes. First project verification reads density locally on the server.
 
 ## View fidelity and linked tracing
 
-Image Quality defaults to Adaptive. Original requests Float32 source sections on streaming launchers. The Slicer averages trilinear samples, with a maximum output edge of 1800 pixels. 3D remains a preview. Start queues large streaming originals at import, one at a time. Ready entries reuse decoded data in View and Navigate. Cached entries re-decode locally. Set the decoded cache budget in Start → Originals (default 16 GiB). Active volumes may exceed the target. Browser file storage, previews and rendering use additional resources. Reloading or leaving the project ends the cache session. Turn off preloading or select Preview to conserve bandwidth. Use Cancel or Release Full Volume to stop a transfer or free the View copy.
+Image Quality defaults to Adaptive. Original requests Float32 source sections on streaming launchers. The Slicer averages trilinear samples, with a maximum output edge of 1800 pixels. 3D remains a preview. With Download originals enabled, Start queues large streaming originals at import, one at a time. Ready entries reuse decoded data in View and Navigate. Cached entries re-decode locally. Set the decoded cache budget in Start → Originals (default 16 GiB). Active volumes may exceed the target. Browser file storage, previews and rendering use additional resources. Reloading or leaving the project ends the cache session. Turn off preloading or select Preview to conserve bandwidth. Use Cancel or Release Full Volume to stop a transfer or free the View copy.
 
 In Navigate, use Full analysis for a streamed input. Center near the target, press M, and select a Filament object. Under Geometry choose Trace. Rotate the local projection by dragging. Click a dark or bright feature and verify its depth in XY. The projection uses an extremum along the ray, so overlapping fibers can produce an incorrect depth. Scroll on the left for center Z, Shift-click on the right to refine the center. Click along the fiber in XY and scroll on the right for end Z. Add & continue extends the trace. Reverse changes polarity. Finish filament commits one editable curve. Cancel discards the draft. Sample particles creates a separate group. In RELION export, Use filament tangent as +Z optionally initializes the axis for that group. Validate polarity, spacing and roll before extraction.
 

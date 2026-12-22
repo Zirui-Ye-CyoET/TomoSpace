@@ -125,6 +125,7 @@ export function createGallery(ctx) {
         ctx.buildStack,
         ctx.buildProjection,
         ctx.densityProfile,
+        ctx.fitDensityProfile,
         ctx.reviewProfile,
       ]
         .map((fn) => fn.toString())

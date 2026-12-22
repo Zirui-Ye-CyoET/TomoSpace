@@ -1,3 +1,7 @@
+# TomoSpace v0.8.2
+
+Server-first workstation review in remote.py and legacy 12, 13, 17, 19, 23, 25 and 26. Run tests/server-frames.cjs through scripts/browser.cjs with TS_DENSE=1 TS_WIFI=1 for a fully written synthetic 2 GiB Linux test with Chromium throttling. 1,312,625 response body bytes through first XY. No proxy or full requests through a depth round trip, profile, projection and Navigate. 47 JS and 23 Python unit checks passed. Validate cold YZ, 3D rotation, Z estimates and first frames on real workstation SSH. Full analysis remains client-side. Keep previous branches and packages.
+
 # TomoSpace v0.8.1
 
 Modules 28 to 31 cover jobs and Rapid QC, linked maps and Compare, particle inspection and workflow tools. See tests/desk.cjs, derived-large.cjs and cli.cjs for synthetic UI, >2 GiB preview and project recovery. JS and Python unit suites passed. Median preload for three sparse 128 MiB inputs on loopback fell from 2828 to 1996 ms over three runs per version. Test real Windows SSH, workstation memory pressure and external grid registration separately. Leveling still requires an open session. Keep source grids and transform files.

@@ -37,6 +37,21 @@ class Remote(unittest.TestCase):
                             np.testing.assert_array_equal(expected,np.frombuffer(data,'<f4').reshape(meta['h'],meta['w']))
                             self.assertTrue(stream.read(self.server,args)[1])
 
+    def test_server_profile_and_projection(self):
+        for order in itertools.permutations([1,2,3]):
+            put(self.p,self.data,order=order,endian='>')
+            stream=Stream(1)
+            (_,raw),_=stream.read(self.server,dict(self.args,axis='profile'))
+            np.testing.assert_allclose(np.frombuffer(raw,'<f4').reshape(2,3),
+                [self.data.mean((1,2)),self.data.std((1,2))])
+            job=dict(self.args,axis='projection',camera=[[1,0,0],[0,-1,0],[0,0,1]],
+                     window=[0,255,50,0],w=5,h=4)
+            (meta,frame),hit=stream.read(self.server,job)
+            self.assertEqual(len(frame),20)
+            self.assertTrue(stream.read(self.server,job)[1])
+            self.assertGreater(frame[-5],frame[4])
+            with self.assertRaises(ValueError):stream.read(self.server,dict(job,w=5000))
+
     def test_invalid_and_replaced(self):
         stream=Stream(1)
         put(self.p,self.data)

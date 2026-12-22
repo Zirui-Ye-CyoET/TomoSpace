@@ -31,6 +31,7 @@ function restoreProjectUI(ui,entries){
  if(!ui)return
  for(const key of ['hideLeft','hideRight'])if(typeof ui[key]==='boolean')document.body.classList.toggle(key,ui[key])
  for(const id of projectFields){
+  if(id==='autoOriginal' && local?.streaming){$('#autoOriginal').checked=false;continue}
   const el=$('#'+id),value=ui.fields?.[id]
   if(typeof value==='boolean'&&el.type==='checkbox')el.checked=value
   else if(typeof value==='string'&&(!el.options||[...el.options].some(o=>o.value===value)))el.value=value

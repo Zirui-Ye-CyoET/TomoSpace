@@ -49,7 +49,7 @@ async function streamRead(t, axis, pos, quality, signal) {
 async function compactCover(t, signal) {
   const header = await inspectInput(t);
   if (!header?.large) return;
-  const { data, w, h, pos } = await streamRead(t, "XY", null, "quick", signal);
+  const { data, w, h, pos, low, high } = await streamRead(t, "XY", null, "quick", signal);
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -73,7 +73,8 @@ async function compactCover(t, signal) {
         (ang || (Number.isInteger(v) && v >= 0 && v < shape[i])),
     );
   t.stack = {
-    remote: true,
+    remote: true, w:shape[0], h:shape[1], lo:low, gain:255/(high-low),
+    projection:{w:0,h:0,d:0},
     bytes: 0,
     shape,
     position: valid(t.viewPosition)
@@ -83,61 +84,20 @@ async function compactCover(t, signal) {
   };
 }
 
-// A preview is created only on first View. Eviction preserves pose and QC.
-const streamViews = new Map(),
-  streamPlanes = new Map();
+// Store only displayed planes in the browser.
+const streamPlanes = new Map();
 let streamBytes = 0,
   streamTicket = 0,
   streamLoader;
 function releaseStream() {
   qualityAheadJob?.abort();qualityAheadJob=null;
+  serverRay?.controller.abort();serverRay=null
+  viewXY.frameStack=null
   streamTicket++;
   streamLoader?.abort();
   clearTimeout(detailJob?.timer);
   detailJob?.controller.abort();
   detailJob = null;
-}
-async function openStreamView(i) {
-  const t = tomos[i],
-    s = t.stack;
-  releaseStream();
-  const token = streamTicket;
-  const target = $("#galleryGrid").children[i]?.querySelector(".progress");
-  if (target) target.textContent = "Preparing View…";
-  streamLoader = new AbortController();
-  $("#galleryTotal").textContent = "Preparing View · " + t.name;
-  if (browsing >= 0) $("#galleryMessage").textContent = "Preparing " + t.name;
-  try {
-    if (!localDensity(t) && browsing < 0 && !restoredView && quality()==="Adaptive")
-      getPlane(t, 0, s.position[2], streamLoader.signal).catch(() => {});
-    const { data, w, h, low, high } = await streamRead(
-      t,
-      "proxy",
-      null,
-      "display",
-      streamLoader.signal,
-    );
-    if (token !== streamTicket || !gallery.open || t !== tomos[i]) return;
-    Object.assign(s, { w, h, lo: low, gain: 255 / (high - low), data });
-    buildProjection(s, 2000000);
-    streamViews.set(s, true);
-    let proxyBytes = [...streamViews.keys()].reduce((n,x)=>n+(x.data?.byteLength||0),0);
-    while (streamViews.size > 1 && proxyBytes > 512 * 1024 ** 2) {
-      const first = streamViews.keys().next().value;
-      streamViews.delete(first);
-      proxyBytes -= first.data?.byteLength||0;
-      delete first.data;
-      delete first.projection;
-    }
-    $("#galleryTotal").textContent = tomos.length + " tomograms";
-    showXY(i);
-  } catch (err) {
-    if (token === streamTicket)
-      $("#galleryTotal").textContent = $("#galleryMessage").textContent =
-        err.message;
-  } finally {
-    if (target) target.textContent = "✓ Ready";
-  }
 }
 function cachedPlane(key) {
   const hit = streamPlanes.get(key);
@@ -185,7 +145,7 @@ function refineSection(s, frame, count) {
   const job = (detailJob = { id, controller: new AbortController() });
   if (w * h * count > 16000000) {
     $("#galleryMessage").textContent =
-      "Preview only · reduce Img for source detail";
+      "Reduce Img to render this section";
     return;
   }
   $("#galleryMessage").textContent = "";
@@ -211,7 +171,7 @@ function refineSection(s, frame, count) {
 function exactPlane(s, mode) {
   const t = tomos[browsing],
     pos = s.position[viewPlanes[mode][2]];
-  const format=quality()==="Original"?"float":"display";
+  const format=quality()==="Original"?"float":quality()==="Preview"?"quick":"display";
   const id = [t.index, t.stamp, mode, pos,format].join("/");
   if (detailJob?.id === id) return detailJob.value;
   clearTimeout(detailJob?.timer);
@@ -231,13 +191,17 @@ function exactPlane(s, mode) {
     } catch (e) {
       if (job === detailJob) $("#galleryMessage").textContent = e.message;
     }
-  }, 60);
+  }, 0);
   return null;
 }
 function paintStreamPlane(s, mode) {
   const frame = exactPlane(s, mode);
   if (!frame) return false;
   const { w, h, data, low, high } = frame;
+  if(!s.windowSet && frame.step===1){
+    s.lo=low;s.gain=255/(high-low);s.windowSet=true;
+  }
+  viewXY.frameStack=s;viewXY.frameMode=mode;
   viewXY.width = w;
   viewXY.height = h;
   const raw = new Float32Array(w * h);
@@ -356,24 +320,28 @@ function streamNavigate(index, saved=null) {
       "XYZ " + s.position.join(" / ") + " · Click to locate · Scroll to slice";
     timer = setTimeout(async () => {
       try {
+        const first=canvases[0]
+        if(!first.frame){
+          const frame=await getPlane(entry,0,s.position[first.k],signal)
+          if(token!==seq)return
+          first.frame=frame;loading=false;draw()
+        }
         await Promise.all(
           canvases.map(async (c) => {
+            if(signal.aborted)return
             if (c.frame?.pos === s.position[c.k]) return;
             const data = await getPlane(entry, c.a, s.position[c.k], signal);
-            if (token === seq) c.frame = data;
+            if (token === seq) {c.frame = data; loading=false; draw()}
           }),
         );
-        if (token === seq) {
-          loading = false;
-          draw();
-        }
+        if(token===seq)loading=false;
       } catch (e) {
         if (token === seq) {
           loading = false;
           el("output").textContent = e.message;
         }
       }
-    }, 25);
+    }, 0);
   }
   const resize = new ResizeObserver(draw);
   dialog.onclose = () => {
@@ -431,6 +399,9 @@ function streamNavigate(index, saved=null) {
     ["#fastNext", 1],
   ]) {
     el(id).disabled = !tomos[index + delta]?.stack;
+    if(tomos[index+delta]&&!tomos[index+delta].stack)warmTask?.then(()=>{
+      if(dialog.open)el(id).disabled=!tomos[index+delta]?.stack;
+    });
     el(id).onclick = () => {
       dialog.close();
       navigateXY(index + delta);
@@ -447,4 +418,80 @@ function streamNavigate(index, saved=null) {
   dialog.showModal();
   resize.observe(el(".fastViews"));
   change();
+}
+
+// Side panels must never gate first paint or ship a preview volume.
+async function serverProfile(t, signal) {
+  const shape=t.stack.shape, n=shape[2];
+  if(n<3)return null;
+  const {data}=await streamRead(t,"profile",null,"float",signal);
+  if(data.length!==2*n)throw Error("Invalid section profile");
+  return fitDensityProfile([0,0,0],shape,Array.from(data.subarray(0,n)),Array.from(data.subarray(n)));
+}
+function prepareSide(t){
+  const ticket=streamTicket,s=t.stack;
+  if(t.qProfile&&s.side)return;
+  const active=()=>ticket===streamTicket&&tomos[browsing]===t&&t.stack===s;
+  streamLoader=new AbortController();
+  const signal=streamLoader.signal;
+  setTimeout(async()=>{
+    if(!active())return;
+    try{
+      if(!s.side){
+        const frame=await streamRead(t,"XZ",null,"quick",signal);
+        if(!active())return;
+        const {w,h,data}=frame, im=new ImageData(w,h);
+        for(let y=0,p=0;y<h;y++)for(let x=0;x<w;x++,p+=4){
+          im.data[p]=im.data[p+1]=im.data[p+2]=data[(h-1-y)*w+x];
+          im.data[p+3]=255;
+        }
+        s.side=im;
+        slabMini();
+      }
+      if(!t.qProfile){
+        const profile=await serverProfile(t,signal);
+        if(!active()||!profile)return;
+        t.qProfile=profile;
+        if(!reviewOf(t).slab)autoSlab(t);
+        drawReviewSlab();
+      }
+    }catch(e){if(active()&&!signal.aborted)$("#rvStatus").textContent=e.message}
+  },350);
+}
+let serverRay=null;
+function paintServerRay(s,c,u,down,n,W,H,m,scale,dims,settings){
+  const t=tomos[browsing], k=Math.min(1,384/Math.max(W,H)), extent=Math.hypot(...dims);
+  const spec={index:t.index,stamp:t.stamp,axis:"projection",quality:"display",pos:null,radius:0,
+    w:Math.max(1,Math.round(W*k)),h:Math.max(1,Math.round(H*k)),
+    camera:u.map((a,i)=>[a*W/m,down[i]*H/m,n[i]*extent].map(x=>x/(scale[i]*s.shape[i]))),
+    window:[settings.low,settings.high,settings.opacity,+settings.invert]};
+  const id=JSON.stringify(spec);
+  if(serverRay?.id===id){
+    if(!serverRay.value)return false;
+    c.getContext("2d").drawImage(serverRay.value,0,0,W,H);
+    return true;
+  }
+  serverRay?.controller.abort();
+  const job=serverRay={id,controller:new AbortController()};
+  setTimeout(async()=>{
+    if(job!==serverRay||viewMode!==3)return;
+    try{
+      const res=await new window.VolumeAPI(local.key).slice(spec,job.controller.signal);
+      const {w,h,grid}=JSON.parse(res.headers.get("X-Plane"));
+      const pixels=new Uint8Array(await res.arrayBuffer());
+      if(job!==serverRay||t!==tomos[browsing])return;
+      const canvas=document.createElement("canvas");
+      canvas.width=w;canvas.height=h;
+      const im=new ImageData(w,h);
+      for(let p=0;p<pixels.length;p++){
+        im.data[4*p]=im.data[4*p+1]=im.data[4*p+2]=pixels[p];
+        im.data[4*p+3]=255;
+      }
+      canvas.getContext("2d").putImageData(im,0,0);
+      s.projection={w:grid[0],h:grid[1],d:grid[2]};
+      job.value=canvas;
+      queueView();
+    }catch(e){if(job===serverRay)$("#galleryMessage").textContent=e.message}
+  },65);
+  return false;
 }

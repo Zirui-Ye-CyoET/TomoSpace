@@ -84,6 +84,10 @@ function densityProfile(l,h,read){
   }
   mean.push(m);spread.push(Math.sqrt(Math.max(0,q/(count||1))))
  }
+ return fitDensityProfile(l,h,mean,spread)
+}
+function fitDensityProfile(l,h,mean,spread){
+ const n=mean.length
  // Fit three piecewise constant segments to the two profiles. Prefix sums
  // keep the cost per candidate pair independent of the tomogram thickness.
  const stats=[mean,spread].map(a=>{

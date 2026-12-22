@@ -66,6 +66,7 @@ const { chromium } = require("playwright"),
     await p.click("#go");
     await p.waitForFunction(() => analysisReady && paused);
     const a = p.frames().find((f) => f.url().endsWith("full=1"));
+    await a.check("#startPreload");
     await a.click("#galleryAdd");
     await p.waitForSelector("#files label");
     await p.click("#allFiles");

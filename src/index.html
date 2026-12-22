@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.8.1</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.8.2</title>
 <style>/*CSS1*/</style><style>/*CSS2*/</style>
 
 <style>/*CSS3*/</style>
@@ -330,7 +330,7 @@
 <strong>Add tomograms</strong><span>Use +Tomo to add one or more volumes</span><small>.mrc  .rec  .map  .st</small>
 </button></div><div id="startTable"><div class="startCols" id="startHead"><span>#</span><span>Name</span><span>XYZ · vox</span><span>Voxel · Å</span><span>Bin</span></div><div id="startRows"></div></div>
 </div><div id="startTools">
-<details open><summary>ORIGINALS</summary><div class="startLine"><label><input id="startPreload" type="checkbox" checked> Preload original</label><select id="originalBudget" title="Decoded volume cache (active volumes stay in memory)"><option value="2">2 GiB</option><option value="4">4 GiB</option><option value="8">8 GiB</option><option value="16" selected>16 GiB</option><option value="32">32 GiB</option></select></div><div class="startLine"><span id="originalCount">0 / 0 cached</span></div></details>
+<details open><summary>ORIGINALS</summary><div class="startLine"><label><input id="startPreload" type="checkbox"> Download originals</label><select id="originalBudget" title="Decoded volume cache (active volumes stay in memory)"><option value="2">2 GiB</option><option value="4">4 GiB</option><option value="8">8 GiB</option><option value="16" selected>16 GiB</option><option value="32">32 GiB</option></select></div><div class="startLine"><span id="originalCount">0 / 0 cached</span></div></details>
 <details open><summary>VOXEL SIZE · Å</summary>
 <div class="startLine"><label>X<input id="setupX" type="number" step="any" min="0"></label><label>Y<input id="setupY" type="number" step="any" min="0"></label><label>Z<input id="setupZ" type="number" step="any" min="0"></label></div>
 <div class="startLine"><label><input type="checkbox" id="setupLink" checked> Link XYZ</label><button id="setVoxel">Write original</button></div>
@@ -362,7 +362,7 @@
 </div><div id="reviewPanel">
 <details id="qualityPanel" open><summary>IMAGE QUALITY</summary>
 <select id="qualityMode" aria-label="Image quality"><option>Preview</option><option selected>Adaptive</option><option>Original</option></select>
-<div id="qualityInfo"></div><div id="densityRange" hidden><canvas width="256" height="44" id="densityPlot"></canvas><small></small></div><label><input type="checkbox" id="autoOriginal" checked> Preload original</label><button id="qualityLoad">Load Full Volume</button>
+<div id="qualityInfo"></div><div id="densityRange" hidden><canvas width="256" height="44" id="densityPlot"></canvas><small></small></div><label><input type="checkbox" id="autoOriginal"> Download originals</label><button id="qualityLoad">Load Full Volume</button>
 <details><summary>Slice cache</summary><label>Limit<select id="qualityLimit"><option>128</option><option selected>256</option><option>512</option></select> MiB</label>
 <label>Prefetch<select id="qualityAhead"><option value="0">Off</option><option value="1" selected>Next</option><option value="-1">Previous</option></select></label></details></details>
 <details id="viewImage" open><summary>IMAGE</summary></details>

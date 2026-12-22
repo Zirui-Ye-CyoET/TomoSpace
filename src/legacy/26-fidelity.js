@@ -45,7 +45,7 @@ function qualityControls() {
   $("#startPreload").checked = $("#autoOriginal").checked;
   const jobs = [...originals.values()];
   $("#originalCount").textContent =
-    jobs.filter((j) => j.volume || (j.file && j.done)).length +
+    local?.streaming && !jobs.length ? "Server rendering · on demand" : jobs.filter((j) => j.volume || (j.file && j.done)).length +
     " / " +
     jobs.length +
     " cached" +
@@ -79,7 +79,6 @@ function discardOriginal(t) {
 }
 function releaseOriginal() {
   for (const t of originals.keys()) discardOriginal(t);
-  streamViews.clear();
   qualityControls();
 }
 // Retain the File separately. Returning to a cold entry only costs local decode.
@@ -296,6 +295,7 @@ $("#originalBudget").onchange = () => trimOriginals();
 $("#autoOriginal").onchange = updatePreload;
 $("#qualityMode").onchange = () => {
   releaseStream();
+  if(tomos[browsing]?.stack?.remote)prepareSide(tomos[browsing]);
   queueView();
   updatePreload();
 };
@@ -330,11 +330,11 @@ function qualityLabel(s, native) {
   const full = localDensity(tomos[browsing]);
   qualitySource =
     viewMode === 3
-      ? "3D · preview"
+      ? s.remote ? "3D · Server preview" : "3D · preview"
       : native
         ? quality() === "Original"
           ? "Stream · Float32"
-          : "Stream · display"
+          : quality()==="Preview" ? "Stream · preview" : "Stream · display"
         : full && quality() !== "Preview"
           ? "Local · MRC " + full.mode
           : quality() === "Original"

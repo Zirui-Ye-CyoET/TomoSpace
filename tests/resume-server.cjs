@@ -85,6 +85,7 @@ const { chromium } = require("playwright"),
       }
       await r.continue();
     });
+    await a.check("#startPreload");
     await a.click("#galleryAdd");
     await p.waitForSelector("#files label");
     await p.click("#allFiles");
@@ -155,6 +156,8 @@ const { chromium } = require("playwright"),
       ]),
       [155, process.env.TS_OLD ? "Adaptive" : "Original", "Good"],
     );
+    assert.equal(await restored.isChecked("#autoOriginal"),false);
+    await restored.evaluate(()=>document.querySelector("#qualityLoad").click());
     await restored.waitForFunction(() => localDensity(tomos[browsing]));
     await restored.click("#goNavigate");
     await restored.waitForFunction(
