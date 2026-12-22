@@ -2,26 +2,26 @@
 
 Review cryo-electron tomograms, score quality and trace structures in a browser. Work on Windows or connect to a Linux workstation over SSH.
 
-## [TomoSpace v0.7.7](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.7.7)
+## [TomoSpace v0.7.8](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.7.8)
 
-**Use the links below for v0.7.7.** The default branch still contains the earlier HPC preview.
+**Use the links below for v0.7.8.** The default branch still contains the earlier HPC preview.
 
 | Setup | Download | Getting started |
 | --- | --- | --- |
-| Windows browser + Linux workstation | [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/b3a18e6d9ef64cc9007de35dc0636cffd77b9c15/packages/TomoSpace-v0.7.7-Workstation.zip) | Includes the Linux installer, Windows SSH Bridge and Chinese manual. |
-| Local Windows desktop | [Desktop ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/b3a18e6d9ef64cc9007de35dc0636cffd77b9c15/packages/TomoSpace-v0.7.7-Desktop.zip) | Extract the folder and run `Start_TomoSpace.cmd`. |
-| Linux server only | [Server archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/b3a18e6d9ef64cc9007de35dc0636cffd77b9c15/packages/TomoSpace-v0.7.7-Server.tar.gz) | Extract and run `sudo bash install-system.sh` for shared installation. Run TomoSpace as a regular user. |
-| Development | [Source archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/b3a18e6d9ef64cc9007de35dc0636cffd77b9c15/packages/TomoSpace-v0.7.7-Source.tar.gz) | See the [build instructions](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.7/README.md). |
+| Windows browser + Linux workstation | [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/9cb0eb54c030f3a706bd604d3cc02a2eb5fe9287/packages/TomoSpace-v0.7.8-Workstation.zip) | Includes the Linux installer, Windows SSH Bridge and Chinese manual. |
+| Local Windows desktop | [Desktop ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/9cb0eb54c030f3a706bd604d3cc02a2eb5fe9287/packages/TomoSpace-v0.7.8-Desktop.zip) | Extract the folder and run `Start_TomoSpace.cmd`. |
+| Linux server only | [Server archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/9cb0eb54c030f3a706bd604d3cc02a2eb5fe9287/packages/TomoSpace-v0.7.8-Server.tar.gz) | Extract and run `sudo bash install-system.sh` for shared installation. Run TomoSpace as a regular user. |
+| Development | [Source archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/9cb0eb54c030f3a706bd604d3cc02a2eb5fe9287/packages/TomoSpace-v0.7.8-Source.tar.gz) | See the [build instructions](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.8/README.md). |
 
-[Chinese user guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.7/guides/TomoSpace-v0.7.7-zh.md) · [English field guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.7/outputs/Manual.md) · [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.7/packages/SHA256SUMS-v0.7.7.txt) · [Release notes](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.7/CHANGELOG.md)
+[Chinese user guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.8/guides/TomoSpace-v0.7.8-zh.md) · [English field guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.8/outputs/Manual.md) · [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.8/packages/SHA256SUMS-v0.7.8.txt) · [Release notes](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.8/CHANGELOG.md)
 
 ### What's new
 
-- **Open Linux projects from Windows** — Use Import Project → Choose server .tsp… or Project → Open server… and select the Linux workspace. Confirm with Done to resume the saved screen. Choose Locate on server… if a volume moved.
-- **Reuse the original volume** — Adaptive and Original preload the active tomogram in the background. Navigate reuses the same data. Turn off Preload original or choose Preview to limit network traffic.
-- **Resume streamed navigation** — Save project preserves the active tomogram, plane positions, guides and contrast.
+- **Preload from Start** — Import a batch and continue working. Streaming originals of 16 MiB or more load one at a time. Each row shows the queue or transfer status.
+- **Return to a tomogram** — View and Navigate share the same session cache. Ready volumes are decoded. Cached volumes can be decoded again from the browser copy without downloading the whole file again.
+- **Manage memory and bandwidth** — Start → Originals sets the decoded cache target (16 GiB by default). Active tools, file storage and previews use additional resources. Turn off Preload original before importing for slice-only browsing. Refreshing the page clears the session cache.
 
-[Previous version · v0.7.6](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.7.6)
+[Previous version · v0.7.7](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.7.7)
 
 ### Workstation quick start
 
