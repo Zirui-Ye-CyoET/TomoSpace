@@ -7,7 +7,7 @@ let pendingRecordSave = Promise.resolve(),
   recordTimer, catalogRetry,
   libraryError = "";
 function catalogCall(action, data) {
-  return postLocal("/library/" + action, JSON.stringify(data)).then(JSON.parse);
+  const run=()=>postLocal("/library/" + action, JSON.stringify(data)).then(JSON.parse);return ["spacing","restore","relink","register"].includes(action)?monitorRun("Library · "+action+(data.index!=null?" · "+(tomos.find(t=>t.index===data.index)?.name||data.index):""),run):run();
 }
 function libraryNotice(text, error = false) {
   $("#libNote").textContent = text;
@@ -61,7 +61,7 @@ function syncRecord(t) {
     alias: t.name,
     tags: t.tags || [],
     review: {
-      grade,
+      pixelZ:startSpacing(sourceGrid(t))?.[2],grade,
       quality,
       ice,
       decision,
@@ -229,8 +229,11 @@ function drawLibrary() {
     ),
   };
   query.scope = $("#smartScope").value;
+  query.exclude=Runtime.parseTags($("#libNot").value)
+  query.maxDepth=+$("#libDepth").value
+  query.order=$("#libExtraSort").selectedIndex
   smartPredicate = query;
-  libShown = smartRows(query);
+  libShown = filteredLibrary(smartRows(query),query);
   thumbEpoch++;thumbObserver.disconnect();thumbQueue=[];
   renderBatches();
   libSelection = new Set(
@@ -480,6 +483,8 @@ $("#libAll").onchange = (e) => {
 for (const id of ["libFilter", "libSearch", "libLogic", "libStatus"])
   $("#" + id).oninput = drawLibrary;
 function clearLibrary() {
+  $("#libNot").value=$("#libDepth").value=""
+  $("#libExtraSort").selectedIndex=0
   $("#smartScope").value=$("#smartName").value="";
   libProject = libDate = "";
   for (const id of ["libFilter", "libSearch", "libStatus"])

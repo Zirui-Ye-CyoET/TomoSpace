@@ -58,6 +58,9 @@ function projectTitle(name){
  return name
 }
 async function writeProject(auto=false,copy=false){
+ return monitorRun(auto?'Recovery copy':'Save project',()=>saveSession81(auto,copy))
+}
+async function saveSession81(auto,copy){
  if(local?.desktop===false&&!serverActive())throw Error('Server offline. Reconnect before saving your Linux project.')
  if(binEdited&&!flushBin())throw Error('Check binning values before saving.')
  if(!tomos.length||!projectAllowed()||appState.project.pending)throw Error(currentTomo?'Finish edits or relinking first.':'Open a tomogram first.')
@@ -76,7 +79,7 @@ async function writeProject(auto=false,copy=false){
  if(!projectAllowed()||currentTomo&&!queue.includes(currentTomo)||queue.length!==tomos.length||queue.some((t,i)=>t!==tomos[i]))throw Error('Workspace changed. Retry save.')
  if(browsing>=0)rvFlush()
  rememberTomo()
- queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,leveling:t.leveling,relGrid:t.relGrid,annotationObjects:t.annotationObjects,annotationLabels:t.annotationLabels,library:t.library,tags:t.tags,originalName:sourceGrid(t).originalName,calibration:sourceGrid(t).calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,binRecipe:t.binRecipe,mdoc:t.mdoc,review:t.review,viewPosition:t.stack?.position||t.viewPosition,viewAngles:t.stack?.angles||t.viewAngles,...gridSave(t)}))
+ queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,auxiliary:(sourceGrid(t).auxiliary||[]).filter(a=>a.ref),leveling:t.leveling,relGrid:t.relGrid,annotationObjects:t.annotationObjects,annotationLabels:t.annotationLabels,library:t.library,tags:t.tags,originalName:sourceGrid(t).originalName,calibration:sourceGrid(t).calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,binRecipe:t.binRecipe,mdoc:t.mdoc,review:t.review,viewPosition:t.stack?.position||t.viewPosition,viewAngles:t.stack?.angles||t.viewAngles,...gridSave(t)}))
  const slice=oblique.on?Object.fromEntries(['axis','pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'].map(k=>[k,oblique[k]])):null
  if(slice){slice.depth=$('#slImg').value;slice.mode=$('#slMode').value}
  const rev=appState.project.revision,data=packSession({entries,ui:projectUI(),slabMargin,active:currentTomo?queue.indexOf(currentTomo):Math.max(0,browsing),reviewOnly:!currentTomo,reviewIndex:browsing,layerSerial,sequence,layout:layoutData(),model:modOn,slice,measuring,ruler})
@@ -113,6 +116,7 @@ async function decodeTsp(blob){
   const raw=Runtime.migrateProject(await new Response(bounded).json(),marker)
   const name=projectTitle(raw.name),doc=unpackSession(raw.data)
   for(const entry of doc.entries){
+   if(entry.auxiliary&&(!Array.isArray(entry.auxiliary)||entry.auxiliary.some(a=>!['Mask','Score'].includes(a?.kind)||typeof a.name!=='string'||!/^[a-f0-9]{64}$/.test(a.hash)||!/^[a-f0-9]{64}$/.test(a.ref))))throw Error('Invalid template matching map reference')
    const lv=entry.leveling
    if(lv){
     const vector=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite)
@@ -231,7 +235,7 @@ async function resumeProject(){
   const {index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing}=appState.project.pending.byEntry.get(src)||matches.get(hash)
   const recalibrated=digest!==hash
   if(recalibrated&&state)state.spacing=fileSpacing.slice()
-  return {name,originalName,state,leveling:src.leveling,relGrid:src.relGrid,annotationObjects:src.annotationObjects,annotationLabels:src.annotationLabels,previous:previousStub(src.prior),binRecipe:src.binRecipe,mdoc:src.mdoc,viewPosition:src.viewPosition,viewAngles:src.viewAngles,calibration:recalibrated?null:calibration,selected,include,factor,review,library,tags,index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing,recalibrated}
+  return {name,originalName,state,auxiliary:src.auxiliary||[],leveling:src.leveling,relGrid:src.relGrid,annotationObjects:src.annotationObjects,annotationLabels:src.annotationLabels,previous:previousStub(src.prior),binRecipe:src.binRecipe,mdoc:src.mdoc,viewPosition:src.viewPosition,viewAngles:src.viewAngles,calibration:recalibrated?null:calibration,selected,include,factor,review,library,tags,index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing,recalibrated}
  })
  if(warming){warmAbort.abort();await warmTask}
  if(gallery.open&&!startFirst)closeGallery()
@@ -408,7 +412,7 @@ document.addEventListener('pointerdown',e=>{
  if(!projectPanel.hidden&&!appState.project.pending&&!e.target.closest('#serverProjects,#projectMenu,#projectsBtn,#galleryProject'))projectMenu(false)
 },true)
 for(const event of ['pointerup','change','keydown','wheel','input'])document.addEventListener(event,e=>{
- if(!e.isTrusted||e.target.closest?.('#serverProjects,#projectMenu,#projectsBtn,#galleryProject,#library,#openLibrary,#galleryLibrary')||['Control','Shift','Alt','Meta'].includes(e.key))return
+ if(!e.isTrusted||e.target.closest?.('#taskDesk,#compare81,#serverProjects,#projectMenu,#projectsBtn,#galleryProject,#library,#openLibrary,#galleryLibrary')||['Control','Shift','Alt','Meta'].includes(e.key))return
  touchProject()
 },true)
 async function recoverTick(){

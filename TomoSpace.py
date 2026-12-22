@@ -328,6 +328,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.server.guard:
                 dest=self.server.destinations[self.headers.get('X-Directory','')]
                 if not self.server.guard(dest,True):raise ValueError('Outside work root')
+            if self.path=="/status/ping":return self.reply("OK","text/plain")
             if self.path=="/level":
                 length=int(self.headers["Content-Length"])
                 if not 0<length<=32768:raise ValueError("Invalid leveling request")
@@ -375,7 +376,7 @@ class Handler(BaseHTTPRequestHandler):
                 path=library_store.read_path(self.server,index)
                 if self.server.guard and not self.server.guard(path):raise ValueError('Outside data roots')
                 with volume_source.open_volume(self.server,index) as (stream,stat,version):
-                    if stat.st_size>3*2**30:
+                    if not match[2] and stat.st_size>9*2**30:
                         return self.send_error(413)
                     start,end=0,stat.st_size
                     if match[2]:
@@ -391,6 +392,13 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_header('Cache-Control','no-store')
                     self.end_headers()
                     remaining=end-start
+                    if remaining>=8*2**20 and hasattr(self.connection,'sendfile') and os.name=='posix':
+                        try:
+                            self.wfile.flush()
+                            self.connection.sendfile(stream,offset=start,count=remaining)
+                        except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError):
+                            self.close_connection=True
+                        return
                     while remaining:
                         data=stream.read(min(remaining,2**20))
                         if not data: break

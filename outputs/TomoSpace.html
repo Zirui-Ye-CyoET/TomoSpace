@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.8.0</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.8.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--ui-bg,#0a0d11);color:var(--ui-text,#dce2ea);font:13px "Segoe UI",sans-serif;min-width:970px;display:grid;grid-template-rows:54px 1fr 36px;height:100vh;min-height:660px}header,footer,.bar{display:flex;align-items:center;gap:12px;background:var(--ui-panel,#191f27);padding:0 16px}strong{font-size:18px;letter-spacing:-.6px}b,em{color:var(--ui-accent,#64dec8);font-style:normal}small,label{color:var(--ui-soft,#99a9bb);font-size:12px}small{margin-right:auto}button,input{font:inherit;color:inherit;background:var(--ui-raised,#262f3a);border:1px solid var(--ui-line,#394452);border-radius:5px;padding:7px;cursor:pointer}button:hover{border-color:var(--ui-accent,#64dec8)}.on{color:var(--ui-accent,#64dec8);background:var(--ui-active,#173939);border-color:var(--ui-accent,#31766c)}main{display:grid;grid-template-columns:1fr 252px;gap:4px;min-height:0}section{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:1fr 1fr;gap:4px;min-height:0}article{position:relative;background:#10151c;overflow:hidden}canvas{position:absolute;top:33px;left:0;width:100%;height:calc(100% - 33px);cursor:crosshair;touch-action:none}.bar{height:33px;padding:0 12px;font:12px Consolas,monospace;justify-content:space-between}.bar span{color:var(--ui-soft,#a6b6c8)}aside{padding:16px;background:var(--ui-panel,#191f27);overflow:auto}h3{font-size:11px;color:var(--ui-soft,#a7b7ca);letter-spacing:1.5px;margin:0 0 12px}hr{border:none;border-top:1px solid var(--ui-line,#303844);margin:18px 0}p{line-height:1.55;color:var(--ui-soft,#adbaca);font-size:12px}aside button{width:100%;margin-top:8px}#focus{background:var(--ui-accent,#63dcc5);color:var(--ui-ink,#102823);font-weight:600}#grid{display:grid;grid-template-columns:20px 1fr 1fr;align-items:center;gap:6px}input{width:100%;min-width:0;accent-color:var(--ui-accent,#64dec8)}output,footer{font:12px Consolas,monospace}output{display:block;margin-top:12px;color:#ffbd76}footer{justify-content:space-between}#note{color:#ffbd76}
 section{grid-template-columns:3fr 2fr;grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -1188,6 +1188,69 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 #startBody:has(#startEmpty:not([hidden])) #startTools .startLine{margin-top:0}
 #lvStatus:not(:empty){display:block;position:sticky;top:0;z-index:1;padding:8px;background:#293646;color:#ffda91}
 #galleryGrid .versionPicker{position:absolute;top:10px;right:10px;z-index:2;color:#89f5db;background:#11222ef5;border:1px solid #487879;border-radius:5px;max-width:53%;font-size:12px;padding:5px 8px}
+#taskDesk{position:fixed;inset:auto 0 0;z-index:9999;height:23px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#0b131d;color:#93b1c8;border-top:1px solid #263748;font:12px system-ui}
+#taskDesk>span,#taskRows span,#taskRows b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#taskDesk button{font:12px system-ui;margin:0;padding:2px 9px;min-height:20px;height:auto;width:auto;color:#83e7d2}
+#taskToggle{background:none;border:0;white-space:nowrap}
+#jobPopover{display:none;position:absolute;bottom:21px;right:5px;background:#121e2a;border:1px solid #3c5368;border-radius:10px;padding:14px;box-shadow:0 14px 48px #0009;width:min(540px,94vw)}
+#taskDesk.pinned #jobPopover,#taskDesk>div:hover #jobPopover,#taskDesk>div:focus-within #jobPopover:has(button:focus-visible){display:block}
+#jobPopover strong{flex:1;color:#eff9ff}#jobPopover small{display:block;margin:10px 0;font-size:11px}
+#taskRows{max-height:45vh;overflow:auto}#taskRows>div{display:grid;align-items:center;grid-template-columns:1fr minmax(90px,42%) auto;gap:7px;padding:7px 0;border-top:1px solid #273746}
+#taskRows b{color:#8ee5d8;font-weight:500}#taskRows b.bad{color:#ffa08b}#taskRows[data-empty]:after{content:"No tasks yet"}
+#qcFields .rapidActive{outline:2px solid #73e5cf;outline-offset:2px;background:#163733;border-radius:4px}
+#rapidQC{width:100%;margin:5px 0 10px}
+#gallery:has(>#taskDesk:not([hidden])),#library:has(>#taskDesk:not([hidden])),#fastNav:has(>#taskDesk:not([hidden])){padding-bottom:23px;box-sizing:border-box}
+#galleryTop{gap:6px;overflow-x:auto;padding-inline:10px}#galleryTop>button{white-space:nowrap}#galleryTop nav button{width:auto;padding-inline:9px}
+#galleryTop #returnNavigate{color:#84e8d5}
+#navBookmarks button{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+body:has(>#taskDesk:not([hidden])){padding-bottom:23px;box-sizing:border-box}
+dialog.deskDialog{padding:16px 16px 32px;box-sizing:border-box;background:#101a26;color:#d8e4ed;border:1px solid #375166;border-radius:12px;width:96vw;height:94vh;max-width:none;max-height:none}
+dialog.deskDialog[open]{display:flex;flex-direction:column;gap:10px}
+dialog.deskDialog::backdrop{background:#040810df}
+.deskTitle,.deskTitle>div,.deskDialog .line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.deskTitle strong{margin-right:auto;color:#80ead7;font-size:16px}
+.deskDialog p,.deskDialog output{font:12px system-ui;color:#a2bbcf;margin:0}
+.deskPanes{min-height:0;flex:1;display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.deskPanes:has(>:only-child){grid-template-columns:1fr}
+.deskPanes>section{background:#182533;border:1px solid #314453;display:flex;flex-direction:column;gap:6px;border-radius:8px;padding:8px;min-height:0;min-width:0}
+.deskPanes .line select{flex:1;min-width:0}.deskPanes input{min-width:40px}.deskPanes .line input{flex:1}
+.cmpView{flex:1;position:relative;min-height:0;background:#060c13;overflow:hidden;cursor:grab}
+.cmpView canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#aux81{width:min(880px,96vw);height:auto;max-height:90vh}
+#auxRows{overflow-y:auto}#auxRows>div{display:grid;align-items:center;gap:8px;grid-template-columns:1fr 100px 1fr;padding:6px;border-bottom:1px solid #314554}
+#auxRows span{overflow-wrap:anywhere}#auxRows select{min-width:0}#aux81 output{flex:1}
+#particles81 canvas{display:block;width:100%;flex:1;height:0;min-height:0;touch-action:none;cursor:crosshair}
+#particles81 .line{min-height:28px}
+#particles81 .line select{flex:0 0 95px}
+#particles81 output{color:#ffdb78}
+#viewParticles{font-size:11px;padding:2px 6px;white-space:nowrap}
+#particles81 canvas{position:static}
+.deskPanes>section{position:relative;grid-template:none;grid-area:auto}
+.deskDialog input[type=checkbox]{width:auto}
+.deskTitle select,.deskDialog button{width:auto}
+.deskDialog .line input[type=range]{width:0}
+#taskDesk section{grid-template:none}
+#taskDesk[hidden]{display:none}
+#startRows{display:flex;flex-direction:column}#startRows>button{flex:none}#startHead span{cursor:pointer}
+#startRows span[data-check]:not([data-check=""]):after{content:"⚠ " attr(data-check) " · ";color:#ffbe79}
+#gallerySelect,#startCenter>.startLine{white-space:nowrap;overflow-x:auto}
+.deskGallery{display:flex;align-items:center;gap:6px}
+.deskGallery input{width:154px}.deskGallery select{width:auto;max-width:142px}
+#galleryGrid button[hidden]{display:none}
+#batch81{height:auto;width:min(580px,96vw)}#batch81 select{width:49%;margin:2px}
+#liveScale{position:absolute;bottom:16px;right:24px;padding-bottom:4px;border-bottom:3px solid white;color:white;font:12px monospace;text-shadow:1px 1px 3px #000;white-space:nowrap;pointer-events:none;text-align:center;box-shadow:0 2px 0 #111}
+.hideReviewLabels #liveScale{display:none}
+#reviewPanel #toneRelative{width:auto}
+#galleryTop #compareBtn,#navTop #navCompare,#libraryTop #libNavigate{margin-left:auto}
+#galleryTop #galleryClose{margin-left:0}
+#galleryTop.tsTop{gap:6px}
+#galleryTop #batchNote{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:14vw}
+@media(max-width:1350px){#galleryTop.tsTop nav button{width:62px}#galleryTop.tsTop strong{font-size:14px}#galleryTop #viewTools input{max-width:114px}}
+@media(min-width:1150px){#compare81 .deskPanes:has(>section:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
+#rapidPrefs label{display:flex;align-items:center;gap:5px;margin:6px 0;font-size:11px}
+#rapidPrefs input{width:auto}
+#taskDesk>span{flex:1;min-width:0}
+#taskDesk>div{flex:none}
 </style><div id="navTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong><nav><button id="projectsBtn">Project</button><button id="openLibrary">Library</button><button id="navStart">Start</button><button id="galleryBtn">Gallery</button><button id="navView">View</button><button id="navSummary">Summary</button></nav></div><header><button class="on" id="open" title="Use desktop picker for Library and original header updates. Shift-click for browser files.">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small></small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><div id="layoutBtns"><button id="leftBtn" title="Left panel">◧</button><button id="focusAll" title="Toggle panels (F)">Focus</button><button id="rightBtn" title="Right panel">◨</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure · D</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header><div id="projectMenu" hidden role="region" aria-label="Project">
 <h3>Project <button id="closeProject" title="Close">×</button></h3>
 <label>Project name<input id="projectName" type="text" maxlength="64" placeholder="My project"></label>
@@ -1755,8 +1818,8 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
     const bytes = Type.BYTES_PER_ELEMENT, count = dims.reduce((a, b) => a * b);
     if (dims.some((n) => n < 1 || n > 16384) || offset < 1024 || offset + count * bytes > size)
       throw Error("Invalid dimensions, byte order or truncated MRC");
-    if (count * bytes > 2 ** 31 || count / Math.min(...dims) > 16777216)
-      throw Error("Limit: 2 GiB data and 16 MP per plane");
+    if (count > 2 ** 32 || count * bytes > 8 * 2 ** 30 || count / Math.min(...dims) > 16777216)
+      throw Error("Volume exceeds 8 GiB, 4 Gvoxels or 16 MP per plane. Use a smaller grid.");
     const order = [int(16), int(17), int(18)];
     if (order.every((x) => !x)) order.splice(0, 3, 1, 2, 3);
     if (order.slice().sort().join() !== "1,2,3")
@@ -2296,7 +2359,7 @@ window.welcomeProject = function (cfg, enter) {
   #dirPath{font:13px/1.5 monospace;max-height:72px;overflow:auto;overflow-wrap:anywhere;color:#9ddcca}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.8.0</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.8.1</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
@@ -5869,7 +5932,7 @@ var Runtime = (function(exports) {
     function tileStatus(tile, f) {
       const ready = !!tile.entry.stack;
       tile.style.setProperty("--alpha", ready ? 1 : 0.25 + 0.74 * Math.max(0, f));
-      tile.querySelector(".progress").textContent = ready ? "✓ Ready" : f < 0 ? "Unavailable" : Math.floor(99 * f) + "%";
+      tile.querySelector(".progress").textContent = ready ? tile.entry.stack.remote ? "Preview" : tile.entry.stack.full ? "✓ Ready" : "Preview" : f < 0 ? "Unavailable" : Math.floor(99 * f) + "%";
       const nav = tile.querySelector(".cardNav");
       nav.tabIndex = ready ? 0 : -1;
       nav.setAttribute("aria-disabled", !ready);
@@ -6888,7 +6951,7 @@ const local=window.localOutput
 const defaultRoot=local?.defaultPath||local?.path
 let directoryKey=local?.directory||''
 appState.tools.shortcut('startup',e=>{
- if(e.target.closest?.("#serverProjects,#lamella,#fastNav"))return
+ if(e.target.closest?.("#serverProjects,#lamella,#fastNav,.deskDialog"))return
  if(workbenchKey(e))return
  if(e.target.closest('#projectMenu'))return
  if(e.target.id==='startPath'||e.target.id==='navPath')return
@@ -6927,10 +6990,10 @@ function downloadBlob(name,blob){
  a.download=name;a.href=URL.createObjectURL(blob);a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
-async function postLocal(path,body){
+async function postLocal(path,body,dest=directoryKey){
  if(local?.remote&&path.startsWith('/pick/'))return remotePick(path.slice(6))
  let res
- try{res=await fetch(path,{method:'POST',headers:{'X-TomoSpace':local.key,'X-Directory':directoryKey},body})}
+ try{res=await fetch(path,{method:'POST',headers:{'X-TomoSpace':local.key,'X-Directory':dest},body})}
  catch{
   offline=true;setDestination()
   throw Error('Local service unavailable. Use Browse… to choose a folder or download instead.')
@@ -11848,7 +11911,7 @@ function pickStart(i,e){
  const ctrl=e.ctrlKey||e.metaKey
  if(!ctrl)startSelection.clear()
  if(e.shiftKey&&startAnchor!==null){
-  for(let j=Math.min(startAnchor,i);j<=Math.max(startAnchor,i);j++)startSelection.add(tomos[j])
+  for(const row of visualRange($('#startRows'),tomos[startAnchor],tomos[i]))startSelection.add(row)
  }else{
   const t=tomos[i];startAnchor=i
   if(ctrl&&startSelection.has(t))startSelection.delete(t);else startSelection.add(t)
@@ -12018,7 +12081,8 @@ async function linkVolume(t,stem,factor){
   linkStatus.textContent='Link skipped · '+err.message
  }
 }
-async function createBinned(t,d){
+async function createBinned(t,d){return monitorRun("Bin · "+t.name,()=>runBinned(t,d))}
+async function runBinned(t,d){
  const factor=d.target/d.input
  if(!Number.isSafeInteger(factor)||factor<2||!t.cover||factor>Math.min(...t.cover.shape))throw Error('Check binning for '+t.name)
  if(!chosen&&!serverActive())throw Error('Select a working directory')
@@ -12157,7 +12221,7 @@ function syncGallerySelection(){
 let galleryAnchor=null
 function selectGallery(all){
  galleryAnchor=null
- for(const t of tomos)t.selected=all&&!!t.cover
+ for(const [i,t] of tomos.entries())t.selected=all&&!!t.cover&&!gridXY.children[i]?.hidden
  syncGallerySelection()
 }
 $('#galleryAll').onclick=()=>selectGallery(true)
@@ -12178,7 +12242,7 @@ function bindGalleryTile(tile,i){
   const anchor=tomos.indexOf(galleryAnchor),add=e.ctrlKey||e.metaKey
   if(e.shiftKey&&anchor>=0){
    if(!add)for(const t of before)t.selected=false
-   for(let j=Math.min(i,anchor);j<=Math.max(i,anchor);j++)tomos[j].selected=!!tomos[j].cover
+   for(const row of visualRange(gridXY,tomos[i],galleryAnchor))if(!gridXY.children[tomos.indexOf(row)].hidden)row.selected=!!row.cover
   }else{
    tile.entry.selected=!tile.entry.selected
    galleryAnchor=tile.entry
@@ -12252,6 +12316,8 @@ function showGallery(){
 
  }
  warmTask=warmGallery()
+ filterCards()
+ warmTask.then(()=>{if(!gridXY.hidden&&gallery.open)redrawCovers()})
  gridXY.scrollTop=gridScroll
  gridXY.children[focus]?.scrollIntoView({block:'nearest'})
 }
@@ -12290,6 +12356,7 @@ function closeGallery(){
  viewRaw=null;endFaceXZ();projectMenu(false);gallery.close()
 }
 async function navigateXY(i=browsing,fullVolume=false){
+ lastStream=null
  if(opening||i<0||switching)return
  const entry=tomos[i]
  const message=$(browsing<0?'#galleryTotal':'#galleryMessage')
@@ -12319,6 +12386,7 @@ function stepGallery(delta){
  showXY(list[list.indexOf(browsing)+delta])
 }
 function galleryKeys(e){
+ if(rapidKey(e))return
  if(e.target.closest(".versionPicker"))return
  if(e.target.id==='rvTags'||e.target.closest('.marginPair'))return
  const direction=Runtime.historyDirection(e)
@@ -12503,7 +12571,7 @@ function changeReview(...args){features.review.changeReview(...args);syncRecord(
 function syncReviewLock(){
  const r=reviewNow(),locked=lockedReview()
  $('#reviewDock').classList.toggle('locked',!!locked)
- $('#rvDone').disabled=!!r.done||rvBusy
+ $('#rvDone').disabled=!!r.done||rvBusy||($('#rapidQC').classList.contains('on')&&$('#requireRatings').checked&&qcChoices.some(([k])=>!r[k]))
  $('#rvDone').textContent=r.done?'✓ Done':'Done'
  $('#rvLock').textContent=locked?'✓ Locked · Double-click to edit':r.done?'Editing · Change to reopen':''
  $('#rvLock').hidden=!r.done
@@ -12541,6 +12609,7 @@ $('#qcBox summary').ondblclick=()=>{$('#qcBox').open=true;editCompleted()}
 $('#rvDone').onclick=e=>{
  if(e.detail>1||reviewNow().done||rvBusy)return
  reviewNow().done=true;syncRecord(tomos[browsing]);flushRecords().catch(err=>$('#rvStatus').textContent=err.message);editReview=null;touchProject();syncReviewLock()
+ if(rapidMode.classList.contains('on')){if($('#autoNext').checked)rapidNext(1);return}
  const list=chosenViews(),i=list.indexOf(browsing)
  if(i>=0&&i+1<list.length)showXY(list[i+1])
 }
@@ -12558,6 +12627,7 @@ const reviewNow=()=>reviewOf(tomos[browsing])
 let rvFrame=null,rvDrag=null,rvBusy=false
 const rvRound=n=>+n.toFixed(3)
 function reviewInit(t){
+ rapidIndex=-1;rapidHighlight()
  const r=reviewOf(t)
  editReview=null
  $('#rvTags').value=(t.tags||[]).join(', ')
@@ -12759,6 +12829,7 @@ function rvState(...args){return features.review.rvState(...args)}
 function rvTitle(...args){return features.review.rvTitle(...args)}
 function rvAngles(...args){return features.review.rvAngles(...args)}
 function rvRecall(m){
+ if(m.image){reviewNow().image=structuredClone(m.image);initReviewImage()}
  const s=tomos[browsing].stack
  if(m.volumeSettings)reviewNow().volume=structuredClone(m.volumeSettings)
  if(m.mode!==4)reviewNow().magnification=m.zoom
@@ -12782,7 +12853,12 @@ function rvList(){
    undo.onclick=()=>{list.splice(i,0,item);rvList();undo.remove()}
    root.prepend(undo)
   }
-  row.append(jump,name,remove);root.append(row)
+  row.append(jump,name,remove)
+  if(item.png){
+   const pin=deskButton(item.cover?'★':'☆',()=>{const prior=item.cover;for(const x of r.shots)x.cover=false;item.cover=!prior;touchProject();rvList()})
+   pin.title='Set as Gallery cover';row.append(pin)
+  }
+  root.append(row)
  }
 }
 function rvFlush(){
@@ -13149,6 +13225,10 @@ function enqueueImport(load){
 }
 function addTomos(entries){return enqueueImport(()=>entries)}
 async function appendTomos(entries,target){
+ const keys=new Set(tomos.map(t=>sourceGrid(t).label).filter(Boolean))
+ const before=entries.length
+ entries=entries.filter(t=>{if(!t.label)return true;if(keys.has(t.label))return false;keys.add(t.label);return true})
+ if(before!==entries.length){const msg=(before-entries.length)+' duplicate paths skipped · '+entries.length+' new';startMessage.textContent=msg;deskTask('Import').finish(msg)}
  if(!entries.length)return
  if(switching||applyingStart)throw Error('Finish the active operation and retry this batch.')
  const inStart=gallery.open&&!$('#startPage').hidden
@@ -13237,7 +13317,7 @@ async function switchTomo(entry,navigate=false,progress=null){
   if(modOn)modelMode(false)
   modSource=undefined;objects=[];modHistory=[];obj=null;instance=-1;singleInstance();endClassify()
   releaseRenderers()
-  currentTomo=entry
+  currentTomo=entry;lastStream=null;if(marksBox.open)showNavMarks()
   if(local?.streaming&&entry.index!=null&&!originalJob(entry)&&loaded.file.size>=streamThreshold){
    originals.set(entry,{t:entry,stamp:entry.stamp,volume:loaded,file:loaded.file,done:true,
     bytes:loaded.blocks.reduce((n,b)=>n+b.byteLength,0),used:performance.now(),controller:new AbortController(),ready:Promise.resolve()})
@@ -13327,7 +13407,7 @@ $('#binVolume').onclick=async()=>{
  try{
   status.textContent='Binning…'
   await new Promise(done=>setTimeout(done,0))
-  const blob=await binMRC(volume,factor,n=>status.textContent='Binning '+n+'%')
+  const blob=await monitorRun('Bin · '+volume.name,()=>binMRC(volume,factor,n=>status.textContent='Binning '+n+'%'))
   const name=modelStem()+'_bin'+factor+'.mrc'
   status.textContent='Saving…'
   if(chosen||serverActive()){
@@ -13347,7 +13427,7 @@ $('#exportMRC').onclick=async()=>{
  try{
   const info={...cropInfo(volume,copy(R),items[current].name),folder:items[current].folder,label:items[current].label}
   report.textContent='Preparing '+info.file
-  const blob=await cropMRC(volume,info,n=>report.textContent='Cropping '+n+'%')
+  const blob=await monitorRun('Crop · '+volume.name,()=>cropMRC(volume,info,n=>report.textContent='Cropping '+n+'%'))
   if(chosen||local){
    try{
    const actual=await saveLocal(info.file,blob)
@@ -13375,7 +13455,6 @@ $('#exportMRC').onclick=async()=>{
 }
 
 // A single stored ZIP keeps the ROI directory intact on browsers without directory access.
-// MRC entries are <= 2 GiB + 1024 bytes. Only offsets/counts may require ZIP64.
 const crcTable=Uint32Array.from({length:256},(_,x)=>{
  for(let k=0;k<8;k++)x=(x>>>1)^((x&1)?0xedb88320:0)
  return x
@@ -13407,14 +13486,18 @@ function roiArchive(prefix='ROI/'){
  let offset=0
  return {
   async add(file,blob){
-   const path=new TextEncoder().encode(prefix+file),wide=offset>=limit,crc=await crc32(blob)
-   const info=[[2,wide?45:20],[2,2048],[2,0],[2,time],[2,date],[4,crc],[4,blob.size],[4,blob.size],[2,path.length]]
-   const local=record([4,0x04034b50],...info,[2,0])
-   const extra=wide?record([2,1],[2,8],[8,offset]):new ArrayBuffer(0)
+   const path=new TextEncoder().encode(prefix+file),large=blob.size>=limit,wide=offset>=limit,crc=await crc32(blob)
+   const bytes=Math.min(limit,blob.size)
+   const info=[[2,wide||large?45:20],[2,2048],[2,0],[2,time],[2,date],[4,crc],[4,bytes],[4,bytes],[2,path.length]]
+   const sizes=large?[[8,blob.size],[8,blob.size]]:[]
+   const localExtra=large?record([2,1],[2,16],...sizes):new ArrayBuffer(0)
+   const local=record([4,0x04034b50],...info,[2,localExtra.byteLength])
+   const fields=wide?[...sizes,[8,offset]]:sizes
+   const extra=fields.length?record([2,1],[2,fields.length*8],...fields):new ArrayBuffer(0)
    const central=record([4,0x02014b50],[2,45],...info,[2,extra.byteLength],[2,0],[2,0],[2,0],[4,0],[4,wide?limit:offset])
    directory.push(new Blob([central,path,extra]))
-   files.push(local,path,blob)
-   offset+=local.byteLength+path.length+blob.size
+   files.push(local,path,localExtra,blob)
+   offset+=local.byteLength+path.length+localExtra.byteLength+blob.size
   },
   finish(){
    const n=directory.length,cd=new Blob(directory),wide=n>=65535||offset>=limit||cd.size>=limit
@@ -16329,6 +16412,9 @@ function projectTitle(name){
  return name
 }
 async function writeProject(auto=false,copy=false){
+ return monitorRun(auto?'Recovery copy':'Save project',()=>saveSession81(auto,copy))
+}
+async function saveSession81(auto,copy){
  if(local?.desktop===false&&!serverActive())throw Error('Server offline. Reconnect before saving your Linux project.')
  if(binEdited&&!flushBin())throw Error('Check binning values before saving.')
  if(!tomos.length||!projectAllowed()||appState.project.pending)throw Error(currentTomo?'Finish edits or relinking first.':'Open a tomogram first.')
@@ -16347,7 +16433,7 @@ async function writeProject(auto=false,copy=false){
  if(!projectAllowed()||currentTomo&&!queue.includes(currentTomo)||queue.length!==tomos.length||queue.some((t,i)=>t!==tomos[i]))throw Error('Workspace changed. Retry save.')
  if(browsing>=0)rvFlush()
  rememberTomo()
- queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,leveling:t.leveling,relGrid:t.relGrid,annotationObjects:t.annotationObjects,annotationLabels:t.annotationLabels,library:t.library,tags:t.tags,originalName:sourceGrid(t).originalName,calibration:sourceGrid(t).calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,binRecipe:t.binRecipe,mdoc:t.mdoc,review:t.review,viewPosition:t.stack?.position||t.viewPosition,viewAngles:t.stack?.angles||t.viewAngles,...gridSave(t)}))
+ queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,auxiliary:(sourceGrid(t).auxiliary||[]).filter(a=>a.ref),leveling:t.leveling,relGrid:t.relGrid,annotationObjects:t.annotationObjects,annotationLabels:t.annotationLabels,library:t.library,tags:t.tags,originalName:sourceGrid(t).originalName,calibration:sourceGrid(t).calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,binRecipe:t.binRecipe,mdoc:t.mdoc,review:t.review,viewPosition:t.stack?.position||t.viewPosition,viewAngles:t.stack?.angles||t.viewAngles,...gridSave(t)}))
  const slice=oblique.on?Object.fromEntries(['axis','pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'].map(k=>[k,oblique[k]])):null
  if(slice){slice.depth=$('#slImg').value;slice.mode=$('#slMode').value}
  const rev=appState.project.revision,data=packSession({entries,ui:projectUI(),slabMargin,active:currentTomo?queue.indexOf(currentTomo):Math.max(0,browsing),reviewOnly:!currentTomo,reviewIndex:browsing,layerSerial,sequence,layout:layoutData(),model:modOn,slice,measuring,ruler})
@@ -16384,6 +16470,7 @@ async function decodeTsp(blob){
   const raw=Runtime.migrateProject(await new Response(bounded).json(),marker)
   const name=projectTitle(raw.name),doc=unpackSession(raw.data)
   for(const entry of doc.entries){
+   if(entry.auxiliary&&(!Array.isArray(entry.auxiliary)||entry.auxiliary.some(a=>!['Mask','Score'].includes(a?.kind)||typeof a.name!=='string'||!/^[a-f0-9]{64}$/.test(a.hash)||!/^[a-f0-9]{64}$/.test(a.ref))))throw Error('Invalid template matching map reference')
    const lv=entry.leveling
    if(lv){
     const vector=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite)
@@ -16502,7 +16589,7 @@ async function resumeProject(){
   const {index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing}=appState.project.pending.byEntry.get(src)||matches.get(hash)
   const recalibrated=digest!==hash
   if(recalibrated&&state)state.spacing=fileSpacing.slice()
-  return {name,originalName,state,leveling:src.leveling,relGrid:src.relGrid,annotationObjects:src.annotationObjects,annotationLabels:src.annotationLabels,previous:previousStub(src.prior),binRecipe:src.binRecipe,mdoc:src.mdoc,viewPosition:src.viewPosition,viewAngles:src.viewAngles,calibration:recalibrated?null:calibration,selected,include,factor,review,library,tags,index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing,recalibrated}
+  return {name,originalName,state,auxiliary:src.auxiliary||[],leveling:src.leveling,relGrid:src.relGrid,annotationObjects:src.annotationObjects,annotationLabels:src.annotationLabels,previous:previousStub(src.prior),binRecipe:src.binRecipe,mdoc:src.mdoc,viewPosition:src.viewPosition,viewAngles:src.viewAngles,calibration:recalibrated?null:calibration,selected,include,factor,review,library,tags,index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing,recalibrated}
  })
  if(warming){warmAbort.abort();await warmTask}
  if(gallery.open&&!startFirst)closeGallery()
@@ -16679,7 +16766,7 @@ document.addEventListener('pointerdown',e=>{
  if(!projectPanel.hidden&&!appState.project.pending&&!e.target.closest('#serverProjects,#projectMenu,#projectsBtn,#galleryProject'))projectMenu(false)
 },true)
 for(const event of ['pointerup','change','keydown','wheel','input'])document.addEventListener(event,e=>{
- if(!e.isTrusted||e.target.closest?.('#serverProjects,#projectMenu,#projectsBtn,#galleryProject,#library,#openLibrary,#galleryLibrary')||['Control','Shift','Alt','Meta'].includes(e.key))return
+ if(!e.isTrusted||e.target.closest?.('#taskDesk,#compare81,#serverProjects,#projectMenu,#projectsBtn,#galleryProject,#library,#openLibrary,#galleryLibrary')||['Control','Shift','Alt','Meta'].includes(e.key))return
  touchProject()
 },true)
 async function recoverTick(){
@@ -16715,7 +16802,7 @@ let pendingRecordSave = Promise.resolve(),
   recordTimer, catalogRetry,
   libraryError = "";
 function catalogCall(action, data) {
-  return postLocal("/library/" + action, JSON.stringify(data)).then(JSON.parse);
+  const run=()=>postLocal("/library/" + action, JSON.stringify(data)).then(JSON.parse);return ["spacing","restore","relink","register"].includes(action)?monitorRun("Library · "+action+(data.index!=null?" · "+(tomos.find(t=>t.index===data.index)?.name||data.index):""),run):run();
 }
 function libraryNotice(text, error = false) {
   $("#libNote").textContent = text;
@@ -16769,7 +16856,7 @@ function syncRecord(t) {
     alias: t.name,
     tags: t.tags || [],
     review: {
-      grade,
+      pixelZ:startSpacing(sourceGrid(t))?.[2],grade,
       quality,
       ice,
       decision,
@@ -16937,8 +17024,11 @@ function drawLibrary() {
     ),
   };
   query.scope = $("#smartScope").value;
+  query.exclude=Runtime.parseTags($("#libNot").value)
+  query.maxDepth=+$("#libDepth").value
+  query.order=$("#libExtraSort").selectedIndex
   smartPredicate = query;
-  libShown = smartRows(query);
+  libShown = filteredLibrary(smartRows(query),query);
   thumbEpoch++;thumbObserver.disconnect();thumbQueue=[];
   renderBatches();
   libSelection = new Set(
@@ -17188,6 +17278,8 @@ $("#libAll").onchange = (e) => {
 for (const id of ["libFilter", "libSearch", "libLogic", "libStatus"])
   $("#" + id).oninput = drawLibrary;
 function clearLibrary() {
+  $("#libNot").value=$("#libDepth").value=""
+  $("#libExtraSort").selectedIndex=0
   $("#smartScope").value=$("#smartName").value="";
   libProject = libDate = "";
   for (const id of ["libFilter", "libSearch", "libStatus"])
@@ -17889,6 +17981,7 @@ function reviewPixels(raw,im){
   pixels[p]=pixels[p+1]=pixels[p+2]=valid?map(v):0
   pixels[p+3]=255
  }
+ if(t.relative&&count&&max>min){delete t.relative;const a=reviewQuantile(.005),b=reviewQuantile(.995);if(b>a){t.black=a;t.white=b;return reviewPixels(raw,im)}}
  viewXY.getContext('2d').putImageData(im,0,0)
  syncReviewInputs(lo,hi)
  const g=viewHist.getContext('2d'),peak=Math.sqrt(Math.max(1,...bins)),X=v=>12+424*(v-lo)/(hi-lo)
@@ -18012,6 +18105,9 @@ $('#smartList').onchange=e=>{
  $('#smartName').value=item.name
  libProject=q.project||'';libDate=q.date||''
  $('#libFolderName').value=libProject
+ $('#libNot').value=(q.exclude||[]).join(', ')
+ $('#libDepth').value=q.maxDepth||''
+ $('#libExtraSort').selectedIndex=q.order||0
  $('#libSearch').value=q.text||''
  $('#libFilter').value=(q.tags||[]).join(', ')
  $('#libLogic').value=q.any?'some':'every'
@@ -18132,12 +18228,12 @@ $('#thumbSwitch').onchange=drawLibrary
 libraryDialog.addEventListener('close',()=>{thumbObserver.disconnect();thumbEpoch++;thumbQueue=[]})
 
 // Optional TSP2 fields. Only known, passive form controls can be restored.
-const projectFields='paintMode qualityMode qualityAhead qualityLimit autoOriginal originalBudget sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder rvScale rvLength setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
+const projectFields='skipRated requireRatings autoNext coverMode gridSort paintMode qualityMode qualityAhead qualityLimit autoOriginal originalBudget sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder rvScale rvLength setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
 function projectUI(){
  const panel=$('#galleryView')
  const fast=$('#fastNav[open]')?.session?.()
  const page=fast?'stream':!gallery.open?'navigate':!$('#startPage').hidden?'start':!$('#summaryWorkspace').hidden?'summary':browsing>=0?'view':'gallery'
- return {page,fast,painting,summaryPage:sumPageIndex,scroll:gridXY.scrollTop,startScroll:$('#startTable').scrollTop,hideLeft:document.body.classList.contains('hideLeft'),hideRight:document.body.classList.contains('hideRight'),labels:!panel.classList.contains('hideReviewLabels'),mode:viewMode,focus:panel.classList.contains('viewFocus'),dock:!panel.classList.contains('hideDock'),
+ return {page,fast,rapid:rapidMode.classList.contains("on"),painting,summaryPage:sumPageIndex,scroll:gridXY.scrollTop,startScroll:$('#startTable').scrollTop,hideLeft:document.body.classList.contains('hideLeft'),hideRight:document.body.classList.contains('hideRight'),labels:!panel.classList.contains('hideReviewLabels'),mode:viewMode,focus:panel.classList.contains('viewFocus'),dock:!panel.classList.contains('hideDock'),
   tools:!panel.classList.contains('hideTools'),guides:!guidesHidden(),rotate:rvRotateOn,
   selected:tomos.map(t=>startSelection.has(t)),drafts:tomos.map(t=>changes.get(t)||null),
   importTarget,mdocPath,mdocs,fields:Object.fromEntries(projectFields.map(id=>{
@@ -18160,6 +18256,7 @@ function restoreProjectUI(ui,entries){
   if(draft.target&&(!draft.input||!Number.isSafeInteger(draft.target)||draft.target<=draft.input||draft.target%draft.input))return
   changes.set(t,draft)
  })
+ rapidMode.classList.toggle("on",!!ui?.rapid)
  if(!ui)return
  for(const key of ['hideLeft','hideRight'])if(typeof ui[key]==='boolean')document.body.classList.toggle(key,ui[key])
  for(const id of projectFields){
@@ -18170,7 +18267,9 @@ function restoreProjectUI(ui,entries){
  trimPlanes()
  $('#sumLength').disabled=['auto','off'].includes($('#sumUnits').value)
  document.querySelectorAll('#startTools details,#summaryTools details,#reviewDock details,#reviewPanel details').forEach((d,i)=>{
-  const slot=ui.fields?.originalBudget===undefined?i-1:i
+  const extras=ui.fields?.coverMode?[]:[$('#rapidPrefs'),$('#toneTools')]
+  if(extras.includes(d))return
+  const slot=i-(ui.fields?.originalBudget===undefined?1:0)-extras.filter(el=>el.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING).length
   if(typeof ui.sections?.[slot]==='boolean')d.open=ui.sections[slot]
  })
  $('#galleryView').classList.toggle('viewFocus',!!ui.focus)
@@ -18499,7 +18598,7 @@ let streamLevel;
     timer = setTimeout(async () => {
       try {
         if (auto) {
-          const result = await call("auto");
+          const result = await monitorRun("Auto level · "+t.name,()=>call("auto"));
           if (id !== seq) return;
           version = result.version;
           load({ ...result, margin: +q("Margin").value });
@@ -18612,29 +18711,28 @@ let streamLevel;
     message("Virtual view saved to session. Save Project to retain it.");
   };
   q("Generate").onclick = async () => {
-    writing = true;
-    const controls = [...box.querySelectorAll("button,input,select")];
-    controls.forEach((el) => (el.disabled = true));
-    message("Writing MRC and transform… Keep this window open.");
-    try {
-      const result = await call("generate", {
-        ...settings(),
-        relGrid: t.relGrid || null,
-        tomoName: t.relGrid?.name || Runtime.relStem(t.originalName || t.name),
-      });
-      t.leveling.files.push(result);
-      const tile=gridXY.children[tomos.indexOf(t)]
-      if(tile?.entry===t)versionPicker(tile,t)
-      touchProject();
-      message("Saved transform: " + result.transform + "\nChoose Leveled "+t.leveling.files.length+" on this Gallery card.");
-    } catch (e) {
-      message(e.message);
-    } finally {
-      writing = false;
-      controls.forEach((el) => (el.disabled = false));
-      sync();
-    }
-  };
+    const owner=t,dir=directoryKey, files=t.leveling.files
+    const payload=JSON.stringify({index:t.index,dims,spacing,version,action:"generate",...settings(),
+      relGrid:t.relGrid||null,tomoName:t.relGrid?.name||Runtime.relStem(t.originalName||t.name)})
+    const task=deskTask("Level · "+t.name)
+    message("Queued · Work can continue. Keep the session open.")
+    levelTail=levelTail.then(async()=>{
+      task.state="Generating"
+      try{
+        const result=JSON.parse(await postLocal("/level",payload,dir))
+        if(directoryKey===dir && listedGrid(owner)){
+          files.push(result)
+          const row=tomos.find(x=>sourceGrid(x)===owner)
+          if(row){const tile=gridXY.children[tomos.indexOf(row)];if(tile?.entry===row)versionPicker(tile,row)}
+          if(switching)appState.project.touch();else touchProject()
+          if(t===owner&&box.open){sync();message("Saved transform: "+result.transform)}
+        }
+        task.finish("Saved · "+result.path)
+        if(directoryKey===dir&&listedGrid(owner))$('#batchNote').textContent='Leveled ready · '+owner.name+' · Save project'
+      }catch(e){task.finish(e.message,true);if(t===owner&&box.open)message(e.message)}
+    })
+  }
+  let levelTail=Promise.resolve()
   function pick(p) {
     const n = +q("Mode").value;
     let original = transform(g.inverse, p);
@@ -18832,12 +18930,13 @@ async function inspectInput(t) {
   t.readingHeader = (async () => {
     const f = await middleFile(t);
     const bytes = await f.slice(0, 1024).arrayBuffer();
-    const { shape, spacing } = Science.parseHeader(new DataView(bytes), f.size);
+    const view=new DataView(bytes)
+    const { shape, spacing, le, order } = Science.parseHeader(view, f.size);
     const tag = new TextDecoder()
       .decode(new Uint8Array(bytes, 224, 80))
       .match(/^TomoSpace mean bin (\d+)/);
     return (t.streamHeader = {
-      size: f.size,
+      size: f.size, origin:Science.origin(view,le,order,spacing),
       shape,
       spacing,
       binTag: tag ? +tag[1] : null,
@@ -19201,6 +19300,7 @@ function streamNavigate(index, saved=null) {
   }
   const resize = new ResizeObserver(draw);
   dialog.onclose = () => {
+    if(!dialog.fullOpen)lastStream={entry,saved:dialog.session(),position:s.position.slice()}
     seq++;
     controller?.abort();
     clearTimeout(timer);
@@ -19220,6 +19320,11 @@ function streamNavigate(index, saved=null) {
     el("output").textContent=$("#projectStatus").textContent
     el("#fastSave").disabled=false
   }
+  const marks=document.createElement('select')
+  function refill(){marks.replaceChildren(new Option('Bookmarks',''),...reviewOf(entry).marks.map((m,i)=>new Option(m.name,String(i))))}
+  refill()
+  marks.onchange=()=>{if(marks.value!==''){s.position=gridCursor(entry,reviewOf(entry).marks[+marks.value].meta.xyz);change();marks.value=''}}
+  el('#fastExit').before(marks,deskButton('+ Bookmark',()=>{navMark(entry,s.position);refill()}))
   el("#fastExit").onclick = () => dialog.close();
   el("#fastGuides").onclick = () => {
     guides = !guides;
@@ -19240,6 +19345,7 @@ function streamNavigate(index, saved=null) {
     })
   }
   el("#fastFull").onclick = () => {
+    dialog.fullOpen=true
     dialog.close();
     navigateXY(index, true);
   };
@@ -19269,6 +19375,7 @@ function streamNavigate(index, saved=null) {
 // The project owns the queue. A view change never cancels a transfer.
 let qualityAheadJob, qualitySource, runningOriginal;
 const quality = () => $("#qualityMode").value;
+let queuePaused=false;
 const originals = new Map(),
   pendingOriginals = [],
   heldVolumes = new WeakSet();
@@ -19393,7 +19500,7 @@ function startOriginal(t, auto, priority = !auto) {
     if (priority) {
       old.auto = false;
       const i = pendingOriginals.indexOf(old);
-      if (i > 0) pendingOriginals.unshift(...pendingOriginals.splice(i, 1));
+      if (i > 0) pendingOriginals.unshift(...pendingOriginals.splice(i, 1));pumpOriginals();
     }
     return old.ready;
   }
@@ -19415,8 +19522,8 @@ function startOriginal(t, auto, priority = !auto) {
   return j.ready;
 }
 async function pumpOriginals() {
-  if (runningOriginal || !pendingOriginals.length) return;
-  const j = (runningOriginal = pendingOriginals.shift());
+  if ((queuePaused && pendingOriginals[0]?.auto) || runningOriginal || !pendingOriginals.length) return;
+  const j = (runningOriginal = pendingOriginals.shift()); j.started=performance.now();
   const {
     t,
     controller: { signal },
@@ -19439,6 +19546,38 @@ async function pumpOriginals() {
     }
     progress(0);
     j.stamp = t.stamp;
+    // Feed the decoder during the transfer; the second branch keeps a reusable browser file.
+    let streamed
+    if (!j.file && h?.large && t.index!=null && trimOriginals(h.size,t) && typeof ReadableStream!=="undefined") {
+      const response=await new window.VolumeAPI(local.key).full(t.index, signal)
+      const size=Number(response.headers.get("Content-Length")), modified=Number(response.headers.get("X-Modified"))
+      const stamp=[size,modified].join()
+      if(size!==h.size || (t.stamp!==stamp&&!j.previousStamps?.has(stamp)))throw Error("Volume changed during preload")
+      const [cache, input]=response.body.tee()
+      let part=new Uint8Array(),offset=0,pos=0
+      const reader=input.getReader()
+      const source={size,async readRange(a,b){
+        if(a<pos||b>size)throw Error("Invalid volume range")
+        const out=new Uint8Array(b-a)
+        while(pos<b){
+          if(offset===part.length){
+            const {done,value}=await reader.read()
+            if(done)throw Error("Incomplete volume")
+            part=value;offset=0
+          }
+          const n=Math.min(part.length-offset,(pos<a?a:b)-pos)
+          if(pos>=a)out.set(part.subarray(offset,offset+n),pos-a)
+          offset+=n;pos+=n
+        }
+        progress(.99*pos/size)
+        return out.buffer
+      }}
+      const [blob,decoded]=await Promise.all([new Response(cache).blob(),Science.readMRC({name:t.name},null,false,null,source)])
+      if(blob.size!==size)throw Error("Incomplete volume transfer")
+      j.file=new File([blob],t.name,{lastModified:modified})
+      if(j.previousStamps?.has(stamp))j.file=calibratedFile(j.file,j.header)
+      streamed=decoded;streamed.file=j.file
+    }
     if (!j.file)
       j.file = await entryFile(
         t,
@@ -19449,11 +19588,11 @@ async function pumpOriginals() {
           return calibratedFile(f, j.header);
         },
       );
-    progress(0.8);
+    if(!streamed)progress(0.8);
     const shape = h?.shape || t.stack.shape;
     const fits = trimOriginals(j.file.size, t);
-    if (!fits && j.auto && t !== tomos[browsing]) return;
-    const v = await features.gallery.decodeGalleryStack(
+    if (!streamed && !fits && j.auto && t !== tomos[browsing]) return;
+    const v = streamed || await features.gallery.decodeGalleryStack(
       j.file,
       0,
       signal,
@@ -19478,14 +19617,14 @@ async function pumpOriginals() {
     }
   } catch (e) {
     if (!signal.aborted) {
-      j.error = e.message;
+      j.error = e.message; j.controller.abort();
       heldVolumes.add(t);
       if (t === tomos[browsing])
         $("#galleryMessage").textContent =
           "Original unavailable · " + e.message;
     }
   } finally {
-    j.done = true;
+    j.done = true; j.elapsed=performance.now()-j.started;
     runningOriginal = null;
     j.resolve();
     originalRow(t, tomos.indexOf(t));
@@ -20687,4 +20826,1831 @@ function applyGridCopies(t) {
   paintList();
   listItems();
 }
+
+const deskTasks = [],
+  desk = document.createElement("section");
+let lastStream = null;
+function deskButton(label, fn, id) {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.onclick = fn;
+  if (id) b.id = id;
+  return b;
+}
+function deskTask(name) {
+  const j = {
+    name,
+    state: "Queued",
+    finish(state = "Complete", error = false) {
+      Object.assign(j, { state, error, done: true });
+      const completed = deskTasks.filter((x) => x.done);
+      if (completed.length > 24)
+        deskTasks.splice(deskTasks.indexOf(completed[0]), 1);
+    },
+  };
+  deskTasks.unshift(j);
+  return j;
+}
+async function monitorRun(name, fn) {
+  const task = deskTask(name);
+  task.state = "Running";
+  try {
+    const result = await fn();
+    task.finish();
+    return result;
+  } catch (e) {
+    task.finish(e.message, true);
+    throw e;
+  }
+}
+desk.id = "taskDesk";
+desk.innerHTML =
+  '<span></span><div><button id="taskToggle" aria-expanded="false"></button><section id="jobPopover"><div class="line"><strong>Background tasks</strong><button id="pauseJobs">Pause queue</button><button id="clearJobs">Clear finished</button></div><small></small><div id="taskRows"></div></section></div>';
+document.body.append(desk);
+$("#pauseJobs").onclick = (e) => {
+  queuePaused = !queuePaused;
+  e.target.textContent = queuePaused ? "Resume queue" : "Pause queue";
+  if (!queuePaused) pumpOriginals();
+  paintDesk();
+};
+$("#taskToggle").onclick = () => {
+  $("#taskToggle").setAttribute(
+    "aria-expanded",
+    desk.classList.toggle("pinned"),
+  );
+  paintDesk();
+};
+$("#clearJobs").onclick = () => {
+  for (let i = deskTasks.length - 1; i >= 0; i--)
+    if (deskTasks[i].done) deskTasks.splice(i, 1);
+  paintDesk();
+};
+let deskOnline = true;
+async function deskHeartbeat() {
+  if (!local || !tomos.length || document.hidden) return;
+  try {
+    const r = await fetch("/status/ping", {
+      method: "POST",
+      headers: { "X-TomoSpace": local.key, "X-Directory": directoryKey },
+      signal: AbortSignal.timeout(5000),
+    });
+    deskOnline = r.ok;
+    if (r.ok && offline) {
+      offline = false;
+      setDestination();
+    }
+  } catch {
+    deskOnline = false;
+  }
+}
+setInterval(deskHeartbeat, 15000);
+const gigabytes = (n) => (n / 2 ** 30).toFixed(2) + " GiB";
+const deskSourceRows = new WeakMap();
+function deskSourceRow(t) {
+  if (!deskSourceRows.has(t)) deskSourceRows.set(t, {});
+  return deskSourceRows.get(t);
+}
+function paintDesk() {
+  const parent =
+    document.querySelector(
+      "dialog:modal:is(#lamella,#fastNav,#compare81,#particles81)",
+    ) ||
+    (libraryDialog.open
+      ? libraryDialog
+      : gallery.open
+        ? gallery
+        : document.body);
+  if (desk.parentNode !== parent) parent.append(desk);
+  desk.hidden = !tomos.length && !importPending && !deskTasks.length;
+  const tasks = [...originals.values()];
+  const visibleJobs = tomos.filter((t) => !originalJob(t));
+  const loaded =
+    tasks.filter((j) => j.volume).length +
+    visibleJobs.filter((t) => t.stack?.full || (t === currentTomo && volume))
+      .length;
+  const stream = $("#fastNav[open]")?.session?.();
+  const t = stream
+    ? tomos[stream.index]
+    : gallery.open
+      ? tomos[browsing]
+      : currentTomo;
+  const active =
+    tasks.filter((j) => !j.done).length +
+    deskTasks.filter((j) => !j.done).length +
+    importPending;
+  desk.firstChild.textContent = [
+    local ? (deskOnline ? "● Connected" : "● Disconnected") : "Local",
+    appState.project.name || "Session",
+    t && t.name + " · " + gridTitle(t),
+    t &&
+      (browsing >= 0 && t.stack
+        ? "Z " + t.stack.position[2]
+        : t === currentTomo
+          ? "XYZ " + P.map(Math.round).join(", ")
+          : ""),
+    t && binInfo(t) ? "Bin " + binInfo(t) + "×" : "",
+    projectBusy
+      ? "Project busy…"
+      : appState.project.dirty
+        ? "Unsaved"
+        : appState.project.name
+          ? "Saved"
+          : "",
+  ]
+    .filter(Boolean)
+    .join("   /   ");
+  const n =
+    tasks.filter((j) => j.error).length +
+    deskTasks.filter((j) => j.error).length;
+  $("#taskToggle").textContent =
+    (queuePaused ? "Paused · " : "") +
+    loaded +
+    "/" +
+    (tasks.length + visibleJobs.length) +
+    " ready · " +
+    active +
+    " tasks" +
+    (runningOriginal ? " · " + runningOriginal.percent + "%" : "") +
+    (n ? " · " + n + " failed" : "") +
+    (desk.classList.contains("pinned") ? " ◆" : " ▴");
+  if (gallery.open && !gridXY.hidden)
+    for (const tile of gridXY.children) {
+      const x = tile.entry;
+      if (!x?.stack) continue;
+      const tag = tile.querySelector(".progress");
+      const state =
+        x.stack.full || (x === currentTomo && volume) || originalJob(x)?.volume
+          ? "✓ Ready"
+          : originalStatus(x) || "Preview";
+      if (tag && tag.textContent !== state) tag.textContent = state;
+    }
+  if (!desk.matches(".pinned,:hover")) return;
+  const total = (k) =>
+    tasks.reduce(
+      (s, j) => s + (k === "file" ? j.file?.size || 0 : j.volume ? j.bytes : 0),
+      0,
+    );
+  $("#jobPopover small").textContent =
+    "Decoded " +
+    gigabytes(total("volume")) +
+    " / " +
+    $("#originalBudget").value +
+    " GiB · Files " +
+    gigabytes(total("file")) +
+    " · Pause affects pending preloads";
+  const rows = $("#taskRows"),
+    live = new Set();
+  function line(key, name, state, action, label) {
+    let el = key.deskRow;
+    if (!el) {
+      el = key.deskRow = document.createElement("div");
+      el.innerHTML = "<span></span><b></b><button></button>";
+    }
+    live.add(el);
+    if (!el.isConnected) rows.append(el);
+    const [a, b, c] = el.children;
+    a.textContent = a.title = name;
+    b.textContent = b.title = state;
+    b.classList.toggle("bad", !!key.error);
+    c.hidden = !action;
+    c.onclick = action;
+    c.textContent = label || "";
+  }
+  for (const t of visibleJobs) {
+    const state =
+      t.stack?.full || (t === currentTomo && volume)
+        ? "Ready"
+        : t.stack
+          ? "Preview"
+          : t.cover
+            ? "Decoding"
+            : warming
+              ? "Checking header"
+              : "Unavailable";
+    line(deskSourceRow(t), "Input · " + t.name, state);
+  }
+  if (importPending) line(desk, "Import batches", String(importPending));
+  for (const j of deskTasks) line(j, j.name, j.state);
+  for (const j of [
+    runningOriginal,
+    ...pendingOriginals,
+    ...tasks.filter((j) => j.done),
+  ].filter(Boolean)) {
+    const x = j.t,
+      rate =
+        j === runningOriginal && x.streamHeader
+          ? Math.round(
+              (x.streamHeader.size * j.percent) /
+                100 /
+                1048576 /
+                Math.max(0.1, (performance.now() - j.started) / 1000),
+            )
+          : 0;
+    line(
+      j,
+      "Preload · " + x.name + " · " + gridTitle(x),
+      j.error || originalStatus(x) + (rate ? " · " + rate + " MiB/s" : ""),
+      j.error || pendingOriginals.includes(j)
+        ? () => {
+            heldVolumes.delete(x);
+            startOriginal(x, false, true);
+            paintDesk();
+          }
+        : null,
+      j.error ? "Retry" : "Next",
+    );
+  }
+  for (const row of [...rows.children]) if (!live.has(row)) row.remove();
+  $("#taskRows").toggleAttribute("data-empty", !live.size);
+}
+setInterval(paintDesk, 400);
+desk.onmouseenter = paintDesk;
+const returnNav = deskButton(
+  "↩ Navigate",
+  () => {
+    if (lastStream && tomos.includes(lastStream.entry)) {
+      const { entry, saved, position } = lastStream;
+      entry.stack.position = position.slice();
+      streamNavigate(tomos.indexOf(entry), saved);
+    } else if (currentTomo) {
+      if (browsing >= 0) rvFlush();
+      closeGallery();
+    } else if (browsing >= 0) navigateXY();
+    else
+      navigateXY(
+        tomos.findIndex((t) => t.stack && t.selected) >= 0
+          ? tomos.findIndex((t) => t.stack && t.selected)
+          : tomos.findIndex((t) => t.stack),
+      );
+  },
+  "returnNavigate",
+);
+returnNav.title = "Return to the last Navigate workspace";
+$("#galleryClose").before(returnNav);
+let rapidIndex = -1;
+const rapidMode = deskButton(
+  "Rapid QC",
+  () => {
+    rapidMode.classList.toggle("on");
+    rapidIndex = -1;
+    rapidHighlight();
+    syncReviewLock();
+    $("#rvStatus").textContent = rapidMode.classList.contains("on")
+      ? "1 / 2 previous / next · Tab field · Z X C poor / fair / good · Space snapshot · B mark · Ctrl+Z undo"
+      : "";
+  },
+  "rapidQC",
+);
+$("#qcBody").before(rapidMode);
+const rapidPrefs = document.createElement("details");
+rapidPrefs.id = "rapidPrefs";
+rapidPrefs.innerHTML =
+  '<summary>Rapid options</summary><label><input type="checkbox" id="skipRated"> Skip completed</label><label><input type="checkbox" id="requireRatings"> Require all four fields</label><label><input type="checkbox" id="autoNext" checked> Advance on Done</label>';
+rapidMode.after(rapidPrefs);
+rapidPrefs.onchange = () => syncReviewLock();
+function rapidNext(delta) {
+  const sequence = chosenViews();
+  for (
+    let i = sequence.indexOf(browsing) + delta;
+    i >= 0 && i < sequence.length;
+    i += delta
+  ) {
+    const idx = sequence[i];
+    if (!$("#skipRated").checked || !tomos[idx].review?.done) {
+      showXY(idx);
+      return;
+    }
+  }
+  $("#rvStatus").textContent = "No more matching volumes";
+}
+function rapidHighlight() {
+  Array.from($("#qcFields").children).forEach((el, i) =>
+    el.classList.toggle(
+      "rapidActive",
+      rapidMode.classList.contains("on") && i === rapidIndex,
+    ),
+  );
+}
+function rapidKey(e) {
+  if (
+    !rapidMode.classList.contains("on") ||
+    browsing < 0 ||
+    !$("#summaryWorkspace").hidden ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey ||
+    e.target.closest(
+      "textarea,input:not([type=range]),select,[contenteditable]",
+    )
+  )
+    return false;
+  if (
+    ![
+      "Tab",
+      "KeyZ",
+      "KeyX",
+      "KeyC",
+      "Space",
+      "KeyB",
+      "Digit1",
+      "Digit2",
+    ].includes(e.code)
+  )
+    return false;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (e.repeat || rvBusy) return true;
+  if (e.code === "Tab") {
+    $("#qcBox").open = true;
+    setReviewDock(true);
+    rapidIndex =
+      rapidIndex < 0
+        ? e.shiftKey
+          ? 3
+          : 0
+        : (rapidIndex + (e.shiftKey ? 3 : 1)) % 4;
+    rapidHighlight();
+    $("#qcFields").children[rapidIndex].scrollIntoView({ block: "nearest" });
+  } else if (e.code === "Space") $("#rvShot").click();
+  else if (e.code === "KeyB") $("#rvBookmark").click();
+  else if (e.code.startsWith("Digit")) rapidNext(e.code === "Digit1" ? -1 : 1);
+  else if (lockedReview())
+    $("#rvStatus").textContent = "Review locked · Double-click Quality to edit";
+  else {
+    if (rapidIndex < 0) rapidIndex = 0;
+    rapidHighlight();
+    const [key, , options] = qcChoices[rapidIndex],
+      idx = ["KeyZ", "KeyX", "KeyC"].indexOf(e.code);
+    if (reviewNow()[key] !== options[idx])
+      $("#qcFields")
+        .children[rapidIndex].querySelectorAll("button")
+        [idx].click();
+  }
+  return true;
+}
+const marksBox = document.createElement("details");
+marksBox.id = "navBookmarks";
+marksBox.innerHTML = "<summary>BOOKMARKS</summary><div></div>";
+$("#measureGroup").after(marksBox);
+function navMark(t, p) {
+  const r = reviewOf(t),
+    xyz = p.slice(),
+    shape = (t.stack?.shape || D).slice(),
+    pose = {
+      angles: [0, 0, 0],
+      pivot: xyz.slice(),
+      offset: 0,
+      pan: [0, 0],
+      zoom: 1,
+    };
+  r.marks.push({
+    name: "Mark " + (r.marks.length + 1),
+    meta: {
+      xyz,
+      cursor: xyz.slice(),
+      parentXYZ: xyz.slice(),
+      position: xyz[2],
+      mode: 0,
+      plane: "XY",
+      shape,
+      zoom: 1,
+      pose,
+      projection: t.stack?.angles?.slice() || [-20, 24, 0],
+      angles: [0, 0, 0],
+      tomo: t.name,
+      spacing: startSpacing(t)?.slice(),
+      created: new Date().toISOString(),
+    },
+  });
+  touchProject();
+  if (t === tomos[browsing]) rvList();
+}
+function showNavMarks() {
+  const t = currentTomo,
+    box = marksBox.lastChild;
+  box.replaceChildren(
+    deskButton(
+      "+ Bookmark",
+      () => {
+        if (t) {
+          navMark(t, P);
+          showNavMarks();
+        }
+      },
+      "addNavMark",
+    ),
+  );
+  for (const m of t?.review?.marks || []) {
+    const line = document.createElement("div");
+    line.className = "line";
+    line.append(
+      deskButton(m.name + " · " + m.meta.xyz.map(Math.round).join(", "), () => {
+        P = gridCursor(t, m.meta.xyz);
+        promote(0);
+        render();
+      }),
+      deskButton("×", () => {
+        t.review.marks.splice(t.review.marks.indexOf(m), 1);
+        touchProject();
+        showNavMarks();
+      }),
+    );
+    box.append(line);
+  }
+}
+marksBox.ontoggle = showNavMarks;
+
+// Score and mask files are references, never additional project volumes.
+function deskDialog(id, title, body) {
+  const dlg = document.createElement("dialog");
+  dlg.id = id;
+  dlg.className = "deskDialog";
+  dlg.innerHTML =
+    '<div class="deskTitle"><strong></strong><div></div></div>' + body;
+  dlg.querySelector("strong").textContent = title;
+  dlg.firstChild.append(deskButton("Close", () => dlg.close()));
+  dlg.addEventListener("keydown", (e) => e.stopPropagation());
+  document.body.append(dlg);
+  return dlg;
+}
+function deskSelect(labels, value) {
+  const s = document.createElement("select");
+  labels.forEach((x, i) => s.add(new Option(x, String(i))));
+  s.selectedIndex = value;
+  return s;
+}
+function matchAuxiliary(file, rows) {
+  const parts = (s) =>
+    s
+      .toLowerCase()
+      .replace(/bin(?:ning)?[_-]?\d+/g, "")
+      .replace(/\.(mrc|map|rec|st)$/, "")
+      .match(/[a-z]+|\d+/g)
+      ?.filter(
+        (x) =>
+          ![
+            "scores",
+            "score",
+            "mask",
+            "masks",
+            "template",
+            "matching",
+            "tm",
+            "rec",
+            "recon",
+            "original",
+            "denoised",
+            "filtered",
+          ].includes(x),
+      )
+      .map((x) => (/^\d+$/.test(x) ? String(+x) : x)) || [];
+  const score = (s, name) => {
+    const a = parts(s),
+      b = parts(name);
+    if (!a.length || !b.length) return 0;
+    const common = a.filter((x) => b.includes(x));
+    const nums = a.filter((x) => /^\d+$/.test(x));
+    if (
+      nums.length &&
+      b.some((x) => /^\d+$/.test(x)) &&
+      !nums.some((x) => b.includes(x))
+    )
+      return 0;
+    if (a.join("/") === b.join("/")) return 100;
+    const short = a.length < b.length ? a : b,
+      long = a.length < b.length ? b : a;
+    if (
+      ("/" + long.join("/") + "/").includes("/" + short.join("/") + "/") &&
+      (short.join("").length >= 3 || nums.length)
+    )
+      return 89;
+    if (!common.some((x) => /^\d+$/.test(x) || x.length >= 4)) return 0;
+    return (80 * common.length) / Math.max(a.length, b.length);
+  };
+  const path = file.label?.split(/[\\/]/).slice(-2).join("_") || file.name;
+  const rank = rows
+    .map((t, i) => ({
+      i,
+      s: Math.max(
+        ...[t.originalName, t.name]
+          .filter(Boolean)
+          .flatMap((n) => [score(file.name, n), score(path, n) - 5]),
+      ),
+    }))
+    .sort((a, b) => b.s - a.s);
+  return rank[0]?.s >= 55 && rank[0].s - (rank[1]?.s || 0) >= 8
+    ? rank[0].i
+    : -1;
+}
+const auxDialog = deskDialog(
+  "aux81",
+  "Template matching",
+  '<p>Check each match. Unassigned files are skipped. Only references are saved.</p><div id="auxRows"></div><div class="line"><output></output></div>',
+);
+const auxSessions = new WeakMap();
+function auxLink(files) {
+  if (!files.length) return;
+  const rows = tomos.map(sourceGrid),
+    box = $("#auxRows"),
+    note = auxDialog.querySelector("output");
+  box.replaceChildren();
+  note.textContent = "";
+  const draft = files.map((file) => {
+    const line = document.createElement("div"),
+      title = document.createElement("span");
+    title.title = file.label || file.name;
+    title.textContent = file.name;
+    const kind = deskSelect(["Score", "Mask"], /mask/i.test(file.name) ? 1 : 0),
+      parent = deskSelect(
+        [
+          "Skip / choose original",
+          ...rows.map((t, i) => i + 1 + " · " + t.name),
+        ],
+        matchAuxiliary(file, rows) + 1,
+      );
+    line.append(title, kind, parent);
+    box.append(line);
+    return { file, kind, parent };
+  });
+  const save = deskButton("Link matched files", async () => {
+    const task = deskTask("Template matching · verify files");
+    const dest = directoryKey;
+    task.state = "Verifying";
+    save.disabled = true;
+    try {
+      const pending = [];
+      for (const { file, kind, parent } of draft) {
+        const t = rows[parent.selectedIndex - 1];
+        if (!t) continue;
+        if (!listedGrid(t)) throw Error("Project changed");
+        note.textContent = task.state = "Checking " + file.name;
+        const h = await compareHeader(file),
+          root = await compareHeader(t);
+        const ref = await projectVolumeRef(file),
+          hash = await fingerprint(file);
+        const entry = {
+          kind: kind.selectedIndex ? "Mask" : "Score",
+          name: file.name,
+          hash,
+          ref,
+          shape: h.shape,
+          relative:
+            h.origin?.some((x, i) => Math.abs(x - root.origin?.[i]) > 1e-4) ||
+            h.shape.some((n, i) => n !== root.shape[i]) ||
+            h.spacing.some(
+              (v, i) => !(v > 0) || Math.abs(v - root.spacing[i]) > 0.001,
+            ),
+        };
+        pending.push({ entry, file, t });
+      }
+      if (!pending.length) throw Error("Choose at least one original");
+      if (
+        !auxDialog.open ||
+        directoryKey !== dest ||
+        pending.some(({ t }) => !listedGrid(t))
+      )
+        throw Error("Map linking cancelled");
+      task.finish("Linked " + pending.length);
+      for (const { entry, file, t } of pending) {
+        t.auxiliary = (t.auxiliary || []).filter(
+          (q) => q.hash !== entry.hash || q.kind !== entry.kind,
+        );
+        t.auxiliary.push(entry);
+        auxSessions.set(entry, file);
+      }
+      touchProject();
+      auxDialog.close();
+      $("#batchNote").textContent =
+        pending.length +
+        " linked · Compare" +
+        (pending.some((x) => !x.entry.ref) ? " · session only" : "");
+      if (compareDialog.open) openCompare();
+    } catch (e) {
+      task.finish(e.message, true);
+      note.textContent = e.message;
+    } finally {
+      save.disabled = false;
+    }
+  });
+  auxDialog.lastChild.replaceChildren(note, save);
+  auxDialog.showModal();
+}
+async function pickAux() {
+  if (!tomos.length) {
+    $("#batchNote").textContent = "Add originals first";
+    return;
+  }
+  if (
+    local?.desktop === false &&
+    window !== window.top &&
+    window.parent.pickForStart
+  )
+    return window.parent.pickForStart(directoryKey, null, auxLink);
+  if (local) {
+    try {
+      return auxLink(JSON.parse(await postLocal("/pick/volumes", "")));
+    } catch (e) {
+      $("#batchNote").textContent = e.message;
+      return;
+    }
+  }
+  const f = document.createElement("input");
+  f.type = "file";
+  f.multiple = true;
+  f.accept = ".mrc,.map,.rec,.st";
+  f.onchange = () =>
+    auxLink([...f.files].map((file) => ({ name: file.name, file })));
+  f.click();
+}
+$("#startNone").after(deskButton("+ Score / Mask", pickAux, "auxImport"));
+$("#galleryNone").after(deskButton("+ Score / Mask", pickAux, "galleryAux"));
+async function compareHeader(t) {
+  if (t.streamHeader) return t.streamHeader;
+  const h = await inspectInput(t);
+  if (h) return h;
+  const f = await middleFile(t),
+    buf = await f.slice(0, 1024).arrayBuffer();
+  const view = new DataView(buf),
+    info = Science.parseHeader(view, f.size);
+  return {
+    ...info,
+    origin: Science.origin(view, info.le, info.order, info.spacing),
+  };
+}
+async function openAuxiliary(a) {
+  if (auxSessions.has(a)) return auxSessions.get(a);
+  if (!a.ref || !/^[0-9a-f]{64}$/.test(a.ref))
+    throw Error("Relink this map in Start");
+  const t = JSON.parse(await postLocal("/project/resolve", a.ref));
+  if (!t || (await fingerprint(t)) !== a.hash)
+    throw Error("Map changed or missing · relink in Start");
+  auxSessions.set(a, t);
+  return t;
+}
+function grayCanvas(canvas, w, h, read) {
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d"),
+    im = ctx.createImageData(w, h);
+  for (let y = 0, p = 0; y < h; y++)
+    for (let x = 0; x < w; x++, p += 4) {
+      const v = read(x, h - 1 - y);
+      im.data[p] = im.data[p + 1] = im.data[p + 2] = v;
+      im.data[p + 3] = 255;
+    }
+  ctx.putImageData(im, 0, 0);
+}
+async function deskPlane(c, t, mode, pos, signal, limit = 1024) {
+  const [i, j, k] = viewPlanes[mode],
+    v = localDensity(t);
+  if (!v && local?.streaming && t.index != null) {
+    const plane = await getPlane(
+      t,
+      mode,
+      pos,
+      signal,
+      limit <= 512 ? "quick" : "display",
+    );
+    grayCanvas(c, plane.w, plane.h, (x, y) => plane.data[y * plane.w + x]);
+    return;
+  }
+  const stack = t.stack;
+  if (!v && !stack?.data) {
+    const tmp = await readMRC(await entryFile(t, signal));
+    signal.throwIfAborted();
+    return deskPlane(c, { stack: { full: tmp } }, mode, pos, signal, limit);
+  }
+  const shape = v ? v.shape : [stack.w, stack.h, stack.shape[2]],
+    scale = Math.min(1, limit / Math.max(shape[i], shape[j]));
+  const w = Math.max(1, Math.round(shape[i] * scale)),
+    h = Math.max(1, Math.round(shape[j] * scale)),
+    stride = v ? v.stride : [1, stack.w, stack.w * stack.h];
+  const off =
+    Math.floor((pos * shape[k]) / (v ? v.shape : stack.shape)[k]) * stride[k];
+  grayCanvas(c, w, h, (x, y) => {
+    const idx =
+      off +
+      Math.floor(((x + 0.5) * shape[i]) / w) * stride[i] +
+      Math.floor(((y + 0.5) * shape[j]) / h) * stride[j];
+    return v
+      ? 127.5 + (255 * (voxel(v, idx) - v.center)) / v.width
+      : stack.data[idx];
+  });
+}
+const compareDialog = deskDialog(
+  "compare81",
+  "Compare",
+  '<div class="deskPanes"></div><p>Wheel to browse · Click to center · Drag to pan · Double-click to fit · Depth is relative across tomograms. Linked leveled views use the original plane.</p>',
+);
+const compareTools = compareDialog.firstChild.children[1];
+compareTools.innerHTML =
+  '<select id="cmpCount"><option>1</option><option selected>2</option><option>3</option><option>4</option></select><select id="cmpAxis"><option>XY</option><option>XZ</option><option>YZ</option></select><label><input id="cmpLink" type="checkbox" checked> Position</label><label><input id="cmpZoom" type="checkbox" checked> Zoom</label><label><input id="cmpTone" type="checkbox"> Contrast</label><label><input id="cmpScale" type="checkbox"> Match Å/px</label>';
+compareTools.append(deskButton("+ Score / Mask", pickAux));
+let comparePanes = [],
+  compareSources = [];
+function closePanes() {
+  for (const p of comparePanes) p.abort?.abort();
+  comparePanes = [];
+}
+compareDialog.onclose = closePanes;
+function compareTransform(p) {
+  const dim = p.rootHeader;
+  const axis = viewPlanes[$("#cmpAxis").selectedIndex][0];
+  const physical = (h) => h?.shape[axis] * h?.spacing[axis];
+  const ratio = $("#cmpScale").checked
+    ? physical(dim) / physical(comparePanes[0]?.rootHeader)
+    : 1;
+  const z = +p.zoom.value * (Number.isFinite(ratio) && ratio > 0 ? ratio : 1);
+  p.canvas.style.transform =
+    "translate(" + p.pan[0] + "px," + p.pan[1] + "px) scale(" + z + ")";
+  p.canvas.style.filter = "contrast(" + p.tone.value + ")";
+}
+async function paintCompare(p) {
+  p.abort?.abort();
+  p.abort = new AbortController();
+  const signal = p.abort.signal,
+    source = compareSources[p.select.selectedIndex],
+    mode = $("#cmpAxis").selectedIndex,
+    [i, j, k] = viewPlanes[mode];
+  p.note.textContent = "Loading…";
+  p.canvas.style.visibility = "hidden";
+  try {
+    const { root, aux } = source;
+    const t = aux
+      ? await openAuxiliary(aux)
+      : await resolveGrid(root, source.key);
+    const [h, r] = await Promise.all([compareHeader(t), compareHeader(root)]);
+    signal.throwIfAborted();
+    p.rootHeader = r;
+    const linked = $("#cmpLink").checked && !!t.variant && !t.variant.scale;
+    const shape = linked ? r.shape : h.shape;
+    const pos = Math.round((+p.depth.value * (shape[k] - 1)) / 10000);
+    const c = document.createElement("canvas");
+    if (linked) {
+      const step = Math.max(1, shape[i] / 1024, shape[j] / 1024),
+        w = Math.round(shape[i] / step),
+        height = Math.round(shape[j] / step);
+      const basis = t.variant.forward
+        .slice(0, 3)
+        .map((a) => [a[i] * step, a[j] * step, a[k], a[3] + pos * a[k]]);
+      const res = await new window.VolumeAPI(local.key).slice(
+        {
+          index: t.index,
+          stamp: t.stamp,
+          axis: "oblique",
+          pos: null,
+          quality: "float",
+          radius: 0,
+          count: 1,
+          w,
+          h: height,
+          basis,
+        },
+        signal,
+      );
+      const data = new Float32Array(await res.arrayBuffer()),
+        { low, high } = JSON.parse(res.headers.get("X-Plane"));
+      grayCanvas(
+        c,
+        w,
+        height,
+        (x, y) => (255 * (data[y * w + x] - low)) / (high - low || 1),
+      );
+    } else await deskPlane(c, t, mode, pos, signal);
+    signal.throwIfAborted();
+    p.canvas.width = c.width;
+    p.canvas.height = c.height;
+    p.canvas.getContext("2d").drawImage(c, 0, 0);
+    p.canvas.style.visibility = "visible";
+    p.note.textContent = [
+      "XYZ"[k] + " " + pos + " / " + (shape[k] - 1),
+      shape.join(" × "),
+      aux?.relative
+        ? "Different grid · relative depth"
+        : linked
+          ? "Original grid"
+          : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    comparePanes.forEach(compareTransform);
+  } catch (e) {
+    if (!signal.aborted) p.note.textContent = e.message;
+  }
+}
+function comparePanel(idx) {
+  const el = document.createElement("section");
+  el.innerHTML =
+    '<div class="line"></div><div class="cmpView"><canvas></canvas></div><output></output><input type="range" min="0" max="10000" value="5000" aria-label="Depth"><div class="line">Zoom<input type="range" min=".25" max="8" value="1" step=".05">Contrast<input type="range" min=".1" max="6" step=".05" value="1"></div>';
+  const [depth, zoom, tone] = el.querySelectorAll("input");
+  const select = deskSelect(
+      compareSources.map((s) => s.label),
+      idx,
+    ),
+    canvas = el.querySelector("canvas"),
+    note = el.querySelector("output");
+  el.firstChild.append(select);
+  const p = { el, canvas, note, select, depth, zoom, tone, pan: [0, 0] };
+  select.onchange = () => paintCompare(p);
+  function sync(key, id, draw) {
+    for (const q of comparePanes)
+      if (q === p || $(id).checked) {
+        if (key === "pan") q.pan = p.pan.slice();
+        else q[key].value = p[key].value;
+        draw(q);
+      }
+  }
+  depth.oninput = () => sync("depth", "#cmpLink", paintCompare);
+  zoom.oninput = () => sync("zoom", "#cmpZoom", compareTransform);
+  tone.oninput = () => sync("tone", "#cmpTone", compareTransform);
+  const holder = canvas.parentNode;
+  holder.onwheel = (e) => {
+    e.preventDefault();
+    const n =
+      p.rootHeader?.shape[viewPlanes[$("#cmpAxis").selectedIndex][2]] || 128;
+    depth.value =
+      +depth.value +
+      Math.sign(e.deltaY) * Math.max(1, Math.round(10000 / Math.max(1, n - 1)));
+    depth.oninput();
+  };
+  holder.onpointerdown = (e) => {
+    holder.setPointerCapture(e.pointerId);
+    p.drag = [e.clientX, e.clientY, ...p.pan];
+  };
+  holder.onpointermove = (e) => {
+    if (p.drag) {
+      p.pan = [
+        p.drag[2] + e.clientX - p.drag[0],
+        p.drag[3] + e.clientY - p.drag[1],
+      ];
+      sync("pan", "#cmpLink", compareTransform);
+    }
+  };
+  holder.onpointerup = (e) => {
+    if (
+      p.drag &&
+      Math.hypot(e.clientX - p.drag[0], e.clientY - p.drag[1]) < 3
+    ) {
+      const r = holder.getBoundingClientRect();
+      p.pan = [
+        p.pan[0] + r.left + r.width / 2 - e.clientX,
+        p.pan[1] + r.top + r.height / 2 - e.clientY,
+      ];
+      sync("pan", "#cmpLink", compareTransform);
+    }
+    p.drag = null;
+  };
+  holder.ondblclick = () => {
+    p.pan = [0, 0];
+    sync("pan", "#cmpLink", compareTransform);
+    zoom.value = 1;
+    zoom.oninput();
+  };
+  return p;
+}
+function openCompare() {
+  if (!tomos.length) return;
+  const previous = comparePanes.map(
+    (p) => compareSources[p.select.selectedIndex],
+  );
+  closePanes();
+  const lead =
+    tomos[browsing] || tomos.find((t) => t.selected) || currentTomo || tomos[0];
+  const order = [
+    ...new Set([lead, ...tomos.filter((t) => t.selected), ...tomos]),
+  ];
+  compareSources = order.flatMap((row) => {
+    const root = sourceGrid(row),
+      prefix = root.name + " · ";
+    return [
+      { root, key: "", label: prefix + "Original" },
+      ...(root.auxiliary || []).map((aux) => ({
+        root,
+        aux,
+        label: prefix + aux.kind + " · " + aux.name,
+      })),
+      ...versionPaths(root).map((f, i) => ({
+        root,
+        key: gridName(f),
+        label: prefix + (f.title || "Leveled " + (i + 1)),
+      })),
+    ];
+  });
+  if (!previous.length && sourceGrid(lead).auxiliary?.length)
+    $("#cmpCount").value = String(
+      Math.min(4, 1 + sourceGrid(lead).auxiliary.length),
+    );
+  const tiles = compareDialog.querySelector(".deskPanes");
+  tiles.replaceChildren();
+  for (let i = 0; i < +$("#cmpCount").value; i++) {
+    const fallback =
+      i && order[i]?.selected && !sourceGrid(lead).auxiliary?.length
+        ? compareSources.findIndex(
+            (q) =>
+              q.root === sourceGrid(order[i]) && q.key === versionId(order[i]),
+          )
+        : i % compareSources.length;
+    const prev = previous[i],
+      prior = prev
+        ? compareSources.findIndex(
+            (x) =>
+              x.root === prev.root && x.aux === prev.aux && x.key === prev.key,
+          )
+        : -1;
+    const p = comparePanel(prior >= 0 ? prior : fallback);
+    comparePanes.push(p);
+    tiles.append(p.el);
+    paintCompare(p);
+  }
+  if (!compareDialog.open) compareDialog.showModal();
+}
+$("#cmpCount").onchange = openCompare;
+$("#cmpAxis").onchange = () => comparePanes.forEach(paintCompare);
+$("#cmpLink").onchange = () =>
+  comparePanes[0].depth.oninput() ||
+  (!$("#cmpLink").checked && comparePanes.slice(1).forEach(paintCompare));
+$("#cmpScale").onchange = () => comparePanes.forEach(compareTransform);
+$("#navTop").append(deskButton("Compare", openCompare, "navCompare"));
+$("#libraryTop").append(
+  deskButton(
+    "↩ Navigate",
+    () => {
+      libraryDialog.close();
+      returnNav.click();
+    },
+    "libNavigate",
+  ),
+);
+returnNav.before(deskButton("Compare", openCompare, "compareBtn"));
+
+// Both projections address the same model point arrays, including across classes.
+(() => {
+  const dlg = deskDialog(
+    "particles81",
+    "View particles",
+    '<div class="deskPanes"><section><div class="line"></div><canvas></canvas></section><section><div class="line">3D overview · <b style="color:#ff696e">X</b><b style="color:#65e7ac">Y</b><b style="color:#65a4ff">Z</b> · Center-only picks have no arrows</div><canvas></canvas></section></div><output></output><p>Click to select · Ctrl / Shift adds · Drag to box-select · Right drag to rotate · Middle drag to pan · Wheel to zoom · Ctrl + ← / → switches view · Delete removes selected picks · Ctrl+Z undoes</p>',
+  );
+  const tools = dlg.firstChild.children[1],
+    note = dlg.querySelector("output");
+  const leftMode = deskSelect(["XY", "XZ", "YZ", "3D"], 3);
+  leftMode.id = "particlePlane";
+  const slider = document.createElement("input");
+  slider.type = "range";
+  slider.min = 0;
+  const caption = document.createElement("b");
+  dlg.querySelector(".line").append(leftMode, slider, caption);
+  const panels = [...dlg.querySelectorAll("canvas")].map((c, i) => ({
+    c,
+    i,
+    g: c.getContext("2d"),
+    points: [],
+    pan: [0, 0],
+    factor: 1,
+    s: document.createElement("span"),
+  }));
+  let dragInfo = null,
+    stamps = [],
+    repaint = 0,
+    selection = new Set();
+  function rows() {
+    return objects.flatMap((o) =>
+      !o.type && o.shown
+        ? o.items.flatMap((a, i) =>
+            a[0] && inCrop(a[0])
+              ? [{ o, i, a, p: a[0], r: o.records?.[i] }]
+              : [],
+          )
+        : [],
+    );
+  }
+  function update() {
+    if (!repaint)
+      repaint = requestAnimationFrame(() => {
+        repaint = 0;
+        if (dlg.open) paint();
+      });
+  }
+  function arrow(g, x, y, dx, dy, color) {
+    g.strokeStyle = g.fillStyle = color;
+    const theta = Math.atan2(dy, dx),
+      u = x + dx,
+      v = y + dy;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(u, v);
+    g.stroke();
+    if (Math.hypot(dx, dy) < 2) return;
+    g.beginPath();
+    g.moveTo(u, v);
+    for (const t of [-0.52, 0.52])
+      g.lineTo(u - 4 * Math.cos(theta + t), v - 4 * Math.sin(theta + t));
+    g.fill();
+  }
+  function paint() {
+    const data = rows(),
+      mode = leftMode.selectedIndex,
+      plane = viewPlanes[mode];
+    const spacing = metric(),
+      units = spacing.every((s) => s > 0)
+        ? spacing.map((s) => s / spacing[0])
+        : [1, 1, 1];
+    const [lo, hi] = viewBox();
+    slider.hidden = !plane;
+    caption.textContent = plane
+      ? "XYZ"[plane[2]] + " " + P[plane[2]]
+      : "Density";
+    if (plane) {
+      slider.min = lo[plane[2]];
+      slider.max = hi[plane[2]] - 1;
+      slider.value = P[plane[2]];
+    }
+    for (const panel of panels) {
+      const { g, c, pan, factor } = panel,
+        w = (c.width = Math.max(10, c.clientWidth)),
+        h = (c.height = Math.max(10, c.clientHeight));
+      g.fillStyle = "#070e17";
+      g.fillRect(0, 0, w, h);
+      const flat = !panel.i && plane;
+      let project;
+      if (flat) {
+        const [i, j, k] = plane,
+          W = D[i],
+          H = D[j],
+          m = Math.min(w / (W * units[i]), h / (H * units[j])) * factor;
+        const fx = m * units[i],
+          fy = m * units[j],
+          x = w / 2 + pan[0] - (W * fx) / 2,
+          y = h / 2 + pan[1] - (H * fy) / 2;
+        project = (p) => [
+          x + (p[i] + 0.5) * fx,
+          y + (H - p[j] - 0.5) * fy,
+          p[k] - P[k],
+        ];
+        const key = [mode, P[k]].join();
+        if (panel.sliceKey !== key) {
+          panel.sliceKey = key;
+          const img = (panel.slice = document.createElement("canvas")),
+            step = Math.max(1, Math.max(W, H) / 1536),
+            iw = Math.ceil(W / step),
+            ih = Math.ceil(H / step);
+          grayCanvas(
+            img,
+            iw,
+            ih,
+            (u, v) =>
+              127.5 +
+              (255 *
+                (voxel(
+                  volume,
+                  Math.floor((u * W) / iw) * volume.stride[i] +
+                    Math.floor((v * H) / ih) * volume.stride[j] +
+                    P[k] * volume.stride[k],
+                ) -
+                  volume.center)) /
+                volume.width,
+          );
+        }
+        g.drawImage(panel.slice, x, y, W * fx, H * fy);
+      } else {
+        panel.zoom = null;
+        Runtime.camera(panel, w, h, lo, hi, units, angle, elevation);
+        panel.zoom = panel.fit * factor;
+        const cam = Runtime.camera(
+          panel,
+          w,
+          h,
+          lo,
+          hi,
+          units,
+          angle,
+          elevation,
+        );
+        project = (p) => cam.proj(p.map((n) => n + 0.5));
+        if (!panel.i) {
+          g.save();
+          scene(panel, w, h);
+          g.restore();
+        } else {
+          g.strokeStyle = "#30435a";
+          for (let n = 0; n < 8; n++)
+            for (let i = 0; i < 3; i++)
+              if (!(n & (1 << i))) {
+                const p = lo.map((x, k) => (n & (1 << k) ? hi[k] : x)),
+                  q = p.slice();
+                q[i] = hi[i];
+                g.beginPath();
+                g.moveTo(...cam.proj(p));
+                g.lineTo(...cam.proj(q));
+                g.stroke();
+              }
+        }
+      }
+      panel.points = [];
+      for (const row of data) {
+        const { a, p, r, o } = row,
+          [x, y, z] = project(p),
+          active = selection.has(a);
+        if (flat && Math.abs(z) > Math.max(1, o.size || 1) && !active) continue;
+        if (x < 0 || x > w || y < 0 || y > h) continue;
+        panel.points.push({ ...row, x, y, z });
+        g.lineWidth = active ? 2 : 1.25;
+        if (panel.i && r?.tail) {
+          try {
+            const frame = Runtime.relFrame(r, [1, 1, 1]);
+            frame.forEach((v, i) => {
+              const [u, b] = project(p.map((n, k) => n + v[k] / units[k]));
+              const m = (active ? 32 : 19) / panel.zoom;
+              arrow(
+                g,
+                x,
+                y,
+                (u - x) * m,
+                (b - y) * m,
+                ["#ff606a", "#43dba0", "#639aff"][i],
+              );
+            });
+          } catch {}
+        }
+        g.beginPath();
+        g.arc(x, y, active ? 6 : 3, 0, Math.PI * 2);
+        g.fillStyle = active ? "#ffda60" : o.color || "#d4edff";
+        g.fill();
+        g.strokeStyle = "#071624";
+        g.stroke();
+      }
+      for (const pt of panel.points)
+        if (selection.has(pt.a)) {
+          g.beginPath();
+          g.arc(pt.x, pt.y, 9, 0, Math.PI * 2);
+          g.strokeStyle = "#ffe174";
+          g.lineWidth = 2;
+          g.stroke();
+        }
+      if (dragInfo?.panel === panel && dragInfo.button === 0) {
+        const { x, y, u, v } = dragInfo;
+        g.strokeStyle = "#64ffdf";
+        g.fillStyle = "#3cdbc52a";
+        g.fillRect(x, y, u - x, v - y);
+        g.strokeRect(x, y, u - x, v - y);
+      }
+    }
+    note.textContent =
+      data.length +
+      " visible particles · " +
+      selection.size +
+      " selected" +
+      (data.some((x) => x.o.locked && selection.has(x.a))
+        ? " · Locked selection"
+        : "");
+  }
+  function remove() {
+    const selected = rows().filter((x) => selection.has(x.a));
+    if (!selected.length || selected.some((x) => x.o.locked)) return;
+    modSelection = new Set(selected.map((x) => x.a));
+    deleteInstance();
+    stamps.push(modHistory.at(-1)?.stamp);
+    selection.clear();
+    touchProject();
+    update();
+  }
+  function undo() {
+    if (!stamps.length || modHistory.at(-1)?.stamp !== stamps.at(-1)) return;
+    annotationStep(false);
+    stamps.pop();
+    selection = new Set(
+      selectedEntries()
+        .filter((x) => !x.o.type)
+        .map((x) => x.a),
+    );
+    update();
+  }
+  function fit() {
+    for (const p of panels) {
+      p.pan = [0, 0];
+      p.factor = 1;
+      p.sliceKey = null;
+    }
+    update();
+  }
+  tools.append(
+    deskButton("Fit", fit),
+    deskButton("Clear", () => {
+      selection.clear();
+      update();
+    }),
+    deskButton("Undo delete", undo),
+    deskButton("Delete selected", remove),
+  );
+  for (const panel of panels) {
+    const { c } = panel;
+    c.oncontextmenu = (e) => e.preventDefault();
+    c.onwheel = (e) => {
+      e.preventDefault();
+      panel.factor = clamp(
+        panel.factor * Math.exp(-Math.sign(e.deltaY) * 0.15),
+        0.25,
+        50,
+      );
+      update();
+    };
+    c.onpointerdown = (e) => {
+      c.setPointerCapture(e.pointerId);
+      dragInfo = {
+        panel,
+        button: e.button,
+        x: e.offsetX,
+        y: e.offsetY,
+        u: e.offsetX,
+        v: e.offsetY,
+        add: e.ctrlKey || e.shiftKey || e.metaKey,
+      };
+    };
+    c.onpointermove = (e) => {
+      const d = dragInfo;
+      if (!d || d.panel !== panel) return;
+      const dx = e.offsetX - d.u,
+        dy = e.offsetY - d.v;
+      d.u = e.offsetX;
+      d.v = e.offsetY;
+      if (d.button === 2) {
+        angle += dx * 0.008;
+        elevation = clamp(elevation + dy * 0.008, -1.57, 1.57);
+      }
+      if (d.button === 1) {
+        panel.pan[0] += dx;
+        panel.pan[1] += dy;
+      }
+      update();
+    };
+    c.onpointercancel = () => {
+      dragInfo = null;
+      update();
+    };
+    c.onpointerup = (e) => {
+      const d = dragInfo;
+      dragInfo = null;
+      if (!d || d.button !== 0) return;
+      const u = e.offsetX,
+        v = e.offsetY,
+        single = Math.hypot(d.x - u, d.y - v) < 4;
+      const dist = (p) => Math.hypot(p.x - u, p.y - v);
+      const hit = single
+        ? panel.points
+            .filter((p) => dist(p) <= 11)
+            .sort((a, b) => dist(a) - dist(b) || b.z - a.z)
+            .slice(0, 1)
+        : panel.points.filter(
+            (p) => (d.x - p.x) * (u - p.x) <= 0 && (d.y - p.y) * (v - p.y) <= 0,
+          );
+      if (!d.add) selection.clear();
+      for (const pt of hit)
+        if (single && d.add && selection.has(pt.a)) selection.delete(pt.a);
+        else selection.add(pt.a);
+      if (single && hit.length)
+        P = hit[0].p.map((n, i) => clamp(Math.round(n), 0, D[i] - 1));
+      update();
+    };
+  }
+  slider.oninput = () => {
+    P[viewPlanes[leftMode.selectedIndex][2]] = +slider.value;
+    update();
+  };
+  leftMode.onchange = fit;
+  dlg.onkeydown = (e) => {
+    e.stopPropagation();
+    if (e.ctrlKey && ["ArrowLeft", "ArrowRight"].includes(e.key)) {
+      leftMode.selectedIndex =
+        (leftMode.selectedIndex + (e.key === "ArrowLeft" ? 3 : 1)) % 4;
+      fit();
+    } else if (e.key === "Delete") {
+      if (!e.repeat) remove();
+    } else if (e.ctrlKey && e.code === "KeyZ") undo();
+    else return;
+    e.preventDefault();
+  };
+  new ResizeObserver(update).observe(dlg);
+  dlg.onclose = () => {
+    dragInfo = null;
+    modSelection = selection;
+    const first = selectedEntries()[0];
+    modAnchor = first?.a || null;
+    if (first) modChoose(first.o, first.i, false, null, true);
+    else {
+      instance = -1;
+      modUpdate();
+    }
+    for (const p of panels) {
+      p.points = [];
+      p.slice = null;
+      p.sliceKey = null;
+    }
+    render();
+  };
+  function open() {
+    if (!volume || switching || annDraft || !projectAllowed()) return;
+    if (!modOn) modelMode(true);
+    if (!modOn) return;
+    selection = new Set();
+    stamps = [];
+    leftMode.selectedIndex = 3;
+    dlg.showModal();
+    fit();
+  }
+  $("#renderStyle").before(deskButton("View particles", open, "viewParticles"));
+  $("#annReview").after(deskButton("View particles", open, "modelParticles"));
+})();
+
+// Sort the display without changing persisted indices or ongoing job references.
+function orderedRows(container) {
+  const nodes = [...container.children],
+    byNode = new Map(nodes.map((el, i) => [el, tomos[i]]));
+  return nodes
+    .sort((a, b) => Number(a.style.order) - Number(b.style.order))
+    .map((el) => byNode.get(el));
+}
+function visualRange(container, a, b) {
+  const order = orderedRows(container),
+    x = order.indexOf(a),
+    y = order.indexOf(b);
+  return order.slice(Math.min(x, y), Math.max(x, y) + 1);
+}
+let startSort = 0,
+  startDirection = 1;
+function startDiagnostics() {
+  const rows = $("#startRows");
+  if (
+    !gallery.open ||
+    $("#startPage").hidden ||
+    rows.children.length !== tomos.length ||
+    appState.project.pending
+  )
+    return;
+  const names = new Map(),
+    dims = new Set(),
+    pixels = new Set();
+  for (const t of tomos) {
+    names.set(t.name, (names.get(t.name) || 0) + 1);
+    if (t.cover) dims.add(t.cover.shape.join());
+    if (startSpacing(t))
+      pixels.add(
+        startSpacing(t)
+          .map((x) => +Number(x).toPrecision(4))
+          .join(),
+      );
+  }
+  const keys = tomos.map((t, i) => {
+    const s = startDraft(t).spacing || startSpacing(t),
+      shape = t.cover?.shape || t.streamHeader?.shape,
+      el = rows.children[i],
+      flags = [];
+    if (names.get(t.name) > 1) flags.push("Same name");
+    if (!shape && !warming) flags.push("Check file");
+    if (s && s.some((x) => !(x > 0))) flags.push("Invalid spacing");
+    else if (s?.every((x) => x === 1)) flags.push("Check 1 Å");
+    else if (s && Math.max(...s) / Math.min(...s) > 1.001)
+      flags.push("Anisotropic");
+    if (t.failed || originalJob(t)?.error) flags.push("Load failed");
+    if (el.children[1]) {
+      el.children[1].dataset.check = flags.join(" · ");
+      el.children[1].title = [t.label || t.name, ...flags].join(" · ");
+    }
+    return {
+      i,
+      value: [
+        i,
+        startDraft(t).name || t.name,
+        shape?.reduce((a, b) => a * b) || 0,
+        s?.[0] || 0,
+        binInfo(t),
+      ][startSort],
+      flags,
+    };
+  });
+  keys.sort(
+    (a, b) =>
+      startDirection *
+      (typeof a.value === "string"
+        ? a.value.localeCompare(b.value, undefined, { numeric: true })
+        : a.value - b.value),
+  );
+  keys.forEach(({ i }, n) => (rows.children[i].style.order = n));
+  $("#checkSummary").textContent = [
+    dims.size > 1 ? "Mixed sizes" : "",
+    pixels.size > 1 ? "Mixed voxel sizes" : "",
+    keys.filter((x) => x.flags.length).length + " flagged",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+$("#startCount").after(libNode("small", ""));
+$("#startCount").nextSibling.id = "checkSummary";
+Array.from($("#startHead").children).forEach((cell, i) => {
+  const label = cell.textContent;
+  cell.title = "Sort by " + label;
+  cell.onclick = () => {
+    startDirection = i === startSort ? -startDirection : 1;
+    startSort = i;
+    for (const el of $("#startHead").children)
+      el.textContent = el.textContent.replace(/ [↑↓]$/, "");
+    cell.textContent = label + (startDirection === 1 ? " ↑" : " ↓");
+    startDiagnostics();
+  };
+});
+setInterval(startDiagnostics, 1100);
+$("#startRows").addEventListener("copy", (e) => {
+  if (e.target.closest("input") || !startSelection.size) return;
+  e.preventDefault();
+  e.clipboardData.setData(
+    "text/plain",
+    orderedRows($("#startRows"))
+      .filter((t) => startSelection.has(t))
+      .map((t) =>
+        [
+          startDraft(t).name || t.name,
+          ...(startDraft(t).spacing || startSpacing(t) || []),
+          startDraft(t).input || binInfo(t),
+        ].join("\t"),
+      )
+      .join("\n"),
+  );
+});
+$("#startRows").addEventListener("paste", (e) => {
+  if (e.target.closest("input") || !startSelection.size) return;
+  const rows = e.clipboardData
+    .getData("text/plain")
+    .trim()
+    .split(/\r?\n/)
+    .map((row) => row.split("\t"));
+  const list = orderedRows($("#startRows")).filter((t) =>
+    startSelection.has(t),
+  );
+  if (rows.length !== list.length && rows.length !== 1) {
+    startMessage.textContent = "Paste one row or one per selected volume";
+    return;
+  }
+  e.preventDefault();
+  stageStart((t) => {
+    const [name, x, y, z, bin] =
+      rows.length === 1 ? rows[0] : rows[list.indexOf(t)];
+    if (!validTomoName(name)) throw Error("Invalid name");
+    const info = { name };
+    if (x !== undefined) {
+      info.spacing = [x, y, z].map(Number);
+      if (info.spacing.some((n) => !(n > 0 && n < 1e9)))
+        throw Error("Paste Name, X, Y, Z, Bin as tab-separated values");
+    }
+    if (bin && bin !== "0") {
+      if (!Number.isSafeInteger(+bin) || +bin < 1 || t.variant)
+        throw Error("Check input binning");
+      info.input = +bin;
+    }
+    return info;
+  });
+});
+const libExtra = document.createElement("details");
+libExtra.innerHTML =
+  '<summary>Advanced filters</summary><input id="libNot" placeholder="Exclude tags · NOT"><input id="libDepth" type="number" min="0" placeholder="Max Z depth · nm"><select id="libExtraSort"><option>Catalog order</option><option>Name</option><option>Newest</option><option>Oldest</option></select><output id="libStats"></output>';
+$("#batchReport").before(libExtra);
+libExtra.oninput = drawLibrary;
+function filteredLibrary(list, q) {
+  const filtered = list.filter((r) => {
+    const tags = (r.tags || []).map((x) => x.toLowerCase());
+    if (q.exclude?.some((tag) => tags.includes(tag.toLowerCase())))
+      return false;
+    if (q.maxDepth) {
+      const s = r.review?.slab;
+      const live = libLoaded(r),
+        z = (live && startSpacing(live)?.[2]) || r.review?.pixelZ;
+      if (
+        !s ||
+        s.method === "Check" ||
+        !(z > 0) ||
+        ((s.cuts[1] - s.cuts[0]) * z) / 10 > q.maxDepth
+      )
+        return false;
+    }
+    return true;
+  });
+  if (q.order === 1)
+    filtered.sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { numeric: true }),
+    );
+  if (q.order > 1)
+    filtered.sort(
+      (a, b) =>
+        (q.order === 2 ? -1 : 1) * String(a.date).localeCompare(String(b.date)),
+    );
+  const done = filtered.filter((r) => r.review?.done).length,
+    keep = filtered.filter((r) => r.review?.decision === "Keep").length;
+  $("#libStats").textContent =
+    filtered.length +
+    " shown · " +
+    done +
+    " reviewed · " +
+    keep +
+    " keep · " +
+    (filtered.length - done) +
+    " pending";
+  return filtered;
+}
+const galleryTools = document.createElement("div");
+galleryTools.className = "deskGallery";
+galleryTools.innerHTML =
+  '<input placeholder="Filter name or tag" id="gallerySearch"><select id="coverMode" aria-label="Thumbnail"><option>Project cover</option><option>Central slice</option><option>Auto best slice</option><option>Slab mean</option><option>Slab maximum</option><option>Latest snapshot</option><option>Last viewed Z</option></select><select id="gridSort"><option>Import order</option><option>Name</option><option>Project / date</option><option>Decision</option></select><select id="quickFilter"><option>All</option><option>Unreviewed</option><option>Keep</option><option>Revisit</option><option>Exclude</option></select>';
+$("#gallerySelect").append(galleryTools);
+function filterCards() {
+  const q = $("#gallerySearch").value.trim().toLowerCase(),
+    k = $("#quickFilter").value,
+    sort = $("#gridSort").selectedIndex;
+  const tiles = [...gridXY.children];
+  for (const tile of tiles) {
+    const t = tile.entry;
+    tile.hidden =
+      ![t.name, ...(t.tags || [])].join(" ").toLowerCase().includes(q) ||
+      (k === "Unreviewed"
+        ? !!t.review?.done
+        : k !== "All" && t.review?.decision !== k);
+  }
+  const get = (t) =>
+    [
+      null,
+      t.name,
+      [t.library?.project, t.library?.date].join("/"),
+      t.review?.decision || "",
+    ][sort];
+  if (sort)
+    tiles.sort((a, b) =>
+      get(a.entry).localeCompare(get(b.entry), undefined, { numeric: true }),
+    );
+  tiles.forEach((el, i) => (el.style.order = i));
+}
+for (const id of ["gallerySearch", "gridSort", "quickFilter"])
+  $("#" + id).oninput = filterCards;
+async function galleryCover(tile, z = null) {
+  const t = tile.entry,
+    canvas = tile.querySelector(".plate canvas");
+  if (!canvas || !t.stack) return;
+  const mode = z !== null ? 6 : $("#coverMode").selectedIndex,
+    r = t.review || {},
+    depth = t.stack.shape[2];
+  tile.coverJob?.abort();
+  const signal = (tile.coverJob = new AbortController()).signal;
+  const tmp = document.createElement("canvas");
+  try {
+    const shot =
+      mode === 5
+        ? r.shots?.at(-1)
+        : mode === 0
+          ? r.shots?.find((x) => x.cover)
+          : null;
+    let range = r.slab?.cuts ||
+      t.qProfile?.cuts ||
+      t.stack.rawProfile?.cuts || [0, depth];
+    let pos = z ?? (mode === 6 ? t.stack.position[2] : null);
+    if (mode === 2) {
+      let prof =
+        t.qProfile ||
+        t.stack.rawProfile ||
+        (t.stack.data ? reviewProfile(t.stack) : null);
+      if (!prof && t.stack.remote) {
+        const frame = await streamRead(t, "proxy", null, "display", signal);
+        prof = reviewProfile(frame);
+        if (prof) t.qProfile = prof;
+      }
+      if (!r.slab && prof?.cuts) range = prof.cuts;
+      if (prof?.spread) {
+        const arr = prof.spread.slice(...range);
+        pos = range[0] + arr.indexOf(Math.max(...arr));
+      } else pos = Math.floor((range[0] + range[1]) / 2);
+    }
+    if (shot || (pos === null && ![3, 4].includes(mode))) {
+      const img = await createImageBitmap(
+        shot ? new Blob([shot.png], { type: "image/png" }) : t.cover.blob,
+      );
+      const f = Math.min(1, 640 / Math.max(img.width, img.height));
+      tmp.width = img.width * f;
+      tmp.height = img.height * f;
+      tmp.getContext("2d").drawImage(img, 0, 0, tmp.width, tmp.height);
+      img.close();
+    } else if (mode === 3 || mode === 4) {
+      const count = Math.min(12, range[1] - range[0]);
+      let sum, im;
+      for (let n = 0; n < count; n++) {
+        signal.throwIfAborted();
+        await deskPlane(
+          tmp,
+          t,
+          0,
+          range[0] + Math.floor(((n + 0.5) * (range[1] - range[0])) / count),
+          signal,
+          384,
+        );
+        im = tmp.getContext("2d").getImageData(0, 0, tmp.width, tmp.height);
+        if (!sum) sum = new Float32Array(im.data.length / 4);
+        for (let i = 0; i < sum.length; i++)
+          sum[i] =
+            mode === 3
+              ? sum[i] + im.data[4 * i] / count
+              : Math.max(sum[i], im.data[4 * i]);
+      }
+      for (let i = 0; i < sum.length; i++)
+        im.data[4 * i] = im.data[4 * i + 1] = im.data[4 * i + 2] = sum[i];
+      tmp.getContext("2d").putImageData(im, 0, 0);
+    } else await deskPlane(tmp, t, 0, pos, signal, 512);
+    signal.throwIfAborted();
+    canvas.width = tmp.width;
+    canvas.height = tmp.height;
+    canvas.getContext("2d").drawImage(tmp, 0, 0);
+    tile.customCover = !!shot || mode !== 0;
+    tile.previewZ = pos;
+    tile.title =
+      pos !== null
+        ? "Z " + pos + " · Alt + wheel to browse"
+        : "Alt + wheel to browse Z";
+  } catch (e) {
+    if (!signal.aborted) tile.title = e.message;
+  }
+}
+let coverEpoch = 0;
+async function redrawCovers() {
+  const epoch = ++coverEpoch;
+  filterCards();
+  for (const tile of gridXY.children) {
+    if (epoch !== coverEpoch || !gallery.open || gridXY.hidden) return;
+    if (
+      !tile.hidden &&
+      ($("#coverMode").selectedIndex ||
+        tile.previewZ != null ||
+        tile.customCover ||
+        tile.entry.review?.shots?.some((x) => x.cover))
+    )
+      await galleryCover(tile);
+  }
+}
+$("#coverMode").onchange = redrawCovers;
+gridXY.addEventListener(
+  "wheel",
+  (e) => {
+    const tile = e.target.closest("button");
+    if (!e.altKey || !tile?.entry?.stack) return;
+    e.preventDefault();
+    const depth = tile.entry.stack.shape[2];
+    const next = (tile.previewZ = clamp(
+      (tile.previewZ ?? depth >> 1) + Math.sign(e.deltaY),
+      0,
+      depth - 1,
+    ));
+    clearTimeout(tile.coverTimer);
+    tile.coverTimer = setTimeout(() => galleryCover(tile, next), 35);
+  },
+  { passive: false },
+);
+const batchDlg = deskDialog(
+  "batch81",
+  "Batch QC",
+  '<p>Applies to selected, unlocked volumes. Blank fields keep their current values.</p><div></div><input placeholder="Add tags, separated by commas"><output></output>',
+);
+let lastBatch = [];
+function batchTargets() {
+  return tomos.filter(
+    (t, i) => t.selected && !t.review?.done && !gridXY.children[i]?.hidden,
+  );
+}
+function batchStamp(t) {
+  return JSON.stringify([t.tags, ...qcChoices.map(([key]) => t.review?.[key])]);
+}
+const batchFields = qcChoices.map(([key, label, options]) => {
+  const field = deskSelect([label + " · unchanged", ...options], 0);
+  batchDlg.children[2].append(field);
+  return { key, field };
+});
+batchDlg.append(
+  deskButton("Apply to selected", () => {
+    lastBatch = [];
+    for (const t of batchTargets()) {
+      const r = reviewOf(t);
+      lastBatch.push({
+        t,
+        tags: t.tags,
+        prior: qcChoices.map(([key]) => [key, r[key]]),
+      });
+      for (const { key, field } of batchFields)
+        if (field.selectedIndex) r[key] = field.selectedOptions[0].text;
+      t.tags = Runtime.parseTags(
+        [...(t.tags || []), batchDlg.querySelector("input").value].join(","),
+      );
+      lastBatch.at(-1).stamp = batchStamp(t);
+      syncRecord(t);
+    }
+    batchDlg.close();
+    touchProject();
+    showGallery();
+    $("#batchNote").textContent = lastBatch.length + " updated";
+    $("#undoBatch").hidden = !lastBatch.length;
+  }),
+);
+galleryTools.append(
+  deskButton("Batch QC", () => {
+    for (const { field } of batchFields) field.selectedIndex = 0;
+    batchDlg.querySelector("input").value = "";
+    batchDlg.querySelector("output").textContent =
+      batchTargets().length + " visible and eligible";
+    batchDlg.showModal();
+  }),
+  deskButton(
+    "Undo",
+    () => {
+      for (const { t, tags, prior, stamp } of lastBatch)
+        if (tomos.includes(t) && !t.review?.done && stamp === batchStamp(t)) {
+          t.tags = tags;
+          Object.assign(reviewOf(t), Object.fromEntries(prior));
+          syncRecord(t);
+        }
+      lastBatch = [];
+      $("#undoBatch").hidden = true;
+      touchProject();
+      showGallery();
+    },
+    "undoBatch",
+  ),
+);
+$("#undoBatch").hidden = true;
+const toneTools = document.createElement("details");
+toneTools.id = "toneTools";
+toneTools.innerHTML =
+  '<summary>IMAGE PRESETS</summary><input placeholder="Preset name" maxlength="48"><select id="toneList"></select><select id="toneScope"><option>Current volume</option><option>Selected volumes</option><option>Entire session</option></select><label><input type="checkbox" id="toneRelative"> Auto percentiles per volume</label><div class="line"></div>';
+$("#viewImage").after(toneTools);
+let tonePresets = {};
+try {
+  tonePresets =
+    JSON.parse(localStorage.getItem("tomospace.image81") || "{}") || {};
+} catch {}
+function toneList() {
+  $("#toneList").replaceChildren(
+    new Option("Current settings", ""),
+    ...Object.keys(tonePresets).map((k) => new Option(k, k)),
+  );
+}
+toneList();
+toneTools.lastChild.append(
+  deskButton("Save", () => {
+    const key = toneTools.querySelector("input").value.trim();
+    if (!key || key === "__proto__") return;
+    tonePresets[key] = structuredClone(reviewTone());
+    toneList();
+    $("#toneList").value = key;
+    try {
+      localStorage.setItem("tomospace.image81", JSON.stringify(tonePresets));
+    } catch {
+      $("#rvStatus").textContent = "Preset available for this session only";
+    }
+  }),
+  deskButton("Apply", () => {
+    const scope = $("#toneScope").selectedIndex,
+      source = tonePresets[$("#toneList").value] || reviewTone();
+    for (const t of tomos)
+      if (scope === 2 || (scope === 1 ? t.selected : t === tomos[browsing])) {
+        const v = (reviewOf(t).image = structuredClone(source));
+        delete v.relative;
+        if ($("#toneRelative").checked) {
+          v.black = 0;
+          v.white = 255;
+          v.relative = true;
+        }
+      }
+    touchProject();
+    initReviewImage();
+    queueView();
+  }),
+);
+const liveScale = document.createElement("span");
+liveScale.id = "liveScale";
+$("#reviewStage").append(liveScale);
+function reviewScale() {
+  liveScale.hidden = true;
+  if (
+    !gallery.open ||
+    browsing < 0 ||
+    !$("#summaryWorkspace").hidden ||
+    viewMode === 3 ||
+    !$("#rvScale").checked ||
+    !tomos[browsing]?.stack ||
+    !viewXY.width ||
+    !viewXY.clientWidth ||
+    (viewMode === 4 && !rvFrame)
+  )
+    return;
+  const m = rvState(tomos[browsing]),
+    total = m.unitsPerPixel * viewXY.width;
+  if (!(total > 0)) return;
+  const size = 10 ** Math.floor(Math.log10(total * 0.2)),
+    length =
+      +$("#rvLength").value ||
+      [5, 2, 1].find((x) => x * size <= total * 0.2) * size;
+  if (length >= total * 0.9) return;
+  liveScale.textContent = +length.toPrecision(4) + " " + m.unit;
+  liveScale.style.width = (length / total) * viewXY.clientWidth + "px";
+  liveScale.hidden = false;
+}
+setInterval(reviewScale, 400);
 </script>

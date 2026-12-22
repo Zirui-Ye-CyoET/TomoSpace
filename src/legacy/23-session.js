@@ -1,10 +1,10 @@
 // Optional TSP2 fields. Only known, passive form controls can be restored.
-const projectFields='paintMode qualityMode qualityAhead qualityLimit autoOriginal originalBudget sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder rvScale rvLength setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
+const projectFields='skipRated requireRatings autoNext coverMode gridSort paintMode qualityMode qualityAhead qualityLimit autoOriginal originalBudget sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder rvScale rvLength setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
 function projectUI(){
  const panel=$('#galleryView')
  const fast=$('#fastNav[open]')?.session?.()
  const page=fast?'stream':!gallery.open?'navigate':!$('#startPage').hidden?'start':!$('#summaryWorkspace').hidden?'summary':browsing>=0?'view':'gallery'
- return {page,fast,painting,summaryPage:sumPageIndex,scroll:gridXY.scrollTop,startScroll:$('#startTable').scrollTop,hideLeft:document.body.classList.contains('hideLeft'),hideRight:document.body.classList.contains('hideRight'),labels:!panel.classList.contains('hideReviewLabels'),mode:viewMode,focus:panel.classList.contains('viewFocus'),dock:!panel.classList.contains('hideDock'),
+ return {page,fast,rapid:rapidMode.classList.contains("on"),painting,summaryPage:sumPageIndex,scroll:gridXY.scrollTop,startScroll:$('#startTable').scrollTop,hideLeft:document.body.classList.contains('hideLeft'),hideRight:document.body.classList.contains('hideRight'),labels:!panel.classList.contains('hideReviewLabels'),mode:viewMode,focus:panel.classList.contains('viewFocus'),dock:!panel.classList.contains('hideDock'),
   tools:!panel.classList.contains('hideTools'),guides:!guidesHidden(),rotate:rvRotateOn,
   selected:tomos.map(t=>startSelection.has(t)),drafts:tomos.map(t=>changes.get(t)||null),
   importTarget,mdocPath,mdocs,fields:Object.fromEntries(projectFields.map(id=>{
@@ -27,6 +27,7 @@ function restoreProjectUI(ui,entries){
   if(draft.target&&(!draft.input||!Number.isSafeInteger(draft.target)||draft.target<=draft.input||draft.target%draft.input))return
   changes.set(t,draft)
  })
+ rapidMode.classList.toggle("on",!!ui?.rapid)
  if(!ui)return
  for(const key of ['hideLeft','hideRight'])if(typeof ui[key]==='boolean')document.body.classList.toggle(key,ui[key])
  for(const id of projectFields){
@@ -37,7 +38,9 @@ function restoreProjectUI(ui,entries){
  trimPlanes()
  $('#sumLength').disabled=['auto','off'].includes($('#sumUnits').value)
  document.querySelectorAll('#startTools details,#summaryTools details,#reviewDock details,#reviewPanel details').forEach((d,i)=>{
-  const slot=ui.fields?.originalBudget===undefined?i-1:i
+  const extras=ui.fields?.coverMode?[]:[$('#rapidPrefs'),$('#toneTools')]
+  if(extras.includes(d))return
+  const slot=i-(ui.fields?.originalBudget===undefined?1:0)-extras.filter(el=>el.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING).length
   if(typeof ui.sections?.[slot]==='boolean')d.open=ui.sections[slot]
  })
  $('#galleryView').classList.toggle('viewFocus',!!ui.focus)

@@ -295,7 +295,7 @@ def post(handler,app):
                 shape,dtype,start,perm=layout(f)
                 voxels=int(np.prod(shape,dtype=np.int64))
                 meta=dict(index=index,size=info.st_size,version=version,shape=[shape[j] for j in reversed(perm)],
-                          canAnalyze=max(shape)<=16384 and voxels*dtype.itemsize<=2**31 and voxels//min(shape)<=16777216)
+                          canAnalyze=max(shape)<=16384 and voxels<=2**32 and voxels*dtype.itemsize<=8*2**30 and voxels//min(shape)<=16777216)
             return handler.reply(json.dumps(meta),'application/json')
         if handler.path=='/stream/stats':
             s=server.stream

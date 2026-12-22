@@ -1,6 +1,7 @@
 // The project owns the queue. A view change never cancels a transfer.
 let qualityAheadJob, qualitySource, runningOriginal;
 const quality = () => $("#qualityMode").value;
+let queuePaused=false;
 const originals = new Map(),
   pendingOriginals = [],
   heldVolumes = new WeakSet();
@@ -125,7 +126,7 @@ function startOriginal(t, auto, priority = !auto) {
     if (priority) {
       old.auto = false;
       const i = pendingOriginals.indexOf(old);
-      if (i > 0) pendingOriginals.unshift(...pendingOriginals.splice(i, 1));
+      if (i > 0) pendingOriginals.unshift(...pendingOriginals.splice(i, 1));pumpOriginals();
     }
     return old.ready;
   }
@@ -147,8 +148,8 @@ function startOriginal(t, auto, priority = !auto) {
   return j.ready;
 }
 async function pumpOriginals() {
-  if (runningOriginal || !pendingOriginals.length) return;
-  const j = (runningOriginal = pendingOriginals.shift());
+  if ((queuePaused && pendingOriginals[0]?.auto) || runningOriginal || !pendingOriginals.length) return;
+  const j = (runningOriginal = pendingOriginals.shift()); j.started=performance.now();
   const {
     t,
     controller: { signal },
@@ -171,6 +172,38 @@ async function pumpOriginals() {
     }
     progress(0);
     j.stamp = t.stamp;
+    // Feed the decoder during the transfer; the second branch keeps a reusable browser file.
+    let streamed
+    if (!j.file && h?.large && t.index!=null && trimOriginals(h.size,t) && typeof ReadableStream!=="undefined") {
+      const response=await new window.VolumeAPI(local.key).full(t.index, signal)
+      const size=Number(response.headers.get("Content-Length")), modified=Number(response.headers.get("X-Modified"))
+      const stamp=[size,modified].join()
+      if(size!==h.size || (t.stamp!==stamp&&!j.previousStamps?.has(stamp)))throw Error("Volume changed during preload")
+      const [cache, input]=response.body.tee()
+      let part=new Uint8Array(),offset=0,pos=0
+      const reader=input.getReader()
+      const source={size,async readRange(a,b){
+        if(a<pos||b>size)throw Error("Invalid volume range")
+        const out=new Uint8Array(b-a)
+        while(pos<b){
+          if(offset===part.length){
+            const {done,value}=await reader.read()
+            if(done)throw Error("Incomplete volume")
+            part=value;offset=0
+          }
+          const n=Math.min(part.length-offset,(pos<a?a:b)-pos)
+          if(pos>=a)out.set(part.subarray(offset,offset+n),pos-a)
+          offset+=n;pos+=n
+        }
+        progress(.99*pos/size)
+        return out.buffer
+      }}
+      const [blob,decoded]=await Promise.all([new Response(cache).blob(),Science.readMRC({name:t.name},null,false,null,source)])
+      if(blob.size!==size)throw Error("Incomplete volume transfer")
+      j.file=new File([blob],t.name,{lastModified:modified})
+      if(j.previousStamps?.has(stamp))j.file=calibratedFile(j.file,j.header)
+      streamed=decoded;streamed.file=j.file
+    }
     if (!j.file)
       j.file = await entryFile(
         t,
@@ -181,11 +214,11 @@ async function pumpOriginals() {
           return calibratedFile(f, j.header);
         },
       );
-    progress(0.8);
+    if(!streamed)progress(0.8);
     const shape = h?.shape || t.stack.shape;
     const fits = trimOriginals(j.file.size, t);
-    if (!fits && j.auto && t !== tomos[browsing]) return;
-    const v = await features.gallery.decodeGalleryStack(
+    if (!streamed && !fits && j.auto && t !== tomos[browsing]) return;
+    const v = streamed || await features.gallery.decodeGalleryStack(
       j.file,
       0,
       signal,
@@ -210,14 +243,14 @@ async function pumpOriginals() {
     }
   } catch (e) {
     if (!signal.aborted) {
-      j.error = e.message;
+      j.error = e.message; j.controller.abort();
       heldVolumes.add(t);
       if (t === tomos[browsing])
         $("#galleryMessage").textContent =
           "Original unavailable · " + e.message;
     }
   } finally {
-    j.done = true;
+    j.done = true; j.elapsed=performance.now()-j.started;
     runningOriginal = null;
     j.resolve();
     originalRow(t, tomos.indexOf(t));

@@ -230,7 +230,7 @@ let streamLevel;
     timer = setTimeout(async () => {
       try {
         if (auto) {
-          const result = await call("auto");
+          const result = await monitorRun("Auto level · "+t.name,()=>call("auto"));
           if (id !== seq) return;
           version = result.version;
           load({ ...result, margin: +q("Margin").value });
@@ -343,29 +343,28 @@ let streamLevel;
     message("Virtual view saved to session. Save Project to retain it.");
   };
   q("Generate").onclick = async () => {
-    writing = true;
-    const controls = [...box.querySelectorAll("button,input,select")];
-    controls.forEach((el) => (el.disabled = true));
-    message("Writing MRC and transform… Keep this window open.");
-    try {
-      const result = await call("generate", {
-        ...settings(),
-        relGrid: t.relGrid || null,
-        tomoName: t.relGrid?.name || Runtime.relStem(t.originalName || t.name),
-      });
-      t.leveling.files.push(result);
-      const tile=gridXY.children[tomos.indexOf(t)]
-      if(tile?.entry===t)versionPicker(tile,t)
-      touchProject();
-      message("Saved transform: " + result.transform + "\nChoose Leveled "+t.leveling.files.length+" on this Gallery card.");
-    } catch (e) {
-      message(e.message);
-    } finally {
-      writing = false;
-      controls.forEach((el) => (el.disabled = false));
-      sync();
-    }
-  };
+    const owner=t,dir=directoryKey, files=t.leveling.files
+    const payload=JSON.stringify({index:t.index,dims,spacing,version,action:"generate",...settings(),
+      relGrid:t.relGrid||null,tomoName:t.relGrid?.name||Runtime.relStem(t.originalName||t.name)})
+    const task=deskTask("Level · "+t.name)
+    message("Queued · Work can continue. Keep the session open.")
+    levelTail=levelTail.then(async()=>{
+      task.state="Generating"
+      try{
+        const result=JSON.parse(await postLocal("/level",payload,dir))
+        if(directoryKey===dir && listedGrid(owner)){
+          files.push(result)
+          const row=tomos.find(x=>sourceGrid(x)===owner)
+          if(row){const tile=gridXY.children[tomos.indexOf(row)];if(tile?.entry===row)versionPicker(tile,row)}
+          if(switching)appState.project.touch();else touchProject()
+          if(t===owner&&box.open){sync();message("Saved transform: "+result.transform)}
+        }
+        task.finish("Saved · "+result.path)
+        if(directoryKey===dir&&listedGrid(owner))$('#batchNote').textContent='Leveled ready · '+owner.name+' · Save project'
+      }catch(e){task.finish(e.message,true);if(t===owner&&box.open)message(e.message)}
+    })
+  }
+  let levelTail=Promise.resolve()
   function pick(p) {
     const n = +q("Mode").value;
     let original = transform(g.inverse, p);

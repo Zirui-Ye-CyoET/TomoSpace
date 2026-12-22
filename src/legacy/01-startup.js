@@ -194,7 +194,7 @@ const local=window.localOutput
 const defaultRoot=local?.defaultPath||local?.path
 let directoryKey=local?.directory||''
 appState.tools.shortcut('startup',e=>{
- if(e.target.closest?.("#serverProjects,#lamella,#fastNav"))return
+ if(e.target.closest?.("#serverProjects,#lamella,#fastNav,.deskDialog"))return
  if(workbenchKey(e))return
  if(e.target.closest('#projectMenu'))return
  if(e.target.id==='startPath'||e.target.id==='navPath')return
@@ -233,10 +233,10 @@ function downloadBlob(name,blob){
  a.download=name;a.href=URL.createObjectURL(blob);a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
-async function postLocal(path,body){
+async function postLocal(path,body,dest=directoryKey){
  if(local?.remote&&path.startsWith('/pick/'))return remotePick(path.slice(6))
  let res
- try{res=await fetch(path,{method:'POST',headers:{'X-TomoSpace':local.key,'X-Directory':directoryKey},body})}
+ try{res=await fetch(path,{method:'POST',headers:{'X-TomoSpace':local.key,'X-Directory':dest},body})}
  catch{
   offline=true;setDestination()
   throw Error('Local service unavailable. Use Browse… to choose a folder or download instead.')

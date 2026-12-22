@@ -1,3 +1,7 @@
+# TomoSpace v0.8.1
+
+Modules 28 to 31 cover jobs and Rapid QC, linked maps and Compare, particle inspection and workflow tools. See tests/desk.cjs, derived-large.cjs and cli.cjs for synthetic UI, >2 GiB preview and project recovery. JS and Python unit suites passed. Median preload for three sparse 128 MiB inputs on loopback fell from 2828 to 1996 ms over three runs per version. Test real Windows SSH, workstation memory pressure and external grid registration separately. Leveling still requires an open session. Keep source grids and transform files.
+
 # TomoSpace v0.8.0
 
 Gallery version switching lives in src/legacy/27-versions.js. Register new outputs with a stable parent, a verified server reference and forward/inverse voxel-center matrices. Never infer lineage from a file name alone. tests/cli.cjs uses synthetic data for Bridge cwd, Delete/Undo, Leveled, exact oriented STAR comparison, mapped mask and project resume. 47 JS and 22 Python checks passed. Verify real workstation volumes, large masks, external RELION extraction and Windows SSH separately. Grid-specific histories remain in their own versions.

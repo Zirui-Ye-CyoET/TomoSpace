@@ -2,7 +2,7 @@ function changeReview(...args){features.review.changeReview(...args);syncRecord(
 function syncReviewLock(){
  const r=reviewNow(),locked=lockedReview()
  $('#reviewDock').classList.toggle('locked',!!locked)
- $('#rvDone').disabled=!!r.done||rvBusy
+ $('#rvDone').disabled=!!r.done||rvBusy||($('#rapidQC').classList.contains('on')&&$('#requireRatings').checked&&qcChoices.some(([k])=>!r[k]))
  $('#rvDone').textContent=r.done?'✓ Done':'Done'
  $('#rvLock').textContent=locked?'✓ Locked · Double-click to edit':r.done?'Editing · Change to reopen':''
  $('#rvLock').hidden=!r.done
@@ -40,6 +40,7 @@ $('#qcBox summary').ondblclick=()=>{$('#qcBox').open=true;editCompleted()}
 $('#rvDone').onclick=e=>{
  if(e.detail>1||reviewNow().done||rvBusy)return
  reviewNow().done=true;syncRecord(tomos[browsing]);flushRecords().catch(err=>$('#rvStatus').textContent=err.message);editReview=null;touchProject();syncReviewLock()
+ if(rapidMode.classList.contains('on')){if($('#autoNext').checked)rapidNext(1);return}
  const list=chosenViews(),i=list.indexOf(browsing)
  if(i>=0&&i+1<list.length)showXY(list[i+1])
 }
@@ -57,6 +58,7 @@ const reviewNow=()=>reviewOf(tomos[browsing])
 let rvFrame=null,rvDrag=null,rvBusy=false
 const rvRound=n=>+n.toFixed(3)
 function reviewInit(t){
+ rapidIndex=-1;rapidHighlight()
  const r=reviewOf(t)
  editReview=null
  $('#rvTags').value=(t.tags||[]).join(', ')
@@ -258,6 +260,7 @@ function rvState(...args){return features.review.rvState(...args)}
 function rvTitle(...args){return features.review.rvTitle(...args)}
 function rvAngles(...args){return features.review.rvAngles(...args)}
 function rvRecall(m){
+ if(m.image){reviewNow().image=structuredClone(m.image);initReviewImage()}
  const s=tomos[browsing].stack
  if(m.volumeSettings)reviewNow().volume=structuredClone(m.volumeSettings)
  if(m.mode!==4)reviewNow().magnification=m.zoom
@@ -281,7 +284,12 @@ function rvList(){
    undo.onclick=()=>{list.splice(i,0,item);rvList();undo.remove()}
    root.prepend(undo)
   }
-  row.append(jump,name,remove);root.append(row)
+  row.append(jump,name,remove)
+  if(item.png){
+   const pin=deskButton(item.cover?'★':'☆',()=>{const prior=item.cover;for(const x of r.shots)x.cover=false;item.cover=!prior;touchProject();rvList()})
+   pin.title='Set as Gallery cover';row.append(pin)
+  }
+  root.append(row)
  }
 }
 function rvFlush(){

@@ -279,7 +279,7 @@ export function createGallery(ctx) {
     const ready = !!tile.entry.stack;
     tile.style.setProperty("--alpha", ready ? 1 : 0.25 + 0.74 * Math.max(0, f));
     tile.querySelector(".progress").textContent = ready
-      ? "✓ Ready"
+      ? tile.entry.stack.remote ? "Preview" : tile.entry.stack.full ? "✓ Ready" : "Preview"
       : f < 0
         ? "Unavailable"
         : Math.floor(99 * f) + "%";

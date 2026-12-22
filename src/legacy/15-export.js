@@ -24,14 +24,18 @@ function roiArchive(prefix='ROI/'){
  let offset=0
  return {
   async add(file,blob){
-   const path=new TextEncoder().encode(prefix+file),wide=offset>=limit,crc=await crc32(blob)
-   const info=[[2,wide?45:20],[2,2048],[2,0],[2,time],[2,date],[4,crc],[4,blob.size],[4,blob.size],[2,path.length]]
-   const local=record([4,0x04034b50],...info,[2,0])
-   const extra=wide?record([2,1],[2,8],[8,offset]):new ArrayBuffer(0)
+   const path=new TextEncoder().encode(prefix+file),large=blob.size>=limit,wide=offset>=limit,crc=await crc32(blob)
+   const bytes=Math.min(limit,blob.size)
+   const info=[[2,wide||large?45:20],[2,2048],[2,0],[2,time],[2,date],[4,crc],[4,bytes],[4,bytes],[2,path.length]]
+   const sizes=large?[[8,blob.size],[8,blob.size]]:[]
+   const localExtra=large?record([2,1],[2,16],...sizes):new ArrayBuffer(0)
+   const local=record([4,0x04034b50],...info,[2,localExtra.byteLength])
+   const fields=wide?[...sizes,[8,offset]]:sizes
+   const extra=fields.length?record([2,1],[2,fields.length*8],...fields):new ArrayBuffer(0)
    const central=record([4,0x02014b50],[2,45],...info,[2,extra.byteLength],[2,0],[2,0],[2,0],[4,0],[4,wide?limit:offset])
    directory.push(new Blob([central,path,extra]))
-   files.push(local,path,blob)
-   offset+=local.byteLength+path.length+blob.size
+   files.push(local,path,localExtra,blob)
+   offset+=local.byteLength+path.length+localExtra.byteLength+blob.size
   },
   finish(){
    const n=directory.length,cd=new Blob(directory),wide=n>=65535||offset>=limit||cd.size>=limit

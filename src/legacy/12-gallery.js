@@ -468,7 +468,7 @@ function pickStart(i,e){
  const ctrl=e.ctrlKey||e.metaKey
  if(!ctrl)startSelection.clear()
  if(e.shiftKey&&startAnchor!==null){
-  for(let j=Math.min(startAnchor,i);j<=Math.max(startAnchor,i);j++)startSelection.add(tomos[j])
+  for(const row of visualRange($('#startRows'),tomos[startAnchor],tomos[i]))startSelection.add(row)
  }else{
   const t=tomos[i];startAnchor=i
   if(ctrl&&startSelection.has(t))startSelection.delete(t);else startSelection.add(t)
@@ -638,7 +638,8 @@ async function linkVolume(t,stem,factor){
   linkStatus.textContent='Link skipped · '+err.message
  }
 }
-async function createBinned(t,d){
+async function createBinned(t,d){return monitorRun("Bin · "+t.name,()=>runBinned(t,d))}
+async function runBinned(t,d){
  const factor=d.target/d.input
  if(!Number.isSafeInteger(factor)||factor<2||!t.cover||factor>Math.min(...t.cover.shape))throw Error('Check binning for '+t.name)
  if(!chosen&&!serverActive())throw Error('Select a working directory')
@@ -777,7 +778,7 @@ function syncGallerySelection(){
 let galleryAnchor=null
 function selectGallery(all){
  galleryAnchor=null
- for(const t of tomos)t.selected=all&&!!t.cover
+ for(const [i,t] of tomos.entries())t.selected=all&&!!t.cover&&!gridXY.children[i]?.hidden
  syncGallerySelection()
 }
 $('#galleryAll').onclick=()=>selectGallery(true)
@@ -798,7 +799,7 @@ function bindGalleryTile(tile,i){
   const anchor=tomos.indexOf(galleryAnchor),add=e.ctrlKey||e.metaKey
   if(e.shiftKey&&anchor>=0){
    if(!add)for(const t of before)t.selected=false
-   for(let j=Math.min(i,anchor);j<=Math.max(i,anchor);j++)tomos[j].selected=!!tomos[j].cover
+   for(const row of visualRange(gridXY,tomos[i],galleryAnchor))if(!gridXY.children[tomos.indexOf(row)].hidden)row.selected=!!row.cover
   }else{
    tile.entry.selected=!tile.entry.selected
    galleryAnchor=tile.entry
@@ -872,6 +873,8 @@ function showGallery(){
 
  }
  warmTask=warmGallery()
+ filterCards()
+ warmTask.then(()=>{if(!gridXY.hidden&&gallery.open)redrawCovers()})
  gridXY.scrollTop=gridScroll
  gridXY.children[focus]?.scrollIntoView({block:'nearest'})
 }
@@ -910,6 +913,7 @@ function closeGallery(){
  viewRaw=null;endFaceXZ();projectMenu(false);gallery.close()
 }
 async function navigateXY(i=browsing,fullVolume=false){
+ lastStream=null
  if(opening||i<0||switching)return
  const entry=tomos[i]
  const message=$(browsing<0?'#galleryTotal':'#galleryMessage')
@@ -939,6 +943,7 @@ function stepGallery(delta){
  showXY(list[list.indexOf(browsing)+delta])
 }
 function galleryKeys(e){
+ if(rapidKey(e))return
  if(e.target.closest(".versionPicker"))return
  if(e.target.id==='rvTags'||e.target.closest('.marginPair'))return
  const direction=Runtime.historyDirection(e)

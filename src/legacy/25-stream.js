@@ -7,12 +7,13 @@ async function inspectInput(t) {
   t.readingHeader = (async () => {
     const f = await middleFile(t);
     const bytes = await f.slice(0, 1024).arrayBuffer();
-    const { shape, spacing } = Science.parseHeader(new DataView(bytes), f.size);
+    const view=new DataView(bytes)
+    const { shape, spacing, le, order } = Science.parseHeader(view, f.size);
     const tag = new TextDecoder()
       .decode(new Uint8Array(bytes, 224, 80))
       .match(/^TomoSpace mean bin (\d+)/);
     return (t.streamHeader = {
-      size: f.size,
+      size: f.size, origin:Science.origin(view,le,order,spacing),
       shape,
       spacing,
       binTag: tag ? +tag[1] : null,
@@ -376,6 +377,7 @@ function streamNavigate(index, saved=null) {
   }
   const resize = new ResizeObserver(draw);
   dialog.onclose = () => {
+    if(!dialog.fullOpen)lastStream={entry,saved:dialog.session(),position:s.position.slice()}
     seq++;
     controller?.abort();
     clearTimeout(timer);
@@ -395,6 +397,11 @@ function streamNavigate(index, saved=null) {
     el("output").textContent=$("#projectStatus").textContent
     el("#fastSave").disabled=false
   }
+  const marks=document.createElement('select')
+  function refill(){marks.replaceChildren(new Option('Bookmarks',''),...reviewOf(entry).marks.map((m,i)=>new Option(m.name,String(i))))}
+  refill()
+  marks.onchange=()=>{if(marks.value!==''){s.position=gridCursor(entry,reviewOf(entry).marks[+marks.value].meta.xyz);change();marks.value=''}}
+  el('#fastExit').before(marks,deskButton('+ Bookmark',()=>{navMark(entry,s.position);refill()}))
   el("#fastExit").onclick = () => dialog.close();
   el("#fastGuides").onclick = () => {
     guides = !guides;
@@ -415,6 +422,7 @@ function streamNavigate(index, saved=null) {
     })
   }
   el("#fastFull").onclick = () => {
+    dialog.fullOpen=true
     dialog.close();
     navigateXY(index, true);
   };

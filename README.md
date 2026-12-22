@@ -1,4 +1,12 @@
-# TomoSpace v0.8.0
+# TomoSpace v0.8.1
+
+## v0.8.1
+
+- **Rapid QC** in View highlights the active rating. Use Tab or Shift+Tab, Z/X/C for low to high, 1/2 for previous and next, Space for Snapshot, B for Bookmark and Ctrl+Z for rating undo. Save tone presets and recall snapshot settings.
+- **Start and Library** add import warnings, spreadsheet editing, tag exclusions and depth filters. Gallery adds batch ratings, custom covers and Alt+wheel depth. Return to the last Navigate workspace from the top bar. Bookmark locations under ROI/Measure.
+- **Score / Mask and Compare** link maps by suggested or manual matches. Check ambiguous names before saving with the launcher. Compare up to four sources with synchronized slice, zoom and contrast. External grids can use relative positions. Verify registration independently before drawing spatial conclusions.
+- **View particles** in full analysis pairs a switchable density view with a 3D overview. Ctrl+Left/Right cycles planes. Drag a box, add with Shift or Ctrl, delete selected records with Delete and undo with Ctrl+Z. Axis-only picks have an arbitrary reference roll.
+- **Jobs** opens on hover and pins on click. Gallery reserves Ready for decoded data. Preload overlaps transfer and decoding. Keep the session open for background leveling and save after completion. Full analysis supports up to 8 GiB of voxel data, 2^32 voxels, 16 MP per plane and 16384 per axis, subject to available memory.
 
 ## v0.8.0
 
@@ -19,7 +27,7 @@ Use **Import Project → Choose server .tsp…** over SSH. Select a Linux worksp
 
 Start queues streaming originals (16 MiB or larger) one by one on import. View and Navigate reuse decoded data. **Ready** means decoded, **Cached** means the browser can decode the local file again without another whole-volume transfer. The 16 GiB default is a decoded cache target, excluding active tools, previews and browser file storage. Reduce it on smaller computers. Disable **Preload original** before import for slice-only work. Refreshing the tab or reopening the project starts a new cache session.
 
-[Chinese manual](guides/TomoSpace-v0.8.0-zh.md) · [Packages](packages)
+[Chinese manual](guides/TomoSpace-v0.8.1-zh.md) · [Packages](packages)
 
 ## Windows
 

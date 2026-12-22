@@ -53,6 +53,9 @@ $('#smartList').onchange=e=>{
  $('#smartName').value=item.name
  libProject=q.project||'';libDate=q.date||''
  $('#libFolderName').value=libProject
+ $('#libNot').value=(q.exclude||[]).join(', ')
+ $('#libDepth').value=q.maxDepth||''
+ $('#libExtraSort').selectedIndex=q.order||0
  $('#libSearch').value=q.text||''
  $('#libFilter').value=(q.tags||[]).join(', ')
  $('#libLogic').value=q.any?'some':'every'

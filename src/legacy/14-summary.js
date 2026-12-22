@@ -123,6 +123,10 @@ function enqueueImport(load){
 }
 function addTomos(entries){return enqueueImport(()=>entries)}
 async function appendTomos(entries,target){
+ const keys=new Set(tomos.map(t=>sourceGrid(t).label).filter(Boolean))
+ const before=entries.length
+ entries=entries.filter(t=>{if(!t.label)return true;if(keys.has(t.label))return false;keys.add(t.label);return true})
+ if(before!==entries.length){const msg=(before-entries.length)+' duplicate paths skipped · '+entries.length+' new';startMessage.textContent=msg;deskTask('Import').finish(msg)}
  if(!entries.length)return
  if(switching||applyingStart)throw Error('Finish the active operation and retry this batch.')
  const inStart=gallery.open&&!$('#startPage').hidden
@@ -211,7 +215,7 @@ async function switchTomo(entry,navigate=false,progress=null){
   if(modOn)modelMode(false)
   modSource=undefined;objects=[];modHistory=[];obj=null;instance=-1;singleInstance();endClassify()
   releaseRenderers()
-  currentTomo=entry
+  currentTomo=entry;lastStream=null;if(marksBox.open)showNavMarks()
   if(local?.streaming&&entry.index!=null&&!originalJob(entry)&&loaded.file.size>=streamThreshold){
    originals.set(entry,{t:entry,stamp:entry.stamp,volume:loaded,file:loaded.file,done:true,
     bytes:loaded.blocks.reduce((n,b)=>n+b.byteLength,0),used:performance.now(),controller:new AbortController(),ready:Promise.resolve()})
@@ -301,7 +305,7 @@ $('#binVolume').onclick=async()=>{
  try{
   status.textContent='Binning…'
   await new Promise(done=>setTimeout(done,0))
-  const blob=await binMRC(volume,factor,n=>status.textContent='Binning '+n+'%')
+  const blob=await monitorRun('Bin · '+volume.name,()=>binMRC(volume,factor,n=>status.textContent='Binning '+n+'%'))
   const name=modelStem()+'_bin'+factor+'.mrc'
   status.textContent='Saving…'
   if(chosen||serverActive()){
@@ -321,7 +325,7 @@ $('#exportMRC').onclick=async()=>{
  try{
   const info={...cropInfo(volume,copy(R),items[current].name),folder:items[current].folder,label:items[current].label}
   report.textContent='Preparing '+info.file
-  const blob=await cropMRC(volume,info,n=>report.textContent='Cropping '+n+'%')
+  const blob=await monitorRun('Crop · '+volume.name,()=>cropMRC(volume,info,n=>report.textContent='Cropping '+n+'%'))
   if(chosen||local){
    try{
    const actual=await saveLocal(info.file,blob)
@@ -349,7 +353,6 @@ $('#exportMRC').onclick=async()=>{
 }
 
 // A single stored ZIP keeps the ROI directory intact on browsers without directory access.
-// MRC entries are <= 2 GiB + 1024 bytes. Only offsets/counts may require ZIP64.
 const crcTable=Uint32Array.from({length:256},(_,x)=>{
  for(let k=0;k<8;k++)x=(x>>>1)^((x&1)?0xedb88320:0)
  return x

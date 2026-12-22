@@ -27,7 +27,7 @@ const { createInterface } = require("node:readline");
     const cli =
       home +
       (system ? "/shared install/bin/tomospace" : "/.local/bin/tomospace");
-    assert.match(run(cli, ["--check"]), /TomoSpace 0.8.0/);
+    assert.match(run(cli, ["--check"]), /TomoSpace 0.8.1/);
     for (const [i, name] of ["a test.mrc", "b.mrc"].entries())
       fs.copyFileSync("Demo/Phantom-" + (i + 1) + ".mrc", path.join(cwd, name));
     for (const name of ["A", "B", "C"]) {
@@ -271,7 +271,7 @@ const { createInterface } = require("node:readline");
         star.includes("Tilt"),
     );
     await f.click("#lvGenerate");
-    await f.waitForFunction(() => !document.querySelector("#lvClose").disabled);
+    await f.waitForFunction(() => document.querySelector("#lvStatus").textContent.includes("Saved transform"));
     assert.match(await f.textContent("#lvStatus"), /Saved transform/);
     const out = await f.textContent("#lvFiles");
     assert.equal(
@@ -293,6 +293,10 @@ const { createInterface } = require("node:readline");
     );
     await f.evaluate(()=>showGallery());
     await f.waitForFunction(()=>!warming);
+    await f.evaluate(()=>auxLink([{index:tomos[1].index,label:tomos[1].label,name:'a_test_score.mrc'}]))
+    await f.locator('#auxRows select').last().selectOption('1')
+    await f.click('#aux81 .line button')
+    await f.waitForFunction(()=>tomos[0].auxiliary?.length===1)
     const menu=f.locator(".versionPicker").first();
     await menu.selectOption({index:1});
     await f.waitForFunction(()=>currentTomo?.variant&&!switching&&!warming);
@@ -317,6 +321,8 @@ const { createInterface } = require("node:readline");
     assert.equal(await f.evaluate(()=>currentTomo.review.marks.length),1);
     await f.evaluate(()=>readProject(()=>projectRequest("open","Versions.tsp")));
     assert(await f.evaluate(()=>!!currentTomo?.variant),await f.textContent("#projectStatus"));
+    assert(await f.evaluate(async()=>{const map=sourceGrid(currentTomo).auxiliary[0];return map.kind==='Score'&&(await openAuxiliary(map)).index!=null}))
+    console.log("PASS auxiliary map reference restored")
     console.log("PASS Leveled Gallery, View, Navigate, STAR, inverse axis and TSP resume");
     await f.evaluate(()=>closeGallery());
     await f.click("#tomoNext");

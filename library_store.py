@@ -12,7 +12,7 @@ from contextlib import closing
 from pathlib import Path
 
 FORMATS = ('.mrc', '.rec', '.map', '.st')
-QC = ('thicknessRating', 'quality', 'ice', 'decision', 'grade', 'note', 'done', 'slab')
+QC = ('thicknessRating', 'quality', 'ice', 'decision', 'grade', 'note', 'done', 'slab','pixelZ')
 
 
 def safe_dir(parent, name):

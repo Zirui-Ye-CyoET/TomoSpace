@@ -134,6 +134,7 @@ function reviewPixels(raw,im){
   pixels[p]=pixels[p+1]=pixels[p+2]=valid?map(v):0
   pixels[p+3]=255
  }
+ if(t.relative&&count&&max>min){delete t.relative;const a=reviewQuantile(.005),b=reviewQuantile(.995);if(b>a){t.black=a;t.white=b;return reviewPixels(raw,im)}}
  viewXY.getContext('2d').putImageData(im,0,0)
  syncReviewInputs(lo,hi)
  const g=viewHist.getContext('2d'),peak=Math.sqrt(Math.max(1,...bins)),X=v=>12+424*(v-lo)/(hi-lo)

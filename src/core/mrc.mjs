@@ -26,8 +26,8 @@ export function parseHeader(header, size) {
     offset + count * bytes > size
   )
     throw Error("Invalid dimensions, byte order or truncated MRC");
-  if (count * bytes > 2 ** 31 || count / Math.min(...dims) > 16777216)
-    throw Error("Limit: 2 GiB data and 16 MP per plane");
+  if (count > 2 ** 32 || count * bytes > 8 * 2 ** 30 || count / Math.min(...dims) > 16777216)
+    throw Error("Volume exceeds 8 GiB, 4 Gvoxels or 16 MP per plane. Use a smaller grid.");
   const order = [int(16), int(17), int(18)];
   if (order.every((x) => !x)) order.splice(0, 3, 1, 2, 3);
   if (order.slice().sort().join() !== "1,2,3")
