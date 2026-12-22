@@ -1,3 +1,7 @@
+# TomoSpace v0.7.5
+
+Run tests/stream-large.cjs and tests/cli.cjs with TS_TAR. The streaming regression uses eleven sparse synthetic volumes, blocks the first cover and checks writes, native slices, navigation, leveling and fingerprinting. Synthetic tests passed. Verify physical HDD latency, native Windows tray and RELION extraction on target before relying on lab throughput. Full analysis and binning may still transfer whole inputs. Restart the tray bridge after upgrading.
+
 # TomoSpace v0.7.4
 
 The remote welcome picker uses configured server roots and /stream/browse with foldersOnly. Both CLI install modes passed, along with 47 JS and 20 Python tests, welcome, workspace, workbench and simulated desktop checks. Leveling uses launcher-backed isotropic volumes. Test with tests/test_leveling.py, cli.cjs and workbench.cjs. Picking stores inverse-mapped original points. The dedicated leveling window does not modify regular views. Next, verify RELION extraction and the configured roots on the target workstation. Test with synthetic data only. Native Windows and the lab workstation have not been tested for this release.

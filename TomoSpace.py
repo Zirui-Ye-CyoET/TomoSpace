@@ -120,7 +120,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(404)
         html=(getattr(self.server,'assets',ROOT)/'outputs/TomoSpace.html').read_text(encoding='utf8')
         pinned=self.server.pinned if not self.server.guard else ''
-        setup='window.localOutput='+json.dumps(dict(key=TOKEN,desktop=getattr(self.server,'desktop',True),path=str(self.server.destinations[pinned]),defaultPath=str(ROOT),directory=pinned,inputCount=0 if hasattr(self.server,'stream') else self.server.initial_count)).replace('<',r'\u003c')+';'
+        setup='window.localOutput='+json.dumps(dict(key=TOKEN,streaming=hasattr(self.server,'stream'),desktop=getattr(self.server,'desktop',True),path=str(self.server.destinations[pinned]),defaultPath=str(ROOT),directory=pinned,inputCount=0 if hasattr(self.server,'stream') else self.server.initial_count)).replace('<',r'\u003c')+';'
         self.reply(html.replace('<script>','<script>'+setup,1),'text/html')
     def project_request(self):
         # Never resolve an arbitrary path supplied by a project document.

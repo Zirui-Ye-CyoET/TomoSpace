@@ -7,6 +7,7 @@ import secrets
 import socket
 import threading
 
+VERSION = "0.7.5"
 LIMIT = 4 * 1024 * 1024
 
 
@@ -25,14 +26,17 @@ def submit(paths, slices):
             client.connect(str(endpoint()))
         except (FileNotFoundError, ConnectionRefusedError):
             return False
-        data = json.dumps([list(map(str, paths)), slices]).encode()
+        # Old bridges reject a three-field request before launching a stale page.
+        data = json.dumps([list(map(str, paths)), slices, VERSION]).encode()
         if len(data) > LIMIT:
             raise SystemExit("Too many paths for one command.")
         client.sendall(data + b"\n")
         result = client.makefile("rb").readline(4096)
+        if b"too many values to unpack" in result:
+            raise SystemExit("Outdated Windows bridge. Disconnect and exit, then restart TomoSpace-Background.cmd.")
         if result != b"OK\n":
             raise SystemExit(result.decode(errors="replace").strip() or "Bridge disconnected.")
-        print("Sent to Windows browser:", len(paths), "volume(s)" if paths else "· Start")
+        print("Bridge accepted:", str(len(paths))+" volume(s)" if paths else "New / Import Project")
         return True
 
 
@@ -60,7 +64,10 @@ def listen(server, url):
                         raw = stream.readline(LIMIT + 2)
                     if len(raw) > LIMIT + 1 or not raw.endswith(b"\n"):
                         raise ValueError("Invalid launch request")
-                    names, slices = json.loads(raw)
+                    request=json.loads(raw)
+                    if len(request)!=3 or request[2]!=VERSION:
+                        raise ValueError("CLI and bridge versions differ. Check your PATH and reconnect the Windows bridge.")
+                    names,slices,_=request
                     files = [Path(n) for n in names]
                     if any(not f.is_absolute() or not f.is_file() or
                            f.suffix.lower() not in (".mrc", ".rec", ".map", ".st") for f in files):

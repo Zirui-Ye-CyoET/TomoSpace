@@ -290,7 +290,8 @@ function paintView(){
  const box=$('#reviewStage'),aspect=s.shape[i]/s.shape[j]
  const width=Math.min(box.clientWidth,box.clientHeight*aspect)
  viewXY.style.width=width+'px';viewXY.style.height=width/aspect+'px'
- planeImage(viewXY,s,viewMode,Math.ceil(Math.max(width,width/aspect)*devicePixelRatio))
+ const refined=s.remote&&paintStreamPlane(s,viewMode)
+ if(!refined)planeImage(viewXY,s,viewMode,Math.ceil(Math.max(width,width/aspect)*devicePixelRatio))
  const zoom=reviewZoom()
  if(zoom!==1){
   const tmp=document.createElement('canvas'),W=tmp.width=viewXY.width,H=tmp.height=viewXY.height
@@ -298,7 +299,7 @@ function paintView(){
   const g=viewXY.getContext('2d');g.clearRect(0,0,W,H);g.imageSmoothingEnabled=reviewTone().high;g.imageSmoothingQuality='high';g.drawImage(tmp,W*(1-zoom)/2,H*(1-zoom)/2,W*zoom,H*zoom)
  }
  reviewMarker()
- $('#galleryPlane').textContent=axes[i]+axes[j]+' · '+axes[k]+' '+s.position[k]+' / '+(s.shape[k]-1)+(s.w<s.shape[0]?' · Preview '+s.w+'×'+s.h:'')
+ $('#galleryPlane').textContent=axes[i]+axes[j]+' · '+axes[k]+' '+s.position[k]+' / '+(s.shape[k]-1)+(refined?' · Stream':s.w<s.shape[0]?' · Preview '+s.w+'×'+s.h:'')
 }
 function queueView(){if(!viewFrame)viewFrame=requestAnimationFrame(paintView)}
 function chooseView(mode){
@@ -397,7 +398,7 @@ $('#mdocBrowse').onclick=async()=>{
   if(path){$('#mdocPath').value=path;await loadMdocs()}
  }catch(err){startMessage.textContent=err.message}
 }
-const startSpacing=t=>t===currentTomo?volume.spacing:t.state?.spacing||t.calibration||t.cover?.spacing
+const startSpacing=t=>t===currentTomo?volume.spacing:t.state?.spacing||t.calibration||t.cover?.spacing||t.streamHeader?.spacing
 const setupAxes=['#setupX','#setupY','#setupZ'].map($)
 const binIn=$('#setupInput'),binOut=$('#setupTarget')
 function binInfo(t){
@@ -410,7 +411,7 @@ function drawStartRow(t,i){
  if(!row||row.querySelector('input'))return
  const d=startDraft(t),voxel=d.spacing||inferredSpacing(t,d)||startSpacing(t),factor=d.input||binInfo(t)
  const bin=d.restore?'↩ '+t.previous.name:factor?factor+'×'+(!d.input&&!t.factor&&!t.cover?.binTag&&!t.mdoc?.input?'?':''):'Unknown'
- const values=[String(i+1).padStart(3,'0'),d.name||t.name,t.cover?.shape.join(' × ')||'—',
+ const values=[String(i+1).padStart(3,'0'),d.name||t.name,(t.cover?.shape||t.streamHeader?.shape)?.join(' × ')||'—',
   voxel?.map(x=>Number.isFinite(x)&&x>0?Number(x.toPrecision(6)):'?').join(' × ')||'—',d.target?bin+' → '+d.target:bin]
  row.replaceChildren(...values.map(text=>{const span=document.createElement('span');span.textContent=text;span.title=text;return span}))
  if(t.mdoc){
@@ -786,6 +787,7 @@ function bindGalleryTile(tile,i){
  }
 }
 function galleryMode(i){
+ releaseStream()
  viewRaw=null
  $('#galleryTab').disabled=!tomos.length;$('#viewTab').disabled=!chosenViews().length
  endFaceXZ()
@@ -849,6 +851,9 @@ let restoredView=null
 function showXY(i){
  const list=chosenViews(),pos=list.indexOf(i)
  if(pos<0||opening||switching)return
+ const st=tomos[i].stack
+ if(st?.remote&&!st.data)return openStreamView(i)
+ if(st?.remote){streamViews.delete(st);streamViews.set(st,true)}
  if(browsing!==i)visitVolume(tomos[i])
  const first=browsing<0
  if(first&&rvRotateOn)$('#rvRotate').click()
@@ -863,7 +868,7 @@ function showXY(i){
  $('#reviewDock').hidden=$('#reviewPanel').hidden=$('#rvMarks').hidden=!ready
  if(!ready)return
  reviewInit(tomos[i])
- chooseView(first?([0,1,2,3,4].includes(restoredView?.mode)?restoredView.mode:4):viewMode)
+ chooseView(first?([0,1,2,3,4].includes(restoredView?.mode)?restoredView.mode:(st.remote?0:4)):viewMode)
  if(first&&restoredView?.rotate&&!rvRotateOn)$('#rvRotate').click()
  restoredView=null
  cancelAnimationFrame(viewFrame);paintView()
@@ -871,20 +876,22 @@ function showXY(i){
 function closeGallery(){
  if(appState.project.pending?.startFirst)return
  if(opening||savingSummary||applyingStart)return
+ releaseStream()
  if(warming)warmAbort.abort()
  pointFit=rvDrag=null;alignHint();cancelAnimationFrame(viewFrame);viewFrame=0;browsing=-1;viewXY.width=1
  viewRaw=null;endFaceXZ();projectMenu(false);gallery.close()
 }
-async function navigateXY(i=browsing){
+async function navigateXY(i=browsing,fullVolume=false){
  if(opening||i<0||switching)return
  const entry=tomos[i]
  const message=$(browsing<0?'#galleryTotal':'#galleryMessage')
  if(!entry.stack)return
  if(browsing===i)rvFlush()
+ if(entry.stack.remote&&!fullVolume&&entry!==currentTomo){releaseStream();return streamNavigate(i)}
  opening=true
  message.textContent='Opening…'
  try{
-  if(entry!==currentTomo&&!(await switchTomo(entry,true))){
+  if(entry!==currentTomo&&!(await switchTomo(entry,true,f=>message.textContent='Full analysis · '+Math.round(f*100)+'%'))){
    message.textContent=tomoNote.textContent;return
   }
   if(oblique.on)slicerMode(false)

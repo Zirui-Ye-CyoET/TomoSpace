@@ -63,6 +63,16 @@ export function createGallery(ctx) {
           if(i>=tiles.length)break
         }
         const tile=tiles[i]
+        // Keep a small look-ahead of header requests, independent of slice latency.
+        if(ctx.local?.streaming)for(let n=i;n<Math.min(i+4,tiles.length);n++){
+          const t=tiles[n].entry
+          if(!t.streamHeader&&!t.readingHeader&&t.index!=null){
+            const row=n
+            ctx.inspectInput(t).then(()=>{
+              if(!signal.aborted&&ctx.tomos[row]===t&&!ctx.$('#startPage').hidden)ctx.drawStartRow(t,row)
+            }).catch(()=>{})
+          }
+        }
         if (signal.aborted) return;
         const entry = tile.entry,
           plate = tile.firstChild;
@@ -83,6 +93,7 @@ export function createGallery(ctx) {
             tileStatus(tile, -1);
             continue;
           }
+        if (entry.stack?.remote) tileStatus(tile,1);
         if (!entry.stack) {
           tileStatus(tile, 0.04);
           tasks.add(tile);
@@ -155,6 +166,7 @@ export function createGallery(ctx) {
     }
   }
   async function prepareMiddle(entry, plate, signal) {
+    if (!entry.cover && ctx.local?.streaming) await ctx.compactCover(entry,signal);
     if (!entry.cover) {
       const { shape, spacing, z, raw, lo, gain, binTag } = await ctx.readMRC(
         await middleFile(entry, signal),

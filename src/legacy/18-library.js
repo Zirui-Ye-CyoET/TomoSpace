@@ -643,6 +643,7 @@ $("#libCsv").onclick = libRun(() => {
 
 function useDiskHeader(t, info) {
   t.stamp = info.stamp;
+  if(t.streamHeader)t.streamHeader.spacing=info.spacing.slice();
   delete t.digest;
   delete t.digestStamp;
   delete t.contentHash;
@@ -699,29 +700,31 @@ async function commitHeader(restore) {
     return;
   }
   applyingStart = true;
-  $("#galleryTop").inert =
-    $("#startPage").inert =
-    $("#startFooter").inert =
-      true;
-  note.textContent = "Waiting for reads to finish…";
+  // Keep the status and list scrollable. No global wait for unrelated volumes.
+  $("#galleryTop").inert = $("#startTools").inert = $("#startFooter").inert = true;
+  note.textContent = "Checking selected headers…";
   const errors = [];
   let count = 0;
   try {
-    if (warming) await warmTask;
+    if(local?.streaming){
+      for(let i=0;i<selected.length;i+=4)await Promise.all(selected.slice(i,i+4).map(t=>inspectInput(t).catch(()=>null)))
+    }
+    if(warming && selected.some(t=>!t.streamHeader?.large))await warmTask
     await applyDirectory();
-    await registerSources(tomos);
+    await registerSources(selected);
     const done = new Set();
     for (const t of selected) {
       const key = t.label || t.index;
       if (done.has(key)) continue;
       done.add(key);
       try {
-        if (!t.stamp || !t.cover) throw Error("Wait for a valid preview");
-        const info = await catalogCall(restore ? "restore" : "spacing", {
+        note.textContent="Verifying "+done.size+" / "+selected.length+" · "+t.name
+        if (!t.stamp || (!t.cover&&!t.streamHeader?.large)) throw Error("Wait for a valid preview");
+        const info = await (t.writingHeader=catalogCall(restore ? "restore" : "spacing", {
           index: t.index,
           stamp: t.stamp,
           spacing,
-        });
+        }));
         for (const other of tomos)
           if (other.index === t.index || (t.label && other.label === t.label))
             useDiskHeader(other, info);
@@ -730,7 +733,7 @@ async function commitHeader(restore) {
         touchProject();
       } catch (e) {
         errors.push(t.name + " · " + e.message);
-      }
+      }finally{delete t.writingHeader}
     }
     refreshStart();
   } catch (e) {
@@ -738,7 +741,7 @@ async function commitHeader(restore) {
   } finally {
     applyingStart = false;
     $("#galleryTop").inert =
-      $("#startPage").inert =
+      $("#startTools").inert =
       $("#startFooter").inert =
         false;
     note.classList.toggle("bad", !!errors.length);

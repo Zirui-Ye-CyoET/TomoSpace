@@ -98,7 +98,9 @@ function rvRender(s){
  const sample=full?i=>(voxel(full,i)-s.lo)*s.gain:i=>s.data[i]
  const dx=u[0]*fx,dy=u[1]*fx,dz=u[2]*fx
  const count=pose.img||1
- for(let y=0,k=0;y<H;y++){
+ const native=s.remote&&refineSection(s,rvFrame,count)
+ if(native)raw.set(native)
+ else for(let y=0,k=0;y<H;y++){
   let [X,Y,Z]=point(0,y)
   for(let x=0;x<W;x++,X+=dx,Y+=dy,Z+=dz,k+=4){
    data[k+3]=255
@@ -125,7 +127,7 @@ function rvRender(s){
  const overlay=$('#rvMarks').getContext('2d')
  fitMarkers(true,overlay,p=>[cx+.5+qdot(qminus(p,center),u)/fx,cy+.5-qdot(qminus(p,center),v)/fy])
  s.position=center.map((a,i)=>clamp(Math.round(a),0,s.shape[i]-1))
- $('#galleryPlane').textContent='Slicer · Z '+rvRound(center[2])+' · '+rvRound(pose.zoom)+'×'+(s.full?'':' · Preview')
+ $('#galleryPlane').textContent='Slicer · Z '+rvRound(center[2])+' · '+rvRound(pose.zoom)+'×'+(native?' · Stream':s.full?'':' · Preview')
  $('#rvRead').textContent='XYZ '+center.map(rvRound).join(' / ')+' · Img '+(pose.img||1)
 
  for(const [i,row] of [...$('#rvAxes').children].entries()){
@@ -321,6 +323,10 @@ $('#rvShot').onclick=async()=>{
  if(rvBusy)return
  rvFlush()
  const t=tomos[browsing],r=reviewOf(t),status=$('#rvStatus')
+ if(t.stack.remote&&viewMode!==3&&!detailJob?.value){
+  status.textContent='Wait for source detail before saving a snapshot.'
+  return
+ }
  rvBusy=$('#rvShot').disabled=$('#rvDone').disabled=true
  try{
   const meta=rvState(t),c=rvCapture(meta)

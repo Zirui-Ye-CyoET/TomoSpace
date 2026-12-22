@@ -1,4 +1,4 @@
-# TomoSpace 0.7.4 field guide
+# TomoSpace 0.7.5 field guide
 
 ## Start a session
 
@@ -70,7 +70,7 @@ Create a layer before experimenting. History retains up to 100 layer and selecti
 - Automatic saves and rotated copies are written directly into Project/.recovery and are available in Recent & recovery after exit. Back up hidden files too. Legacy files stay in place.
 - Save the project to preserve Start membership, binning choices, View and Summary settings. A completed 4x to 8x conversion shows an 8x current input and the applied recipe. Use previous volume checks the prior source when available. If sources are unavailable, check the saved list and locate the originals. Older files cannot supply settings that were never recorded.
 
-## Annotation workspace in 0.7.4
+## Annotation workspace in 0.7.5
 
 Press M in Navigate. In Object Properties choose Center only and Pick center, or Tail → Head. Middle-click adds directly. In Pick mode use left clicks. After the tail you can scroll to another depth. Click the head to commit one particle. Escape cancels a draft. Use Flip to swap endpoints. Select Move center, Move head or Move tail and right-click the new position. Review shows XY crops with batch ratings. Double-click to locate. Native Model JSON v2 keeps IDs, QC and named endpoints. Use new filenames when upgrading.
 
@@ -97,3 +97,7 @@ In Start, add batches while previews are pending. Choose + Folders, tick folders
 Use a launcher-registered isotropic volume with NumPy. Open Z slab in View or Navigate, then Lamella Leveling. Check Auto Level in XZ and YZ or use Draw slopes in both planes and Finish. Z limits are signed distances from the rotated center with a default 15% margin per side. Apply to View enables virtual picking inside this workspace. Scroll to slice and Shift-click to recenter. Pick a center, tail and head, or a third side point. Model stores the inverse-mapped source points. Close to return to the original views. Save Project to retain the virtual settings.
 
 Generate Leveled Tomogram writes a separate float32 MRC and transform JSON under Volume/Derived. A separate reimport has its own grid. Pick in the original project's virtual view for automatic source mapping. Check the original RELION name, binning, offsets, signs and centered grid and verify extraction on known particles. The fit is rigid and confidence is heuristic.
+
+## Large workstation inputs
+
+Restart the Windows bridge after an upgrade. For launcher-backed volumes of 16 MiB and above, import reads headers and server thumbnails. Write original can finish while large-volume previews are pending. Small files retain the legacy path. View uses a bounded display proxy for 3D and slab estimation. Wait for Stream for detailed orthogonal and oblique slices. For thick slabs reduce Img if refinement exceeds 16 million samples. Stream Navigate links three planes. Scroll for depth and click to locate. Full analysis loads the active file for all tools. Binning can also transfer full volumes. First project verification reads density locally on the server.

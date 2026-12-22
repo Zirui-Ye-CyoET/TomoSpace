@@ -27,7 +27,7 @@ const { createInterface } = require("node:readline");
     const cli =
       home +
       (system ? "/shared install/bin/tomospace" : "/.local/bin/tomospace");
-    assert.match(run(cli, ["--check"]), /TomoSpace 0.7.4/);
+    assert.match(run(cli, ["--check"]), /TomoSpace 0.7.5/);
     for (const [i, name] of ["a test.mrc", "b.mrc"].entries())
       fs.copyFileSync("Demo/Phantom-" + (i + 1) + ".mrc", path.join(cwd, name));
     for (const name of ["A", "B", "C"]) {
@@ -274,6 +274,22 @@ const { createInterface } = require("node:readline");
     assert(await f.isVisible("#relPanel"));
     await f.click("#modToggle");
     await q.close();
+    // The default command uses linked slices. Only Full analysis transfers a large file.
+    const large=path.join(cwd,"large.mrc")
+    fs.copyFileSync("Demo/Phantom-1.mrc",large)
+    const fd=fs.openSync(large,'r+')
+    const z=Buffer.alloc(4);z.writeInt32LE(256)
+    fs.writeSync(fd,z,0,4,8);fs.writeSync(fd,z,0,4,36)
+    fs.ftruncateSync(fd,1024+192*192*256*2);fs.closeSync(fd)
+    const fast=await open(["large.mrc"])
+    const frame=await full(fast)
+    await frame.waitForSelector("#fastFull")
+    assert.equal(await frame.evaluate(()=>currentTomo==null),true)
+    await frame.click("#fastFull")
+    await frame.waitForFunction(()=>currentTomo?.name==="large.mrc"&&!switching)
+    assert.equal(await frame.isVisible("#gallery"),false)
+    await fast.close()
+    console.log("PASS direct Stream Navigate and explicit Full analysis")
     const r = await open(["--slices", "a test.mrc"]);
     await r.waitForFunction(() => frame && row.name === "a test.mrc");
     assert(!(await r.isVisible("#analysis")));

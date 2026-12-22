@@ -1,3 +1,4 @@
+let streamLevel;
 // Keep particles in the original grid. A virtual view is a reslice, never a new RELION input.
 (() => {
   const box = document.createElement("dialog");
@@ -545,6 +546,7 @@
     g = null;
     canvases.forEach((c) => (c.width = 1));
   };
+  streamLevel=open;
   $("#levelNav").onclick = () => open(currentTomo);
   $("#levelView").onclick = () => open(tomos[browsing]);
 })();

@@ -61,6 +61,13 @@ window.analysisSession = {
     entry.tags = r.tags || [];
     if (r.review)
       entry.review = { marks: [], shots: [], ...entry.review, ...r.review };
+    if (currentTomo !== entry && (await inspectInput(entry))?.large) {
+      showGallery()
+      if(xyz?.length===3)entry.viewPosition=xyz
+      await warmTask
+      if(!entry.stack)throw Error('Volume preview unavailable')
+      return streamNavigate(tomos.indexOf(entry))
+    }
     if (currentTomo !== entry) {
       if (gallery.open) closeGallery();
       if (!(await switchTomo(entry, true, progress))) {

@@ -18,8 +18,80 @@ def layout(f):
         dtype=np.dtype(e+{0:'i1',1:'i2',2:'f4',6:'u2',12:'f2'}[mode])
         start=1024+struct.unpack_from(e+'i',h,92)[0]
         if start<1024 or start+x*y*z*dtype.itemsize>os.fstat(f.fileno()).st_size:continue
+        if mode==0 and struct.unpack_from(e+'i',h,152)[0]==1146047817 and not struct.unpack_from(e+'i',h,156)[0]&1:
+            dtype=np.dtype('u1')
         return (z,y,x),dtype,start,tuple(order[::-1].index(i) for i in (3,2,1))
     raise ValueError("Unsupported or incomplete MRC")
+
+
+def review_proxy(f):
+    """Bound XY cost, retain every Z plane. Only called for an opened view."""
+    shape,dtype,start,perm=layout(f)
+    volume=np.memmap(f,dtype=dtype,mode='r',shape=shape,offset=start).transpose(perm)
+    nz,ny,nx=volume.shape
+    scale=min(1.,128/max(nx,ny),(6*1024**2/(nx*ny*nz))**.5)
+    w,h=max(1,int(nx*scale)),max(1,int(ny*scale))
+    if nz>16384:raise ValueError('Too many sections')
+    x=((np.arange(w)+.5)*nx/w).astype(int)
+    y=((np.arange(h)+.5)*ny/h).astype(int)
+    sample=volume[:,y[:,None],x].astype(np.float32)
+    finite=sample.ravel()[::max(1,sample.size//160000)]
+    finite=finite[np.isfinite(finite)]
+    low,high=map(float,np.percentile(finite,[.1,99.9])) if finite.size else (0.,1.)
+    if high<=low:low,high=low-.5,low+.5
+    sample-=low
+    sample*=255/(high-low)
+    np.clip(sample,0,255,out=sample)
+    return dict(w=w,h=h,shape=[nx,ny,nz],low=low,high=high),np.ascontiguousarray(sample,dtype='u1').tobytes()
+
+
+def source_digest(f):
+    # Match fingerprint() byte-for-byte, including the CELLA-independent digest.
+    import hashlib
+    normal,content=hashlib.sha256(),hashlib.sha256()
+    first=True
+    while True:
+        buf=f.read(8*1024**2)
+        if not buf:break
+        h=hashlib.sha256(buf).digest()
+        normal.update(h)
+        if first:
+            h=hashlib.sha256(buf[:40]+bytes(12)+buf[52:]).digest()
+            first=False
+        content.update(h)
+    return dict(hash=normal.hexdigest(),contentHash=content.hexdigest())
+
+
+def oblique(f,body):
+    """Request a single working plane in original XYZ voxel coordinates."""
+    from leveling import sample
+    w,h,count=body['w'],body['h'],body['count']
+    if any(type(n)!=int for n in (w,h,count)) or not (1<=w<=1800 and 1<=h<=1800 and 1<=count<=99 and w*h*count<=16000000):
+        raise ValueError('Reduce the slice depth or zoom out for native refinement')
+    basis=np.asarray(body['basis'],dtype=float)
+    if basis.shape!=(3,4) or not np.isfinite(basis).all() or np.max(abs(basis))>1e6:
+        raise ValueError('Invalid slice transform')
+    shape,dtype,start,perm=layout(f)
+    v=np.memmap(f,dtype=dtype,mode='r',shape=shape,offset=start).transpose(perm)
+    image=np.zeros((h,w),dtype=np.float32)
+    for j in range(0,h,96):
+        out=image[j:j+96]
+        weight=np.zeros_like(out)
+        for k in range(count):
+            a,valid=sample(v,basis,[np.arange(w)[None,:],np.arange(j,j+len(out))[:,None],k-(count-1)/2])
+            out+=a
+            weight+=valid
+        out[weight==0]=np.nan
+        out/=np.maximum(1,weight)
+    vals=image[np.isfinite(image)]
+    low,high=(float(vals.min()),float(vals.max())) if vals.size else (0.,1.)
+    if high<=low:high=low+1
+    # 16-bit display transport, with 65535 reserved for pixels outside the grid.
+    valid=np.isfinite(image)
+    image[~valid]=low
+    pixels=np.clip(np.rint((image-low)*(65534/(high-low))),0,65534).astype('<u2')
+    pixels[~valid]=65535
+    return dict(w=w,h=h,low=low,high=high),pixels.tobytes()
 
 class Stripe:
     """The fastest file axis can require every disk page. Reuse adjacent planes."""
@@ -98,6 +170,7 @@ class Stream:
         self.stripe=Stripe(self.capacity//4)
         self.capacity-=self.stripe.budget
         self.cache=OrderedDict()
+        self.digests=OrderedDict()
         self.used=0
         self.lock=threading.Lock()
         self.slots=threading.BoundedSemaphore(2)
@@ -105,14 +178,19 @@ class Stream:
     def read(self,server,body):
         i=body['index']
         with self.slots, volume_source.open_volume(server,i) as (f,info,version):
+            if body.get('stamp') and body['stamp']!=lib.stamp(info):raise ValueError('Source changed. Reload the volume.')
             key=(i,version,body['axis'],body['pos'],body['radius'],body['quality'])
+            if body['axis']=='oblique':
+                key+=(body['w'],body['h'],body['count'],json.dumps(body['basis']))
             with self.lock:
                 if key in self.cache:
                     self.hits+=1
                     self.cache.move_to_end(key)
                     return self.cache[key],True
                 self.loads+=1
-            result=self.backend.render(f,body,self.stripe,version)
+            if body['axis']=='proxy':result=review_proxy(f)
+            elif body['axis']=='oblique':result=oblique(f,body)
+            else:result=self.backend.render(f,body,self.stripe,version)
             result[0]['version']=version
             if lib.identity(os.fstat(f.fileno()))!=version:raise ValueError('File changed during read')
             with self.lock:
@@ -168,6 +246,21 @@ def post(handler,app):
                 with tmp.open('x',encoding='ascii') as out:out.write(uid)
                 tmp.replace(app.ROOT/'.last-volume')
             return handler.reply('true','application/json')
+        if handler.path=='/stream/digest':
+            with server.stream.slots, volume_source.open_volume(server,body['index']) as (f,info,version):
+                if body['stamp']!=lib.stamp(info):raise ValueError('Source changed before verification')
+                cache=server.stream.digests
+                key=(version,info.st_ctime_ns)
+                with server.stream.lock:
+                    data=cache.get(key)
+                if not data:
+                    data=source_digest(f)
+                after=os.fstat(f.fileno())
+                if (lib.identity(after),after.st_ctime_ns)!=key:raise ValueError('Source changed during verification')
+                with server.stream.lock:
+                    cache[key]=data
+                    if len(cache)>512:cache.popitem(last=False)
+            return handler.reply(json.dumps(data),'application/json')
         if handler.path=='/stream/meta':
             index=body['index']
             with volume_source.open_volume(server,index) as (f,info,version):

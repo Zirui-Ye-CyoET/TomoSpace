@@ -31,6 +31,8 @@ get crop(){return crop},set crop(value){crop=value},
 get current(){return current},set current(value){current=value},
 get currentImage(){return currentImage},
 get currentScale(){return currentScale},
+get inspectInput(){return inspectInput},
+get compactCover(){return compactCover},
 get currentTomo(){return currentTomo},
 get cutDrag(){return cutDrag},set cutDrag(value){cutDrag=value},
 get demoObject(){return demoObject},
@@ -192,7 +194,7 @@ const local=window.localOutput
 const defaultRoot=local?.defaultPath||local?.path
 let directoryKey=local?.directory||''
 appState.tools.shortcut('startup',e=>{
- if(e.target.closest?.("#lamella"))return
+ if(e.target.closest?.("#lamella,#fastNav"))return
  if(workbenchKey(e))return
  if(e.target.closest('#projectMenu'))return
  if(e.target.id==='startPath'||e.target.id==='navPath')return

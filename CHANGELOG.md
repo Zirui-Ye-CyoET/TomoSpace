@@ -1,5 +1,10 @@
 # Release history
 
+## v0.7.5
+
+- Stream large workstation inputs via header reads, bounded center covers and on-demand review proxies. Refine visible planes and slicers on the server.
+- Decouple header writes for large files, hash sources on the server, and check CLI / bridge versions. Keep Full analysis explicit in streamed navigation.
+
 ## v0.7.4
 
 - Add rigid lamella leveling, two-plane line input, robust estimates, virtual particle picking, project restoration and separate float32 MRC plus XYZ transform output.

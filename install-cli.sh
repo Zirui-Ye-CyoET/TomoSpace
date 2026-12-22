@@ -6,7 +6,7 @@ if [ "$(id -u)" = 0 ]; then echo 'Run as your regular account, without sudo.' >&
 src=$(cd "$(dirname "$0")" && pwd)
 python=$(python3 -c 'import sys;print(sys.executable)')
 "$python" -B "$src/app/tomospace" --remote --check
-dest="$HOME/.local/lib/tomospace-0.7.4"
+dest="$HOME/.local/lib/tomospace-0.7.5"
 bin="$HOME/.local/bin/tomospace"
 work="${TOMOSPACE_WORKSPACE:-$HOME/TomoSpace}"
 if [ -L "$bin" ] || { [ -e "$bin" ] && ! grep -qx '# TomoSpace managed command' "$bin"; }; then

@@ -229,12 +229,14 @@ async function resumeProject(){
  await registerSources(entries,{},true)
  projectNote('Restoring · '+name)
  tomos.splice(0,tomos.length,...entries)
- if(!await switchTomo(entry,true)){
+ const defer=startFirst&&!currentTomo&&(await inspectInput(entry))?.large
+ if(!defer&&!await switchTomo(entry,true)){
   setMargin(oldMargin);tomos.splice(0,tomos.length,...prev);listTomos()
   throw Error('Could not restore project · '+tomoNote.textContent)
  }
  layerSerial=Math.max(layerSerial,doc.layerSerial);sequence=Math.max(sequence,doc.sequence)
  importLayout(doc.layout);layoutWrite()
+ if(!defer){
  if(doc.model)modelMode(true)
  if(doc.slice){
   slicerMode(true);setAxis(doc.slice.axis)
@@ -246,6 +248,7 @@ async function resumeProject(){
  if(measuring&&!oblique.on)showTool('measurePanel')
  else if(enabled&&!doc.model&&!doc.slice)showTool('roiPanel')
  updatePanel();render()
+ }else listTomos()
  appState.project.saved(id,name,appState.project.revision);projectField.value=name;appState.project.recoveryRevision=appState.project.revision
  appState.project.pending=null;$('#relinkBox').hidden=$('#saveNameRow').hidden=true
  projectNote('Opened · '+name+(entries.some(t=>t.recalibrated)?' · Updated MRC calibration':''));projectMenu(false)

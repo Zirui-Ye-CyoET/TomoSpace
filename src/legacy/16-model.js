@@ -864,6 +864,15 @@ async function fingerprint(t){
  const f=await middleFile(t)
  if(f.size==null)await f.slice(0,1024).arrayBuffer()
  if(t.digestStamp===t.stamp&&t.digest)return t.digest
+ if(local?.streaming&&t.index!=null){
+  const head=await f.slice(0,1024).arrayBuffer()
+  t.fileSpacing=Science.parseHeader(new DataView(head),f.size).spacing
+  const stamp=t.stamp
+  const info=JSON.parse(await postLocal('/stream/digest',JSON.stringify({index:t.index,stamp})))
+  if(t.stamp!==stamp)throw Error('Source changed during verification')
+  t.digestStamp=stamp;t.contentHash=info.contentHash
+  return t.digest=info.hash
+ }
  if(local?.remote&&t.index!=null){
   const info=JSON.parse(await postLocal('/remote/digest',JSON.stringify({index:t.index})))
   if(info.stamp!==t.stamp)throw Error('Source changed · '+t.name)

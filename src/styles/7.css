@@ -425,3 +425,16 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 #lvTools select{background:#253442;color:inherit;border:1px solid #415568;border-radius:5px}
 #lvTools #lvInfo{color:#93dcd1}
 #levelView,#levelNav{width:100%;margin:6px 0}
+
+#fastNav{background:#101720;color:#d8e3ed;margin:auto;padding:0;width:98vw;height:96vh;max-width:98vw;max-height:96vh;border:1px solid #364553;border-radius:10px}
+#fastNav::backdrop{background:#070c11ee}
+#fastNav[open]{display:grid;grid-template-rows:48px 1fr 48px}
+#fastNav .fastTop,#fastNav .fastBottom{display:flex;align-items:center;gap:10px;padding:0 12px;background:#192430}
+#fastNav span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fastNav .fastViews{min-height:0;display:grid;grid-template-columns:56% 44%;grid-template-rows:50% 50%}
+#fastNav figure{position:relative;display:grid;place-items:center;min-width:0;min-height:0;overflow:hidden;margin:2px;background:#060b10}
+#fastNav figure:first-child{grid-row:span 2}
+#fastNav canvas{position:static;max-width:100%;max-height:100%}
+#fastNav figcaption{position:absolute;top:8px;left:10px;padding:4px 7px;background:#0e1926dc;font:12px monospace;color:#7cd8c8;pointer-events:none}
+#fastNav label{display:flex;align-items:center;gap:8px}
+#fastNav output{margin:0 0 0 auto;color:#91d8cb}

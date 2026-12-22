@@ -72,3 +72,27 @@ class Remote(unittest.TestCase):
         self.assertLessEqual(stream.used,stream.capacity)
         (meta,data),_=stream.read(self.server,dict(self.args,quality='tiny'))
         self.assertEqual(len(data),256*256)
+
+class StreamDetails(unittest.TestCase):
+    def test_both_hashes(self):
+        import io,hashlib,remote
+        sha=lambda b:hashlib.sha256(b).digest()
+        raw=bytes(range(256))*32769
+        r=remote.source_digest(io.BytesIO(raw))
+        def digest(b):
+            return sha(sha(b[:8388608])+sha(b[8388608:])).hex()
+        self.assertEqual(r['hash'],digest(raw))
+        self.assertEqual(r['contentHash'],digest(raw[:40]+bytes(12)+raw[52:]))
+
+    def test_stream_interpolation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp).resolve()/'demo.mrc'
+            put(path,np.arange(60).reshape(3,4,5),order=(2,3,1))
+            server=SimpleNamespace(inputs=(path,),library_links={})
+            args=dict(index=0,axis='oblique',pos=None,quality='display',radius=0,
+                basis=[[1,0,0,0],[0,1,0,0],[0,0,1,.5]],w=5,h=4,count=1)
+            stream=Stream(8)
+            (m,b),_=stream.read(server,args)
+            values=np.frombuffer(b,'<u2')*((m['high']-m['low'])/65534)+m['low']
+            np.testing.assert_allclose(values,np.arange(20)+10,atol=.001)
+            with self.assertRaises(ValueError):stream.read(server,dict(args,stamp='changed'))
