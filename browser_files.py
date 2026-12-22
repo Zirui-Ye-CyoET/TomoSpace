@@ -26,7 +26,7 @@ def handle(server,base,action,body,directory=None):
                 if directory or (not body.get('foldersOnly') and Path(f.name).suffix.lower() in lib.FORMATS and f.is_file(follow_symlinks=False)):
                     entries.append(dict(name=f.name,dir=directory))
         return sorted(entries,key=lambda r:(not r['dir'],r['name'].casefold()))
-    if action!='import':raise ValueError('Unsupported action')
+    if action not in ('import','relink'):raise ValueError('Unsupported action')
     files=body['files']
     folders=body.get('folders',[])
     if not isinstance(files,list) or not isinstance(folders,list) or not (files or folders):
@@ -54,6 +54,11 @@ def handle(server,base,action,body,directory=None):
     for p in paths:
         if p.suffix.lower() not in lib.FORMATS or not p.is_file() or not os.access(p,os.R_OK):
             raise ValueError('Unreadable volume: '+p.name)
+    if action=='relink':
+        # The browser verifies each digest before registering any library item.
+        with server.input_lock:
+            server.inputs+=tuple(p for p in paths if p not in server.inputs)
+            return [dict(name=p.name,index=server.inputs.index(p),label=str(p)) for p in paths]
     with server.project_lock:
         work=server.destinations[server.pinned if directory is None else directory]
         existing={r['label']:r for r in lib.catalog(server,base,work,'list',dict(lazy=True))}

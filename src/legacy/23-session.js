@@ -1,9 +1,10 @@
 // Optional TSP2 fields. Only known, passive form controls can be restored.
-const projectFields='sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder rvScale rvLength setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
+const projectFields='paintMode qualityMode qualityAhead qualityLimit autoOriginal sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder rvScale rvLength setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
 function projectUI(){
  const panel=$('#galleryView')
- const page=!gallery.open?'navigate':!$('#startPage').hidden?'start':!$('#summaryWorkspace').hidden?'summary':browsing>=0?'view':'gallery'
- return {page,labels:!panel.classList.contains('hideReviewLabels'),mode:viewMode,focus:panel.classList.contains('viewFocus'),dock:!panel.classList.contains('hideDock'),
+ const fast=$('#fastNav[open]')?.session?.()
+ const page=fast?'stream':!gallery.open?'navigate':!$('#startPage').hidden?'start':!$('#summaryWorkspace').hidden?'summary':browsing>=0?'view':'gallery'
+ return {page,fast,painting,summaryPage:sumPageIndex,scroll:gridXY.scrollTop,startScroll:$('#startTable').scrollTop,hideLeft:document.body.classList.contains('hideLeft'),hideRight:document.body.classList.contains('hideRight'),labels:!panel.classList.contains('hideReviewLabels'),mode:viewMode,focus:panel.classList.contains('viewFocus'),dock:!panel.classList.contains('hideDock'),
   tools:!panel.classList.contains('hideTools'),guides:!guidesHidden(),rotate:rvRotateOn,
   selected:tomos.map(t=>startSelection.has(t)),drafts:tomos.map(t=>changes.get(t)||null),
   importTarget,mdocPath,mdocs,fields:Object.fromEntries(projectFields.map(id=>{
@@ -27,11 +28,13 @@ function restoreProjectUI(ui,entries){
   changes.set(t,draft)
  })
  if(!ui)return
+ for(const key of ['hideLeft','hideRight'])if(typeof ui[key]==='boolean')document.body.classList.toggle(key,ui[key])
  for(const id of projectFields){
   const el=$('#'+id),value=ui.fields?.[id]
   if(typeof value==='boolean'&&el.type==='checkbox')el.checked=value
-  else if(typeof value==='string')el.value=value
+  else if(typeof value==='string'&&(!el.options||[...el.options].some(o=>o.value===value)))el.value=value
  }
+ trimPlanes()
  $('#sumLength').disabled=['auto','off'].includes($('#sumUnits').value)
  document.querySelectorAll('#startTools details,#summaryTools details,#reviewDock details,#reviewPanel details').forEach((d,i)=>{
   if(typeof ui.sections?.[i]==='boolean')d.open=ui.sections[i]

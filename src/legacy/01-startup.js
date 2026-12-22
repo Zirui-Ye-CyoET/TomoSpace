@@ -194,7 +194,7 @@ const local=window.localOutput
 const defaultRoot=local?.defaultPath||local?.path
 let directoryKey=local?.directory||''
 appState.tools.shortcut('startup',e=>{
- if(e.target.closest?.("#lamella,#fastNav"))return
+ if(e.target.closest?.("#serverProjects,#lamella,#fastNav"))return
  if(workbenchKey(e))return
  if(e.target.closest('#projectMenu'))return
  if(e.target.id==='startPath'||e.target.id==='navPath')return

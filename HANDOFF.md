@@ -1,3 +1,7 @@
+# TomoSpace v0.7.7
+
+Linux sessions use the server project picker. Reopen through Import Project or Project > Open server. Inspect tests/resume-server.cjs for a full server restart, moved sources, View and Model restore, and reuse of one background transfer. TS_OLD can point to the v0.7.6 launcher. Fidelity covers stream navigation restore. Default preloading transfers the active file after 650 ms. The 11-volume slice-only regression explicitly disables this option. 47 JS and 22 Python checks passed. Synthetic Linux Chromium only. Verify Windows tray startup, original project integrity and transfer latency on the target workstation.
+
 # TomoSpace v0.7.6
 
 Linked local extremum projection and XY tracing share native XYZ coordinates. Open Full analysis before modeling remote files. See tests/linked.cjs for native serialization, polarity and sampled RELION axes. View modes, Float32 transport and explicit full loading are covered by tests/fidelity.cjs and stream-large.cjs. Passes on synthetic volumes with Linux Chromium, 47 JS and 22 Python unit tests. The welcome test passed on isolated retry after a path control timing failure. Source archive reproduced the desktop build. Check depth ambiguity on crossing fibers, workstation latency, Windows tray behavior and actual RELION extraction separately. No external deployment.

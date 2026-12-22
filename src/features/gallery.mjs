@@ -117,7 +117,7 @@ export function createGallery(ctx) {
       ctx.syncGallerySelection();
     }
   }
-  async function decodeGalleryStack(file, budget, signal, progress) {
+  async function decodeGalleryStack(file, budget, signal, progress, original=false) {
     const workerCode =
       document.getElementById("science").textContent +
       "\nconst {chunk,readMRC,voxel}=Science;\n" +
@@ -130,9 +130,10 @@ export function createGallery(ctx) {
         .map((fn) => fn.toString())
         .join("\n") +
       `
- onmessage=async({data:{file,budget}})=>{
+ onmessage=async({data:{file,budget,original}})=>{
   try{
-   const v=await readMRC(file,f=>postMessage({fraction:f*.6}))
+   const v=await readMRC(file,f=>postMessage({fraction:f*(original?1:.6)}))
+   if(original){postMessage({stack:v},v.blocks.map(b=>b.buffer));return}
    const stack=await buildStack(v,budget,f=>postMessage({fraction:.6+f*.4}))
    stack.rawProfile=reviewProfile({shape:v.shape,full:v})
    stack.bytes=stack.data?.byteLength??v.blocks.reduce((sum,b)=>sum+b.byteLength,0)
@@ -157,7 +158,7 @@ export function createGallery(ctx) {
           else if (data.stack) resolve(data.stack);
           else progress(data.fraction);
         };
-        worker.postMessage({ file, budget });
+        worker.postMessage({ file, budget, original });
       });
     } finally {
       signal.removeEventListener("abort", cancel);

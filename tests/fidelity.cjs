@@ -91,6 +91,9 @@ const { chromium } = require("playwright"),
     release();
     await a.waitForFunction(() => !warming);
     await a.click("#startAll");
+    await a.evaluate(
+      () => (document.querySelector("#autoOriginal").checked = false),
+    );
     await a.click("#startConfirm");
     await a.locator("#galleryGrid button").first().dblclick();
     await a.waitForSelector("#qualityMode");
@@ -132,6 +135,35 @@ const { chromium } = require("playwright"),
     assert(await a.evaluate(() => !qualitySlot));
     await a.selectOption("#qualityMode", "Preview");
     await a.waitForFunction(() => qualitySource === "Preview");
+    await a.click("#goNavigate");
+    await a.waitForSelector("#fastSave");
+    await a.click("#fastGuides");
+    await a.evaluate(() => {
+      const input = document.querySelector("#fastNav input");
+      input.value = 1.5;
+      input.dispatchEvent(new Event("input"));
+    });
+    await a.click("#fastSave");
+    await a.waitForFunction(
+      () =>
+        !projectBusy &&
+        document.querySelector("#projectStatus").textContent.includes("Saved"),
+    );
+    await p.reload();
+    await p.click("#importProject");
+    await p.click("#chooseTsp");
+    await p.locator("#serverProjects .file").first().click();
+    await p.click("#go");
+    await p.waitForFunction(() => analysisReady);
+    const reopened = p.frames().find((f) => f.url().endsWith("full=1"));
+    await reopened.waitForSelector("#fastNav[open]");
+    assert.deepEqual(
+      await reopened.evaluate(() =>
+        document.querySelector("#fastNav").session(),
+      ),
+      { index: 0, guides: false, contrast: 1.5 },
+    );
+    assert.equal(full, 1);
     assert.deepEqual(errors, []);
     console.log(
       "PASS Original, local Slicer, one download, release and Preview",

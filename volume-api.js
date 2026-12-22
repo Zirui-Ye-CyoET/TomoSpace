@@ -154,7 +154,7 @@ window.welcomeProject = function (cfg, enter) {
   #dirPath{font:13px/1.5 monospace;max-height:72px;overflow:auto;overflow-wrap:anywhere;color:#9ddcca}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.6</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.7</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
@@ -211,7 +211,14 @@ window.welcomeProject = function (cfg, enter) {
     q('#shell').append(line);
   }
   const dialog=q('dialog'),path=q('#path'),name=q('#name'),file=q('#welcomeFile');
-  let mode,handle,busy=false;
+  let mode,handle,busy=false,serverFile=null;
+  const remote=cfg?.desktop===false;
+  if(remote){
+    q('#chooseTsp').textContent='Choose server .tsp…'
+    const upload=document.createElement('button')
+    upload.type='button';upload.className='link';upload.textContent='Import from this computer…'
+    upload.onclick=()=>file.click();q('#sources').append(upload)
+  }
   const resume=q('#resume');
   resume.textContent=cfg?'Continue in '+cfg.path+' →':'Continue with browser downloads →';
   resume.title=cfg?.path||'';
@@ -232,14 +239,14 @@ window.welcomeProject = function (cfg, enter) {
     q('#pathLabel').textContent=create?'Workspace · Choose a parent folder':'Workspace · Choose the project root';
     q('#go').textContent=create?'Create project →':'Done';
     q('#go').disabled=!create;q('#fileName').textContent='No project selected';
-    path.value=cfg?.path||'';path.readOnly=!cfg;handle=null;file.value='';
+    path.value=cfg?.path||'';path.readOnly=!cfg;handle=null;file.value='';serverFile=null;
 
     preview();(create?name:path).focus();
   }
   q('#newProject').onclick=()=>screen('new');
   q('#importProject').onclick=()=>screen('import');
   q('#welcomeBack').onclick=()=>screen('');
-  path.oninput=name.oninput=preview;
+  path.oninput=()=>{if(serverFile){serverFile=null;q('#fileName').textContent='No project selected';q('#go').disabled=true}preview()};name.oninput=preview;
   dialog.oncancel=e=>{e.preventDefault();if(!busy)screen('')};
   dialog.onkeydown=e=>e.stopPropagation();
   async function run(fn){
@@ -248,10 +255,14 @@ window.welcomeProject = function (cfg, enter) {
     const controls=root.querySelectorAll('button,input');
     controls.forEach(el=>el.disabled=true);
     try{await fn()}catch(e){if(e.name!=='AbortError')q('#error').textContent=e.message}
-    finally{busy=false;controls.forEach(el=>el.disabled=false);q('#go').disabled=mode==='import'&&!file.files.length}
+    finally{busy=false;controls.forEach(el=>el.disabled=false);q('#go').disabled=mode==='import'&&!file.files.length&&!serverFile}
   }
-  q('#chooseTsp').onclick=()=>file.click();
-  file.onchange=()=>{
+  q('#chooseTsp').onclick=()=>remote?window.pickServerProject(cfg,path.value.trim(),item=>{
+    serverFile=item;file.value='';path.value=item.path
+    q('#fileName').textContent=(item.archive?'Recovery · ':'')+item.name
+    q('#go').disabled=false;q('#error').textContent='';q('#go').focus()
+  }):file.click();
+  file.onchange=()=>{serverFile=null;
     q('#fileName').textContent=file.files[0]?.name||'No project selected';
     q('#error').textContent='';
     q('#go').disabled=!file.files.length;
@@ -304,7 +315,7 @@ window.welcomeProject = function (cfg, enter) {
   q('#cancelFolder').onclick=()=>browser.close()
   accept.onclick=()=>{
     if(!current)return
-    path.value=current;preview();browser.close()
+    path.value=current;path.oninput();browser.close()
   }
   async function showFolders(){
     const id=++ticket
@@ -339,6 +350,11 @@ window.welcomeProject = function (cfg, enter) {
     preview();
   });
   async function start(browse=false){
+    if(mode==='import'&&!browse&&serverFile){
+      const ws=await window.openServerProject(cfg,serverFile)
+      if(!/^TSP2[a-f0-9]{32}\n$/.test(await ws.source.slice(0,37).text()))throw Error('Invalid server project header.')
+      await enter({...ws,title:'',importing:true});dialog.close();host.remove();return
+    }
     const title=mode==='new'?name.value.trim():'',source=mode==='import'&&!browse?file.files[0]:null;
     if(mode==='import'&&!browse&&!source)throw Error('Choose a .tsp file first.');
     if(mode==='new'&&(!/^[\p{L}\p{N}_(). -]{1,64}$/u.test(title)||title.endsWith('.')||title.startsWith('.')))throw Error('Enter a valid project name.');
@@ -363,3 +379,62 @@ window.welcomeProject = function (cfg, enter) {
   resume.onclick=()=>run(start);
   dialog.showModal();
 };
+// Shared between the outer launcher and the analysis frame. Only explicit
+// server selections are sent to the workspace and project APIs.
+window.pickServerProject = function(cfg, initial, selected) {
+  const api=new VolumeAPI(cfg.key,cfg.dir||cfg.directory)
+  const host=document.createElement('div')
+  host.id='serverProjects'
+  const shadow=host.attachShadow({mode:'open'})
+  shadow.innerHTML=`<style>
+    dialog{background:#101922;color:#dbe8f1;border:1px solid #36485a;width:min(660px,88vw);padding:22px;border-radius:14px;font:14px/1.5 system-ui;color-scheme:dark}
+    dialog::backdrop{background:#020811d9}header,section,nav{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+    header{justify-content:space-between}button,input{font:inherit;border:1px solid #36485a;background:#192733;color:inherit;padding:7px 12px;border-radius:6px}
+    button{cursor:pointer}button:hover{background:#20454a}input{flex:1;min-width:0}nav{overflow:auto}
+    nav button{white-space:nowrap}main{height:min(48vh,420px);overflow:auto}main button{width:100%;display:block;text-align:left;margin:4px 0;overflow-wrap:anywhere}
+    output{display:block;color:#99acc0;margin-bottom:8px;overflow-wrap:anywhere}.file{color:#78ebd1}.backup{color:#f7c080}
+  </style><dialog aria-label="Open server project"><header><strong>Open project · Linux server</strong><button id="cancel">Cancel</button></header>
+  <section><button id="up">Up</button><input id="where" aria-label="Server workspace"><button id="go">Go</button></section>
+  <nav></nav><output role="status"></output><main></main></dialog>`
+  document.body.append(host)
+  const q=s=>shadow.querySelector(s), box=q('dialog'), list=q('main'), where=q('#where'),status=q('output')
+  let ticket=0
+  function button(text,fn,cls=''){
+    const b=document.createElement('button')
+    b.textContent=text;b.onclick=fn;b.className=cls
+    return b
+  }
+  async function visit(path){
+    const id=++ticket
+    list.replaceChildren();where.value=path;status.textContent='Reading server folder…'
+    q('#up').disabled=true
+    try{
+      const result=await (await api.request('/workspace/projects',{path})).json()
+      if(id!==ticket)return
+      where.value=result.path
+      q('#up').disabled=!result.up;q('#up').onclick=()=>visit(result.up)
+      q('nav').replaceChildren(...result.roots.map(p=>button(p,()=>visit(p))))
+      status.textContent=result.files.length?'Saved projects · '+result.path+'/Project/':'No saved projects here. Open a workspace folder below.'
+      for(const f of result.files){
+        list.append(button((f.archive?'Recovery · ':'')+f.name+'   ·   '+new Date(f.time).toLocaleString('en-GB'),()=>{
+          box.close();selected({...f,path:result.path})
+        },f.archive?'backup':'file'))
+      }
+      for(const name of result.folders)list.append(button('›  '+name+'/',()=>visit(result.path+'/'+name)))
+      list.scrollTop=0
+    }catch(e){if(id===ticket)status.textContent=e.message}
+  }
+  q('#cancel').onclick=()=>box.close()
+  q('#go').onclick=()=>visit(where.value.trim())
+  where.onkeydown=e=>{if(e.key==='Enter')q('#go').click()}
+  box.onclose=()=>{ticket++;host.remove()}
+  box.showModal();visit(initial||cfg.path)
+}
+window.openServerProject = async function(cfg,selection){
+  const api=new VolumeAPI(cfg.key,cfg.dir||cfg.directory)
+  const dest=await (await api.request('/workspace/prepare',{path:selection.path,remember:false})).json()
+  const res=await fetch('/project/open',{method:'POST',headers:{'X-TomoSpace':cfg.key,'X-Directory':dest.key},
+    body:(selection.archive?'archive:':'')+selection.name})
+  if(!res.ok)throw Error((await res.text()).slice(0,300)||'Unable to open server project')
+  return {...dest,source:await res.blob()}
+}

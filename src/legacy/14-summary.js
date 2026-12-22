@@ -195,7 +195,8 @@ async function switchTomo(entry,navigate=false,progress=null){
  $('main').inert=$('header').inert=true
  tomoNote.textContent='Loading · '+entry.name
  try{
-  const cached=localDensity(entry)
+  if(qualitySlot?.t===entry&&!qualitySlot.volume)await qualitySlot.ready
+  const cached=entry.resumeVolume||localDensity(entry)
   const f=cached?.file||await entryFile(entry,undefined,progress ? fraction=>progress(fraction*.8) : undefined),handle=entry.handle||null
   const loaded=cached||await readMRC(f,progress ? fraction=>progress(.8+fraction*.2) : undefined)
   if(dirtyModel){await flushModel();if(dirtyModel)throw Error('Model not saved')}

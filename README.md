@@ -1,6 +1,12 @@
-# TomoSpace v0.7.6
+# TomoSpace v0.7.7
 
 A personal cryo-ET workspace for MRC browsing, multi-volume review, QC and detailed inspection. Start with the [field guide](outputs/Manual.md).
+
+## Resume a project
+
+Use **Import Project → Choose server .tsp…** over SSH. Select a Linux workspace and click **Done**. Use **Locate on server…** to reconnect moved volumes. In View, **Preload original** loads one volume in the background for Original and Navigate. Disable this option for slice-only access.
+
+[Chinese manual](guides/TomoSpace-v0.7.7-zh.md) · [Packages](packages)
 
 ## Windows
 

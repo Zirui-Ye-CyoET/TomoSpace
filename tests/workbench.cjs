@@ -134,7 +134,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert.equal(await restored.evaluate(()=>currentTomo.leveling.angles[0]),3.5)
  assert.equal(await restored.evaluate(()=>objects.find(o=>o.name==='Leveled centers').items.length),1)
  assert.equal(await restored.evaluate(()=>currentTomo.library.date),'20320229')
- assert(await restored.isVisible('#startPage'))
+ await restored.waitForSelector('#viewXY:visible');assert.equal(await restored.evaluate(()=>browsing),0)
  assert.equal(await restored.evaluate(()=>currentTomo.library.project),'Grüppe B')
  assert.deepEqual(errors,[])
  console.log('PASS folder, Start, QC, rename, JSON, backup, Navigate and project restore')

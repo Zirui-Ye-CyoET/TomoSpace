@@ -243,6 +243,37 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(name)
 
 
+    def browse_projects(self):
+        # Read-only navigation. Never prepare or pin a folder while browsing.
+        size=int(self.headers['Content-Length'])
+        if not 0<size<=32768:raise ValueError('Invalid directory')
+        raw=json.loads(self.rfile.read(size))['path']
+        path=Path(raw).expanduser()
+        if not path.is_absolute():raise ValueError('Enter an absolute server path')
+        path=path.resolve(strict=True)
+        if path.name=='.recovery' and path.parent.name=='Project':path=path.parent
+        if path.name=='Project' and not (path/'Project').is_dir():path=path.parent
+        roots=list(dict.fromkeys([*getattr(self.server,'roots',()),*self.server.destinations.values()]))
+        def allowed(p):
+            return any(p.is_relative_to(root) for root in roots) and (
+                not self.server.guard or self.server.guard(p,True))
+        if not allowed(path):raise ValueError('Choose a configured location or use Browse to select a workspace first.')
+        folders=[]
+        with os.scandir(path) as items:
+            for item in items:
+                if item.name.startswith('.') or item.name=='Project':continue
+                if item.is_dir(follow_symlinks=False):folders.append(item.name)
+        files=[]
+        for folder in (path/'Project',path/'Project'/'.recovery'):
+            if folder.resolve()!=folder or not folder.is_dir():continue
+            for f in folder.glob('*.tsp'):
+                if not f.is_symlink() and f.is_file() and re.fullmatch(r'[\w .()-]{1,144}\.tsp',f.name):
+                    files.append(dict(name=f.name,archive=folder.name=='.recovery',time=f.stat().st_mtime_ns//1000000))
+        files.sort(key=lambda r:(r['archive'],-r['time']))
+        return self.reply(json.dumps(dict(path=str(path),roots=[str(p) for p in roots if allowed(p)],
+            up=str(path.parent) if path.parent!=path and allowed(path.parent) else None,
+            folders=sorted(folders,key=str.casefold),files=files)),'application/json')
+
     def prepare_workspace(self):
         size=int(self.headers['Content-Length'])
         if not 0<size<=32768:raise ValueError('Invalid directory')
@@ -305,6 +336,7 @@ class Handler(BaseHTTPRequestHandler):
                 root=self.server.destinations[self.headers.get("X-Directory","")]
                 result=leveling.handle(self.server,root,json.loads(self.rfile.read(length)))
                 return self.reply(json.dumps(result),"application/json")
+            if self.path=='/workspace/projects':return self.browse_projects()
             if self.path=='/workspace/prepare':
                 return self.prepare_workspace()
             if self.path.startswith('/library/'):

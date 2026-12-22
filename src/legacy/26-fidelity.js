@@ -1,45 +1,80 @@
-// One explicit volume slot. Never add volumes to the proxy LRU.
+// Only the current View can start an automatic transfer. Streamed planes
+// remain available while the original downloads and decodes in a worker.
 let qualitySlot = null,
   qualityAheadJob,
-  qualitySource;
+  qualitySource,
+  loadTimer;
 const quality = () => $("#qualityMode").value;
+const heldVolumes = new WeakSet();
 function localDensity(t) {
+  if (!t) return null;
+  if (t === currentTomo && volume) return volume;
   return (
-    t?.stack?.full ||
-    (qualitySlot?.t === t && qualitySlot?.stamp === t?.stamp
-      ? qualitySlot?.volume
+    t.stack?.full ||
+    (qualitySlot?.t === t && qualitySlot.stamp === t.stamp
+      ? qualitySlot.volume
       : null)
   );
 }
 function qualityControls() {
   const t = tomos[browsing],
     b = $("#qualityLoad");
-  if (!t) return;
-  b.disabled = !!t.stack.full;
-  b.textContent = t.stack.full
+  if (!t?.stack) return;
+  const job = qualitySlot?.t === t ? qualitySlot : null;
+  b.disabled = !!t.stack.full || t === currentTomo;
+  b.textContent = b.disabled
     ? "Local volume"
-    : qualitySlot?.t === t
-      ? qualitySlot.volume
+    : job
+      ? job.volume
         ? "Release Full Volume"
-        : "Cancel · " + qualitySlot.percent + "%"
+        : (job.auto ? "Preloading" : "Loading") +
+          " · " +
+          job.percent +
+          "% · Cancel"
       : "Load Full Volume" +
         (t.streamHeader
           ? " · " + (t.streamHeader.size / 1024 ** 3).toFixed(2) + " GiB"
           : "");
 }
-$("#qualityLoad").onclick = async () => {
-  const t = tomos[browsing];
-  if (!t || t.stack.full) return;
+function releaseOriginal() {
+  clearTimeout(loadTimer);
   const prior = qualitySlot;
-  prior?.controller.abort();
   qualitySlot = null;
-  if (prior?.t === t) {
-    qualityControls();
-    queueView();
+  prior?.controller.abort();
+  qualityControls();
+}
+function scheduleOriginal() {
+  clearTimeout(loadTimer);
+  const t = tomos[browsing];
+  if (qualitySlot && qualitySlot.t !== t && !qualitySlot.volume)
+    releaseOriginal();
+  if (
+    !gallery.open ||
+    !t?.stack ||
+    quality() === "Preview" ||
+    !$("#autoOriginal").checked ||
+    heldVolumes.has(t) ||
+    localDensity(t) ||
+    qualitySlot?.t === t
+  )
     return;
-  }
+  loadTimer = setTimeout(() => {
+    if (
+      gallery.open &&
+      tomos[browsing] === t &&
+      !opening &&
+      !switching &&
+      !localDensity(t) &&
+      qualitySlot?.t !== t
+    )
+      startOriginal(t, true);
+  }, 650);
+}
+function startOriginal(t, auto) {
+  releaseOriginal();
   const job = (qualitySlot = {
     t,
+    auto,
     stamp: t.stamp,
     controller: new AbortController(),
     percent: 0,
@@ -53,33 +88,69 @@ $("#qualityLoad").onclick = async () => {
     }
   }
   qualityControls();
-  try {
-    const f = await entryFile(t, job.controller.signal, (x) =>
-      progress(0.8 * x),
-    );
-    progress(0.8);
-    const v = await readMRC(f, (x) => progress(0.8 + 0.2 * x));
-    if (job !== qualitySlot) return;
-    if (t.stamp !== job.stamp || v.shape.some((x, i) => x !== t.stack.shape[i]))
-      throw Error("Source changed · reload the volume");
-    job.volume = v;
-    if (t === tomos[browsing]) {
-      $("#qualityMode").value = "Original";
-      releaseStream();
-      queueView();
+  job.ready = (async () => {
+    try {
+      const f = await entryFile(t, job.controller.signal, (x) =>
+        progress(0.8 * x),
+      );
+      progress(0.8);
+      const v = await features.gallery.decodeGalleryStack(
+        f,
+        0,
+        job.controller.signal,
+        (x) => progress(0.8 + 0.2 * x),
+        true,
+      );
+      if (job !== qualitySlot) return;
+      if (
+        t.stamp !== job.stamp ||
+        v.shape.some((x, i) => x !== t.stack.shape[i])
+      )
+        throw Error("Source changed · reload the volume");
+      job.volume = v;
+      if (t === tomos[browsing]) {
+        if (!job.auto) $("#qualityMode").value = "Original";
+        releaseStream();
+        queueView();
+      }
+    } catch (e) {
+      if (job === qualitySlot) {
+        qualitySlot = null;
+        heldVolumes.add(t);
+        if (t === tomos[browsing])
+          $("#galleryMessage").textContent =
+            "Original unavailable · " + e.message;
+      }
+    } finally {
+      qualityControls();
     }
-  } catch (e) {
-    if (job === qualitySlot) {
-      qualitySlot = null;
-      $("#galleryMessage").textContent = e.message;
-    }
-  } finally {
-    qualityControls();
+  })();
+  return job.ready;
+}
+$("#qualityLoad").onclick = () => {
+  const t = tomos[browsing];
+  if (!t || t.stack.full || t === currentTomo) return;
+  if (qualitySlot?.t === t) {
+    heldVolumes.add(t);
+    releaseOriginal();
+    queueView();
+    return;
   }
+  heldVolumes.delete(t);
+  return startOriginal(t, false);
+};
+$("#autoOriginal").onchange = (e) => {
+  if (!e.target.checked && qualitySlot?.auto && !qualitySlot.volume)
+    releaseOriginal();
+  if (tomos[browsing]) heldVolumes.delete(tomos[browsing]);
+  scheduleOriginal();
 };
 $("#qualityMode").onchange = () => {
+  if (quality() === "Preview" && qualitySlot?.auto && !qualitySlot.volume)
+    releaseOriginal();
   releaseStream();
   queueView();
+  scheduleOriginal();
 };
 function trimPlanes() {
   while (streamBytes > +$("#qualityLimit").value * 1024 ** 2) {

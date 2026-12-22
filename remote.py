@@ -45,6 +45,30 @@ def review_proxy(f):
     return dict(w=w,h=h,shape=[nx,ny,nz],low=low,high=high),np.ascontiguousarray(sample,dtype='u1').tobytes()
 
 
+def remembered_digest(root, path, version, result=None):
+    """Reuse verification across restarts only for an unchanged Linux file."""
+    if os.name!='posix':return None
+    import hashlib, re, tempfile
+    try:
+        folder=lib.safe_dir(lib.safe_dir(root,'Project'),'.fingerprints')
+        entry=folder/hashlib.sha256(os.fsencode(path)).hexdigest()
+        if result is None:
+            if entry.is_symlink() or not entry.is_file() or entry.stat().st_size>1024:return None
+            row=json.loads(entry.read_text(encoding='ascii'))
+            if row['version']!=list(version):return None
+            data=row['digest']
+            if all(re.fullmatch('[0-9a-f]{64}',data[k]) for k in ('hash','contentHash')):
+                return {k:data[k] for k in ('hash','contentHash')}
+        else:
+            with tempfile.NamedTemporaryFile(dir=folder,delete=False,mode='w') as out:
+                tmp=Path(out.name)
+                json.dump(dict(version=version,digest=result),out)
+            try:tmp.replace(entry)
+            finally:tmp.unlink(missing_ok=True)
+    except (OSError,ValueError,KeyError,TypeError):
+        pass
+    return None
+
 def source_digest(f):
     # Match fingerprint() byte-for-byte, including the CELLA-independent digest.
     import hashlib
@@ -235,7 +259,7 @@ def post(handler,app):
             with server.input_lock:
                 if root not in server.roots:server.roots.append(root)
                 return handler.reply(json.dumps(server.roots.index(root)),'application/json')
-        if handler.path in ('/stream/roots','/stream/browse','/stream/import'):
+        if handler.path in ('/stream/roots','/stream/browse','/stream/import','/stream/relink'):
             import browser_files
             result=browser_files.handle(server,app.ROOT,handler.path.split('/')[-1],body,handler.headers.get('X-Directory'))
             return handler.reply(json.dumps(result),'application/json')
@@ -255,10 +279,12 @@ def post(handler,app):
                 key=(version,info.st_ctime_ns)
                 with server.stream.lock:
                     data=cache.get(key)
-                if not data:
-                    data=source_digest(f)
+                if not data:data=remembered_digest(app.ROOT,f.name,key)
+                fresh=not data
+                if fresh:data=source_digest(f)
                 after=os.fstat(f.fileno())
                 if (lib.identity(after),after.st_ctime_ns)!=key:raise ValueError('Source changed during verification')
+                if fresh:remembered_digest(app.ROOT,f.name,key,data)
                 with server.stream.lock:
                     cache[key]=data
                     if len(cache)>512:cache.popitem(last=False)

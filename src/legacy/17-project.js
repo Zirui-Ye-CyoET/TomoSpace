@@ -35,7 +35,7 @@ async function recentProjects(){
  }catch(e){list.textContent=e.message}
 }
 function projectMenu(on){
- if(!on&&appState.project.pending?.startFirst&&!projectPanel.hidden&&!projectBusy)return
+ if(!on&&appState.project.pending&&!projectPanel.hidden&&!projectBusy)return
  if(!on)$('#doneProject').hidden=true
  if(on)(gallery.open?gallery:document.body).append(projectPanel)
  if(!on&&projectPanel.contains(document.activeElement))$('#projectsBtn').focus()
@@ -58,6 +58,7 @@ function projectTitle(name){
  return name
 }
 async function writeProject(auto=false,copy=false){
+ if(local?.desktop===false&&!serverActive())throw Error('Server offline. Reconnect before saving your Linux project.')
  if(binEdited&&!flushBin())throw Error('Check binning values before saving.')
  if(!tomos.length||!projectAllowed()||appState.project.pending)throw Error(currentTomo?'Finish edits or relinking first.':'Open a tomogram first.')
  const name=projectTitle(copy?$('#projectAs').value:projectField.value||appState.project.name||'Untitled')
@@ -72,6 +73,7 @@ async function writeProject(auto=false,copy=false){
   entries.push({hash,ref,contentHash:t.contentHash,prior:await previousVolumes(t)})
  }
  if(!projectAllowed()||currentTomo&&!queue.includes(currentTomo)||queue.length!==tomos.length||queue.some((t,i)=>t!==tomos[i]))throw Error('Workspace changed. Retry save.')
+ if(browsing>=0)rvFlush()
  rememberTomo()
  queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,leveling:t.leveling,relGrid:t.relGrid,annotationObjects:t.annotationObjects,annotationLabels:t.annotationLabels,library:t.library,tags:t.tags,originalName:t.originalName,calibration:t.calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,binRecipe:t.binRecipe,mdoc:t.mdoc,review:t.review,viewPosition:t.stack?.position||t.viewPosition,viewAngles:t.stack?.angles||t.viewAngles}))
  const slice=oblique.on?Object.fromEntries(['axis','pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'].map(k=>[k,oblique[k]])):null
@@ -93,7 +95,7 @@ async function writeProject(auto=false,copy=false){
   $('#saveNameRow').hidden=true
  }
  appState.project.recoveryRevision=rev
- projectNote((auto?'Recovery · ':'Saved · ')+file+' · '+new Date().toLocaleTimeString('en-GB'))
+ projectNote((auto?'Recovery · '+file:$('#projectReceipt').textContent)+' · '+new Date().toLocaleTimeString('en-GB'))
  if(!projectPanel.hidden)recentProjects()
 }
 
@@ -150,21 +152,25 @@ function previewReload(doc){
  $('#startTable').scrollTop=0
  return rows
 }
-async function readProject(read,startFirst=false){
+async function readProject(read,startFirst=false,serverSelection=null){
  await projectTask(async()=>{
   if(appState.project.pending||!projectAllowed())throw Error('Finish edits or relinking first.')
   const startRev=appState.project.revision
   projectNote('Reading project…')
-  const blob=await read()
+  const dest=serverSelection?await window.openServerProject(local,serverSelection):null
+  const blob=dest?.source||await read()
   const {name,doc,raw}=await decodeTsp(blob)
   if(startRev!==appState.project.revision)throw Error('Workspace changed. Reopen the project.')
   if(tomos.length&&appState.project.dirty&&appState.project.recoveryRevision!==appState.project.revision)await writeProject(true)
+  if(importPending)throw Error("Wait for the import queue to finish.")
   if(startFirst&&warming){warmAbort.abort();await warmTask}
-  const task=appState.project.pending={doc,name,startFirst,id:raw.id,matches:new Map(),byEntry:new Map(),rev:appState.project.revision}
+  const task=appState.project.pending={doc,name,startFirst,dest,id:raw.id,matches:new Map(),byEntry:new Map(),rev:appState.project.revision}
   $('#relinkBox').hidden=false
-  const rows=startFirst?previewReload(doc):null
+  const rows=startFirst&&doc.ui?.page==='start'?previewReload(doc):null
+  if(!rows){projectMenu(true);projectNote('Restoring · '+name)}
   for(const [i,src] of doc.entries.entries()){
    const status=rows?.[i].children[2]
+   if(!status)projectNote('Restoring · '+name+' · '+(i+1)+' / '+doc.entries.length)
    if(status){
     status.textContent='Loading…'
     startMessage.textContent='Loading tomograms · '+(i+1)+' / '+rows.length
@@ -199,7 +205,7 @@ async function matchSources(candidates,wanted){
  }
 }
 async function resumeProject(){
- const {doc,matches,name,id,rev,startFirst}=appState.project.pending
+ const {doc,matches,name,id,rev,startFirst,dest}=appState.project.pending
  const missing=doc.entries.filter(t=>!matches.has(t.hash))
  if(missing.length){
   const prompt=$('#sourcePrompt')
@@ -224,16 +230,27 @@ async function resumeProject(){
  if(warming){warmAbort.abort();await warmTask}
  if(gallery.open&&!startFirst)closeGallery()
  const prev=tomos.slice(),entry=entries[doc.active],state=entry.state
+ const defer=!currentTomo&&doc.ui?.page!=='navigate'&&(await inspectInput(entry))?.large
+ const cached=localDensity(currentTomo)
+ if(cached&&currentTomo.index!=null&&entry.index===currentTomo.index&&entry.stamp===currentTomo.stamp&&entry.digest===currentTomo.digest)entry.resumeVolume=cached
  const oldMargin=slabMargin
+ const oldDest=local&&{path:local.path,key:directoryKey}
+ if(dest&&dest.key!==directoryKey){
+  await flushRecords()
+  if(dirtyModel){await flushModel();if(dirtyModel)throw Error('Save model before switching workspaces.')}
+  useServerWorkspace(dest)
+ }
+ releaseOriginal()
  setMargin(doc.slabMargin)
  await registerSources(entries,{},true)
  projectNote('Restoring · '+name)
  tomos.splice(0,tomos.length,...entries)
- const defer=startFirst&&!currentTomo&&(await inspectInput(entry))?.large
- if(!defer&&!await switchTomo(entry,true)){
+ if(!defer&&!await switchTomo(entry,true,f=>projectNote('Restoring · '+name+' · '+Math.floor(100*f)+'%'))){
+  if(dest)useServerWorkspace(oldDest)
   setMargin(oldMargin);tomos.splice(0,tomos.length,...prev);listTomos()
   throw Error('Could not restore project · '+tomoNote.textContent)
  }
+ delete entry.resumeVolume
  layerSerial=Math.max(layerSerial,doc.layerSerial);sequence=Math.max(sequence,doc.sequence)
  importLayout(doc.layout);layoutWrite()
  if(!defer){
@@ -254,21 +271,45 @@ async function resumeProject(){
  projectNote('Opened · '+name+(entries.some(t=>t.recalibrated)?' · Updated MRC calibration':''));projectMenu(false)
  restoreProjectUI(doc.ui,entries)
  lockReload(false)
- restoredView=startFirst&&doc.reviewIndex>=0?doc.ui:null
- if(startFirst){showGallery();openStart();return}
- if(doc.reviewIndex>=0&&entries[doc.reviewIndex]){
-  showGallery();await warmTask
-  if(gallery.open&&browsing<0){
-   showXY(doc.reviewIndex)
-   if(browsing>=0&&[0,1,2,3,4].includes(doc.ui?.mode))chooseView(doc.ui.mode)
-   if(doc.ui?.rotate&&!rvRotateOn)$('#rvRotate').click()
-  }
- }else if(doc.ui?.page==='start'||doc.ui?.page==='gallery'||doc.ui?.page==='summary'||doc.reviewOnly){
-  showGallery()
-  if(doc.ui?.page==='start'||!doc.ui)openStart()
-  else if(doc.ui.page==='summary'){await warmTask;$('#summaryTab').click()}
+ const ui=doc.ui, page=ui?.page||(doc.reviewIndex>=0?'view':doc.reviewOnly?'start':'navigate')
+ const viewIndex=page==='view'&&entries[doc.reviewIndex]?doc.reviewIndex:-1
+ const streamIndex=page==='stream'&&Number.isInteger(ui?.fast?.index)&&entries[ui.fast.index]?ui.fast.index:-1
+ const target=entries[streamIndex]||entries[viewIndex]||entry
+ restoredView=null
+ if(page==='navigate'&&!doc.reviewOnly){
+  if(gallery.open)closeGallery()
+  if(ui?.painting&&activeLayer)paintMode(true)
+  render()
+  return
  }
- render()
+ if(viewIndex>=0||streamIndex>=0){
+  if(viewIndex>=0){target.selected=true;restoredView=ui}
+  // Prepare the active stack first, without waiting for the other covers.
+  try{
+   if((await inspectInput(target))?.large)await compactCover(target,new AbortController().signal)
+  }catch(e){projectNote(e.message,true)}
+ }
+ showGallery()
+ if(page==='start'||(!ui&&doc.reviewOnly)){
+  openStart()
+  $('#startTable').scrollTop=ui?.startScroll||0
+ }else if(streamIndex>=0){
+  if(!target.stack)await warmTask
+  if(gallery.open&&target.stack?.remote)streamNavigate(streamIndex,ui.fast)
+ }else if(viewIndex>=0){
+  if(!target.stack)await warmTask
+  if(gallery.open&&browsing<0&&tomos[viewIndex]===target){
+   if(target.stack)await showXY(viewIndex)
+   else {restoredView=null;$('#galleryTotal').textContent='Preview unavailable · '+target.name}
+  }
+ }else if(page==='summary'){
+  await warmTask
+  if(gallery.open&&browsing<0){
+   $('#summaryTab').click()
+   if(Number.isInteger(ui.summaryPage)&&ui.summaryPage>0){sumPageIndex=ui.summaryPage;previewSummary()}
+  }
+ }else gridXY.scrollTop=ui?.scroll||0
+
 }
 $('#relinkProject').onclick=()=>$('#projectFiles').click()
 $('#projectFiles').onchange=e=>{
@@ -276,19 +317,54 @@ $('#projectFiles').onchange=e=>{
  projectTask(async()=>{await matchSources(list);await resumeProject()})
 }
 $('#locateLauncher').hidden=!local
-$('#locateLauncher').onclick=()=>projectTask(async()=>{
+if(local?.desktop===false&&window!==window.top&&window.parent.pickForStart){
+ $('#locateLauncher').textContent='Locate on server…'
+ $('#relinkProject').textContent='Local files…'
+ $('#locateLauncher').onclick=()=>{
+  const task=appState.project.pending
+  if(!task||projectBusy)return
+  window.parent.pickForStart(task.dest?.key||directoryKey,null,records=>projectTask(async()=>{
+   if(task!==appState.project.pending)return
+   await matchSources(records);await resumeProject()
+  }))
+ }
+}else $('#locateLauncher').onclick=()=>projectTask(async()=>{
  await matchSources(JSON.parse(await postLocal('/pick/volumes','')));await resumeProject()
 })
 $('#abortProject').onclick=()=>{
  if(projectBusy)return
- const preview=appState.project.pending?.startFirst
+ const preview=appState.project.pending?.startFirst&&appState.project.pending.doc.ui?.page==="start"
  appState.project.pending=null;$('#relinkBox').hidden=true;projectNote('Open canceled.')
  if(preview){lockReload(false);showGallery();openStart();projectMenu(false)}
 }
 $('#projectsBtn').onclick=()=>projectMenu(projectPanel.hidden)
 $('#closeProject').onclick=()=>projectMenu(false)
 $('#refreshProjects').onclick=recentProjects
-$('#openProject').onclick=()=>$('#projectInput').click()
+function useServerWorkspace(dest){
+ local.path=dest.path;local.directory=directoryKey=dest.key
+ pathReady=true;offline=false;chosen=null
+ setDestination()
+ if(window!==window.top)window.parent.setProjectWorkspace?.({path:dest.path,key:dest.key})
+}
+if(local?.desktop===false){
+ const upload=document.createElement('button')
+ upload.textContent='Import from this computer…'
+ upload.onclick=()=>$('#projectInput').click()
+ $('#recentProjects').before(upload)
+ $('#openProject').textContent='Open server…'
+}
+$('#openProject').onclick=()=>{
+ if(local?.desktop!==false)return $('#projectInput').click()
+ if(projectBusy||appState.project.pending)return
+ window.pickServerProject(local,local.path,item=>{
+  projectMenu(true)
+  const done=$('#doneProject')
+  done.hidden=false
+  done.onclick=()=>{done.hidden=true;readProject(null,true,item)}
+  projectNote(item.path+'/Project/'+(item.archive?'.recovery/':'')+item.name)
+  done.focus()
+ })
+}
 $('#projectInput').onchange=e=>{
  const file=e.target.files[0];e.target.value=''
  if(!file||projectBusy)return
@@ -320,10 +396,10 @@ appState.tools.shortcut('project',e=>{
  e.preventDefault();e.stopImmediatePropagation()
 },true)
 document.addEventListener('pointerdown',e=>{
- if(!projectPanel.hidden&&!appState.project.pending&&!e.target.closest('#projectMenu,#projectsBtn,#galleryProject'))projectMenu(false)
+ if(!projectPanel.hidden&&!appState.project.pending&&!e.target.closest('#serverProjects,#projectMenu,#projectsBtn,#galleryProject'))projectMenu(false)
 },true)
 for(const event of ['pointerup','change','keydown','wheel','input'])document.addEventListener(event,e=>{
- if(!e.isTrusted||e.target.closest?.('#projectMenu,#projectsBtn,#galleryProject,#library,#openLibrary,#galleryLibrary')||['Control','Shift','Alt','Meta'].includes(e.key))return
+ if(!e.isTrusted||e.target.closest?.('#serverProjects,#projectMenu,#projectsBtn,#galleryProject,#library,#openLibrary,#galleryLibrary')||['Control','Shift','Alt','Meta'].includes(e.key))return
  touchProject()
 },true)
 async function recoverTick(){

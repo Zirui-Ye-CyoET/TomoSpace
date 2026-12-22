@@ -431,12 +431,21 @@ $("#libPin").onclick = libRun(async () => {
   await catalogCall("pin", {});
   libraryNotice("Pinned for next startup · " + local.path);
 });
-$("#libTsp").onclick = () => $("#libTspFile").click();
+$("#libTsp").onclick = () => {
+  if(local?.desktop!==false)return $("#libTspFile").click()
+  window.pickServerProject(local,local.path,item=>libRun(async()=>{
+    const {source}=await window.openServerProject(local,item)
+    await showSnapshotQC(source,item.name)
+  })())
+};
 $("#libTspFile").onchange = libRun(async () => {
   const input = $("#libTspFile"),
     file = input.files[0];
   input.value = "";
   if (!file) return;
+  await showSnapshotQC(file,file.name)
+});
+async function showSnapshotQC(file,filename){
   const { doc, name } = await decodeTsp(file);
   const rows = doc.entries.map((t, i) => ({
     id: "snapshot-" + i,
@@ -451,11 +460,11 @@ $("#libTspFile").onchange = libRun(async () => {
   snapshotMode(true);
   libRows = rows;
   clearLibrary();
-  $("#libRoot").textContent = file.name + " · QC snapshot";
+  $("#libRoot").textContent = filename + " · QC snapshot";
   libraryNotice(
     "Read only · no MRC reads. Use Project → Open to restore for editing.",
   );
-});
+}
 $("#libFolder").onclick = libRun(async () => {
   await flushRecords();
   const previous = directoryKey;

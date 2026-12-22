@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.6</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.7</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--ui-bg,#0a0d11);color:var(--ui-text,#dce2ea);font:13px "Segoe UI",sans-serif;min-width:970px;display:grid;grid-template-rows:54px 1fr 36px;height:100vh;min-height:660px}header,footer,.bar{display:flex;align-items:center;gap:12px;background:var(--ui-panel,#191f27);padding:0 16px}strong{font-size:18px;letter-spacing:-.6px}b,em{color:var(--ui-accent,#64dec8);font-style:normal}small,label{color:var(--ui-soft,#99a9bb);font-size:12px}small{margin-right:auto}button,input{font:inherit;color:inherit;background:var(--ui-raised,#262f3a);border:1px solid var(--ui-line,#394452);border-radius:5px;padding:7px;cursor:pointer}button:hover{border-color:var(--ui-accent,#64dec8)}.on{color:var(--ui-accent,#64dec8);background:var(--ui-active,#173939);border-color:var(--ui-accent,#31766c)}main{display:grid;grid-template-columns:1fr 252px;gap:4px;min-height:0}section{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:1fr 1fr;gap:4px;min-height:0}article{position:relative;background:#10151c;overflow:hidden}canvas{position:absolute;top:33px;left:0;width:100%;height:calc(100% - 33px);cursor:crosshair;touch-action:none}.bar{height:33px;padding:0 12px;font:12px Consolas,monospace;justify-content:space-between}.bar span{color:var(--ui-soft,#a6b6c8)}aside{padding:16px;background:var(--ui-panel,#191f27);overflow:auto}h3{font-size:11px;color:var(--ui-soft,#a7b7ca);letter-spacing:1.5px;margin:0 0 12px}hr{border:none;border-top:1px solid var(--ui-line,#303844);margin:18px 0}p{line-height:1.55;color:var(--ui-soft,#adbaca);font-size:12px}aside button{width:100%;margin-top:8px}#focus{background:var(--ui-accent,#63dcc5);color:var(--ui-ink,#102823);font-weight:600}#grid{display:grid;grid-template-columns:20px 1fr 1fr;align-items:center;gap:6px}input{width:100%;min-width:0;accent-color:var(--ui-accent,#64dec8)}output,footer{font:12px Consolas,monospace}output{display:block;margin-top:12px;color:#ffbd76}footer{justify-content:space-between}#note{color:#ffbd76}
 section{grid-template-columns:3fr 2fr;grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -1538,7 +1538,7 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 </div><div id="reviewPanel">
 <details id="qualityPanel" open><summary>IMAGE QUALITY</summary>
 <select id="qualityMode" aria-label="Image quality"><option>Preview</option><option selected>Adaptive</option><option>Original</option></select>
-<div id="qualityInfo"></div><div id="densityRange" hidden><canvas width="256" height="44" id="densityPlot"></canvas><small></small></div><button id="qualityLoad">Load Full Volume</button>
+<div id="qualityInfo"></div><div id="densityRange" hidden><canvas width="256" height="44" id="densityPlot"></canvas><small></small></div><label><input type="checkbox" id="autoOriginal" checked> Preload original</label><button id="qualityLoad">Load Full Volume</button>
 <details><summary>Slice cache</summary><label>Limit<select id="qualityLimit"><option>128</option><option selected>256</option><option>512</option></select> MiB</label>
 <label>Prefetch<select id="qualityAhead"><option value="0">Off</option><option value="1" selected>Next</option><option value="-1">Previous</option></select></label></details></details>
 <details id="viewImage" open><summary>IMAGE</summary></details>
@@ -2286,7 +2286,7 @@ window.welcomeProject = function (cfg, enter) {
   #dirPath{font:13px/1.5 monospace;max-height:72px;overflow:auto;overflow-wrap:anywhere;color:#9ddcca}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.6</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.7</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
@@ -2343,7 +2343,14 @@ window.welcomeProject = function (cfg, enter) {
     q('#shell').append(line);
   }
   const dialog=q('dialog'),path=q('#path'),name=q('#name'),file=q('#welcomeFile');
-  let mode,handle,busy=false;
+  let mode,handle,busy=false,serverFile=null;
+  const remote=cfg?.desktop===false;
+  if(remote){
+    q('#chooseTsp').textContent='Choose server .tsp…'
+    const upload=document.createElement('button')
+    upload.type='button';upload.className='link';upload.textContent='Import from this computer…'
+    upload.onclick=()=>file.click();q('#sources').append(upload)
+  }
   const resume=q('#resume');
   resume.textContent=cfg?'Continue in '+cfg.path+' →':'Continue with browser downloads →';
   resume.title=cfg?.path||'';
@@ -2364,14 +2371,14 @@ window.welcomeProject = function (cfg, enter) {
     q('#pathLabel').textContent=create?'Workspace · Choose a parent folder':'Workspace · Choose the project root';
     q('#go').textContent=create?'Create project →':'Done';
     q('#go').disabled=!create;q('#fileName').textContent='No project selected';
-    path.value=cfg?.path||'';path.readOnly=!cfg;handle=null;file.value='';
+    path.value=cfg?.path||'';path.readOnly=!cfg;handle=null;file.value='';serverFile=null;
 
     preview();(create?name:path).focus();
   }
   q('#newProject').onclick=()=>screen('new');
   q('#importProject').onclick=()=>screen('import');
   q('#welcomeBack').onclick=()=>screen('');
-  path.oninput=name.oninput=preview;
+  path.oninput=()=>{if(serverFile){serverFile=null;q('#fileName').textContent='No project selected';q('#go').disabled=true}preview()};name.oninput=preview;
   dialog.oncancel=e=>{e.preventDefault();if(!busy)screen('')};
   dialog.onkeydown=e=>e.stopPropagation();
   async function run(fn){
@@ -2380,10 +2387,14 @@ window.welcomeProject = function (cfg, enter) {
     const controls=root.querySelectorAll('button,input');
     controls.forEach(el=>el.disabled=true);
     try{await fn()}catch(e){if(e.name!=='AbortError')q('#error').textContent=e.message}
-    finally{busy=false;controls.forEach(el=>el.disabled=false);q('#go').disabled=mode==='import'&&!file.files.length}
+    finally{busy=false;controls.forEach(el=>el.disabled=false);q('#go').disabled=mode==='import'&&!file.files.length&&!serverFile}
   }
-  q('#chooseTsp').onclick=()=>file.click();
-  file.onchange=()=>{
+  q('#chooseTsp').onclick=()=>remote?window.pickServerProject(cfg,path.value.trim(),item=>{
+    serverFile=item;file.value='';path.value=item.path
+    q('#fileName').textContent=(item.archive?'Recovery · ':'')+item.name
+    q('#go').disabled=false;q('#error').textContent='';q('#go').focus()
+  }):file.click();
+  file.onchange=()=>{serverFile=null;
     q('#fileName').textContent=file.files[0]?.name||'No project selected';
     q('#error').textContent='';
     q('#go').disabled=!file.files.length;
@@ -2436,7 +2447,7 @@ window.welcomeProject = function (cfg, enter) {
   q('#cancelFolder').onclick=()=>browser.close()
   accept.onclick=()=>{
     if(!current)return
-    path.value=current;preview();browser.close()
+    path.value=current;path.oninput();browser.close()
   }
   async function showFolders(){
     const id=++ticket
@@ -2471,6 +2482,11 @@ window.welcomeProject = function (cfg, enter) {
     preview();
   });
   async function start(browse=false){
+    if(mode==='import'&&!browse&&serverFile){
+      const ws=await window.openServerProject(cfg,serverFile)
+      if(!/^TSP2[a-f0-9]{32}\n$/.test(await ws.source.slice(0,37).text()))throw Error('Invalid server project header.')
+      await enter({...ws,title:'',importing:true});dialog.close();host.remove();return
+    }
     const title=mode==='new'?name.value.trim():'',source=mode==='import'&&!browse?file.files[0]:null;
     if(mode==='import'&&!browse&&!source)throw Error('Choose a .tsp file first.');
     if(mode==='new'&&(!/^[\p{L}\p{N}_(). -]{1,64}$/u.test(title)||title.endsWith('.')||title.startsWith('.')))throw Error('Enter a valid project name.');
@@ -2495,6 +2511,65 @@ window.welcomeProject = function (cfg, enter) {
   resume.onclick=()=>run(start);
   dialog.showModal();
 };
+// Shared between the outer launcher and the analysis frame. Only explicit
+// server selections are sent to the workspace and project APIs.
+window.pickServerProject = function(cfg, initial, selected) {
+  const api=new VolumeAPI(cfg.key,cfg.dir||cfg.directory)
+  const host=document.createElement('div')
+  host.id='serverProjects'
+  const shadow=host.attachShadow({mode:'open'})
+  shadow.innerHTML=`<style>
+    dialog{background:#101922;color:#dbe8f1;border:1px solid #36485a;width:min(660px,88vw);padding:22px;border-radius:14px;font:14px/1.5 system-ui;color-scheme:dark}
+    dialog::backdrop{background:#020811d9}header,section,nav{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+    header{justify-content:space-between}button,input{font:inherit;border:1px solid #36485a;background:#192733;color:inherit;padding:7px 12px;border-radius:6px}
+    button{cursor:pointer}button:hover{background:#20454a}input{flex:1;min-width:0}nav{overflow:auto}
+    nav button{white-space:nowrap}main{height:min(48vh,420px);overflow:auto}main button{width:100%;display:block;text-align:left;margin:4px 0;overflow-wrap:anywhere}
+    output{display:block;color:#99acc0;margin-bottom:8px;overflow-wrap:anywhere}.file{color:#78ebd1}.backup{color:#f7c080}
+  </style><dialog aria-label="Open server project"><header><strong>Open project · Linux server</strong><button id="cancel">Cancel</button></header>
+  <section><button id="up">Up</button><input id="where" aria-label="Server workspace"><button id="go">Go</button></section>
+  <nav></nav><output role="status"></output><main></main></dialog>`
+  document.body.append(host)
+  const q=s=>shadow.querySelector(s), box=q('dialog'), list=q('main'), where=q('#where'),status=q('output')
+  let ticket=0
+  function button(text,fn,cls=''){
+    const b=document.createElement('button')
+    b.textContent=text;b.onclick=fn;b.className=cls
+    return b
+  }
+  async function visit(path){
+    const id=++ticket
+    list.replaceChildren();where.value=path;status.textContent='Reading server folder…'
+    q('#up').disabled=true
+    try{
+      const result=await (await api.request('/workspace/projects',{path})).json()
+      if(id!==ticket)return
+      where.value=result.path
+      q('#up').disabled=!result.up;q('#up').onclick=()=>visit(result.up)
+      q('nav').replaceChildren(...result.roots.map(p=>button(p,()=>visit(p))))
+      status.textContent=result.files.length?'Saved projects · '+result.path+'/Project/':'No saved projects here. Open a workspace folder below.'
+      for(const f of result.files){
+        list.append(button((f.archive?'Recovery · ':'')+f.name+'   ·   '+new Date(f.time).toLocaleString('en-GB'),()=>{
+          box.close();selected({...f,path:result.path})
+        },f.archive?'backup':'file'))
+      }
+      for(const name of result.folders)list.append(button('›  '+name+'/',()=>visit(result.path+'/'+name)))
+      list.scrollTop=0
+    }catch(e){if(id===ticket)status.textContent=e.message}
+  }
+  q('#cancel').onclick=()=>box.close()
+  q('#go').onclick=()=>visit(where.value.trim())
+  where.onkeydown=e=>{if(e.key==='Enter')q('#go').click()}
+  box.onclose=()=>{ticket++;host.remove()}
+  box.showModal();visit(initial||cfg.path)
+}
+window.openServerProject = async function(cfg,selection){
+  const api=new VolumeAPI(cfg.key,cfg.dir||cfg.directory)
+  const dest=await (await api.request('/workspace/prepare',{path:selection.path,remember:false})).json()
+  const res=await fetch('/project/open',{method:'POST',headers:{'X-TomoSpace':cfg.key,'X-Directory':dest.key},
+    body:(selection.archive?'archive:':'')+selection.name})
+  if(!res.ok)throw Error((await res.text()).slice(0,300)||'Unable to open server project')
+  return {...dest,source:await res.blob()}
+}
 
 var Runtime = (function(exports) {
   "use strict";
@@ -5633,16 +5708,17 @@ var Runtime = (function(exports) {
         ctx.syncGallerySelection();
       }
     }
-    async function decodeGalleryStack(file, budget, signal, progress) {
+    async function decodeGalleryStack(file, budget, signal, progress, original = false) {
       const workerCode = document.getElementById("science").textContent + "\nconst {chunk,readMRC,voxel}=Science;\n" + [
         ctx.buildStack,
         ctx.buildProjection,
         ctx.densityProfile,
         ctx.reviewProfile
       ].map((fn) => fn.toString()).join("\n") + `
- onmessage=async({data:{file,budget}})=>{
+ onmessage=async({data:{file,budget,original}})=>{
   try{
-   const v=await readMRC(file,f=>postMessage({fraction:f*.6}))
+   const v=await readMRC(file,f=>postMessage({fraction:f*(original?1:.6)}))
+   if(original){postMessage({stack:v},v.blocks.map(b=>b.buffer));return}
    const stack=await buildStack(v,budget,f=>postMessage({fraction:.6+f*.4}))
    stack.rawProfile=reviewProfile({shape:v.shape,full:v})
    stack.bytes=stack.data?.byteLength??v.blocks.reduce((sum,b)=>sum+b.byteLength,0)
@@ -5667,7 +5743,7 @@ var Runtime = (function(exports) {
             else if (data.stack) resolve(data.stack);
             else progress(data.fraction);
           };
-          worker.postMessage({ file, budget });
+          worker.postMessage({ file, budget, original });
         });
       } finally {
         signal.removeEventListener("abort", cancel);
@@ -6790,7 +6866,7 @@ const local=window.localOutput
 const defaultRoot=local?.defaultPath||local?.path
 let directoryKey=local?.directory||''
 appState.tools.shortcut('startup',e=>{
- if(e.target.closest?.("#lamella,#fastNav"))return
+ if(e.target.closest?.("#serverProjects,#lamella,#fastNav"))return
  if(workbenchKey(e))return
  if(e.target.closest('#projectMenu'))return
  if(e.target.id==='startPath'||e.target.id==='navPath')return
@@ -12083,7 +12159,8 @@ function galleryMode(i){
  $('#gallerySelect').hidden=i>=0
  $('#summaryWorkspace').hidden=$('#summaryFooter').hidden=true
  $('#summaryTab').classList.remove('on')
- pointFit=rvDrag=null;alignHint();enterTime=null;browsing=i
+ pointFit=rvDrag=null;alignHint();enterTime=null;browsing=i;clearTimeout(loadTimer)
+ if(qualitySlot?.auto&&!qualitySlot.volume&&qualitySlot.t!==tomos[i])releaseOriginal()
  const view=i>=0
  $('#galleryTab').classList.toggle('on',!view);$('#viewTab').classList.toggle('on',view)
  if(!warming)$('#galleryTotal').textContent=tomos.length+' tomograms'
@@ -12157,13 +12234,15 @@ function showXY(i){
  chooseView(first?([0,1,2,3,4].includes(restoredView?.mode)?restoredView.mode:(st.remote?0:4)):viewMode)
  if(first&&restoredView?.rotate&&!rvRotateOn)$('#rvRotate').click()
  restoredView=null
- cancelAnimationFrame(viewFrame);paintView()
+ cancelAnimationFrame(viewFrame);paintView();scheduleOriginal()
 }
 function closeGallery(){
  if(appState.project.pending?.startFirst)return
  if(opening||savingSummary||applyingStart)return
  releaseStream()
  if(warming)warmAbort.abort()
+ clearTimeout(loadTimer)
+ if(qualitySlot?.auto&&!qualitySlot.volume)releaseOriginal()
  pointFit=rvDrag=null;alignHint();cancelAnimationFrame(viewFrame);viewFrame=0;browsing=-1;viewXY.width=1
  viewRaw=null;endFaceXZ();projectMenu(false);gallery.close()
 }
@@ -12173,7 +12252,12 @@ async function navigateXY(i=browsing,fullVolume=false){
  const message=$(browsing<0?'#galleryTotal':'#galleryMessage')
  if(!entry.stack)return
  if(browsing===i)rvFlush()
- if(entry.stack.remote&&!localDensity(entry)&&!fullVolume&&entry!==currentTomo){releaseStream();return streamNavigate(i)}
+ clearTimeout(loadTimer)
+ if(entry.stack.remote&&!localDensity(entry)&&!fullVolume&&entry!==currentTomo){
+  releaseStream()
+  if(i===browsing&&$('#autoOriginal').checked&&quality()!=='Preview'&&!heldVolumes.has(entry)&&qualitySlot?.t!==entry)startOriginal(entry,true)
+  return streamNavigate(i)
+ }
  opening=true
  message.textContent='Opening…'
  try{
@@ -13092,7 +13176,8 @@ async function switchTomo(entry,navigate=false,progress=null){
  $('main').inert=$('header').inert=true
  tomoNote.textContent='Loading · '+entry.name
  try{
-  const cached=localDensity(entry)
+  if(qualitySlot?.t===entry&&!qualitySlot.volume)await qualitySlot.ready
+  const cached=entry.resumeVolume||localDensity(entry)
   const f=cached?.file||await entryFile(entry,undefined,progress ? fraction=>progress(fraction*.8) : undefined),handle=entry.handle||null
   const loaded=cached||await readMRC(f,progress ? fraction=>progress(.8+fraction*.2) : undefined)
   if(dirtyModel){await flushModel();if(dirtyModel)throw Error('Model not saved')}
@@ -16161,7 +16246,7 @@ async function recentProjects(){
  }catch(e){list.textContent=e.message}
 }
 function projectMenu(on){
- if(!on&&appState.project.pending?.startFirst&&!projectPanel.hidden&&!projectBusy)return
+ if(!on&&appState.project.pending&&!projectPanel.hidden&&!projectBusy)return
  if(!on)$('#doneProject').hidden=true
  if(on)(gallery.open?gallery:document.body).append(projectPanel)
  if(!on&&projectPanel.contains(document.activeElement))$('#projectsBtn').focus()
@@ -16184,6 +16269,7 @@ function projectTitle(name){
  return name
 }
 async function writeProject(auto=false,copy=false){
+ if(local?.desktop===false&&!serverActive())throw Error('Server offline. Reconnect before saving your Linux project.')
  if(binEdited&&!flushBin())throw Error('Check binning values before saving.')
  if(!tomos.length||!projectAllowed()||appState.project.pending)throw Error(currentTomo?'Finish edits or relinking first.':'Open a tomogram first.')
  const name=projectTitle(copy?$('#projectAs').value:projectField.value||appState.project.name||'Untitled')
@@ -16198,6 +16284,7 @@ async function writeProject(auto=false,copy=false){
   entries.push({hash,ref,contentHash:t.contentHash,prior:await previousVolumes(t)})
  }
  if(!projectAllowed()||currentTomo&&!queue.includes(currentTomo)||queue.length!==tomos.length||queue.some((t,i)=>t!==tomos[i]))throw Error('Workspace changed. Retry save.')
+ if(browsing>=0)rvFlush()
  rememberTomo()
  queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,leveling:t.leveling,relGrid:t.relGrid,annotationObjects:t.annotationObjects,annotationLabels:t.annotationLabels,library:t.library,tags:t.tags,originalName:t.originalName,calibration:t.calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,binRecipe:t.binRecipe,mdoc:t.mdoc,review:t.review,viewPosition:t.stack?.position||t.viewPosition,viewAngles:t.stack?.angles||t.viewAngles}))
  const slice=oblique.on?Object.fromEntries(['axis','pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'].map(k=>[k,oblique[k]])):null
@@ -16219,7 +16306,7 @@ async function writeProject(auto=false,copy=false){
   $('#saveNameRow').hidden=true
  }
  appState.project.recoveryRevision=rev
- projectNote((auto?'Recovery · ':'Saved · ')+file+' · '+new Date().toLocaleTimeString('en-GB'))
+ projectNote((auto?'Recovery · '+file:$('#projectReceipt').textContent)+' · '+new Date().toLocaleTimeString('en-GB'))
  if(!projectPanel.hidden)recentProjects()
 }
 
@@ -16276,21 +16363,25 @@ function previewReload(doc){
  $('#startTable').scrollTop=0
  return rows
 }
-async function readProject(read,startFirst=false){
+async function readProject(read,startFirst=false,serverSelection=null){
  await projectTask(async()=>{
   if(appState.project.pending||!projectAllowed())throw Error('Finish edits or relinking first.')
   const startRev=appState.project.revision
   projectNote('Reading project…')
-  const blob=await read()
+  const dest=serverSelection?await window.openServerProject(local,serverSelection):null
+  const blob=dest?.source||await read()
   const {name,doc,raw}=await decodeTsp(blob)
   if(startRev!==appState.project.revision)throw Error('Workspace changed. Reopen the project.')
   if(tomos.length&&appState.project.dirty&&appState.project.recoveryRevision!==appState.project.revision)await writeProject(true)
+  if(importPending)throw Error("Wait for the import queue to finish.")
   if(startFirst&&warming){warmAbort.abort();await warmTask}
-  const task=appState.project.pending={doc,name,startFirst,id:raw.id,matches:new Map(),byEntry:new Map(),rev:appState.project.revision}
+  const task=appState.project.pending={doc,name,startFirst,dest,id:raw.id,matches:new Map(),byEntry:new Map(),rev:appState.project.revision}
   $('#relinkBox').hidden=false
-  const rows=startFirst?previewReload(doc):null
+  const rows=startFirst&&doc.ui?.page==='start'?previewReload(doc):null
+  if(!rows){projectMenu(true);projectNote('Restoring · '+name)}
   for(const [i,src] of doc.entries.entries()){
    const status=rows?.[i].children[2]
+   if(!status)projectNote('Restoring · '+name+' · '+(i+1)+' / '+doc.entries.length)
    if(status){
     status.textContent='Loading…'
     startMessage.textContent='Loading tomograms · '+(i+1)+' / '+rows.length
@@ -16325,7 +16416,7 @@ async function matchSources(candidates,wanted){
  }
 }
 async function resumeProject(){
- const {doc,matches,name,id,rev,startFirst}=appState.project.pending
+ const {doc,matches,name,id,rev,startFirst,dest}=appState.project.pending
  const missing=doc.entries.filter(t=>!matches.has(t.hash))
  if(missing.length){
   const prompt=$('#sourcePrompt')
@@ -16350,16 +16441,27 @@ async function resumeProject(){
  if(warming){warmAbort.abort();await warmTask}
  if(gallery.open&&!startFirst)closeGallery()
  const prev=tomos.slice(),entry=entries[doc.active],state=entry.state
+ const defer=!currentTomo&&doc.ui?.page!=='navigate'&&(await inspectInput(entry))?.large
+ const cached=localDensity(currentTomo)
+ if(cached&&currentTomo.index!=null&&entry.index===currentTomo.index&&entry.stamp===currentTomo.stamp&&entry.digest===currentTomo.digest)entry.resumeVolume=cached
  const oldMargin=slabMargin
+ const oldDest=local&&{path:local.path,key:directoryKey}
+ if(dest&&dest.key!==directoryKey){
+  await flushRecords()
+  if(dirtyModel){await flushModel();if(dirtyModel)throw Error('Save model before switching workspaces.')}
+  useServerWorkspace(dest)
+ }
+ releaseOriginal()
  setMargin(doc.slabMargin)
  await registerSources(entries,{},true)
  projectNote('Restoring · '+name)
  tomos.splice(0,tomos.length,...entries)
- const defer=startFirst&&!currentTomo&&(await inspectInput(entry))?.large
- if(!defer&&!await switchTomo(entry,true)){
+ if(!defer&&!await switchTomo(entry,true,f=>projectNote('Restoring · '+name+' · '+Math.floor(100*f)+'%'))){
+  if(dest)useServerWorkspace(oldDest)
   setMargin(oldMargin);tomos.splice(0,tomos.length,...prev);listTomos()
   throw Error('Could not restore project · '+tomoNote.textContent)
  }
+ delete entry.resumeVolume
  layerSerial=Math.max(layerSerial,doc.layerSerial);sequence=Math.max(sequence,doc.sequence)
  importLayout(doc.layout);layoutWrite()
  if(!defer){
@@ -16380,21 +16482,45 @@ async function resumeProject(){
  projectNote('Opened · '+name+(entries.some(t=>t.recalibrated)?' · Updated MRC calibration':''));projectMenu(false)
  restoreProjectUI(doc.ui,entries)
  lockReload(false)
- restoredView=startFirst&&doc.reviewIndex>=0?doc.ui:null
- if(startFirst){showGallery();openStart();return}
- if(doc.reviewIndex>=0&&entries[doc.reviewIndex]){
-  showGallery();await warmTask
-  if(gallery.open&&browsing<0){
-   showXY(doc.reviewIndex)
-   if(browsing>=0&&[0,1,2,3,4].includes(doc.ui?.mode))chooseView(doc.ui.mode)
-   if(doc.ui?.rotate&&!rvRotateOn)$('#rvRotate').click()
-  }
- }else if(doc.ui?.page==='start'||doc.ui?.page==='gallery'||doc.ui?.page==='summary'||doc.reviewOnly){
-  showGallery()
-  if(doc.ui?.page==='start'||!doc.ui)openStart()
-  else if(doc.ui.page==='summary'){await warmTask;$('#summaryTab').click()}
+ const ui=doc.ui, page=ui?.page||(doc.reviewIndex>=0?'view':doc.reviewOnly?'start':'navigate')
+ const viewIndex=page==='view'&&entries[doc.reviewIndex]?doc.reviewIndex:-1
+ const streamIndex=page==='stream'&&Number.isInteger(ui?.fast?.index)&&entries[ui.fast.index]?ui.fast.index:-1
+ const target=entries[streamIndex]||entries[viewIndex]||entry
+ restoredView=null
+ if(page==='navigate'&&!doc.reviewOnly){
+  if(gallery.open)closeGallery()
+  if(ui?.painting&&activeLayer)paintMode(true)
+  render()
+  return
  }
- render()
+ if(viewIndex>=0||streamIndex>=0){
+  if(viewIndex>=0){target.selected=true;restoredView=ui}
+  // Prepare the active stack first, without waiting for the other covers.
+  try{
+   if((await inspectInput(target))?.large)await compactCover(target,new AbortController().signal)
+  }catch(e){projectNote(e.message,true)}
+ }
+ showGallery()
+ if(page==='start'||(!ui&&doc.reviewOnly)){
+  openStart()
+  $('#startTable').scrollTop=ui?.startScroll||0
+ }else if(streamIndex>=0){
+  if(!target.stack)await warmTask
+  if(gallery.open&&target.stack?.remote)streamNavigate(streamIndex,ui.fast)
+ }else if(viewIndex>=0){
+  if(!target.stack)await warmTask
+  if(gallery.open&&browsing<0&&tomos[viewIndex]===target){
+   if(target.stack)await showXY(viewIndex)
+   else {restoredView=null;$('#galleryTotal').textContent='Preview unavailable · '+target.name}
+  }
+ }else if(page==='summary'){
+  await warmTask
+  if(gallery.open&&browsing<0){
+   $('#summaryTab').click()
+   if(Number.isInteger(ui.summaryPage)&&ui.summaryPage>0){sumPageIndex=ui.summaryPage;previewSummary()}
+  }
+ }else gridXY.scrollTop=ui?.scroll||0
+
 }
 $('#relinkProject').onclick=()=>$('#projectFiles').click()
 $('#projectFiles').onchange=e=>{
@@ -16402,19 +16528,54 @@ $('#projectFiles').onchange=e=>{
  projectTask(async()=>{await matchSources(list);await resumeProject()})
 }
 $('#locateLauncher').hidden=!local
-$('#locateLauncher').onclick=()=>projectTask(async()=>{
+if(local?.desktop===false&&window!==window.top&&window.parent.pickForStart){
+ $('#locateLauncher').textContent='Locate on server…'
+ $('#relinkProject').textContent='Local files…'
+ $('#locateLauncher').onclick=()=>{
+  const task=appState.project.pending
+  if(!task||projectBusy)return
+  window.parent.pickForStart(task.dest?.key||directoryKey,null,records=>projectTask(async()=>{
+   if(task!==appState.project.pending)return
+   await matchSources(records);await resumeProject()
+  }))
+ }
+}else $('#locateLauncher').onclick=()=>projectTask(async()=>{
  await matchSources(JSON.parse(await postLocal('/pick/volumes','')));await resumeProject()
 })
 $('#abortProject').onclick=()=>{
  if(projectBusy)return
- const preview=appState.project.pending?.startFirst
+ const preview=appState.project.pending?.startFirst&&appState.project.pending.doc.ui?.page==="start"
  appState.project.pending=null;$('#relinkBox').hidden=true;projectNote('Open canceled.')
  if(preview){lockReload(false);showGallery();openStart();projectMenu(false)}
 }
 $('#projectsBtn').onclick=()=>projectMenu(projectPanel.hidden)
 $('#closeProject').onclick=()=>projectMenu(false)
 $('#refreshProjects').onclick=recentProjects
-$('#openProject').onclick=()=>$('#projectInput').click()
+function useServerWorkspace(dest){
+ local.path=dest.path;local.directory=directoryKey=dest.key
+ pathReady=true;offline=false;chosen=null
+ setDestination()
+ if(window!==window.top)window.parent.setProjectWorkspace?.({path:dest.path,key:dest.key})
+}
+if(local?.desktop===false){
+ const upload=document.createElement('button')
+ upload.textContent='Import from this computer…'
+ upload.onclick=()=>$('#projectInput').click()
+ $('#recentProjects').before(upload)
+ $('#openProject').textContent='Open server…'
+}
+$('#openProject').onclick=()=>{
+ if(local?.desktop!==false)return $('#projectInput').click()
+ if(projectBusy||appState.project.pending)return
+ window.pickServerProject(local,local.path,item=>{
+  projectMenu(true)
+  const done=$('#doneProject')
+  done.hidden=false
+  done.onclick=()=>{done.hidden=true;readProject(null,true,item)}
+  projectNote(item.path+'/Project/'+(item.archive?'.recovery/':'')+item.name)
+  done.focus()
+ })
+}
 $('#projectInput').onchange=e=>{
  const file=e.target.files[0];e.target.value=''
  if(!file||projectBusy)return
@@ -16446,10 +16607,10 @@ appState.tools.shortcut('project',e=>{
  e.preventDefault();e.stopImmediatePropagation()
 },true)
 document.addEventListener('pointerdown',e=>{
- if(!projectPanel.hidden&&!appState.project.pending&&!e.target.closest('#projectMenu,#projectsBtn,#galleryProject'))projectMenu(false)
+ if(!projectPanel.hidden&&!appState.project.pending&&!e.target.closest('#serverProjects,#projectMenu,#projectsBtn,#galleryProject'))projectMenu(false)
 },true)
 for(const event of ['pointerup','change','keydown','wheel','input'])document.addEventListener(event,e=>{
- if(!e.isTrusted||e.target.closest?.('#projectMenu,#projectsBtn,#galleryProject,#library,#openLibrary,#galleryLibrary')||['Control','Shift','Alt','Meta'].includes(e.key))return
+ if(!e.isTrusted||e.target.closest?.('#serverProjects,#projectMenu,#projectsBtn,#galleryProject,#library,#openLibrary,#galleryLibrary')||['Control','Shift','Alt','Meta'].includes(e.key))return
  touchProject()
 },true)
 async function recoverTick(){
@@ -16909,12 +17070,21 @@ $("#libPin").onclick = libRun(async () => {
   await catalogCall("pin", {});
   libraryNotice("Pinned for next startup · " + local.path);
 });
-$("#libTsp").onclick = () => $("#libTspFile").click();
+$("#libTsp").onclick = () => {
+  if(local?.desktop!==false)return $("#libTspFile").click()
+  window.pickServerProject(local,local.path,item=>libRun(async()=>{
+    const {source}=await window.openServerProject(local,item)
+    await showSnapshotQC(source,item.name)
+  })())
+};
 $("#libTspFile").onchange = libRun(async () => {
   const input = $("#libTspFile"),
     file = input.files[0];
   input.value = "";
   if (!file) return;
+  await showSnapshotQC(file,file.name)
+});
+async function showSnapshotQC(file,filename){
   const { doc, name } = await decodeTsp(file);
   const rows = doc.entries.map((t, i) => ({
     id: "snapshot-" + i,
@@ -16929,11 +17099,11 @@ $("#libTspFile").onchange = libRun(async () => {
   snapshotMode(true);
   libRows = rows;
   clearLibrary();
-  $("#libRoot").textContent = file.name + " · QC snapshot";
+  $("#libRoot").textContent = filename + " · QC snapshot";
   libraryNotice(
     "Read only · no MRC reads. Use Project → Open to restore for editing.",
   );
-});
+}
 $("#libFolder").onclick = libRun(async () => {
   await flushRecords();
   const previous = directoryKey;
@@ -17885,11 +18055,12 @@ $('#thumbSwitch').onchange=drawLibrary
 libraryDialog.addEventListener('close',()=>{thumbObserver.disconnect();thumbEpoch++;thumbQueue=[]})
 
 // Optional TSP2 fields. Only known, passive form controls can be restored.
-const projectFields='sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder rvScale rvLength setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
+const projectFields='paintMode qualityMode qualityAhead qualityLimit autoOriginal sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder rvScale rvLength setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
 function projectUI(){
  const panel=$('#galleryView')
- const page=!gallery.open?'navigate':!$('#startPage').hidden?'start':!$('#summaryWorkspace').hidden?'summary':browsing>=0?'view':'gallery'
- return {page,labels:!panel.classList.contains('hideReviewLabels'),mode:viewMode,focus:panel.classList.contains('viewFocus'),dock:!panel.classList.contains('hideDock'),
+ const fast=$('#fastNav[open]')?.session?.()
+ const page=fast?'stream':!gallery.open?'navigate':!$('#startPage').hidden?'start':!$('#summaryWorkspace').hidden?'summary':browsing>=0?'view':'gallery'
+ return {page,fast,painting,summaryPage:sumPageIndex,scroll:gridXY.scrollTop,startScroll:$('#startTable').scrollTop,hideLeft:document.body.classList.contains('hideLeft'),hideRight:document.body.classList.contains('hideRight'),labels:!panel.classList.contains('hideReviewLabels'),mode:viewMode,focus:panel.classList.contains('viewFocus'),dock:!panel.classList.contains('hideDock'),
   tools:!panel.classList.contains('hideTools'),guides:!guidesHidden(),rotate:rvRotateOn,
   selected:tomos.map(t=>startSelection.has(t)),drafts:tomos.map(t=>changes.get(t)||null),
   importTarget,mdocPath,mdocs,fields:Object.fromEntries(projectFields.map(id=>{
@@ -17913,11 +18084,13 @@ function restoreProjectUI(ui,entries){
   changes.set(t,draft)
  })
  if(!ui)return
+ for(const key of ['hideLeft','hideRight'])if(typeof ui[key]==='boolean')document.body.classList.toggle(key,ui[key])
  for(const id of projectFields){
   const el=$('#'+id),value=ui.fields?.[id]
   if(typeof value==='boolean'&&el.type==='checkbox')el.checked=value
-  else if(typeof value==='string')el.value=value
+  else if(typeof value==='string'&&(!el.options||[...el.options].some(o=>o.value===value)))el.value=value
  }
+ trimPlanes()
  $('#sumLength').disabled=['auto','off'].includes($('#sumUnits').value)
  document.querySelectorAll('#startTools details,#summaryTools details,#reviewDock details,#reviewPanel details').forEach((d,i)=>{
   if(typeof ui.sections?.[i]==='boolean')d.open=ui.sections[i]
@@ -18819,17 +18992,17 @@ function paintStreamPlane(s, mode) {
 }
 
 // Native orthogonal browsing keeps just the three visible sections and an LRU.
-function streamNavigate(index) {
+function streamNavigate(index, saved=null) {
   const entry = tomos[index],
     s = entry.stack,
     dims = s.shape;
   const dialog = document.createElement("dialog");
   dialog.id = "fastNav";
-  dialog.innerHTML = `<div class="fastTop"><b>Navigate · Stream</b><span></span><button id="fastGuides">Guides</button><button id="fastLevel">Lamella Leveling</button><button id="fastFull">Full analysis</button><button id="fastExit">Back</button></div><div class="fastViews"></div>
+  dialog.innerHTML = `<div class="fastTop"><b>Navigate · Stream</b><span></span><button id="fastGuides">Guides</button><button id="fastLevel">Lamella Leveling</button><button id="fastFull">Full analysis</button><button id="fastSave">Save project</button><button id="fastExit">Back</button></div><div class="fastViews"></div>
  <div class="fastBottom"><button id="fastPrev">← Previous</button><button id="fastNext">Next →</button><label>Contrast <input type="range" value="1" min=".25" max="4" step=".05"></label><output></output></div>`;
   document.body.append(dialog);
   const el = (q) => dialog.querySelector(q);
-  let guides = true,
+  let guides = saved?.guides!==false,
     seq = 0,
     timer,
     controller,
@@ -18954,6 +19127,16 @@ function streamNavigate(index) {
   };
   el("span").textContent = entry.name;
   el("input").oninput = draw;
+  if(Number.isFinite(saved?.contrast))el("input").value=saved.contrast
+  dialog.session=()=>({index,guides,contrast:+el("input").value})
+  el("#fastSave").onclick=async()=>{
+    if(projectBusy)return
+    el("#fastSave").disabled=true
+    el("output").textContent="Saving…"
+    await projectTask(()=>writeProject(),true)
+    el("output").textContent=$("#projectStatus").textContent
+    el("#fastSave").disabled=false
+  }
   el("#fastExit").onclick = () => dialog.close();
   el("#fastGuides").onclick = () => {
     guides = !guides;
@@ -18966,6 +19149,13 @@ function streamNavigate(index) {
     " GiB";
   el("#fastFull").title =
     "Download this volume for full Model, Segment, Slicer and export tools";
+  if(qualitySlot?.t===entry){
+    const job=qualitySlot
+    el("#fastFull").textContent="Full analysis · Preloading…"
+    job.ready.then(()=>{
+      if(dialog.open)el("#fastFull").textContent=localDensity(entry)?"Full analysis · Ready":"Full analysis"
+    })
+  }
   el("#fastFull").onclick = () => {
     dialog.close();
     navigateXY(index, true);
@@ -18982,6 +19172,7 @@ function streamNavigate(index) {
   }
   dialog.onkeydown = (e) => {
     e.stopPropagation();
+    if((e.ctrlKey||e.metaKey)&&e.code==="KeyS"){e.preventDefault();el("#fastSave").click()}
     if (e.ctrlKey && e.code === "KeyT") {
       e.preventDefault();
       el("#fastGuides").click();
@@ -18992,48 +19183,83 @@ function streamNavigate(index) {
   change();
 }
 
-// One explicit volume slot. Never add volumes to the proxy LRU.
+// Only the current View can start an automatic transfer. Streamed planes
+// remain available while the original downloads and decodes in a worker.
 let qualitySlot = null,
   qualityAheadJob,
-  qualitySource;
+  qualitySource,
+  loadTimer;
 const quality = () => $("#qualityMode").value;
+const heldVolumes = new WeakSet();
 function localDensity(t) {
+  if (!t) return null;
+  if (t === currentTomo && volume) return volume;
   return (
-    t?.stack?.full ||
-    (qualitySlot?.t === t && qualitySlot?.stamp === t?.stamp
-      ? qualitySlot?.volume
+    t.stack?.full ||
+    (qualitySlot?.t === t && qualitySlot.stamp === t.stamp
+      ? qualitySlot.volume
       : null)
   );
 }
 function qualityControls() {
   const t = tomos[browsing],
     b = $("#qualityLoad");
-  if (!t) return;
-  b.disabled = !!t.stack.full;
-  b.textContent = t.stack.full
+  if (!t?.stack) return;
+  const job = qualitySlot?.t === t ? qualitySlot : null;
+  b.disabled = !!t.stack.full || t === currentTomo;
+  b.textContent = b.disabled
     ? "Local volume"
-    : qualitySlot?.t === t
-      ? qualitySlot.volume
+    : job
+      ? job.volume
         ? "Release Full Volume"
-        : "Cancel · " + qualitySlot.percent + "%"
+        : (job.auto ? "Preloading" : "Loading") +
+          " · " +
+          job.percent +
+          "% · Cancel"
       : "Load Full Volume" +
         (t.streamHeader
           ? " · " + (t.streamHeader.size / 1024 ** 3).toFixed(2) + " GiB"
           : "");
 }
-$("#qualityLoad").onclick = async () => {
-  const t = tomos[browsing];
-  if (!t || t.stack.full) return;
+function releaseOriginal() {
+  clearTimeout(loadTimer);
   const prior = qualitySlot;
-  prior?.controller.abort();
   qualitySlot = null;
-  if (prior?.t === t) {
-    qualityControls();
-    queueView();
+  prior?.controller.abort();
+  qualityControls();
+}
+function scheduleOriginal() {
+  clearTimeout(loadTimer);
+  const t = tomos[browsing];
+  if (qualitySlot && qualitySlot.t !== t && !qualitySlot.volume)
+    releaseOriginal();
+  if (
+    !gallery.open ||
+    !t?.stack ||
+    quality() === "Preview" ||
+    !$("#autoOriginal").checked ||
+    heldVolumes.has(t) ||
+    localDensity(t) ||
+    qualitySlot?.t === t
+  )
     return;
-  }
+  loadTimer = setTimeout(() => {
+    if (
+      gallery.open &&
+      tomos[browsing] === t &&
+      !opening &&
+      !switching &&
+      !localDensity(t) &&
+      qualitySlot?.t !== t
+    )
+      startOriginal(t, true);
+  }, 650);
+}
+function startOriginal(t, auto) {
+  releaseOriginal();
   const job = (qualitySlot = {
     t,
+    auto,
     stamp: t.stamp,
     controller: new AbortController(),
     percent: 0,
@@ -19047,33 +19273,69 @@ $("#qualityLoad").onclick = async () => {
     }
   }
   qualityControls();
-  try {
-    const f = await entryFile(t, job.controller.signal, (x) =>
-      progress(0.8 * x),
-    );
-    progress(0.8);
-    const v = await readMRC(f, (x) => progress(0.8 + 0.2 * x));
-    if (job !== qualitySlot) return;
-    if (t.stamp !== job.stamp || v.shape.some((x, i) => x !== t.stack.shape[i]))
-      throw Error("Source changed · reload the volume");
-    job.volume = v;
-    if (t === tomos[browsing]) {
-      $("#qualityMode").value = "Original";
-      releaseStream();
-      queueView();
+  job.ready = (async () => {
+    try {
+      const f = await entryFile(t, job.controller.signal, (x) =>
+        progress(0.8 * x),
+      );
+      progress(0.8);
+      const v = await features.gallery.decodeGalleryStack(
+        f,
+        0,
+        job.controller.signal,
+        (x) => progress(0.8 + 0.2 * x),
+        true,
+      );
+      if (job !== qualitySlot) return;
+      if (
+        t.stamp !== job.stamp ||
+        v.shape.some((x, i) => x !== t.stack.shape[i])
+      )
+        throw Error("Source changed · reload the volume");
+      job.volume = v;
+      if (t === tomos[browsing]) {
+        if (!job.auto) $("#qualityMode").value = "Original";
+        releaseStream();
+        queueView();
+      }
+    } catch (e) {
+      if (job === qualitySlot) {
+        qualitySlot = null;
+        heldVolumes.add(t);
+        if (t === tomos[browsing])
+          $("#galleryMessage").textContent =
+            "Original unavailable · " + e.message;
+      }
+    } finally {
+      qualityControls();
     }
-  } catch (e) {
-    if (job === qualitySlot) {
-      qualitySlot = null;
-      $("#galleryMessage").textContent = e.message;
-    }
-  } finally {
-    qualityControls();
+  })();
+  return job.ready;
+}
+$("#qualityLoad").onclick = () => {
+  const t = tomos[browsing];
+  if (!t || t.stack.full || t === currentTomo) return;
+  if (qualitySlot?.t === t) {
+    heldVolumes.add(t);
+    releaseOriginal();
+    queueView();
+    return;
   }
+  heldVolumes.delete(t);
+  return startOriginal(t, false);
+};
+$("#autoOriginal").onchange = (e) => {
+  if (!e.target.checked && qualitySlot?.auto && !qualitySlot.volume)
+    releaseOriginal();
+  if (tomos[browsing]) heldVolumes.delete(tomos[browsing]);
+  scheduleOriginal();
 };
 $("#qualityMode").onchange = () => {
+  if (quality() === "Preview" && qualitySlot?.auto && !qualitySlot.volume)
+    releaseOriginal();
   releaseStream();
   queueView();
+  scheduleOriginal();
 };
 function trimPlanes() {
   while (streamBytes > +$("#qualityLimit").value * 1024 ** 2) {

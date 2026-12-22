@@ -127,6 +127,7 @@ const { chromium } = require("playwright"),
         ),
       ),
     );
+    await a.evaluate(()=>document.querySelector("#autoOriginal").checked=false);
     await a.click("#startConfirm");
     await a.locator("#galleryGrid button").first().dblclick();
     await a.waitForFunction(() =>

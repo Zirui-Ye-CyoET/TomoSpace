@@ -1,5 +1,11 @@
 # Release history
 
+## v0.7.7
+
+- Browse Linux projects and recovery files from the welcome screen, Project menu and Library. Relink moved MRCs on the server and reuse verified Linux file identities across launches.
+- Resume the saved workspace and view. Add project save to streamed navigation.
+- Preload a single active volume by default, decode in a worker and share the result with Navigate. Preview and the preload switch allow slice-only review.
+
 ## v0.7.6
 
 - Link a rotatable local density projection to XY for filament tracing and symmetric particle axes. Allow RELION export to initialize +Z from sampled tangents.

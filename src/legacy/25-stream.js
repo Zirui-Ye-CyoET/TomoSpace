@@ -248,17 +248,17 @@ function paintStreamPlane(s, mode) {
 }
 
 // Native orthogonal browsing keeps just the three visible sections and an LRU.
-function streamNavigate(index) {
+function streamNavigate(index, saved=null) {
   const entry = tomos[index],
     s = entry.stack,
     dims = s.shape;
   const dialog = document.createElement("dialog");
   dialog.id = "fastNav";
-  dialog.innerHTML = `<div class="fastTop"><b>Navigate · Stream</b><span></span><button id="fastGuides">Guides</button><button id="fastLevel">Lamella Leveling</button><button id="fastFull">Full analysis</button><button id="fastExit">Back</button></div><div class="fastViews"></div>
+  dialog.innerHTML = `<div class="fastTop"><b>Navigate · Stream</b><span></span><button id="fastGuides">Guides</button><button id="fastLevel">Lamella Leveling</button><button id="fastFull">Full analysis</button><button id="fastSave">Save project</button><button id="fastExit">Back</button></div><div class="fastViews"></div>
  <div class="fastBottom"><button id="fastPrev">← Previous</button><button id="fastNext">Next →</button><label>Contrast <input type="range" value="1" min=".25" max="4" step=".05"></label><output></output></div>`;
   document.body.append(dialog);
   const el = (q) => dialog.querySelector(q);
-  let guides = true,
+  let guides = saved?.guides!==false,
     seq = 0,
     timer,
     controller,
@@ -383,6 +383,16 @@ function streamNavigate(index) {
   };
   el("span").textContent = entry.name;
   el("input").oninput = draw;
+  if(Number.isFinite(saved?.contrast))el("input").value=saved.contrast
+  dialog.session=()=>({index,guides,contrast:+el("input").value})
+  el("#fastSave").onclick=async()=>{
+    if(projectBusy)return
+    el("#fastSave").disabled=true
+    el("output").textContent="Saving…"
+    await projectTask(()=>writeProject(),true)
+    el("output").textContent=$("#projectStatus").textContent
+    el("#fastSave").disabled=false
+  }
   el("#fastExit").onclick = () => dialog.close();
   el("#fastGuides").onclick = () => {
     guides = !guides;
@@ -395,6 +405,13 @@ function streamNavigate(index) {
     " GiB";
   el("#fastFull").title =
     "Download this volume for full Model, Segment, Slicer and export tools";
+  if(qualitySlot?.t===entry){
+    const job=qualitySlot
+    el("#fastFull").textContent="Full analysis · Preloading…"
+    job.ready.then(()=>{
+      if(dialog.open)el("#fastFull").textContent=localDensity(entry)?"Full analysis · Ready":"Full analysis"
+    })
+  }
   el("#fastFull").onclick = () => {
     dialog.close();
     navigateXY(index, true);
@@ -411,6 +428,7 @@ function streamNavigate(index) {
   }
   dialog.onkeydown = (e) => {
     e.stopPropagation();
+    if((e.ctrlKey||e.metaKey)&&e.code==="KeyS"){e.preventDefault();el("#fastSave").click()}
     if (e.ctrlKey && e.code === "KeyT") {
       e.preventDefault();
       el("#fastGuides").click();

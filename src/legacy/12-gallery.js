@@ -802,7 +802,8 @@ function galleryMode(i){
  $('#gallerySelect').hidden=i>=0
  $('#summaryWorkspace').hidden=$('#summaryFooter').hidden=true
  $('#summaryTab').classList.remove('on')
- pointFit=rvDrag=null;alignHint();enterTime=null;browsing=i
+ pointFit=rvDrag=null;alignHint();enterTime=null;browsing=i;clearTimeout(loadTimer)
+ if(qualitySlot?.auto&&!qualitySlot.volume&&qualitySlot.t!==tomos[i])releaseOriginal()
  const view=i>=0
  $('#galleryTab').classList.toggle('on',!view);$('#viewTab').classList.toggle('on',view)
  if(!warming)$('#galleryTotal').textContent=tomos.length+' tomograms'
@@ -876,13 +877,15 @@ function showXY(i){
  chooseView(first?([0,1,2,3,4].includes(restoredView?.mode)?restoredView.mode:(st.remote?0:4)):viewMode)
  if(first&&restoredView?.rotate&&!rvRotateOn)$('#rvRotate').click()
  restoredView=null
- cancelAnimationFrame(viewFrame);paintView()
+ cancelAnimationFrame(viewFrame);paintView();scheduleOriginal()
 }
 function closeGallery(){
  if(appState.project.pending?.startFirst)return
  if(opening||savingSummary||applyingStart)return
  releaseStream()
  if(warming)warmAbort.abort()
+ clearTimeout(loadTimer)
+ if(qualitySlot?.auto&&!qualitySlot.volume)releaseOriginal()
  pointFit=rvDrag=null;alignHint();cancelAnimationFrame(viewFrame);viewFrame=0;browsing=-1;viewXY.width=1
  viewRaw=null;endFaceXZ();projectMenu(false);gallery.close()
 }
@@ -892,7 +895,12 @@ async function navigateXY(i=browsing,fullVolume=false){
  const message=$(browsing<0?'#galleryTotal':'#galleryMessage')
  if(!entry.stack)return
  if(browsing===i)rvFlush()
- if(entry.stack.remote&&!localDensity(entry)&&!fullVolume&&entry!==currentTomo){releaseStream();return streamNavigate(i)}
+ clearTimeout(loadTimer)
+ if(entry.stack.remote&&!localDensity(entry)&&!fullVolume&&entry!==currentTomo){
+  releaseStream()
+  if(i===browsing&&$('#autoOriginal').checked&&quality()!=='Preview'&&!heldVolumes.has(entry)&&qualitySlot?.t!==entry)startOriginal(entry,true)
+  return streamNavigate(i)
+ }
  opening=true
  message.textContent='Opening…'
  try{
