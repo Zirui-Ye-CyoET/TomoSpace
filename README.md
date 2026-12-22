@@ -2,26 +2,27 @@
 
 Review cryo-electron tomograms, score quality and trace structures in a browser. Work on Windows or connect to a Linux workstation over SSH.
 
-## [TomoSpace v0.8.0](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.8.0)
+## [TomoSpace v0.8.1](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.8.1)
 
-**Use the links below for v0.8.0.** The default branch still contains the earlier HPC preview.
+**Use the links below for v0.8.1.** The default branch still contains the earlier HPC preview.
 
 | Setup | Download | Getting started |
 | --- | --- | --- |
-| Windows browser + Linux workstation | [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/f553f10ada554cb362a908c6ef7d9255edf1385a/packages/TomoSpace-v0.8.0-Workstation.zip) | Includes the Linux installer, Windows SSH Bridge and Chinese manual. |
-| Local Windows desktop | [Desktop ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/f553f10ada554cb362a908c6ef7d9255edf1385a/packages/TomoSpace-v0.8.0-Desktop.zip) | Extract the folder and run `Start_TomoSpace.cmd`. |
-| Linux server only | [Server archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/f553f10ada554cb362a908c6ef7d9255edf1385a/packages/TomoSpace-v0.8.0-Server.tar.gz) | Extract and run `sudo bash install-system.sh` for shared installation. Run TomoSpace as a regular user. |
-| Development | [Source archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/f553f10ada554cb362a908c6ef7d9255edf1385a/packages/TomoSpace-v0.8.0-Source.tar.gz) | See the [build instructions](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.0/README.md). |
+| Windows browser + Linux workstation | [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/1edaa5cbb7516d10fe81fc7de2df29e854a4b3ca/packages/TomoSpace-v0.8.1-Workstation.zip) | Includes the Linux installer, Windows SSH Bridge and Chinese manual. |
+| Local Windows desktop | [Desktop ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/1edaa5cbb7516d10fe81fc7de2df29e854a4b3ca/packages/TomoSpace-v0.8.1-Desktop.zip) | Extract the folder and run `Start_TomoSpace.cmd`. |
+| Linux server only | [Server archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/1edaa5cbb7516d10fe81fc7de2df29e854a4b3ca/packages/TomoSpace-v0.8.1-Server.tar.gz) | Extract and run `sudo bash install-system.sh` for shared installation. Run TomoSpace as a regular user. |
+| Development | [Source archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/1edaa5cbb7516d10fe81fc7de2df29e854a4b3ca/packages/TomoSpace-v0.8.1-Source.tar.gz) | See the [build instructions](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.1/README.md). |
 
-[Chinese user guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.0/guides/TomoSpace-v0.8.0-zh.md) · [English field guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.0/outputs/Manual.md) · [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.0/packages/SHA256SUMS-v0.8.0.txt) · [Release notes](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.0/CHANGELOG.md)
+[Chinese user guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.1/guides/TomoSpace-v0.8.1-zh.md) · [English field guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.1/outputs/Manual.md) · [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.1/packages/SHA256SUMS-v0.8.1.txt) · [Release notes](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.1/CHANGELOG.md)
 
 ### What's new
 
-- Choose Original, a leveled tomogram or a registered binned copy on one Gallery card. Double-click for View or select Navigate. Save the project to remember the active version.
-- RELION · STA maps particle centers and axes to the original grid. Keep version files to preserve exact edits. Projected masks use nearest-neighbor sampling and rotated regions use bounding boxes.
-- Launch the Linux command from your working directory to create ./TomoSpace/ there. In Start, Delete removes selected entries from the list and keeps the files. Click Undo to restore the entries.
+- Use Rapid QC in View. Tab moves the highlight, Z/X/C rate the current item and 1/2 switch tomograms.
+- Link Score and Mask maps by name or manually. Compare up to four original, derived or auxiliary volumes. Verify external registration before interpreting overlays.
+- Open View particles for synchronized selection in a density panel and a 3D overview. Drag to select, Delete to remove model records and Ctrl+Z to undo.
+- Monitor preload and background leveling from the task bar. Keep the session open until generation completes and save the project afterwards.
 
-[Previous version · v0.7.9](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.7.9)
+[Previous version · v0.8.0](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.8.0)
 
 ### Workstation quick start
 
