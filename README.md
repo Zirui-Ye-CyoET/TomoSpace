@@ -2,24 +2,26 @@
 
 Review cryo-electron tomograms, score quality and trace structures in a browser. Work on Windows or connect to a Linux workstation over SSH.
 
-## [TomoSpace v0.7.6](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.7.6)
+## [TomoSpace v0.7.7](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.7.7)
 
-**Use the links below for v0.7.6.** The default branch still contains the earlier HPC preview.
+**Use the links below for v0.7.7.** The default branch still contains the earlier HPC preview.
 
 | Setup | Download | Getting started |
 | --- | --- | --- |
-| Windows browser + Linux workstation | [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/84858fc5ddeef6f18850f025d013390e58800512/packages/TomoSpace-v0.7.6-Workstation.zip) | Includes the Linux installer, Windows SSH Bridge and Chinese manual. |
-| Local Windows desktop | [Desktop ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/84858fc5ddeef6f18850f025d013390e58800512/packages/TomoSpace-v0.7.6-Desktop.zip) | Extract the folder and run `Start_TomoSpace.cmd`. |
-| Linux server only | [Server archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/84858fc5ddeef6f18850f025d013390e58800512/packages/TomoSpace-v0.7.6-Server.tar.gz) | Extract and run `sudo bash install-system.sh` for shared installation. Run TomoSpace as a regular user. |
-| Development | [Source archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/84858fc5ddeef6f18850f025d013390e58800512/packages/TomoSpace-v0.7.6-Source.tar.gz) | See the [build instructions](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.6/README.md). |
+| Windows browser + Linux workstation | [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/b3a18e6d9ef64cc9007de35dc0636cffd77b9c15/packages/TomoSpace-v0.7.7-Workstation.zip) | Includes the Linux installer, Windows SSH Bridge and Chinese manual. |
+| Local Windows desktop | [Desktop ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/b3a18e6d9ef64cc9007de35dc0636cffd77b9c15/packages/TomoSpace-v0.7.7-Desktop.zip) | Extract the folder and run `Start_TomoSpace.cmd`. |
+| Linux server only | [Server archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/b3a18e6d9ef64cc9007de35dc0636cffd77b9c15/packages/TomoSpace-v0.7.7-Server.tar.gz) | Extract and run `sudo bash install-system.sh` for shared installation. Run TomoSpace as a regular user. |
+| Development | [Source archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/b3a18e6d9ef64cc9007de35dc0636cffd77b9c15/packages/TomoSpace-v0.7.7-Source.tar.gz) | See the [build instructions](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.7/README.md). |
 
-[Chinese user guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.6/guides/TomoSpace-v0.7.6-zh.md) · [English field guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.6/outputs/Manual.md) · [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.6/packages/SHA256SUMS-v0.7.6.txt) · [Release notes](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.6/CHANGELOG.md)
+[Chinese user guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.7/guides/TomoSpace-v0.7.7-zh.md) · [English field guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.7/outputs/Manual.md) · [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.7/packages/SHA256SUMS-v0.7.7.txt) · [Release notes](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.7/CHANGELOG.md)
 
 ### What's new
 
-- **Filament tracing** — Choose a center in the rotatable 3D projection, check depth in XY and set the direction. Continue along the filament, reverse polarity or sample particles at fixed intervals.
-- **Particle picking** — Place a center, specify an axis or define a full frame. Sampled filament tangents can initialize the RELION +Z axis.
-- **Image quality** — Use Adaptive for routine QC. Choose Original to request Float32 sections. Load Full Volume fetches only the selected tomogram.
+- **Open Linux projects from Windows** — Use Import Project → Choose server .tsp… or Project → Open server… and select the Linux workspace. Confirm with Done to resume the saved screen. Choose Locate on server… if a volume moved.
+- **Reuse the original volume** — Adaptive and Original preload the active tomogram in the background. Navigate reuses the same data. Turn off Preload original or choose Preview to limit network traffic.
+- **Resume streamed navigation** — Save project preserves the active tomogram, plane positions, guides and contrast.
+
+[Previous version · v0.7.6](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.7.6)
 
 ### Workstation quick start
 
