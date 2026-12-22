@@ -2,26 +2,26 @@
 
 Review cryo-electron tomograms, score quality and trace structures in a browser. Work on Windows or connect to a Linux workstation over SSH.
 
-## [TomoSpace v0.7.9](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.7.9)
+## [TomoSpace v0.8.0](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.8.0)
 
-**Use the links below for v0.7.9.** The default branch still contains the earlier HPC preview.
+**Use the links below for v0.8.0.** The default branch still contains the earlier HPC preview.
 
 | Setup | Download | Getting started |
 | --- | --- | --- |
-| Windows browser + Linux workstation | [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/4f36cbd7ecaf7aeb71158ce80ab37f45935778ed/packages/TomoSpace-v0.7.9-Workstation.zip) | Includes the Linux installer, Windows SSH Bridge and Chinese manual. |
-| Local Windows desktop | [Desktop ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/4f36cbd7ecaf7aeb71158ce80ab37f45935778ed/packages/TomoSpace-v0.7.9-Desktop.zip) | Extract the folder and run `Start_TomoSpace.cmd`. |
-| Linux server only | [Server archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/4f36cbd7ecaf7aeb71158ce80ab37f45935778ed/packages/TomoSpace-v0.7.9-Server.tar.gz) | Extract and run `sudo bash install-system.sh` for shared installation. Run TomoSpace as a regular user. |
-| Development | [Source archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/4f36cbd7ecaf7aeb71158ce80ab37f45935778ed/packages/TomoSpace-v0.7.9-Source.tar.gz) | See the [build instructions](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.9/README.md). |
+| Windows browser + Linux workstation | [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/f553f10ada554cb362a908c6ef7d9255edf1385a/packages/TomoSpace-v0.8.0-Workstation.zip) | Includes the Linux installer, Windows SSH Bridge and Chinese manual. |
+| Local Windows desktop | [Desktop ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/f553f10ada554cb362a908c6ef7d9255edf1385a/packages/TomoSpace-v0.8.0-Desktop.zip) | Extract the folder and run `Start_TomoSpace.cmd`. |
+| Linux server only | [Server archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/f553f10ada554cb362a908c6ef7d9255edf1385a/packages/TomoSpace-v0.8.0-Server.tar.gz) | Extract and run `sudo bash install-system.sh` for shared installation. Run TomoSpace as a regular user. |
+| Development | [Source archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/f553f10ada554cb362a908c6ef7d9255edf1385a/packages/TomoSpace-v0.8.0-Source.tar.gz) | See the [build instructions](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.0/README.md). |
 
-[Chinese user guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.9/guides/TomoSpace-v0.7.9-zh.md) · [English field guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.9/outputs/Manual.md) · [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.9/packages/SHA256SUMS-v0.7.9.txt) · [Release notes](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.9/CHANGELOG.md)
+[Chinese user guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.0/guides/TomoSpace-v0.8.0-zh.md) · [English field guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.0/outputs/Manual.md) · [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.0/packages/SHA256SUMS-v0.8.0.txt) · [Release notes](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.0/CHANGELOG.md)
 
 ### What's new
 
-- **Lamella Leveling** now recognizes existing Bin4 data after Set binning. For an existing Bin4 MRC, set Input × to 4 and leave Target × empty or set it to 4.
-- **Reopen v0.7.8 projects** directly. In Navigate → Z SLABS → Lamella Leveling, use Auto Level or Draw slopes, then Apply to View. For a resampled copy, return to the original grid.
-- **Start** continues to preload streaming originals one at a time for reuse across View and Navigate. Disable Preload original before importing for slice-only browsing.
+- Choose Original, a leveled tomogram or a registered binned copy on one Gallery card. Double-click for View or select Navigate. Save the project to remember the active version.
+- RELION · STA maps particle centers and axes to the original grid. Keep version files to preserve exact edits. Projected masks use nearest-neighbor sampling and rotated regions use bounding boxes.
+- Launch the Linux command from your working directory to create ./TomoSpace/ there. In Start, Delete removes selected entries from the list and keeps the files. Click Undo to restore the entries.
 
-[Previous version · v0.7.8](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.7.8)
+[Previous version · v0.7.9](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.7.9)
 
 ### Workstation quick start
 
