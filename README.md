@@ -1,5 +1,41 @@
 # TomoSpace
 
+Review cryo-electron tomograms, score quality and trace structures in a browser. Work on Windows or connect to a Linux workstation over SSH.
+
+## [TomoSpace v0.7.6](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.7.6)
+
+**Use the links below for v0.7.6.** The default branch still contains the earlier HPC preview.
+
+| Setup | Download | Getting started |
+| --- | --- | --- |
+| Windows browser + Linux workstation | [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/84858fc5ddeef6f18850f025d013390e58800512/packages/TomoSpace-v0.7.6-Workstation.zip) | Includes the Linux installer, Windows SSH Bridge and Chinese manual. |
+| Local Windows desktop | [Desktop ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/84858fc5ddeef6f18850f025d013390e58800512/packages/TomoSpace-v0.7.6-Desktop.zip) | Extract the folder and run `Start_TomoSpace.cmd`. |
+| Linux server only | [Server archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/84858fc5ddeef6f18850f025d013390e58800512/packages/TomoSpace-v0.7.6-Server.tar.gz) | Extract and run `sudo bash install-system.sh` for shared installation. Run TomoSpace as a regular user. |
+| Development | [Source archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/84858fc5ddeef6f18850f025d013390e58800512/packages/TomoSpace-v0.7.6-Source.tar.gz) | See the [build instructions](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.6/README.md). |
+
+[Chinese user guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.6/guides/TomoSpace-v0.7.6-zh.md) · [English field guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.6/outputs/Manual.md) · [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.6/packages/SHA256SUMS-v0.7.6.txt) · [Release notes](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.7.6/CHANGELOG.md)
+
+### What's new
+
+- **Filament tracing** — Choose a center in the rotatable 3D projection, check depth in XY and set the direction. Continue along the filament, reverse polarity or sample particles at fixed intervals.
+- **Particle picking** — Place a center, specify an axis or define a full frame. Sampled filament tangents can initialize the RELION +Z axis.
+- **Image quality** — Use Adaptive for routine QC. Choose Original to request Float32 sections. Load Full Volume fetches only the selected tomogram.
+
+### Workstation quick start
+
+Save your project and disconnect the old Windows Bridge before upgrading. Reconnect with the bundled `TomoSpace-Bridge.cmd`, then run these commands in your SSH terminal.
+
+```bash
+tomospace --check
+tomospace &             # Create or import a project
+tomospace Tomo1.mrc     # Open a file directly in Navigate
+```
+
+---
+
+<details>
+<summary>Earlier releases and HPC preview instructions</summary>
+
 ## v0.2.7 HPC Stream preview
 
 See [JupyterLab deployment](HPC-Stream.zh-CN.md). Run python3 check_stream.py with NumPy, then python3 start_jupyter.py inside a portal session with jupyter-server-proxy. The Windows and standalone full-volume paths remain available.
@@ -104,3 +140,5 @@ From the repository root, with Node.js 24 and desktop Edge installed, install th
     node tests/tomograms.cjs
 
 See [architecture](docs/ARCHITECTURE.md), [coordinate conventions](docs/COORDINATES.md), [limitations](docs/KNOWN_ISSUES.md), [history](CHANGELOG.md) and [roadmap](ROADMAP.md).
+
+</details>
