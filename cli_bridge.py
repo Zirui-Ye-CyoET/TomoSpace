@@ -7,7 +7,7 @@ import secrets
 import socket
 import threading
 
-VERSION = "0.7.9"
+VERSION = "0.8.0"
 LIMIT = 4 * 1024 * 1024
 
 
@@ -19,7 +19,7 @@ def endpoint():
     return root / "desktop.sock"
 
 
-def submit(paths, slices):
+def submit(paths, slices, workspace):
     with socket.socket(socket.AF_UNIX) as client:
         client.settimeout(15)
         try:
@@ -27,7 +27,7 @@ def submit(paths, slices):
         except (FileNotFoundError, ConnectionRefusedError):
             return False
         # Old bridges reject a three-field request before launching a stale page.
-        data = json.dumps([list(map(str, paths)), slices, VERSION]).encode()
+        data = json.dumps([list(map(str, paths)), slices, VERSION, str(workspace)]).encode()
         if len(data) > LIMIT:
             raise SystemExit("Too many paths for one command.")
         client.sendall(data + b"\n")
@@ -65,9 +65,12 @@ def listen(server, url):
                     if len(raw) > LIMIT + 1 or not raw.endswith(b"\n"):
                         raise ValueError("Invalid launch request")
                     request=json.loads(raw)
-                    if len(request)!=3 or request[2]!=VERSION:
+                    if len(request)!=4 or request[2]!=VERSION:
                         raise ValueError("CLI and bridge versions differ. Check your PATH and reconnect the Windows bridge.")
-                    names,slices,_=request
+                    names,slices,_,workspace=request
+                    work=Path(workspace)
+                    if not work.is_absolute() or not work.is_dir() or work.resolve()!=work or work.stat().st_uid!=os.getuid():
+                        raise ValueError("Invalid working directory")
                     files = [Path(n) for n in names]
                     if any(not f.is_absolute() or not f.is_file() or
                            f.suffix.lower() not in (".mrc", ".rec", ".map", ".st") for f in files):
@@ -80,7 +83,9 @@ def listen(server, url):
                         server.inputs = tuple(indices)
                         if len(server.launches) >= 512:
                             del server.launches[next(iter(server.launches))]
-                        server.launches[key] = ([indices[f] for f in files], bool(slices))
+                        dest=next((k for k,v in server.destinations.items() if v==work),secrets.token_hex(16))
+                        server.destinations[dest]=work
+                        server.launches[key] = ([indices[f] for f in files], bool(slices),dest)
                     print(url + "&launch=" + key, flush=True)
                     conn.sendall(b"OK\n")
                 except (TypeError, ValueError, OSError) as err:

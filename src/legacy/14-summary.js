@@ -232,7 +232,7 @@ async function switchTomo(entry,navigate=false,progress=null){
   closeStar();exportMenu(false);$('#starTomo').value=''
   D.splice(0,3,...volume.shape)
   for(const v of views){v.realKey=null;v.real=null;v.raw=null;v.histogram=null;v.processed=null}
-  $('small').textContent=entry.name
+  $('small').textContent=entry.name+(entry.variant?' · '+gridTitle(entry):'')
   $('#dims').textContent=D.join(' × ')+' vox'
   $('#controls').hidden=false
   $('#status').textContent='Mode '+volume.mode+(entry.calibration?' · Session only':' · File header')
@@ -257,6 +257,7 @@ async function switchTomo(entry,navigate=false,progress=null){
    modSource=volume;objects=entry.annotationObjects;obj=objects[0]||null;instance=-1;singleInstance()
   }
   delete entry.annotationObjects
+  applyGridCopies(entry)
   if(keepModel)modelMode(true)
   if(state)views.forEach((v,i)=>Object.assign(v,state.planes[i]))
   render()
@@ -303,7 +304,11 @@ $('#binVolume').onclick=async()=>{
   const blob=await binMRC(volume,factor,n=>status.textContent='Binning '+n+'%')
   const name=modelStem()+'_bin'+factor+'.mrc'
   status.textContent='Saving…'
-  if(chosen||serverActive())status.textContent='Saved · Volume/'+await saveLocal(name,blob,'Volume')
+  if(chosen||serverActive()){
+   const saved=await saveLocal(name,blob,'Volume')
+   status.textContent='Saved · Volume/'+saved
+   if(currentTomo&&!currentTomo.variant&&await registerBin(currentTomo,saved,factor,binInfo(currentTomo)||1))status.textContent+=' · Available in Gallery'
+  }
   else{downloadBlob(name,blob);status.textContent=name}
  }catch(err){status.textContent='Bin failed · '+err.message}
  finally{exporting=false;$('#open').disabled=$('#voxel').disabled=false;updatePanel()}

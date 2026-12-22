@@ -307,7 +307,7 @@ appState.tools.shortcut('display',e=>{
  if(switching){e.stopImmediatePropagation();e.preventDefault()}
 },true)
 function listTomos(){
- for(const t of originals.keys())if(!tomos.includes(t))discardOriginal(t)
+ for(const t of originals.keys())if(!listedGrid(t))discardOriginal(t)
  const i=tomos.indexOf(currentTomo)
  $('#tomoPanel').hidden=!tomos.length
  $('#tomoCount').textContent=(i+1)+' / '+tomos.length

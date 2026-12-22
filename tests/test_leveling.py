@@ -48,13 +48,18 @@ class LevelTests(unittest.TestCase):
             root=Path(d).resolve()
             f=root/'demo.mrc'
             f.write_bytes(Path('Demo/Phantom-1.mrc').read_bytes())
-            server=SimpleNamespace(inputs=[f],library_links={})
+            import threading
+            server=SimpleNamespace(inputs=[f],library_links={},input_lock=threading.Lock())
             initial=f.read_bytes()
             b=dict(index=0,dims=[192,192,64],angles=[0,0],margin=15,spacing=[4]*3,action='preview')
             p=lv.handle(server,root,b)
             b.update(action='generate',version=p['version'])
             result=lv.handle(server,root,b)
             self.assertEqual(initial,f.read_bytes())
+            request=dict(index=0,action='resolve',name=Path(result['path']).name)
+            self.assertEqual(lv.handle(server,root,request)['shape'],b['dims'])
+            with self.assertRaises(ValueError):
+                lv.handle(server,root,dict(request,name='../other_leveled.mrc'))
             data=np.frombuffer(initial,dtype='<i2',offset=1024)
             np.testing.assert_equal(np.fromfile(result['path'],dtype='<f4',offset=1024),data)
             for k,value in [('version','wrong'),('dims',[1]*3),('spacing',[1,1,2])]:

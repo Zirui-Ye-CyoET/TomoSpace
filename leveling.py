@@ -174,7 +174,7 @@ def generate(v,g,root,source,meta):
             raise ValueError("Input changed during export")
         with side.open('x',encoding='utf8') as f:
             created.append(side)
-            json.dump(dict(**meta,**g,source=str(source),output=out.name,
+            json.dump(dict(**meta,**g,source=str(source),output=out.name,outputVersion=lib.identity(out.stat()),
                            convention='XYZ zero-based voxel centers, column vectors, forward: source to output'),f,indent=2)
     except Exception:
         for file in created:
@@ -183,7 +183,40 @@ def generate(v,g,root,source,meta):
     return dict(path=str(out),transform=str(side))
 
 
+def resolve_variant(server,root,body):
+    # Only bind a verified sibling of the transform inside this project's output.
+    source=lib.input_path(server,body['index'])
+    folder=root/'Volume'/'Derived'
+    name=body['name']
+    if not isinstance(name,str) or '/' in name or '\\' in name or not name.endswith('_leveled.mrc'):
+        raise ValueError('Invalid derived volume name')
+    out=folder/name
+    side=out.with_suffix('.transform.json')
+    if any(p.resolve()!=p or not p.is_file() for p in (out,side)) or side.stat().st_size>131072:
+        raise ValueError('Derived MRC or its transform is missing from Volume/Derived')
+    meta=json.loads(side.read_text(encoding='utf8'))
+    if meta['source']!=str(source) or meta['version']!=lib.identity(source.stat()) or meta['output']!=name:
+        raise ValueError('Original file or calibration changed. Generate a new version.')
+    if meta.get('outputVersion',lib.identity(out.stat()))!=lib.identity(out.stat()):
+        raise ValueError('Derived file changed. Generate a new version.')
+    with source.open('rb') as f:
+        shape,_,_,perm=layout(f)
+        dims=[shape[i] for i in perm][::-1]
+    s=meta['settings']
+    g=grid(dims,s['angles'],s.get('band'),s['margin'])
+    if dims!=meta['originalShape'] or meta['shape']!=g['shape'] or any(not np.allclose(meta[k],g[k],atol=1e-8,rtol=0) for k in ('forward','inverse')):
+        raise ValueError('Inconsistent coordinate transform')
+    with out.open('rb') as f:
+        if list(struct.unpack('<3i',f.read(12)))!=g['shape'] or out.stat().st_size!=1024+4*math.prod(g['shape']):
+            raise ValueError('Derived grid mismatch')
+    with server.input_lock:
+        if out not in server.inputs:server.inputs+=(out,)
+        return dict(index=server.inputs.index(out),label=str(out),originalShape=dims,**g)
+
+
 def handle(server,root,body):
+    if body.get('action')=='resolve':
+        return resolve_variant(server,root,body)
     index = body['index']
     with JOBS, open_volume(server,index) as (f,info,version):
         shape,dtype,start,perm = layout(f)

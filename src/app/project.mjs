@@ -97,10 +97,18 @@ export function unpackSession(nodes, { views, oblique, displayFields }) {
   if (
     !Array.isArray(doc.entries) ||
     !doc.entries[doc.active] ||
-    (!doc.entries[doc.active].state && !doc.reviewOnly)
+    (!doc.entries[doc.active].state && !doc.reviewOnly && !doc.entries[doc.active].savedGrids?.some(([name,x])=>name===doc.entries[doc.active].versionKey&&x.state))
   )
     bad();
-  for (const { hash, name, state: s } of doc.entries) {
+  const grids=[]
+  for(const entry of doc.entries){
+    if(entry.savedGrids!=null&&!Array.isArray(entry.savedGrids))bad()
+    for(const [key,x] of entry.savedGrids||[]){
+      if(typeof key!=="string"||!x)bad()
+      grids.push({hash:entry.hash,name:key,state:x.state})
+    }
+  }
+  for (const { hash, name, state: s } of [...doc.entries,...grids]) {
     if (typeof name !== "string" || !/^[a-f0-9]{64}$/.test(hash)) bad();
     if (!s) continue;
     if (

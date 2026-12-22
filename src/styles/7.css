@@ -459,3 +459,4 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 }
 #startBody:has(#startEmpty:not([hidden])) #startTools .startLine{margin-top:0}
 #lvStatus:not(:empty){display:block;position:sticky;top:0;z-index:1;padding:8px;background:#293646;color:#ffda91}
+#galleryGrid .versionPicker{position:absolute;top:10px;right:10px;z-index:2;color:#89f5db;background:#11222ef5;border:1px solid #487879;border-radius:5px;max-width:53%;font-size:12px;padding:5px 8px}

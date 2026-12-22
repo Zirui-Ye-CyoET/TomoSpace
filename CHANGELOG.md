@@ -1,5 +1,12 @@
 # Release history
 
+## v0.8.0
+
+- **Gallery** groups registered leveled and binned files with Original. Choose a version on the thumbnail, then double-click for View or click Navigate. Save the project to remember the version. Keep the MRC and its transform together.
+- **Original coordinates** are used for derived particle exports through RELION · STA. QC, bookmarks and Model follow the volume. Returning to Original adds projected copies of derived regions, measurements and active segmentation layers. Rotated boxes use enclosing bounds, rectangle measurements use the diagonal and masks use nearest-neighbor sampling. Keep the source version for exact edits and history.
+- **Linux** creates TomoSpace/ in the calling directory on launch. Use a writable personal directory. An explicit workspace overrides this default. Installation and connecting the Bridge do not create a visible project folder.
+- **Start** supports Delete on selected rows and immediate Undo. Files stay on disk. Save important unsaved work before removing rows.
+
 ## v0.7.9
 
 - Allow Lamella Leveling after declaring input binning without resampling, including saved projects. Keep the original-grid check for resampled copies.

@@ -354,8 +354,10 @@ let streamLevel;
         tomoName: t.relGrid?.name || Runtime.relStem(t.originalName || t.name),
       });
       t.leveling.files.push(result);
+      const tile=gridXY.children[tomos.indexOf(t)]
+      if(tile?.entry===t)versionPicker(tile,t)
       touchProject();
-      message("Saved transform: " + result.transform);
+      message("Saved transform: " + result.transform + "\nChoose Leveled "+t.leveling.files.length+" on this Gallery card.");
     } catch (e) {
       message(e.message);
     } finally {
@@ -503,7 +505,7 @@ let streamLevel;
     dims = t === currentTomo && volume ? D : t?.cover?.shape || t?.stack?.shape;
     spacing = t && startSpacing(t);
     q("Tools").scrollTop = 0;
-    const reason = resampledGrid(t)
+    const reason = t?.variant ? "Select Original on the Gallery card to create another leveled version." : resampledGrid(t)
       ? "This volume was resampled. Open the original grid to level it."
       : !local || t?.index == null || chosen
         ? "Open the original MRC and project folder through the TomoSpace launcher."

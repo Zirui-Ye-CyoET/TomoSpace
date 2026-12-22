@@ -67,7 +67,7 @@ function syncRecord(t) {
       decision,
       thicknessRating,
       note,
-      slab,
+      slab:t.variant?t.originalGrid.review?.slab:slab,
       done,
     },
   });
@@ -697,6 +697,7 @@ async function commitHeader(restore) {
   const note = $("#diskNote"),
     selected = [...startSelection];
   if (!selected.length || applyingStart || projectBusy) return;
+  if(selected.some(t=>t.variant)){note.textContent="Select Original in Gallery before editing the source header.";return}
   const spacing = setupAxes.map(
     (input) => ($("#setupLink").checked ? setupAxes[0] : input).valueAsNumber,
   );

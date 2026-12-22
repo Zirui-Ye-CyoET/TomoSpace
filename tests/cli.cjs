@@ -27,7 +27,7 @@ const { createInterface } = require("node:readline");
     const cli =
       home +
       (system ? "/shared install/bin/tomospace" : "/.local/bin/tomospace");
-    assert.match(run(cli, ["--check"]), /TomoSpace 0.7.9/);
+    assert.match(run(cli, ["--check"]), /TomoSpace 0.8.0/);
     for (const [i, name] of ["a test.mrc", "b.mrc"].entries())
       fs.copyFileSync("Demo/Phantom-" + (i + 1) + ".mrc", path.join(cwd, name));
     for (const name of ["A", "B", "C"]) {
@@ -37,8 +37,10 @@ const { createInterface } = require("node:readline");
       fs.writeFileSync(path.join(dir, "ignore.txt"), "metadata");
       fs.symlinkSync(path.join(cwd, "a test.mrc"), path.join(dir, "link.mrc"));
     }
+    assert(!fs.existsSync(path.join(home,"TomoSpace")));
+    assert(!fs.existsSync(path.join(cwd,"TomoSpace")));
     server = spawn(cli, ["--bridge", "--port", "0"], {
-      cwd,
+      cwd:home,
       env,
       stdio: ["ignore", "pipe", "inherit"],
     });
@@ -86,10 +88,14 @@ const { createInterface } = require("node:readline");
       return page.frames().find((f) => f.url().endsWith("&full=1"));
     }
     const p = await open([]);
+    assert(!fs.existsSync(path.join(home,"TomoSpace")));
+    assert(fs.existsSync(path.join(cwd,"TomoSpace")));
     await p.waitForSelector("#newProject");
     assert(!(await p.isVisible("#resume")));
     await p.click("#importProject");
+    assert.equal(await p.inputValue("#path"),path.join(cwd,"TomoSpace"));
     await p.click("#pick");
+    await p.click("#dirUp:enabled");
     await p.click("#dirList button:text-is('A')");
     await p.click("#dirList button:text-is('nested')");
     await p.click("#dirTrail button:text-is('A')");
@@ -97,12 +103,14 @@ const { createInterface } = require("node:readline");
     assert.equal(await p.inputValue("#path"), path.join(cwd, "A"));
     await p.click("#welcomeBack");
     await p.click("#newProject");
+    assert.equal(await p.inputValue("#path"),path.join(cwd,"TomoSpace"));
     await p.click("#pick");
+    await p.click("#dirUp:enabled");
     await p.waitForSelector("#dirList button");
     const original = await p.inputValue("#path");
     await p.fill("#dirFilter", "A");
-    assert.equal(await p.locator("#dirList button:visible").count(), 1);
-    await p.click("#dirList button:visible");
+    assert.equal(await p.locator("#dirList button:visible").count(), 2);
+    await p.click("#dirList button:text-is('A')");
     await p.click("#dirList button:text-is('nested')");
     await p.waitForSelector("#useFolder:enabled");
     assert.equal(
@@ -112,7 +120,9 @@ const { createInterface } = require("node:readline");
     await p.click("#dirUp");
     await p.click("#cancelFolder");
     assert.equal(await p.inputValue("#path"), original);
+    assert.equal(await p.inputValue("#path"),path.join(cwd,"TomoSpace"));
     await p.click("#pick");
+    await p.click("#dirUp:enabled");
     await p.click("#dirList button:text-is('B')");
     await p.click("#useFolder");
     assert.equal(await p.inputValue("#path"), path.join(cwd, "B"));
@@ -169,6 +179,18 @@ const { createInterface } = require("node:readline");
       "PASS welcome, workspace picker and recursive folder queue with pending volume",
     );
 
+    await a.click("#startNone");
+    await a.locator("#startRows button").first().click();
+    await p.keyboard.press("Delete");
+    await a.waitForFunction(()=>tomos.length===3);
+    assert(fs.existsSync(path.join(cwd,"a test.mrc")));
+    await a.click("#startMessage button");
+    await a.waitForFunction(()=>tomos.length===4&&!warming);
+    await a.click("#startAll");
+    await p.keyboard.press("Delete");
+    await a.waitForSelector("#startEmpty");
+    assert.equal(await a.evaluate(()=>tomos.length),0);
+    console.log("PASS CWD bridge, Start Delete, Undo and empty list");
     await p.close();
     const q = await open(["*.mrc"]);
     const f = await full(q);
@@ -240,6 +262,7 @@ const { createInterface } = require("node:readline");
     assert(picked.r.head[2] > picked.r.tail[2]);
     const star = await f.evaluate(() => {
       currentTomo.relGrid = { name: "TS_005" };
+      document.querySelector("#relScope").value="one";
       return relBuild()[0][1];
     });
     assert(
@@ -268,6 +291,34 @@ const { createInterface } = require("node:readline");
     console.log(
       "PASS leveling, axis picking, projected coordinates, derived MRC and sidecar",
     );
+    await f.evaluate(()=>showGallery());
+    await f.waitForFunction(()=>!warming);
+    const menu=f.locator(".versionPicker").first();
+    await menu.selectOption({index:1});
+    await f.waitForFunction(()=>currentTomo?.variant&&!switching&&!warming);
+    assert.deepEqual(await f.evaluate(()=>D.slice()),picked.s.shape);
+    assert.equal(await f.evaluate(()=>tomos.length),2);
+    const derivedStar=await f.evaluate(()=>{document.querySelector("#relScope").value="one";return relBuild()[0][1]});
+    assert.equal(derivedStar,star);
+    await f.locator("#galleryGrid button").first().dblclick();
+    await f.waitForSelector("#viewXY");
+    await f.click("#rvBookmark");
+    await f.click("#goNavigate");
+    await f.waitForFunction(()=>!gallery.open);
+    await f.evaluate(()=>{const z=D[2]>>1,x=D[0]>>1,y=D[1]>>1;addLayer();activeLayer.strokes.push(planeStroke(new Uint8Array(49).fill(1),[0,1,2],z,[[x-3,y-3,z],[x+4,y+4,z+1]],"test"))});
+    await f.evaluate(()=>{projectField.value="Versions";return writeProject()});
+    await f.evaluate(()=>showGallery());
+    await f.waitForFunction(()=>!warming);
+    await menu.selectOption("");
+    await f.waitForFunction(()=>!currentTomo?.variant&&!switching&&!warming);
+    assert(await f.evaluate(()=>layers.some(m=>m.gridOrigin&&m.strokes.length)));
+    const back=await f.evaluate(()=>objects.flatMap(o=>o.records||[]).find(r=>r.head));
+    assert(back.head.every((v,i)=>Math.abs(v-picked.r.head[i])<1e-7));
+    assert.equal(await f.evaluate(()=>currentTomo.review.marks.length),1);
+    await f.evaluate(()=>readProject(()=>projectRequest("open","Versions.tsp")));
+    assert(await f.evaluate(()=>!!currentTomo?.variant),await f.textContent("#projectStatus"));
+    console.log("PASS Leveled Gallery, View, Navigate, STAR, inverse axis and TSP resume");
+    await f.evaluate(()=>closeGallery());
     await f.click("#tomoNext");
     await f.waitForFunction(() => currentTomo?.name === "b.mrc" && !switching);
     await f.click("#modToggle");
@@ -303,6 +354,6 @@ const { createInterface } = require("node:readline");
     fs.rmSync(home, { recursive: true, force: true });
   }
 })().catch((e) => {
-  console.error(e.message);
+  console.error(e.stack);
   process.exitCode = 1;
 });

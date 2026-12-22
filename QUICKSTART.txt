@@ -1,9 +1,9 @@
-TomoSpace 0.7.9
+TomoSpace 0.8.0
 
 1. Extract the Desktop ZIP. Run Start_TomoSpace.cmd with Python 3.11 or 3.12 installed.
 2. Keep the terminal open. Choose New Project and a writable folder, or Import Project > Choose .tsp… > Done. Done restores the saved screen. For SSH sessions choose the server .tsp in the Linux workspace.
-3. In Start use +Tomo. To group data first, use Library > + Folder > Open in Start.
-4. Click Gallery cards to toggle selection. Double-click for View or use Navigate for one volume.
+3. In Start use +Tomo. Delete removes selected rows only. Use Undo to restore them. To group data first, use Library > + Folder > Open in Start.
+4. Choose Original or a registered version on the thumbnail. Click Gallery cards to toggle selection. Double-click for View or use Navigate for one volume.
 5. In View press F for Focus and Ctrl+T for QC and markers. In Navigate use Ctrl+T or click T in the XY toolbar. Semicolon and apostrophe toggle side panels.
 6. Save from Session and verify the displayed path. Keep raw files available.
 
@@ -12,3 +12,5 @@ See outputs/Manual.md for calibration, recovery and more shortcuts.
 Library 2.0: star a row or save filters under Smart collections. Open Batch progress to see completion by date. Run Source tools > Check duplicates before moving older sources. See the field guide for relinking precautions.
 
 In Navigate press M. Choose Center only or Tail → Head. Use Pick to add with the left button. Export particles writes a ZIP. See outputs/Manual.md before using PEET tables.
+
+On Linux run tomospace from your working directory. The default workspace is ./TomoSpace/.

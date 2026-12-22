@@ -12,7 +12,7 @@ if [[ "$prefix" = /usr/local && $EUID != 0 ]]; then
 fi
 /usr/bin/python3 -I -B -c 'import sys, sqlite3, numpy; assert sys.version_info >= (3,9)' || {
  echo 'Install Python 3.9+ and python3-numpy with the system package manager.' >&2; exit 1; }
-dest="$prefix/lib/tomospace/0.7.9"
+dest="$prefix/lib/tomospace/0.8.0"
 bin="$prefix/bin/tomospace"
 if [[ -L "$bin" || -e "$bin" && ! -f "$bin" ]] || { [[ -f "$bin" ]] && ! grep -qx '# TomoSpace system command' "$bin"; }; then
  echo "Existing command left unchanged: $bin" >&2; exit 1

@@ -21,7 +21,7 @@ const gallery=$('#gallery'),gridXY=$('#galleryGrid'),viewXY=$('#viewXY')
 let browsing=-1,enterTime=null,opening=false,gridScroll=0
 function galleryTitle(el,i,indices=null){
  const entry=tomos[i],name=document.createElement('span')
- name.textContent=entry.name;el.title=entry.label||entry.name
+ name.textContent=entry.name+(entry.variant&&indices?" · "+gridTitle(entry):"");el.title=entry.label||entry.name
  el.replaceChildren(name)
  function mark(end){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
@@ -601,6 +601,7 @@ function flushBin(){
 }
 $('#setBin').onclick=()=>{binEdited=true;flushBin()}
 function binDraft(t){
+ if(t.variant)throw Error("Select Original in Gallery before changing binning.")
  if(binIn.validity.badInput||binOut.validity.badInput)throw Error('Invalid binning factor')
  if(!t.cover)throw Error('Slice unavailable · '+t.name)
  const input=binIn.value?binIn.valueAsNumber:startDraft(t).input||binInfo(t),target=binOut.value?binOut.valueAsNumber:input
@@ -661,6 +662,16 @@ async function createBinned(t,d){
  await linkVolume(t,stem,d.input)
  await linkVolume(next,stem,d.target)
  t.factor=d.input
+ if(local?.streaming&&t.index!=null){
+  const registered=await registerBin(t,name,factor,d.input)
+  if(registered){
+   const linked=await resolveGrid(t,name)
+   shareGrid(t,linked)
+   linked.name=d.name||t.name
+   await prepareMiddle(linked,document.createElement('div'),new AbortController().signal)
+   return linked
+  }
+ }
  const plate=document.createElement('div')
  await prepareMiddle(next,plate)
  return next
@@ -675,7 +686,7 @@ async function confirmStart(){
  if(!flushBin())return false
  for(const t of tomos){
   const d=startDraft(t)
-  if(t.mdoc?.input&&!d.restore){
+  if(!t.variant&&t.mdoc?.input&&!d.restore){
    const input=d.input||binInfo(t)
    changes.set(t,{...d,input,spacing:d.spacing||inferredSpacing(t,d)})
   }
@@ -702,6 +713,7 @@ async function confirmStart(){
    if(!tomos.includes(t)){changes.delete(t);continue}
    if(d.target||d.restore){
     const next=d.restore?await restorePrevious(t):await createBinned(t,d)
+    if(d.restore&&t.variant){if(t===currentTomo)rememberTomo();await makeGridCopies(t);shareGrid(t,next)}
     if(t===currentTomo&&!(await switchTomo(next)))throw Error(tomoNote.textContent)
     if(d.spacing){
      t.calibration=d.spacing.slice()
@@ -849,6 +861,7 @@ function showGallery(){
  const focus=previous>=0?previous:tomos.indexOf(currentTomo)
  for(const tile of gridXY.children){
   tile.classList.toggle('current',tile===gridXY.children[focus])
+  versionPicker(tile,tile.entry)
   const rv=tile.entry.review
   galleryQC(tile);tile.querySelector('.qcBadge')?.remove()
   if(rv?.decision||rv?.marks.length||rv?.shots.length){
@@ -926,6 +939,7 @@ function stepGallery(delta){
  showXY(list[list.indexOf(browsing)+delta])
 }
 function galleryKeys(e){
+ if(e.target.closest(".versionPicker"))return
  if(e.target.id==='rvTags'||e.target.closest('.marginPair'))return
  const direction=Runtime.historyDirection(e)
  if(direction&&browsing>=0&&!lockedReview()&&!e.target.closest('input,textarea,select,[contenteditable=true]')&&$('#summaryWorkspace').hidden){
@@ -938,6 +952,9 @@ function galleryKeys(e){
  if(e.target.closest('#reviewPanel input,#reviewPanel textarea,#reviewPanel select')&&e.key==='Enter'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();e.target.blur();return}
  if(applyingStart){e.preventDefault();return}
  if(!$('#startPage').hidden){
+  if(e.key==='Delete'&&!e.repeat&&!e.target.closest('input,textarea,select,[contenteditable=true]')){
+   e.preventDefault();removeStartRows();return
+  }
   if(e.key==='Escape'&&!e.target.matches('input')){e.preventDefault();showGallery()}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'&&!e.target.matches('input')){
    e.preventDefault();$(e.shiftKey?'#startNone':'#startAll').click()

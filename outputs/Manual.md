@@ -1,6 +1,13 @@
-# TomoSpace 0.7.9 field guide
+# TomoSpace 0.8.0 field guide
 
-**Lamella Leveling in v0.7.9** — For an existing Bin4 volume, set Input × to 4 and leave Target × empty or set it to 4. The original grid remains available for leveling in View and Navigate, including in saved v0.7.8 projects. Use the original grid for volumes resampled in TomoSpace.
+## v0.8.0
+
+- **Gallery** groups registered leveled and binned files with Original. Choose a version on the thumbnail, then double-click for View or click Navigate. Save the project to remember the version. Keep the MRC and its transform together.
+- **Original coordinates** are used for derived particle exports through RELION · STA. QC, bookmarks and Model follow the volume. Returning to Original adds projected copies of derived regions, measurements and active segmentation layers. Rotated boxes use enclosing bounds, rectangle measurements use the diagonal and masks use nearest-neighbor sampling. Keep the source version for exact edits and history.
+- **Linux** creates TomoSpace/ in the calling directory on launch. Use a writable personal directory. An explicit workspace overrides this default. Installation and connecting the Bridge do not create a visible project folder.
+- **Start** supports Delete on selected rows and immediate Undo. Files stay on disk. Save important unsaved work before removing rows.
+
+**Existing Bin4 volumes** — For an existing Bin4 volume, set Input × to 4 and leave Target × empty or set it to 4. The original grid remains available for leveling in View and Navigate, including in saved v0.7.8 projects. Use the original grid for volumes resampled in TomoSpace.
 
 ## Start a session
 
@@ -72,7 +79,7 @@ Create a layer before experimenting. History retains up to 100 layer and selecti
 - Automatic saves and rotated copies are written directly into Project/.recovery and are available in Recent & recovery after exit. Back up hidden files too. Legacy files stay in place.
 - Save the project to preserve Start membership, binning choices, View and Summary settings. A completed 4x to 8x conversion shows an 8x current input and the applied recipe. Use previous volume checks the prior source when available. If sources are unavailable, check the saved list and locate the originals. Older files cannot supply settings that were never recorded.
 
-## Annotation workspace in 0.7.9
+## Annotation workspace in 0.8.0
 
 Press M in Navigate. In Object Properties choose Center only and Pick center, or Tail → Head. Middle-click adds directly. In Pick mode use left clicks. After the tail you can scroll to another depth. Click the head to commit one particle. Escape cancels a draft. Use Flip to swap endpoints. Select Move center, Move head or Move tail and right-click the new position. Review shows XY crops with batch ratings. Double-click to locate. Native Model JSON v2 keeps IDs, QC and named endpoints. Use new filenames when upgrading.
 

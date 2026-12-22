@@ -33,7 +33,11 @@ export function relAngles([x, y, z]) {
     s < 1e-10 ? 0 : Math.atan2(y[2], x[2]),
     Math.atan2(s, z[2]),
     s < 1e-10 ? Math.atan2(y[0], y[1]) : Math.atan2(z[1], -z[0]),
-  ].map((v) => v / rad);
+  ].map((v) => {
+    const degrees = v / rad;
+    // Use one representation at the STAR precision boundary after grid rotations.
+    return degrees.toFixed(9) === "-180.000000000" ? 180 : degrees;
+  });
 }
 export function relApply(m, p) {
   return p.map((_, i) =>

@@ -1,6 +1,13 @@
-# TomoSpace v0.7.9
+# TomoSpace v0.8.0
 
-**Lamella Leveling in v0.7.9** — For an existing Bin4 volume, set Input × to 4 and leave Target × empty or set it to 4. The original grid remains available for leveling in View and Navigate, including in saved v0.7.8 projects. Use the original grid for volumes resampled in TomoSpace.
+## v0.8.0
+
+- **Gallery** groups registered leveled and binned files with Original. Choose a version on the thumbnail, then double-click for View or click Navigate. Save the project to remember the version. Keep the MRC and its transform together.
+- **Original coordinates** are used for derived particle exports through RELION · STA. QC, bookmarks and Model follow the volume. Returning to Original adds projected copies of derived regions, measurements and active segmentation layers. Rotated boxes use enclosing bounds, rectangle measurements use the diagonal and masks use nearest-neighbor sampling. Keep the source version for exact edits and history.
+- **Linux** creates TomoSpace/ in the calling directory on launch. Use a writable personal directory. An explicit workspace overrides this default. Installation and connecting the Bridge do not create a visible project folder.
+- **Start** supports Delete on selected rows and immediate Undo. Files stay on disk. Save important unsaved work before removing rows.
+
+**Existing Bin4 volumes** — For an existing Bin4 volume, set Input × to 4 and leave Target × empty or set it to 4. The original grid remains available for leveling in View and Navigate, including in saved v0.7.8 projects. Use the original grid for volumes resampled in TomoSpace.
 
 A personal cryo-ET workspace for MRC browsing, multi-volume review, QC and detailed inspection. Start with the [field guide](outputs/Manual.md).
 
@@ -12,7 +19,7 @@ Use **Import Project → Choose server .tsp…** over SSH. Select a Linux worksp
 
 Start queues streaming originals (16 MiB or larger) one by one on import. View and Navigate reuse decoded data. **Ready** means decoded, **Cached** means the browser can decode the local file again without another whole-volume transfer. The 16 GiB default is a decoded cache target, excluding active tools, previews and browser file storage. Reduce it on smaller computers. Disable **Preload original** before import for slice-only work. Refreshing the tab or reopening the project starts a new cache session.
 
-[Chinese manual](guides/TomoSpace-v0.7.9-zh.md) · [Packages](packages)
+[Chinese manual](guides/TomoSpace-v0.8.0-zh.md) · [Packages](packages)
 
 ## Windows
 

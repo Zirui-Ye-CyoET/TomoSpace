@@ -100,7 +100,7 @@ function trimOriginals(reserve = 0, keep = null) {
 }
 function scheduleOriginal() {
   for (const t of originals.keys())
-    if (!tomos.includes(t) || !originalJob(t)) discardOriginal(t);
+    if (!listedGrid(t) || !originalJob(t)) discardOriginal(t);
   if (preloadEnabled())
     for (const t of tomos) {
       if (
@@ -154,7 +154,7 @@ async function pumpOriginals() {
     controller: { signal },
   } = j;
   function progress(x) {
-    if (signal.aborted || !tomos.includes(t))
+    if (signal.aborted || !listedGrid(t))
       throw new DOMException("Cancelled", "AbortError");
     const n = Math.floor(x * 100);
     if (j.percent !== n) {

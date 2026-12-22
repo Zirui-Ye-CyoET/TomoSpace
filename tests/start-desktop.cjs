@@ -7,7 +7,7 @@ def serve(*args,**kwargs):
     app.pick_local=lambda kind: [str(app.Path('Demo/Phantom-1.mrc').resolve())]
     return original(*args,**kwargs)
 app.serve=serve
-sys.argv=['tomospace','--no-browser']
+sys.argv=['tomospace','--no-browser','--workspace',str(app.Path.home()/'TomoSpace')]
 runpy.run_path('tomospace',run_name='__main__')`;
  const server=spawn('python3',['-c',script],{env:{...process.env,HOME:home},stdio:['ignore','pipe','inherit']});
  const b=await chromium.launch({args:['--enable-unsafe-swiftshader']});

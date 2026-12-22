@@ -79,6 +79,7 @@ $('#starLoad').onclick=()=>{
  if(request&&request.volume===volume)openModel(request.file,request.star,$('#starNames').value)
 }
 async function saveModel(format){
+ if(currentTomo?.variant&&['r3','r5'].includes(format)){modelStatus.textContent="Use RELION · STA for original-grid coordinates.";return}
  const name=modelStem()+({mod:'.mod',r3:'.relion3.star',r5:'.relion5.star',native:'.model.json'})[format],rev=modelRevision
  try{
   const blob=format==='mod'?encodeMod():format==='native'?new Blob([nativeModel()],{type:'application/json'}):encodeStar(format==='r5'?5:3)

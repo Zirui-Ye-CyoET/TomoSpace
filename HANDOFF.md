@@ -1,3 +1,7 @@
+# TomoSpace v0.8.0
+
+Gallery version switching lives in src/legacy/27-versions.js. Register new outputs with a stable parent, a verified server reference and forward/inverse voxel-center matrices. Never infer lineage from a file name alone. tests/cli.cjs uses synthetic data for Bridge cwd, Delete/Undo, Leveled, exact oriented STAR comparison, mapped mask and project resume. 47 JS and 22 Python checks passed. Verify real workstation volumes, large masks, external RELION extraction and Windows SSH separately. Grid-specific histories remain in their own versions.
+
 # TomoSpace v0.7.9
 
 Equal positive integer input and target factors declare existing sampling. Prior volumes and changed binning still indicate derived data. Tested tests/resume-server.cjs with TS_PREVIOUS pointing at the v0.7.8 launcher. Synthetic Bin4 restored with enabled Navigate leveling, Apply and picking controls. 47 JS and 22 Python unit checks passed. Confirm on the user's actual workstation and projects separately.

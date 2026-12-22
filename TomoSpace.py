@@ -175,6 +175,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(tag)
                 if not re.fullmatch('[a-f0-9]{64}',key):raise ValueError('Invalid source reference')
                 dest=links/key
+                if not dest.exists() and ROOT==Path.home()/'.local'/'state'/'tomospace'/'profile':
+                    dest=Path.home()/'TomoSpace'/'Project'/'.links'/key
                 if dest.resolve()!=dest or not dest.is_file():return self.reply('null')
                 raw=dest.read_text(encoding='utf8')
                 path=Path(raw)

@@ -6,9 +6,9 @@ if [ "$(id -u)" = 0 ]; then echo 'Run as your regular account, without sudo.' >&
 src=$(cd "$(dirname "$0")" && pwd)
 python=$(python3 -c 'import sys;print(sys.executable)')
 "$python" -B "$src/app/tomospace" --remote --check
-dest="$HOME/.local/lib/tomospace-0.7.9"
+dest="$HOME/.local/lib/tomospace-0.8.0"
 bin="$HOME/.local/bin/tomospace"
-work="${TOMOSPACE_WORKSPACE:-$HOME/TomoSpace}"
+work="$HOME/.local/state/tomospace/profile"
 if [ -L "$bin" ] || { [ -e "$bin" ] && ! grep -qx '# TomoSpace managed command' "$bin"; }; then
  echo "Existing command left unchanged: $bin" >&2; exit 1
 fi

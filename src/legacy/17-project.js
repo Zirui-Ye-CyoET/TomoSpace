@@ -66,7 +66,8 @@ async function writeProject(auto=false,copy=false){
  const id=copy?projectID():appState.project.id,queue=tomos.slice(),dest=directoryKey
  await flushRecords()
  const entries=[]
- for(const t of queue){
+ for(const row of queue){
+  const t=sourceGrid(row)
   if(!t.digest)projectNote('Checking · '+t.name)
   const hash=await fingerprint(t)
   const ref=await projectVolumeRef(t)
@@ -75,7 +76,7 @@ async function writeProject(auto=false,copy=false){
  if(!projectAllowed()||currentTomo&&!queue.includes(currentTomo)||queue.length!==tomos.length||queue.some((t,i)=>t!==tomos[i]))throw Error('Workspace changed. Retry save.')
  if(browsing>=0)rvFlush()
  rememberTomo()
- queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,leveling:t.leveling,relGrid:t.relGrid,annotationObjects:t.annotationObjects,annotationLabels:t.annotationLabels,library:t.library,tags:t.tags,originalName:t.originalName,calibration:t.calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,binRecipe:t.binRecipe,mdoc:t.mdoc,review:t.review,viewPosition:t.stack?.position||t.viewPosition,viewAngles:t.stack?.angles||t.viewAngles}))
+ queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,leveling:t.leveling,relGrid:t.relGrid,annotationObjects:t.annotationObjects,annotationLabels:t.annotationLabels,library:t.library,tags:t.tags,originalName:sourceGrid(t).originalName,calibration:sourceGrid(t).calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,binRecipe:t.binRecipe,mdoc:t.mdoc,review:t.review,viewPosition:t.stack?.position||t.viewPosition,viewAngles:t.stack?.angles||t.viewAngles,...gridSave(t)}))
  const slice=oblique.on?Object.fromEntries(['axis','pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'].map(k=>[k,oblique[k]])):null
  if(slice){slice.depth=$('#slImg').value;slice.mode=$('#slMode').value}
  const rev=appState.project.revision,data=packSession({entries,ui:projectUI(),slabMargin,active:currentTomo?queue.indexOf(currentTomo):Math.max(0,browsing),reviewOnly:!currentTomo,reviewIndex:browsing,layerSerial,sequence,layout:layoutData(),model:modOn,slice,measuring,ruler})
@@ -120,6 +121,11 @@ async function decodeTsp(blob){
        lv.files.some(f=>typeof f?.path!=='string'||typeof f.transform!=='string'))
       throw Error('Invalid lamella settings')
    }
+   if(entry.derivatives && (!Array.isArray(entry.derivatives)||entry.derivatives.some(f=>typeof f?.path!=="string"||!/^[a-f0-9]{64}$/.test(f.ref)||!Number.isSafeInteger(f.factor)||f.factor<2)))throw Error("Invalid variant list")
+   for(const [,saved] of entry.savedGrids||[]){
+    const ids=new Set()
+    for(const o of saved.state?.model?.objects||saved.annotationObjects||[])Runtime.validateRecords(o,ids)
+   }
    const ids=new Set()
    for(const o of entry.state?.model?.objects||entry.annotationObjects||[])Runtime.validateRecords(o,ids)
   }
@@ -140,7 +146,7 @@ function previewReload(doc){
   const row=document.createElement('button'),d=doc.ui?.drafts?.[i]
   row.className='startCols'
   row.classList.toggle('chosen',!!doc.ui?.selected?.[i])
-  const bin=(d?.input||src.factor||'?')+'×'+(d?.target?' → '+d.target+'×':'')
+  const bin=(d?.input||src.displayFactor||src.factor||'?')+'×'+(d?.target?' → '+d.target+'×':'')
   for(const value of [String(i+1).padStart(3,'0'),d?.name||src.name,'Queued','—',bin]){
    const cell=document.createElement('span')
    cell.title=cell.textContent=value
@@ -176,7 +182,7 @@ async function readProject(read,startFirst=false,serverSelection=null){
     startMessage.textContent='Loading tomograms · '+(i+1)+' / '+rows.length
    }
    if(!src.ref&&task.matches.has(src.hash)){if(status)status.textContent='Verified';continue}
-   const candidates=tomos.filter(t=>t.digest===src.hash||t.name===src.name)
+   const candidates=tomos.map(sourceGrid).filter(t=>t.digest===src.hash||t.name===src.name)
    if(local&&src.ref){
     try{const t=JSON.parse(await postLocal('/project/resolve',src.ref));if(t)candidates.unshift(t)}catch{}
    }
@@ -229,10 +235,6 @@ async function resumeProject(){
  })
  if(warming){warmAbort.abort();await warmTask}
  if(gallery.open&&!startFirst)closeGallery()
- const prev=tomos.slice(),entry=entries[doc.active],state=entry.state
- const defer=!currentTomo&&doc.ui?.page!=='navigate'&&(await inspectInput(entry))?.large
- const cached=localDensity(currentTomo)
- if(cached&&currentTomo.index!=null&&entry.index===currentTomo.index&&entry.stamp===currentTomo.stamp&&entry.digest===currentTomo.digest)entry.resumeVolume=cached
  const oldMargin=slabMargin
  const oldDest=local&&{path:local.path,key:directoryKey}
  if(dest&&dest.key!==directoryKey){
@@ -240,9 +242,14 @@ async function resumeProject(){
   if(dirtyModel){await flushModel();if(dirtyModel)throw Error('Save model before switching workspaces.')}
   useServerWorkspace(dest)
  }
+ await registerSources(entries,{},true)
+ for(let i=0;i<entries.length;i++)entries[i]=await restoreGrid(entries[i],doc.entries[i])
+ const prev=tomos.slice(),entry=entries[doc.active],state=entry.state
+ const defer=!currentTomo&&doc.ui?.page!=='navigate'&&(await inspectInput(entry))?.large
+ const cached=localDensity(currentTomo)
+ if(cached&&currentTomo.index!=null&&entry.index===currentTomo.index&&entry.stamp===currentTomo.stamp&&entry.digest===currentTomo.digest)entry.resumeVolume=cached
  releaseOriginal()
  setMargin(doc.slabMargin)
- await registerSources(entries,{},true)
  projectNote('Restoring · '+name)
  tomos.splice(0,tomos.length,...entries)
  if(!defer&&!await switchTomo(entry,true,f=>projectNote('Restoring · '+name+' · '+Math.floor(100*f)+'%'))){
@@ -255,13 +262,13 @@ async function resumeProject(){
  importLayout(doc.layout);layoutWrite()
  if(!defer){
  if(doc.model)modelMode(true)
- if(doc.slice){
+ if(doc.slice&&!entry.versionWarning){
   slicerMode(true);setAxis(doc.slice.axis)
   for(const k of ['pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'])if(Object.hasOwn(doc.slice,k))oblique[k]=doc.slice[k]
   $('#slImg').value=doc.slice.depth;$('#slMode').value=doc.slice.mode
   P=state.P.slice();finishSlice()
  }
- measuring=!!doc.measuring;ruler=doc.ruler
+ measuring=!entry.versionWarning&&!!doc.measuring;ruler=entry.versionWarning?null:doc.ruler
  if(measuring&&!oblique.on)showTool('measurePanel')
  else if(enabled&&!doc.model&&!doc.slice)showTool('roiPanel')
  updatePanel();render()
@@ -270,6 +277,7 @@ async function resumeProject(){
  appState.project.pending=null;$('#relinkBox').hidden=$('#saveNameRow').hidden=true
  projectNote('Opened · '+name+(entries.some(t=>t.recalibrated)?' · Updated MRC calibration':''));projectMenu(false)
  restoreProjectUI(doc.ui,entries)
+ if(entries.some(t=>t.versionWarning))projectNote('Derived volume unavailable · Original restored',true)
  scheduleOriginal()
  lockReload(false)
  const ui=doc.ui, page=ui?.page||(doc.reviewIndex>=0?'view':doc.reviewOnly?'start':'navigate')

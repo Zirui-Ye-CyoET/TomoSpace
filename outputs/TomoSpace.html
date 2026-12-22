@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.9</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.8.0</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--ui-bg,#0a0d11);color:var(--ui-text,#dce2ea);font:13px "Segoe UI",sans-serif;min-width:970px;display:grid;grid-template-rows:54px 1fr 36px;height:100vh;min-height:660px}header,footer,.bar{display:flex;align-items:center;gap:12px;background:var(--ui-panel,#191f27);padding:0 16px}strong{font-size:18px;letter-spacing:-.6px}b,em{color:var(--ui-accent,#64dec8);font-style:normal}small,label{color:var(--ui-soft,#99a9bb);font-size:12px}small{margin-right:auto}button,input{font:inherit;color:inherit;background:var(--ui-raised,#262f3a);border:1px solid var(--ui-line,#394452);border-radius:5px;padding:7px;cursor:pointer}button:hover{border-color:var(--ui-accent,#64dec8)}.on{color:var(--ui-accent,#64dec8);background:var(--ui-active,#173939);border-color:var(--ui-accent,#31766c)}main{display:grid;grid-template-columns:1fr 252px;gap:4px;min-height:0}section{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:1fr 1fr;gap:4px;min-height:0}article{position:relative;background:#10151c;overflow:hidden}canvas{position:absolute;top:33px;left:0;width:100%;height:calc(100% - 33px);cursor:crosshair;touch-action:none}.bar{height:33px;padding:0 12px;font:12px Consolas,monospace;justify-content:space-between}.bar span{color:var(--ui-soft,#a6b6c8)}aside{padding:16px;background:var(--ui-panel,#191f27);overflow:auto}h3{font-size:11px;color:var(--ui-soft,#a7b7ca);letter-spacing:1.5px;margin:0 0 12px}hr{border:none;border-top:1px solid var(--ui-line,#303844);margin:18px 0}p{line-height:1.55;color:var(--ui-soft,#adbaca);font-size:12px}aside button{width:100%;margin-top:8px}#focus{background:var(--ui-accent,#63dcc5);color:var(--ui-ink,#102823);font-weight:600}#grid{display:grid;grid-template-columns:20px 1fr 1fr;align-items:center;gap:6px}input{width:100%;min-width:0;accent-color:var(--ui-accent,#64dec8)}output,footer{font:12px Consolas,monospace}output{display:block;margin-top:12px;color:#ffbd76}footer{justify-content:space-between}#note{color:#ffbd76}
 section{grid-template-columns:3fr 2fr;grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -1187,6 +1187,7 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 }
 #startBody:has(#startEmpty:not([hidden])) #startTools .startLine{margin-top:0}
 #lvStatus:not(:empty){display:block;position:sticky;top:0;z-index:1;padding:8px;background:#293646;color:#ffda91}
+#galleryGrid .versionPicker{position:absolute;top:10px;right:10px;z-index:2;color:#89f5db;background:#11222ef5;border:1px solid #487879;border-radius:5px;max-width:53%;font-size:12px;padding:5px 8px}
 </style><div id="navTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong><nav><button id="projectsBtn">Project</button><button id="openLibrary">Library</button><button id="navStart">Start</button><button id="galleryBtn">Gallery</button><button id="navView">View</button><button id="navSummary">Summary</button></nav></div><header><button class="on" id="open" title="Use desktop picker for Library and original header updates. Shift-click for browser files.">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small></small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><div id="layoutBtns"><button id="leftBtn" title="Left panel">◧</button><button id="focusAll" title="Toggle panels (F)">Focus</button><button id="rightBtn" title="Right panel">◨</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure · D</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header><div id="projectMenu" hidden role="region" aria-label="Project">
 <h3>Project <button id="closeProject" title="Close">×</button></h3>
 <label>Project name<input id="projectName" type="text" maxlength="64" placeholder="My project"></label>
@@ -2295,7 +2296,7 @@ window.welcomeProject = function (cfg, enter) {
   #dirPath{font:13px/1.5 monospace;max-height:72px;overflow:auto;overflow-wrap:anywhere;color:#9ddcca}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.9</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.8.0</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
@@ -2858,9 +2859,17 @@ var Runtime = (function(exports) {
     const doc = table[0];
     if (!Number.isSafeInteger(doc?.layerSerial) || !Number.isSafeInteger(doc?.sequence) || !Number.isInteger(doc.active))
       bad();
-    if (!Array.isArray(doc.entries) || !doc.entries[doc.active] || !doc.entries[doc.active].state && !doc.reviewOnly)
+    if (!Array.isArray(doc.entries) || !doc.entries[doc.active] || !doc.entries[doc.active].state && !doc.reviewOnly && !doc.entries[doc.active].savedGrids?.some(([name, x]) => name === doc.entries[doc.active].versionKey && x.state))
       bad();
-    for (const { hash, name, state: s } of doc.entries) {
+    const grids = [];
+    for (const entry of doc.entries) {
+      if (entry.savedGrids != null && !Array.isArray(entry.savedGrids)) bad();
+      for (const [key, x] of entry.savedGrids || []) {
+        if (typeof key !== "string" || !x) bad();
+        grids.push({ hash: entry.hash, name: key, state: x.state });
+      }
+    }
+    for (const { hash, name, state: s } of [...doc.entries, ...grids]) {
       if (typeof name !== "string" || !/^[a-f0-9]{64}$/.test(hash)) bad();
       if (!s) continue;
       if (!s.imageStack?.includes(s.currentImage) || !s.imageStack[0].locked || !s.logbook?.entries?.[s.logbook.pos] || s.planes?.length !== views.length || !views[s.primary] || !views[s.selected] || !Array.isArray(s.R) || s.R.length !== 2 || s.measures.some((m) => !views.includes(m.v) && m.v !== oblique) || ![s.P, s.spacing].every(
@@ -4386,7 +4395,10 @@ var Runtime = (function(exports) {
       s < 1e-10 ? 0 : Math.atan2(y[2], x[2]),
       Math.atan2(s, z[2]),
       s < 1e-10 ? Math.atan2(y[0], y[1]) : Math.atan2(z[1], -z[0])
-    ].map((v) => v / rad);
+    ].map((v) => {
+      const degrees = v / rad;
+      return degrees.toFixed(9) === "-180.000000000" ? 180 : degrees;
+    });
   }
   function relApply(m, p) {
     return p.map(
@@ -11334,7 +11346,7 @@ appState.tools.shortcut('display',e=>{
  if(switching){e.stopImmediatePropagation();e.preventDefault()}
 },true)
 function listTomos(){
- for(const t of originals.keys())if(!tomos.includes(t))discardOriginal(t)
+ for(const t of originals.keys())if(!listedGrid(t))discardOriginal(t)
  const i=tomos.indexOf(currentTomo)
  $('#tomoPanel').hidden=!tomos.length
  $('#tomoCount').textContent=(i+1)+' / '+tomos.length
@@ -11389,7 +11401,7 @@ const gallery=$('#gallery'),gridXY=$('#galleryGrid'),viewXY=$('#viewXY')
 let browsing=-1,enterTime=null,opening=false,gridScroll=0
 function galleryTitle(el,i,indices=null){
  const entry=tomos[i],name=document.createElement('span')
- name.textContent=entry.name;el.title=entry.label||entry.name
+ name.textContent=entry.name+(entry.variant&&indices?" · "+gridTitle(entry):"");el.title=entry.label||entry.name
  el.replaceChildren(name)
  function mark(end){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
@@ -11969,6 +11981,7 @@ function flushBin(){
 }
 $('#setBin').onclick=()=>{binEdited=true;flushBin()}
 function binDraft(t){
+ if(t.variant)throw Error("Select Original in Gallery before changing binning.")
  if(binIn.validity.badInput||binOut.validity.badInput)throw Error('Invalid binning factor')
  if(!t.cover)throw Error('Slice unavailable · '+t.name)
  const input=binIn.value?binIn.valueAsNumber:startDraft(t).input||binInfo(t),target=binOut.value?binOut.valueAsNumber:input
@@ -12029,6 +12042,16 @@ async function createBinned(t,d){
  await linkVolume(t,stem,d.input)
  await linkVolume(next,stem,d.target)
  t.factor=d.input
+ if(local?.streaming&&t.index!=null){
+  const registered=await registerBin(t,name,factor,d.input)
+  if(registered){
+   const linked=await resolveGrid(t,name)
+   shareGrid(t,linked)
+   linked.name=d.name||t.name
+   await prepareMiddle(linked,document.createElement('div'),new AbortController().signal)
+   return linked
+  }
+ }
  const plate=document.createElement('div')
  await prepareMiddle(next,plate)
  return next
@@ -12043,7 +12066,7 @@ async function confirmStart(){
  if(!flushBin())return false
  for(const t of tomos){
   const d=startDraft(t)
-  if(t.mdoc?.input&&!d.restore){
+  if(!t.variant&&t.mdoc?.input&&!d.restore){
    const input=d.input||binInfo(t)
    changes.set(t,{...d,input,spacing:d.spacing||inferredSpacing(t,d)})
   }
@@ -12070,6 +12093,7 @@ async function confirmStart(){
    if(!tomos.includes(t)){changes.delete(t);continue}
    if(d.target||d.restore){
     const next=d.restore?await restorePrevious(t):await createBinned(t,d)
+    if(d.restore&&t.variant){if(t===currentTomo)rememberTomo();await makeGridCopies(t);shareGrid(t,next)}
     if(t===currentTomo&&!(await switchTomo(next)))throw Error(tomoNote.textContent)
     if(d.spacing){
      t.calibration=d.spacing.slice()
@@ -12217,6 +12241,7 @@ function showGallery(){
  const focus=previous>=0?previous:tomos.indexOf(currentTomo)
  for(const tile of gridXY.children){
   tile.classList.toggle('current',tile===gridXY.children[focus])
+  versionPicker(tile,tile.entry)
   const rv=tile.entry.review
   galleryQC(tile);tile.querySelector('.qcBadge')?.remove()
   if(rv?.decision||rv?.marks.length||rv?.shots.length){
@@ -12294,6 +12319,7 @@ function stepGallery(delta){
  showXY(list[list.indexOf(browsing)+delta])
 }
 function galleryKeys(e){
+ if(e.target.closest(".versionPicker"))return
  if(e.target.id==='rvTags'||e.target.closest('.marginPair'))return
  const direction=Runtime.historyDirection(e)
  if(direction&&browsing>=0&&!lockedReview()&&!e.target.closest('input,textarea,select,[contenteditable=true]')&&$('#summaryWorkspace').hidden){
@@ -12306,6 +12332,9 @@ function galleryKeys(e){
  if(e.target.closest('#reviewPanel input,#reviewPanel textarea,#reviewPanel select')&&e.key==='Enter'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();e.target.blur();return}
  if(applyingStart){e.preventDefault();return}
  if(!$('#startPage').hidden){
+  if(e.key==='Delete'&&!e.repeat&&!e.target.closest('input,textarea,select,[contenteditable=true]')){
+   e.preventDefault();removeStartRows();return
+  }
   if(e.key==='Escape'&&!e.target.matches('input')){e.preventDefault();showGallery()}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'&&!e.target.matches('input')){
    e.preventDefault();$(e.shiftKey?'#startNone':'#startAll').click()
@@ -13229,7 +13258,7 @@ async function switchTomo(entry,navigate=false,progress=null){
   closeStar();exportMenu(false);$('#starTomo').value=''
   D.splice(0,3,...volume.shape)
   for(const v of views){v.realKey=null;v.real=null;v.raw=null;v.histogram=null;v.processed=null}
-  $('small').textContent=entry.name
+  $('small').textContent=entry.name+(entry.variant?' · '+gridTitle(entry):'')
   $('#dims').textContent=D.join(' × ')+' vox'
   $('#controls').hidden=false
   $('#status').textContent='Mode '+volume.mode+(entry.calibration?' · Session only':' · File header')
@@ -13254,6 +13283,7 @@ async function switchTomo(entry,navigate=false,progress=null){
    modSource=volume;objects=entry.annotationObjects;obj=objects[0]||null;instance=-1;singleInstance()
   }
   delete entry.annotationObjects
+  applyGridCopies(entry)
   if(keepModel)modelMode(true)
   if(state)views.forEach((v,i)=>Object.assign(v,state.planes[i]))
   render()
@@ -13300,7 +13330,11 @@ $('#binVolume').onclick=async()=>{
   const blob=await binMRC(volume,factor,n=>status.textContent='Binning '+n+'%')
   const name=modelStem()+'_bin'+factor+'.mrc'
   status.textContent='Saving…'
-  if(chosen||serverActive())status.textContent='Saved · Volume/'+await saveLocal(name,blob,'Volume')
+  if(chosen||serverActive()){
+   const saved=await saveLocal(name,blob,'Volume')
+   status.textContent='Saved · Volume/'+saved
+   if(currentTomo&&!currentTomo.variant&&await registerBin(currentTomo,saved,factor,binInfo(currentTomo)||1))status.textContent+=' · Available in Gallery'
+  }
   else{downloadBlob(name,blob);status.textContent=name}
  }catch(err){status.textContent='Bin failed · '+err.message}
  finally{exporting=false;$('#open').disabled=$('#voxel').disabled=false;updatePanel()}
@@ -13649,6 +13683,7 @@ $('#starLoad').onclick=()=>{
  if(request&&request.volume===volume)openModel(request.file,request.star,$('#starNames').value)
 }
 async function saveModel(format){
+ if(currentTomo?.variant&&['r3','r5'].includes(format)){modelStatus.textContent="Use RELION · STA for original-grid coordinates.";return}
  const name=modelStem()+({mod:'.mod',r3:'.relion3.star',r5:'.relion5.star',native:'.model.json'})[format],rev=modelRevision
  try{
   const blob=format==='mod'?encodeMod():format==='native'?new Blob([nativeModel()],{type:'application/json'}):encodeStar(format==='r5'?5:3)
@@ -15009,10 +15044,10 @@ const relModels = (t) =>
     : t.state?.model?.objects || t.annotationObjects || [];
 function relInfo(t) {
   if (!t) throw Error("Open a tomogram first");
-  const dims = t === currentTomo ? D : t.cover?.shape || t.stack?.shape,
-    spacing = startSpacing(t);
+  const dims = t.variant?.originalShape || (t === currentTomo ? D : t.cover?.shape || t.stack?.shape),
+    spacing = startSpacing(t)?.map(x=>x/(t.variant?.scale||1));
   if (!dims || !spacing) throw Error("Wait for the Start list to load");
-  const bin = +binInfo(t) || 1;
+  const bin = +binInfo(sourceGrid(t)) || 1;
   return {
     dims,
     spacing,
@@ -15289,8 +15324,8 @@ $("#relImport").onclick = () =>
       }
       const o = classes.get(row.cls),
         i = appendInstance(o, true);
-      o.items[i].push(center);
-      o.records.push({ ...r, uid: Runtime.annotationId() });
+      o.items[i].push(gridPoint(t.variant?.forward,center));
+      o.records.push({ ...gridRecord(r,t.variant?.forward), uid: Runtime.annotationId() });
       if (row.id) o.names[i] = row.id;
       count++;
     }
@@ -15373,7 +15408,7 @@ function relInspect() {
       views.append(annThumb(center, [i, j, k], title, frame));
     msg.textContent =
       "Local planes · X red / Y green / Z blue\nZYZ °  " +
-      Runtime.relAngles(relGet(currentTomo).transform(frame))
+      Runtime.relAngles(relGet(currentTomo).transform(relPose(...onSource(currentTomo,r,obj.items[instance][0])).frame))
         .map((v) => v.toFixed(2))
         .join("  ");
   } catch (e) {
@@ -15428,7 +15463,7 @@ function relBuild() {
       .forEach((o, j) => {
         Runtime.identify(o).records.forEach((r, i) => {
           if (qc && (r.qc || "Unreviewed") !== qc) return;
-          const { center, frame } = relPose(r, o.items[i][0]);
+          const { center, frame } = relPose(...onSource(t,r,o.items[i][0]));
           const pos = grid.encode(center, version);
           groups[+!!frame].push({
             name,
@@ -16302,7 +16337,8 @@ async function writeProject(auto=false,copy=false){
  const id=copy?projectID():appState.project.id,queue=tomos.slice(),dest=directoryKey
  await flushRecords()
  const entries=[]
- for(const t of queue){
+ for(const row of queue){
+  const t=sourceGrid(row)
   if(!t.digest)projectNote('Checking · '+t.name)
   const hash=await fingerprint(t)
   const ref=await projectVolumeRef(t)
@@ -16311,7 +16347,7 @@ async function writeProject(auto=false,copy=false){
  if(!projectAllowed()||currentTomo&&!queue.includes(currentTomo)||queue.length!==tomos.length||queue.some((t,i)=>t!==tomos[i]))throw Error('Workspace changed. Retry save.')
  if(browsing>=0)rvFlush()
  rememberTomo()
- queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,leveling:t.leveling,relGrid:t.relGrid,annotationObjects:t.annotationObjects,annotationLabels:t.annotationLabels,library:t.library,tags:t.tags,originalName:t.originalName,calibration:t.calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,binRecipe:t.binRecipe,mdoc:t.mdoc,review:t.review,viewPosition:t.stack?.position||t.viewPosition,viewAngles:t.stack?.angles||t.viewAngles}))
+ queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,leveling:t.leveling,relGrid:t.relGrid,annotationObjects:t.annotationObjects,annotationLabels:t.annotationLabels,library:t.library,tags:t.tags,originalName:sourceGrid(t).originalName,calibration:sourceGrid(t).calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,binRecipe:t.binRecipe,mdoc:t.mdoc,review:t.review,viewPosition:t.stack?.position||t.viewPosition,viewAngles:t.stack?.angles||t.viewAngles,...gridSave(t)}))
  const slice=oblique.on?Object.fromEntries(['axis','pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'].map(k=>[k,oblique[k]])):null
  if(slice){slice.depth=$('#slImg').value;slice.mode=$('#slMode').value}
  const rev=appState.project.revision,data=packSession({entries,ui:projectUI(),slabMargin,active:currentTomo?queue.indexOf(currentTomo):Math.max(0,browsing),reviewOnly:!currentTomo,reviewIndex:browsing,layerSerial,sequence,layout:layoutData(),model:modOn,slice,measuring,ruler})
@@ -16356,6 +16392,11 @@ async function decodeTsp(blob){
        lv.files.some(f=>typeof f?.path!=='string'||typeof f.transform!=='string'))
       throw Error('Invalid lamella settings')
    }
+   if(entry.derivatives && (!Array.isArray(entry.derivatives)||entry.derivatives.some(f=>typeof f?.path!=="string"||!/^[a-f0-9]{64}$/.test(f.ref)||!Number.isSafeInteger(f.factor)||f.factor<2)))throw Error("Invalid variant list")
+   for(const [,saved] of entry.savedGrids||[]){
+    const ids=new Set()
+    for(const o of saved.state?.model?.objects||saved.annotationObjects||[])Runtime.validateRecords(o,ids)
+   }
    const ids=new Set()
    for(const o of entry.state?.model?.objects||entry.annotationObjects||[])Runtime.validateRecords(o,ids)
   }
@@ -16376,7 +16417,7 @@ function previewReload(doc){
   const row=document.createElement('button'),d=doc.ui?.drafts?.[i]
   row.className='startCols'
   row.classList.toggle('chosen',!!doc.ui?.selected?.[i])
-  const bin=(d?.input||src.factor||'?')+'×'+(d?.target?' → '+d.target+'×':'')
+  const bin=(d?.input||src.displayFactor||src.factor||'?')+'×'+(d?.target?' → '+d.target+'×':'')
   for(const value of [String(i+1).padStart(3,'0'),d?.name||src.name,'Queued','—',bin]){
    const cell=document.createElement('span')
    cell.title=cell.textContent=value
@@ -16412,7 +16453,7 @@ async function readProject(read,startFirst=false,serverSelection=null){
     startMessage.textContent='Loading tomograms · '+(i+1)+' / '+rows.length
    }
    if(!src.ref&&task.matches.has(src.hash)){if(status)status.textContent='Verified';continue}
-   const candidates=tomos.filter(t=>t.digest===src.hash||t.name===src.name)
+   const candidates=tomos.map(sourceGrid).filter(t=>t.digest===src.hash||t.name===src.name)
    if(local&&src.ref){
     try{const t=JSON.parse(await postLocal('/project/resolve',src.ref));if(t)candidates.unshift(t)}catch{}
    }
@@ -16465,10 +16506,6 @@ async function resumeProject(){
  })
  if(warming){warmAbort.abort();await warmTask}
  if(gallery.open&&!startFirst)closeGallery()
- const prev=tomos.slice(),entry=entries[doc.active],state=entry.state
- const defer=!currentTomo&&doc.ui?.page!=='navigate'&&(await inspectInput(entry))?.large
- const cached=localDensity(currentTomo)
- if(cached&&currentTomo.index!=null&&entry.index===currentTomo.index&&entry.stamp===currentTomo.stamp&&entry.digest===currentTomo.digest)entry.resumeVolume=cached
  const oldMargin=slabMargin
  const oldDest=local&&{path:local.path,key:directoryKey}
  if(dest&&dest.key!==directoryKey){
@@ -16476,9 +16513,14 @@ async function resumeProject(){
   if(dirtyModel){await flushModel();if(dirtyModel)throw Error('Save model before switching workspaces.')}
   useServerWorkspace(dest)
  }
+ await registerSources(entries,{},true)
+ for(let i=0;i<entries.length;i++)entries[i]=await restoreGrid(entries[i],doc.entries[i])
+ const prev=tomos.slice(),entry=entries[doc.active],state=entry.state
+ const defer=!currentTomo&&doc.ui?.page!=='navigate'&&(await inspectInput(entry))?.large
+ const cached=localDensity(currentTomo)
+ if(cached&&currentTomo.index!=null&&entry.index===currentTomo.index&&entry.stamp===currentTomo.stamp&&entry.digest===currentTomo.digest)entry.resumeVolume=cached
  releaseOriginal()
  setMargin(doc.slabMargin)
- await registerSources(entries,{},true)
  projectNote('Restoring · '+name)
  tomos.splice(0,tomos.length,...entries)
  if(!defer&&!await switchTomo(entry,true,f=>projectNote('Restoring · '+name+' · '+Math.floor(100*f)+'%'))){
@@ -16491,13 +16533,13 @@ async function resumeProject(){
  importLayout(doc.layout);layoutWrite()
  if(!defer){
  if(doc.model)modelMode(true)
- if(doc.slice){
+ if(doc.slice&&!entry.versionWarning){
   slicerMode(true);setAxis(doc.slice.axis)
   for(const k of ['pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'])if(Object.hasOwn(doc.slice,k))oblique[k]=doc.slice[k]
   $('#slImg').value=doc.slice.depth;$('#slMode').value=doc.slice.mode
   P=state.P.slice();finishSlice()
  }
- measuring=!!doc.measuring;ruler=doc.ruler
+ measuring=!entry.versionWarning&&!!doc.measuring;ruler=entry.versionWarning?null:doc.ruler
  if(measuring&&!oblique.on)showTool('measurePanel')
  else if(enabled&&!doc.model&&!doc.slice)showTool('roiPanel')
  updatePanel();render()
@@ -16506,6 +16548,7 @@ async function resumeProject(){
  appState.project.pending=null;$('#relinkBox').hidden=$('#saveNameRow').hidden=true
  projectNote('Opened · '+name+(entries.some(t=>t.recalibrated)?' · Updated MRC calibration':''));projectMenu(false)
  restoreProjectUI(doc.ui,entries)
+ if(entries.some(t=>t.versionWarning))projectNote('Derived volume unavailable · Original restored',true)
  scheduleOriginal()
  lockReload(false)
  const ui=doc.ui, page=ui?.page||(doc.reviewIndex>=0?'view':doc.reviewOnly?'start':'navigate')
@@ -16732,7 +16775,7 @@ function syncRecord(t) {
       decision,
       thicknessRating,
       note,
-      slab,
+      slab:t.variant?t.originalGrid.review?.slab:slab,
       done,
     },
   });
@@ -17362,6 +17405,7 @@ async function commitHeader(restore) {
   const note = $("#diskNote"),
     selected = [...startSelection];
   if (!selected.length || applyingStart || projectBusy) return;
+  if(selected.some(t=>t.variant)){note.textContent="Select Original in Gallery before editing the source header.";return}
   const spacing = setupAxes.map(
     (input) => ($("#setupLink").checked ? setupAxes[0] : input).valueAsNumber,
   );
@@ -18579,8 +18623,10 @@ let streamLevel;
         tomoName: t.relGrid?.name || Runtime.relStem(t.originalName || t.name),
       });
       t.leveling.files.push(result);
+      const tile=gridXY.children[tomos.indexOf(t)]
+      if(tile?.entry===t)versionPicker(tile,t)
       touchProject();
-      message("Saved transform: " + result.transform);
+      message("Saved transform: " + result.transform + "\nChoose Leveled "+t.leveling.files.length+" on this Gallery card.");
     } catch (e) {
       message(e.message);
     } finally {
@@ -18728,7 +18774,7 @@ let streamLevel;
     dims = t === currentTomo && volume ? D : t?.cover?.shape || t?.stack?.shape;
     spacing = t && startSpacing(t);
     q("Tools").scrollTop = 0;
-    const reason = resampledGrid(t)
+    const reason = t?.variant ? "Select Original on the Gallery card to create another leveled version." : resampledGrid(t)
       ? "This volume was resampled. Open the original grid to level it."
       : !local || t?.index == null || chosen
         ? "Open the original MRC and project folder through the TomoSpace launcher."
@@ -19322,7 +19368,7 @@ function trimOriginals(reserve = 0, keep = null) {
 }
 function scheduleOriginal() {
   for (const t of originals.keys())
-    if (!tomos.includes(t) || !originalJob(t)) discardOriginal(t);
+    if (!listedGrid(t) || !originalJob(t)) discardOriginal(t);
   if (preloadEnabled())
     for (const t of tomos) {
       if (
@@ -19376,7 +19422,7 @@ async function pumpOriginals() {
     controller: { signal },
   } = j;
   function progress(x) {
-    if (signal.aborted || !tomos.includes(t))
+    if (signal.aborted || !listedGrid(t))
       throw new DOMException("Cancelled", "AbortError");
     const n = Math.floor(x * 100);
     if (j.percent !== n) {
@@ -19998,4 +20044,647 @@ function densityHistogram(raw) {
   };
   $("#pickRadius").onchange = $("#pickIDs").onchange = modPaint;
 })();
+
+// One logical Gallery row, independent image histories for each sampling grid.
+const sourceGrid = (t) => t?.originalGrid || t;
+const versionPaths = (t) => [
+  ...(sourceGrid(t)?.leveling?.files || []),
+  ...(sourceGrid(t)?.derivatives || []),
+];
+const gridTitle = (t) => t?.variant?.title || "Original";
+function scaleGrid(factor) {
+  return [0, 1, 2].map((i) =>
+    [0, 1, 2].map((j) => (i === j ? factor : 0)).concat((factor - 1) / 2),
+  );
+}
+async function registerBin(t, name, factor, input) {
+  if (!serverActive() || t.index == null || t.variant) return;
+  const ref = await postLocal("/project/ref", "saved:" + name);
+  const saved = JSON.parse(await postLocal("/project/resolve", ref));
+  if (!saved) throw Error("Cannot register the saved volume");
+  const hash = await fingerprint(saved);
+  const path = saved.label;
+  const item = {
+    path,
+    ref,
+    hash,
+    factor,
+    input,
+    title: "Bin " + input * factor + "×",
+  };
+  (t.derivatives ??= []).push(item);
+  touchProject();
+  return item;
+}
+async function resolveBin(root, item) {
+  const saved = JSON.parse(await postLocal("/project/resolve", item.ref));
+  if (!saved || (await fingerprint(saved)) !== item.hash)
+    throw Error("Binned volume missing or changed");
+  const h = await inspectInput(root),
+    b = await inspectInput(saved);
+  const f = item.factor;
+  if (
+    !Number.isSafeInteger(f) ||
+    f < 2 ||
+    !b ||
+    !h ||
+    h.shape.some((x, i) => Math.floor(x / f) !== b.shape[i])
+  )
+    throw Error("Binned grid mismatch");
+  return {
+    ...saved,
+    originalShape: h.shape,
+    shape: b.shape,
+    forward: scaleGrid(1 / f),
+    inverse: scaleGrid(f),
+    scale: f,
+  };
+}
+const versionId = (t) => t?.variant?.name || "";
+const gridName = (f) => f.path.split(/[\\/]/).pop();
+const versionCache = new WeakMap();
+function family(t) {
+  const root = sourceGrid(t);
+  if (!versionCache.has(root)) versionCache.set(root, new Map([["", root]]));
+  return versionCache.get(root);
+}
+function listedGrid(t) {
+  return tomos.some((x) => sourceGrid(x) === sourceGrid(t));
+}
+function gridPoint(matrix, p, vector = false) {
+  if (!matrix || !p) return p;
+  return matrix
+    .slice(0, 3)
+    .map(
+      (row) =>
+        row[0] * p[0] + row[1] * p[1] + row[2] * p[2] + (vector ? 0 : row[3]),
+    );
+}
+function gridRecord(r, m) {
+  const result = { ...r };
+  for (const k of ["tail", "head", "side"])
+    if (r[k]) result[k] = gridPoint(m, r[k]);
+  for (const k of ["tangent", "normal"])
+    if (r[k]) result[k] = gridPoint(m, r[k], true);
+  return result;
+}
+function gridModels(models, m) {
+  if (!models) return;
+  const copy = structuredClone(models);
+  for (const o of copy) {
+    o.items = o.items.map((path) => path.map((p) => gridPoint(m, p)));
+    if (o.records) o.records = o.records.map((r) => gridRecord(r, m));
+  }
+  return copy;
+}
+function onSource(t, r, p) {
+  const m = t.variant?.inverse;
+  return m ? [gridRecord(r, m), gridPoint(m, p)] : [r, p];
+}
+function gridCursor(t, p) {
+  const dims =
+    t.variant?.shape ||
+    t.stack?.shape ||
+    t.streamHeader?.shape ||
+    t.cover?.shape ||
+    t.nativeDims;
+  return p.map((x, i) => clamp(Math.round(x), 0, dims[i] - 1));
+}
+function variantReview(from, to) {
+  const r = from.review;
+  if (!r) return;
+  const { pose, slab, marks, shots, ...shared } = r;
+  const dest = to.review || {};
+  const convert = (item) => {
+    const m = item.meta;
+    const original = m.originalXYZ || gridPoint(from.variant?.inverse, m.xyz);
+    const xyz = gridPoint(to.variant?.forward, original);
+    const saved = {
+      ...m.gridViews,
+      [versionId(from)]: {
+        cursor: m.cursor,
+        pose: m.pose,
+        position: m.position,
+      },
+    };
+    const cursor = gridCursor(to, xyz);
+    const position =
+      m.mode < 3 ? cursor[viewPlanes[m.mode][2]] : m.mode === 4 ? 0 : null;
+    return {
+      ...item,
+      meta: {
+        ...m,
+        gridViews: saved,
+        originalXYZ: original,
+        xyz,
+        parentXYZ: original,
+        cursor,
+        position,
+        shape: to.variant?.shape || to.nativeDims || to.cover?.shape,
+        pose: { ...m.pose, pivot: xyz, offset: 0, pan: [0, 0] },
+        ...saved[versionId(to)],
+      },
+    };
+  };
+  to.review = {
+    ...dest,
+    ...shared,
+    marks: (marks || []).map(convert),
+    shots: (shots || []).map(convert),
+  };
+}
+function shareGrid(from, to) {
+  if (from === to) return;
+  const root = sourceGrid(from);
+  for (const key of [
+    "selected",
+    "include",
+    "tags",
+    "name",
+    "library",
+    "relGrid",
+    "mdoc",
+    "leveling",
+  ])
+    to[key] = from[key];
+  if (!to.variant?.scale) to.factor = root.factor;
+  if (catalogRoots.has(from)) catalogRoots.set(to, catalogRoots.get(from));
+  variantReview(from, to);
+  const raw = from.state?.model?.objects || from.annotationObjects;
+  if (raw) {
+    const models = gridModels(
+      gridModels(raw, from.variant?.inverse),
+      to.variant?.forward,
+    );
+    const ratio = (from.variant?.scale || 1) / (to.variant?.scale || 1);
+    for (const o of models) if (!o.type) o.size *= ratio;
+    const model = to.state?.model;
+    if (model) {
+      const i = model.objects.indexOf(model.obj);
+      model.objects = models;
+      model.obj = models[i] || models[0] || null;
+      if (!model.obj?.items[model.instance]) model.instance = -1;
+      model.modSelection = new Set();
+      model.modAnchor = null;
+    } else to.annotationObjects = models;
+  }
+  const p = from.stack?.position || from.viewPosition || from.state?.P;
+  if (p) {
+    const cursor = gridCursor(
+      to,
+      gridPoint(to.variant?.forward, gridPoint(from.variant?.inverse, p)),
+    );
+    if (to.stack) to.stack.position = cursor;
+    else to.viewPosition = cursor;
+  }
+}
+function gridSnapshot(t) {
+  return {
+    state: t.state,
+    review: t.review,
+    annotationObjects: t.annotationObjects,
+    annotationLabels: t.annotationLabels,
+    viewPosition: t.stack?.position || t.viewPosition,
+    viewAngles: t.stack?.angles || t.viewAngles,
+  };
+}
+function gridSave(t) {
+  const root = sourceGrid(t);
+  if (!versionPaths(t).length) return {};
+  if (root !== t) shareGrid(t, root);
+  const versions = new Map(root.savedGrids || []);
+  for (const [name, x] of family(root))
+    if (name) versions.set(name, gridSnapshot(x));
+  return {
+    ...gridSnapshot(root),
+    gridCopies: root.gridCopies,
+    derivatives: root.derivatives,
+    relGrid: root.relGrid,
+    binRecipe: root.binRecipe,
+    factor: root.factor,
+    displayFactor: t.factor,
+    versionKey: versionId(t),
+    savedGrids: [...versions],
+  };
+}
+async function resolveGrid(from, name) {
+  const root = sourceGrid(from);
+  if (!name) return root;
+  if (!versionPaths(root).some((f) => gridName(f) === name))
+    throw Error("Unregistered version");
+  const item = versionPaths(root).find((f) => gridName(f) === name);
+  const data = item.ref
+    ? await resolveBin(root, item)
+    : JSON.parse(
+        await postLocal(
+          "/level",
+          JSON.stringify({ action: "resolve", index: root.index, name }),
+        ),
+      );
+  root.nativeDims = data.originalShape;
+  const cache = family(root);
+  if (!cache.has(name)) {
+    const saved = new Map(root.savedGrids || []).get(name);
+    const t = {
+      originalGrid: root,
+      variant: {
+        ...data,
+        name,
+        title:
+          item.title || "Leveled " + (versionPaths(root).indexOf(item) + 1),
+      },
+      index: data.index,
+      label: data.label,
+      originalName: name,
+      name: root.name,
+      leveling: root.leveling,
+      ...(saved ? gridSnapshot(saved) : {}),
+    };
+    if (item.ref) {
+      t.previous = root;
+      t.factor = item.input * item.factor;
+      t.binRecipe = { input: item.input, target: t.factor };
+    }
+    cache.set(name, t);
+  }
+  return cache.get(name);
+}
+async function restoreGrid(t, src) {
+  t.gridCopies = src.gridCopies || [];
+  t.savedGrids = src.savedGrids || [];
+  t.derivatives = src.derivatives || [];
+  if (!src.versionKey) return t;
+  try {
+    const selected = await resolveGrid(t, src.versionKey);
+    for (const k of [
+      "selected",
+      "include",
+      "tags",
+      "library",
+      "relGrid",
+      "mdoc",
+    ])
+      selected[k] = t[k];
+    if (!selected.variant?.scale) selected.factor = t.factor;
+    if (catalogRoots.has(t)) catalogRoots.set(selected, catalogRoots.get(t));
+    return selected;
+  } catch (err) {
+    t.versionWarning = err.message;
+    return t;
+  }
+}
+function versionPicker(tile, t) {
+  const files = versionPaths(t);
+  tile.querySelector(".versionPicker")?.remove();
+  if (!files.length) return;
+  const menu = document.createElement("select");
+  menu.className = "versionPicker";
+  menu.setAttribute("aria-label", "Volume version · " + t.name);
+  menu.add(new Option("Original", ""));
+  files.forEach((f, i) => {
+    const opt = new Option(f.title || "Leveled " + (i + 1), gridName(f));
+    opt.title = f.path;
+    menu.add(opt);
+  });
+  menu.value = versionId(t);
+  menu.title =
+    t.versionWarning ||
+    menu.selectedOptions[0]?.title ||
+    "Switch volume version";
+  for (const event of ["click", "dblclick", "pointerdown", "keydown"])
+    menu.addEventListener(event, (e) => e.stopPropagation());
+  menu.onchange = async () => {
+    const i = tomos.indexOf(t);
+    if (i < 0) return;
+    menu.disabled = true;
+    try {
+      if (
+        !projectAllowed() ||
+        projectBusy ||
+        applyingStart ||
+        opening ||
+        annDraft
+      )
+        throw Error("Finish the current edit first");
+      if (warming) await warmTask;
+      if (tomos[i] !== t || !gallery.open || browsing >= 0) return;
+      gridXY.inert = true;
+      $("#galleryTop").inert = true;
+      $("#galleryTotal").textContent = "Opening version…";
+      const next = await resolveGrid(t, menu.value);
+      if (!next.cover)
+        await prepareMiddle(
+          next,
+          document.createElement("div"),
+          new AbortController().signal,
+        );
+      if (t === currentTomo) rememberTomo();
+      if (t.variant) await makeGridCopies(t);
+      shareGrid(t, next);
+      if (tomos[i] !== t || !gallery.open) return;
+      tomos[i] = next;
+      if (t === currentTomo && !(await switchTomo(next, true))) {
+        tomos[i] = t;
+        listTomos();
+        throw Error(tomoNote.textContent);
+      }
+      if (startSelection.delete(t)) startSelection.add(next);
+      if (galleryAnchor === t) galleryAnchor = next;
+      if (changes.has(t)) {
+        changes.set(next, changes.get(t));
+        changes.delete(t);
+      }
+      listTomos();
+      scheduleOriginal();
+      showGallery();
+      touchProject();
+    } catch (err) {
+      menu.value = versionId(t);
+      $("#galleryTotal").textContent = err.message;
+      menu.title = err.message;
+    } finally {
+      menu.disabled = false;
+      gridXY.inert = false;
+      $("#galleryTop").inert = false;
+    }
+  };
+  tile.append(menu);
+}
+
+async function removeStartRows() {
+  if (
+    !startSelection.size ||
+    !projectAllowed() ||
+    projectBusy ||
+    applyingStart ||
+    importPending ||
+    mdocBusy ||
+    opening
+  )
+    return;
+  const gone = tomos.filter((t) => startSelection.has(t));
+  if (!gone.length) return;
+  const snapshot = tomos.slice(),
+    drafts = new Map(changes);
+  applyingStart = true;
+  try {
+    if (warming) {
+      warmAbort.abort();
+      await warmTask;
+    }
+    if (gone.includes(currentTomo)) {
+      if (dirtyModel) {
+        await flushModel();
+        if (dirtyModel) throw Error("Save the current model first");
+      }
+      rememberTomo();
+      if (modOn) modelMode(false);
+      if (oblique.on) slicerMode(false);
+      if (measuring) measureMode(false);
+      resetAutosave();
+      releaseRenderers();
+      currentTomo = null;
+      volume = null;
+      modSource = undefined;
+      document.documentElement.classList.remove("hasTomo");
+      $("#controls").hidden = true;
+    }
+    for (const t of gone) {
+      tomos.splice(tomos.indexOf(t), 1);
+      changes.delete(t);
+      startSelection.delete(t);
+      for (const x of family(t).values()) discardOriginal(x);
+    }
+    applyingStart = false;
+    binEdited = false;
+    startAnchor = null;
+    galleryAnchor = null;
+    gridXY.replaceChildren();
+    listTomos();
+    if (tomos.length) showGallery();
+    openStart();
+    touchProject();
+    qualityControls();
+    const undo = document.createElement("button");
+    undo.textContent = "Undo";
+    startMessage.textContent = gone.length + " removed from list · Files kept ";
+    startMessage.append(undo);
+    undo.onclick = async () => {
+      if (warming) {
+        warmAbort.abort();
+        await warmTask;
+      }
+      for (const t of gone) {
+        tomos.splice(snapshot.indexOf(t), 0, t);
+        startSelection.add(t);
+        if (drafts.has(t)) changes.set(t, drafts.get(t));
+      }
+      listTomos();
+      showGallery();
+      openStart();
+      scheduleOriginal();
+      touchProject();
+    };
+  } catch (err) {
+    startMessage.textContent = err.message;
+  } finally {
+    applyingStart = false;
+  }
+}
+
+// Derived annotations retain the exact generating grid. Only the display copies
+// below use bounded boxes or nearest-neighbour labels on the source lattice.
+function mappedBounds(box, m, dims) {
+  const corners = Array.from({ length: 8 }, (_, bits) =>
+    gridPoint(
+      m,
+      dims.map((n, i) => box[(bits >> i) & 1][i] - 0.5),
+    ).map((x) => x + 0.5),
+  );
+  const result = [0, 1].map((end) =>
+    dims.map((n, i) => {
+      const values = corners.map((p) => p[i]);
+      return clamp(
+        end
+          ? Math.ceil(Math.max(...values) - 1e-8)
+          : Math.floor(Math.min(...values) + 1e-8),
+        0,
+        n,
+      );
+    }),
+  );
+  return result[0].some((x, i) => x >= result[1][i]) ? null : result;
+}
+async function projectLabel(layer, g) {
+  const strokes = layer.strokes;
+  if (!strokes?.length) return [];
+  const lo = g.shape.slice(),
+    hi = [0, 0, 0];
+  for (const s of strokes)
+    for (let k = 0; k < 3; k++) {
+      lo[k] = Math.min(lo[k], s.lo[k]);
+      hi[k] = Math.max(hi[k], s.hi[k]);
+    }
+  const target = mappedBounds([lo, hi], g.inverse, g.originalShape);
+  if (!target) return [];
+  const [l, h] = target,
+    w = h[0] - l[0],
+    rows = h[1] - l[1],
+    planes = [];
+  const [a, b, c] = g.forward;
+  let tick = performance.now();
+  // Tile the source read to avoid a second full-volume byte mask.
+  for (let z = l[2]; z < h[2]; z++) {
+    const mask = new Uint8Array(w * rows);
+    for (let top = l[1]; top < h[1]; top += 64)
+      for (let left = l[0]; left < h[0]; left += 128) {
+        const right = Math.min(left + 128, h[0]),
+          bottom = Math.min(top + 64, h[1]);
+        const region = mappedBounds(
+          [
+            [left, top, z],
+            [right, bottom, z + 1],
+          ],
+          g.forward,
+          g.shape,
+        );
+        if (!region) continue;
+        const [start, end] = region;
+        if (start.some((x, i) => x >= hi[i] || end[i] <= lo[i])) continue;
+        const size = end.map((n, i) => n - start[i]);
+        const data = selectionGrid(start, end, size, layer);
+        for (let y = top; y < bottom; y++)
+          for (let x = left; x < right; x++) {
+            const i =
+              Math.round(a[0] * x + a[1] * y + a[2] * z + a[3]) - start[0];
+            const j =
+              Math.round(b[0] * x + b[1] * y + b[2] * z + b[3]) - start[1];
+            const k =
+              Math.round(c[0] * x + c[1] * y + c[2] * z + c[3]) - start[2];
+            if (
+              i >= 0 &&
+              i < size[0] &&
+              j >= 0 &&
+              j < size[1] &&
+              k >= 0 &&
+              k < size[2]
+            )
+              mask[(y - l[1]) * w + x - l[0]] =
+                data[(k * size[1] + j) * size[0] + i];
+          }
+        if (performance.now() - tick > 40) {
+          await new Promise((resolve) => setTimeout(resolve, 0));
+          tick = performance.now();
+        }
+      }
+    const stroke = planeStroke(
+      mask,
+      [0, 1, 2],
+      z,
+      target,
+      "Mapped from " + g.title,
+    );
+    if (stroke) planes.push(stroke);
+  }
+  return planes;
+}
+async function makeGridCopies(t) {
+  const s = t.state,
+    g = t.variant;
+  if (!s || !g) return;
+  const key = versionId(t),
+    mapped = { items: [], measures: [], layers: [] };
+  for (const item of s.items || []) {
+    const bounds = mappedBounds(item.bounds, g.inverse, g.originalShape);
+    if (bounds)
+      mapped.items.push({
+        ...item,
+        bounds,
+        gridOrigin: key,
+        folder: "Common",
+        label: g.title + " · " + (item.label || "ROI"),
+        history: [],
+        checked: false,
+      });
+  }
+  for (const m of s.measures || []) {
+    const convert = (p) => {
+      const q = m.space ? p.slice() : [0, 0, 0];
+      if (!m.space) {
+        const [i, j, k] = m.v.a;
+        q[i] = p[0];
+        q[j] = p[1];
+        q[k] = m.depth + 0.5;
+      }
+      return gridPoint(
+        g.inverse,
+        q.map((x) => x - 0.5),
+      ).map((x) => x + 0.5);
+    };
+    const start = convert(m.start),
+      end = convert(m.end);
+    if (
+      [start, end].some((p) =>
+        p.some((x, i) => x < 0 || x > g.originalShape[i]),
+      )
+    )
+      continue;
+    mapped.measures.push({
+      ...m,
+      gridOrigin: key,
+      start,
+      end,
+      v: views[2],
+      space: true,
+      sliceFrame: null,
+      location: gridCursor(t.originalGrid, gridPoint(g.inverse, m.location)),
+      folder: "Common",
+      box: false,
+      region: null,
+      bounds: null,
+      checked: false,
+      label: g.title + " · " + (m.box ? "Box diagonal" : m.label || "Distance"),
+    });
+  }
+  for (const layer of s.layers || []) {
+    const strokes = await projectLabel(layer, g);
+    if (strokes.length)
+      mapped.layers.push({
+        ...layer,
+        uid: Runtime.annotationId(),
+        group: "Common",
+        gridOrigin: key,
+        name: (g.title + " · " + layer.name).slice(0, 48),
+        strokes,
+      });
+  }
+  const root = sourceGrid(t);
+  root.gridCopies = (root.gridCopies || [])
+    .filter((x) => x.key !== key)
+    .concat({ key, mapped });
+}
+function applyGridCopies(t) {
+  if (!t.gridCopies?.length) return;
+  for (const { key, mapped } of t.gridCopies) {
+    for (const [list, added] of [
+      [items, mapped.items],
+      [measures, mapped.measures],
+      [layers, mapped.layers],
+    ]) {
+      for (let i = list.length - 1; i >= 0; i--)
+        if (list[i].gridOrigin === key) list.splice(i, 1);
+      for (const row of added) list.push(row);
+    }
+  }
+  if (!layers.includes(activeLayer)) activeLayer = layers[0] || null;
+  if (currentImage && !currentImage.locked) {
+    currentImage.state.marks = layers;
+    currentImage.state.selection = activeLayer;
+  }
+  t.gridCopies = [];
+  listSignature = "";
+  paintRevision++;
+  paintList();
+  listItems();
+}
 </script>

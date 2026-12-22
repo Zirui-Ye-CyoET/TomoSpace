@@ -15,10 +15,10 @@ const relModels = (t) =>
     : t.state?.model?.objects || t.annotationObjects || [];
 function relInfo(t) {
   if (!t) throw Error("Open a tomogram first");
-  const dims = t === currentTomo ? D : t.cover?.shape || t.stack?.shape,
-    spacing = startSpacing(t);
+  const dims = t.variant?.originalShape || (t === currentTomo ? D : t.cover?.shape || t.stack?.shape),
+    spacing = startSpacing(t)?.map(x=>x/(t.variant?.scale||1));
   if (!dims || !spacing) throw Error("Wait for the Start list to load");
-  const bin = +binInfo(t) || 1;
+  const bin = +binInfo(sourceGrid(t)) || 1;
   return {
     dims,
     spacing,
@@ -295,8 +295,8 @@ $("#relImport").onclick = () =>
       }
       const o = classes.get(row.cls),
         i = appendInstance(o, true);
-      o.items[i].push(center);
-      o.records.push({ ...r, uid: Runtime.annotationId() });
+      o.items[i].push(gridPoint(t.variant?.forward,center));
+      o.records.push({ ...gridRecord(r,t.variant?.forward), uid: Runtime.annotationId() });
       if (row.id) o.names[i] = row.id;
       count++;
     }
@@ -379,7 +379,7 @@ function relInspect() {
       views.append(annThumb(center, [i, j, k], title, frame));
     msg.textContent =
       "Local planes · X red / Y green / Z blue\nZYZ °  " +
-      Runtime.relAngles(relGet(currentTomo).transform(frame))
+      Runtime.relAngles(relGet(currentTomo).transform(relPose(...onSource(currentTomo,r,obj.items[instance][0])).frame))
         .map((v) => v.toFixed(2))
         .join("  ");
   } catch (e) {
@@ -434,7 +434,7 @@ function relBuild() {
       .forEach((o, j) => {
         Runtime.identify(o).records.forEach((r, i) => {
           if (qc && (r.qc || "Unreviewed") !== qc) return;
-          const { center, frame } = relPose(r, o.items[i][0]);
+          const { center, frame } = relPose(...onSource(t,r,o.items[i][0]));
           const pos = grid.encode(center, version);
           groups[+!!frame].push({
             name,
