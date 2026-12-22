@@ -8,7 +8,7 @@ let streamLevel;
 <div class="lvTop"><strong>Lamella Leveling</strong><span id="lvName"></span><b id="lvState"></b><button id="lvClose">Close</button></div>
 <div id="lvPlanes"><figure><canvas></canvas><figcaption></figcaption></figure><figure><canvas></canvas><figcaption></figcaption></figure><figure><canvas></canvas><figcaption></figcaption></figure></div>
 <div id="lvTools">
-<b>01 · Orientation</b>
+<output role="status" id="lvStatus"></output><b>01 · Orientation</b>
 <div class="lvPair"><button id="lvAuto">Auto Level</button><button id="lvLines">Draw slopes</button></div>
 <div id="lvAngles"></div>
 <label><input type="checkbox" id="lvFit">Fit Z to estimated band</label>
@@ -23,7 +23,7 @@ let streamLevel;
 <p id="lvHint"></p><button id="lvUndo">Undo last point</button>
 <hr><b>03 · Derived volume</b>
 <button id="lvGenerate">Generate Leveled Tomogram</button>
-<p id="lvFiles"></p><output role="status" id="lvStatus"></output></div>`;
+<p id="lvFiles"></p></div>`;
   document.body.append(box);
   const q = (id) => box.querySelector("#lv" + id),
     axes = [
@@ -502,17 +502,18 @@ let streamLevel;
     box.showModal();
     dims = t === currentTomo && volume ? D : t?.cover?.shape || t?.stack?.shape;
     spacing = t && startSpacing(t);
-    if (
-      !local ||
-      !dims ||
-      !spacing ||
-      t?.index == null ||
-      t.binRecipe ||
-      chosen
-    ) {
-      message(
-        "Use a launcher-managed original MRC and project folder. Browser-only files and rebinned copies are unavailable.",
-      );
+    q("Tools").scrollTop = 0;
+    const reason = resampledGrid(t)
+      ? "This volume was resampled. Open the original grid to level it."
+      : !local || t?.index == null || chosen
+        ? "Open the original MRC and project folder through the TomoSpace launcher."
+        : !dims || !spacing
+          ? "Missing dimensions or voxel size. Check the MRC header in Start."
+          : "";
+    if (reason) {
+      q("State").textContent = "Unavailable";
+      q("Hint").textContent = q("Confidence").textContent = "";
+      message(reason);
       q("Tools")
         .querySelectorAll("button,input,select")
         .forEach((el) => (el.disabled = true));

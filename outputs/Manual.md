@@ -1,4 +1,6 @@
-# TomoSpace 0.7.8 field guide
+# TomoSpace 0.7.9 field guide
+
+**Lamella Leveling in v0.7.9** — For an existing Bin4 volume, set Input × to 4 and leave Target × empty or set it to 4. The original grid remains available for leveling in View and Navigate, including in saved v0.7.8 projects. Use the original grid for volumes resampled in TomoSpace.
 
 ## Start a session
 
@@ -70,7 +72,7 @@ Create a layer before experimenting. History retains up to 100 layer and selecti
 - Automatic saves and rotated copies are written directly into Project/.recovery and are available in Recent & recovery after exit. Back up hidden files too. Legacy files stay in place.
 - Save the project to preserve Start membership, binning choices, View and Summary settings. A completed 4x to 8x conversion shows an 8x current input and the applied recipe. Use previous volume checks the prior source when available. If sources are unavailable, check the saved list and locate the originals. Older files cannot supply settings that were never recorded.
 
-## Annotation workspace in 0.7.8
+## Annotation workspace in 0.7.9
 
 Press M in Navigate. In Object Properties choose Center only and Pick center, or Tail → Head. Middle-click adds directly. In Pick mode use left clicks. After the tail you can scroll to another depth. Click the head to commit one particle. Escape cancels a draft. Use Flip to swap endpoints. Select Move center, Move head or Move tail and right-click the new position. Review shows XY crops with batch ratings. Double-click to locate. Native Model JSON v2 keeps IDs, QC and named endpoints. Use new filenames when upgrading.
 

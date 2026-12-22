@@ -458,3 +458,4 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
   display:flex;align-items:center;gap:22px;flex-wrap:wrap
 }
 #startBody:has(#startEmpty:not([hidden])) #startTools .startLine{margin-top:0}
+#lvStatus:not(:empty){display:block;position:sticky;top:0;z-index:1;padding:8px;background:#293646;color:#ffda91}

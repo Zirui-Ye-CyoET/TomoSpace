@@ -410,6 +410,14 @@ function binInfo(t){
  const hint=t.originalName.match(/(?:^|[_. -])bin(?:ning)?[_ -]?(\d+)(?=[_. -]|$)/i)
  return t.factor||t.cover?.binTag||t.mdoc?.input||Number(hint?.[1])||0
 }
+// Older TSP files also record a recipe for a declaration such as Bin 4 -> 4.
+function resampledGrid(t){
+ const r=t?.binRecipe
+ return !!t?.previous || !!r && !(Number.isSafeInteger(r.input)&&r.input>0&&r.input===r.target)
+}
+function binDescription(r){
+ return r.input===r.target?'Input '+r.input+'× · No resampling':'Applied '+r.input+'× → '+r.target+'×'
+}
 function startDraft(t){return changes.get(t)||{}}
 function drawStartRow(t,i){
  const row=$('#startRows').children[i]
@@ -424,7 +432,7 @@ function drawStartRow(t,i){
   row.lastChild.textContent+=t.mdoc.input?' · MDOC':' · Check'
  }
  originalRow(t,i)
- row.title=(t.label||t.originalName)+(t.binRecipe?' · Applied '+t.binRecipe.input+'× → '+t.binRecipe.target+'×':'')
+ row.title=(t.label||t.originalName)+(t.binRecipe?' · '+binDescription(t.binRecipe):'')
  row.classList.toggle('chosen',startSelection.has(t))
  row.setAttribute('aria-selected',String(startSelection.has(t)))
 }
@@ -453,7 +461,7 @@ function updateStartTools(){
  for(const el of setupAxes.slice(1))el.disabled=$('#setupLink').checked
  $('#setupPreview').textContent=$('#setupBase').value.trim()?$('#setupBase').value.trim().replace(/_+$/,'')+'_'+String($('#setupFrom').valueAsNumber).padStart(3,'0'):''
  const recipe=startSelection.size===1&&[...startSelection][0].binRecipe
- $('#binPreview').textContent=recipe&&!binEdited&&!changes.has([...startSelection][0])?'Applied '+recipe.input+'× → '+recipe.target+'×':binOut.value?((binIn.value||'?')+'× → '+binOut.value+'×'):''
+ $('#binPreview').textContent=recipe&&!binEdited&&!changes.has([...startSelection][0])?binDescription(recipe):binOut.value?((binIn.value||'?')+'× → '+binOut.value+'×'):''
 }
 function pickStart(i,e){
  if(!flushBin())return
@@ -709,7 +717,7 @@ async function confirmStart(){
      await linkVolume(t,stem,d.input||binInfo(t))
      for(let prior=t.previous;prior;prior=prior.previous)await linkVolume(prior,stem,prior.factor)
     }
-    if(d.input){t.factor=d.input;t.binRecipe={input:d.input,target:d.input}}
+    if(d.input){t.factor=d.input;if(!resampledGrid(t))t.binRecipe={input:d.input,target:d.input}}
     if(d.spacing){
      t.calibration=d.spacing.slice()
      if(t.state)t.state.spacing=d.spacing.slice()

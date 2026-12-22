@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.8</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.9</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--ui-bg,#0a0d11);color:var(--ui-text,#dce2ea);font:13px "Segoe UI",sans-serif;min-width:970px;display:grid;grid-template-rows:54px 1fr 36px;height:100vh;min-height:660px}header,footer,.bar{display:flex;align-items:center;gap:12px;background:var(--ui-panel,#191f27);padding:0 16px}strong{font-size:18px;letter-spacing:-.6px}b,em{color:var(--ui-accent,#64dec8);font-style:normal}small,label{color:var(--ui-soft,#99a9bb);font-size:12px}small{margin-right:auto}button,input{font:inherit;color:inherit;background:var(--ui-raised,#262f3a);border:1px solid var(--ui-line,#394452);border-radius:5px;padding:7px;cursor:pointer}button:hover{border-color:var(--ui-accent,#64dec8)}.on{color:var(--ui-accent,#64dec8);background:var(--ui-active,#173939);border-color:var(--ui-accent,#31766c)}main{display:grid;grid-template-columns:1fr 252px;gap:4px;min-height:0}section{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:1fr 1fr;gap:4px;min-height:0}article{position:relative;background:#10151c;overflow:hidden}canvas{position:absolute;top:33px;left:0;width:100%;height:calc(100% - 33px);cursor:crosshair;touch-action:none}.bar{height:33px;padding:0 12px;font:12px Consolas,monospace;justify-content:space-between}.bar span{color:var(--ui-soft,#a6b6c8)}aside{padding:16px;background:var(--ui-panel,#191f27);overflow:auto}h3{font-size:11px;color:var(--ui-soft,#a7b7ca);letter-spacing:1.5px;margin:0 0 12px}hr{border:none;border-top:1px solid var(--ui-line,#303844);margin:18px 0}p{line-height:1.55;color:var(--ui-soft,#adbaca);font-size:12px}aside button{width:100%;margin-top:8px}#focus{background:var(--ui-accent,#63dcc5);color:var(--ui-ink,#102823);font-weight:600}#grid{display:grid;grid-template-columns:20px 1fr 1fr;align-items:center;gap:6px}input{width:100%;min-width:0;accent-color:var(--ui-accent,#64dec8)}output,footer{font:12px Consolas,monospace}output{display:block;margin-top:12px;color:#ffbd76}footer{justify-content:space-between}#note{color:#ffbd76}
 section{grid-template-columns:3fr 2fr;grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -1186,6 +1186,7 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
   display:flex;align-items:center;gap:22px;flex-wrap:wrap
 }
 #startBody:has(#startEmpty:not([hidden])) #startTools .startLine{margin-top:0}
+#lvStatus:not(:empty){display:block;position:sticky;top:0;z-index:1;padding:8px;background:#293646;color:#ffda91}
 </style><div id="navTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong><nav><button id="projectsBtn">Project</button><button id="openLibrary">Library</button><button id="navStart">Start</button><button id="galleryBtn">Gallery</button><button id="navView">View</button><button id="navSummary">Summary</button></nav></div><header><button class="on" id="open" title="Use desktop picker for Library and original header updates. Shift-click for browser files.">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small></small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><div id="layoutBtns"><button id="leftBtn" title="Left panel">◧</button><button id="focusAll" title="Toggle panels (F)">Focus</button><button id="rightBtn" title="Right panel">◨</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure · D</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header><div id="projectMenu" hidden role="region" aria-label="Project">
 <h3>Project <button id="closeProject" title="Close">×</button></h3>
 <label>Project name<input id="projectName" type="text" maxlength="64" placeholder="My project"></label>
@@ -2294,7 +2295,7 @@ window.welcomeProject = function (cfg, enter) {
   #dirPath{font:13px/1.5 monospace;max-height:72px;overflow:auto;overflow-wrap:anywhere;color:#9ddcca}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.8</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.9</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
@@ -11777,6 +11778,14 @@ function binInfo(t){
  const hint=t.originalName.match(/(?:^|[_. -])bin(?:ning)?[_ -]?(\d+)(?=[_. -]|$)/i)
  return t.factor||t.cover?.binTag||t.mdoc?.input||Number(hint?.[1])||0
 }
+// Older TSP files also record a recipe for a declaration such as Bin 4 -> 4.
+function resampledGrid(t){
+ const r=t?.binRecipe
+ return !!t?.previous || !!r && !(Number.isSafeInteger(r.input)&&r.input>0&&r.input===r.target)
+}
+function binDescription(r){
+ return r.input===r.target?'Input '+r.input+'× · No resampling':'Applied '+r.input+'× → '+r.target+'×'
+}
 function startDraft(t){return changes.get(t)||{}}
 function drawStartRow(t,i){
  const row=$('#startRows').children[i]
@@ -11791,7 +11800,7 @@ function drawStartRow(t,i){
   row.lastChild.textContent+=t.mdoc.input?' · MDOC':' · Check'
  }
  originalRow(t,i)
- row.title=(t.label||t.originalName)+(t.binRecipe?' · Applied '+t.binRecipe.input+'× → '+t.binRecipe.target+'×':'')
+ row.title=(t.label||t.originalName)+(t.binRecipe?' · '+binDescription(t.binRecipe):'')
  row.classList.toggle('chosen',startSelection.has(t))
  row.setAttribute('aria-selected',String(startSelection.has(t)))
 }
@@ -11820,7 +11829,7 @@ function updateStartTools(){
  for(const el of setupAxes.slice(1))el.disabled=$('#setupLink').checked
  $('#setupPreview').textContent=$('#setupBase').value.trim()?$('#setupBase').value.trim().replace(/_+$/,'')+'_'+String($('#setupFrom').valueAsNumber).padStart(3,'0'):''
  const recipe=startSelection.size===1&&[...startSelection][0].binRecipe
- $('#binPreview').textContent=recipe&&!binEdited&&!changes.has([...startSelection][0])?'Applied '+recipe.input+'× → '+recipe.target+'×':binOut.value?((binIn.value||'?')+'× → '+binOut.value+'×'):''
+ $('#binPreview').textContent=recipe&&!binEdited&&!changes.has([...startSelection][0])?binDescription(recipe):binOut.value?((binIn.value||'?')+'× → '+binOut.value+'×'):''
 }
 function pickStart(i,e){
  if(!flushBin())return
@@ -12076,7 +12085,7 @@ async function confirmStart(){
      await linkVolume(t,stem,d.input||binInfo(t))
      for(let prior=t.previous;prior;prior=prior.previous)await linkVolume(prior,stem,prior.factor)
     }
-    if(d.input){t.factor=d.input;t.binRecipe={input:d.input,target:d.input}}
+    if(d.input){t.factor=d.input;if(!resampledGrid(t))t.binRecipe={input:d.input,target:d.input}}
     if(d.spacing){
      t.calibration=d.spacing.slice()
      if(t.state)t.state.spacing=d.spacing.slice()
@@ -18224,7 +18233,7 @@ let streamLevel;
 <div class="lvTop"><strong>Lamella Leveling</strong><span id="lvName"></span><b id="lvState"></b><button id="lvClose">Close</button></div>
 <div id="lvPlanes"><figure><canvas></canvas><figcaption></figcaption></figure><figure><canvas></canvas><figcaption></figcaption></figure><figure><canvas></canvas><figcaption></figcaption></figure></div>
 <div id="lvTools">
-<b>01 · Orientation</b>
+<output role="status" id="lvStatus"></output><b>01 · Orientation</b>
 <div class="lvPair"><button id="lvAuto">Auto Level</button><button id="lvLines">Draw slopes</button></div>
 <div id="lvAngles"></div>
 <label><input type="checkbox" id="lvFit">Fit Z to estimated band</label>
@@ -18239,7 +18248,7 @@ let streamLevel;
 <p id="lvHint"></p><button id="lvUndo">Undo last point</button>
 <hr><b>03 · Derived volume</b>
 <button id="lvGenerate">Generate Leveled Tomogram</button>
-<p id="lvFiles"></p><output role="status" id="lvStatus"></output></div>`;
+<p id="lvFiles"></p></div>`;
   document.body.append(box);
   const q = (id) => box.querySelector("#lv" + id),
     axes = [
@@ -18718,17 +18727,18 @@ let streamLevel;
     box.showModal();
     dims = t === currentTomo && volume ? D : t?.cover?.shape || t?.stack?.shape;
     spacing = t && startSpacing(t);
-    if (
-      !local ||
-      !dims ||
-      !spacing ||
-      t?.index == null ||
-      t.binRecipe ||
-      chosen
-    ) {
-      message(
-        "Use a launcher-managed original MRC and project folder. Browser-only files and rebinned copies are unavailable.",
-      );
+    q("Tools").scrollTop = 0;
+    const reason = resampledGrid(t)
+      ? "This volume was resampled. Open the original grid to level it."
+      : !local || t?.index == null || chosen
+        ? "Open the original MRC and project folder through the TomoSpace launcher."
+        : !dims || !spacing
+          ? "Missing dimensions or voxel size. Check the MRC header in Start."
+          : "";
+    if (reason) {
+      q("State").textContent = "Unavailable";
+      q("Hint").textContent = q("Confidence").textContent = "";
+      message(reason);
       q("Tools")
         .querySelectorAll("button,input,select")
         .forEach((el) => (el.disabled = true));

@@ -1,3 +1,7 @@
+# TomoSpace v0.7.9
+
+Equal positive integer input and target factors declare existing sampling. Prior volumes and changed binning still indicate derived data. Tested tests/resume-server.cjs with TS_PREVIOUS pointing at the v0.7.8 launcher. Synthetic Bin4 restored with enabled Navigate leveling, Apply and picking controls. 47 JS and 22 Python unit checks passed. Confirm on the user's actual workstation and projects separately.
+
 # TomoSpace v0.7.8
 
 Start queues streaming originals serially on import. The session retains browser Files and trims inactive decoded blocks to a configurable target. View and Navigate share jobs. Verified header edits patch the cached copy. Release the original explicitly or end the session to drop it. Do not persist buffers in project files.

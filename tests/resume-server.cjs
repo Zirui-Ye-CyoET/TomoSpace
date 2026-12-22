@@ -44,7 +44,7 @@ const { chromium } = require("playwright"),
         stdio: ["ignore", "pipe", "inherit"],
       },
     );
-  let server = launch(process.env.TS_OLD);
+  let server = launch(process.env.TS_OLD || process.env.TS_PREVIOUS);
   const b = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
   try {
     const p = await b.newPage({ viewport: { width: 1400, height: 860 } }),
@@ -93,6 +93,9 @@ const { chromium } = require("playwright"),
     release();
     await a.waitForFunction(() => !warming);
     await a.click("#startAll");
+    await a.fill("#setupInput", "4");
+    await a.fill("#setupTarget", "");
+    await a.click("#setBin");
     await a.click("#startConfirm");
     await a.locator("#galleryGrid button").first().dblclick();
     await a.waitForSelector("#qualityMode");
@@ -159,6 +162,16 @@ const { chromium } = require("playwright"),
     );
     assert.equal(full, 2);
     assert.equal(await restored.evaluate(() => P[1]), 155);
+    assert.deepEqual(await restored.evaluate(()=>currentTomo.binRecipe),{input:4,target:4});
+    await restored.evaluate(()=>document.querySelector("#slabPanel").open=true);
+    await restored.click("#levelNav");
+    await restored.waitForSelector("#lvApply:enabled");
+    assert(await restored.isEnabled("#lvAuto"));
+    await restored.click("#lvApply");
+    assert(await restored.isEnabled("#lvMode"));
+    await restored.click("#lvClose");
+    assert(await restored.evaluate(()=>resampledGrid({binRecipe:{input:4,target:8}})));
+    console.log("PASS restored Bin4 declaration, Navigate leveling and resampling guard");
     await restored.click("#modToggle");
     await restored.click("#projectsBtn");
     await restored.click("#saveProject");

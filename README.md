@@ -1,4 +1,6 @@
-# TomoSpace v0.7.8
+# TomoSpace v0.7.9
+
+**Lamella Leveling in v0.7.9** — For an existing Bin4 volume, set Input × to 4 and leave Target × empty or set it to 4. The original grid remains available for leveling in View and Navigate, including in saved v0.7.8 projects. Use the original grid for volumes resampled in TomoSpace.
 
 A personal cryo-ET workspace for MRC browsing, multi-volume review, QC and detailed inspection. Start with the [field guide](outputs/Manual.md).
 
@@ -10,7 +12,7 @@ Use **Import Project → Choose server .tsp…** over SSH. Select a Linux worksp
 
 Start queues streaming originals (16 MiB or larger) one by one on import. View and Navigate reuse decoded data. **Ready** means decoded, **Cached** means the browser can decode the local file again without another whole-volume transfer. The 16 GiB default is a decoded cache target, excluding active tools, previews and browser file storage. Reduce it on smaller computers. Disable **Preload original** before import for slice-only work. Refreshing the tab or reopening the project starts a new cache session.
 
-[Chinese manual](guides/TomoSpace-v0.7.8-zh.md) · [Packages](packages)
+[Chinese manual](guides/TomoSpace-v0.7.9-zh.md) · [Packages](packages)
 
 ## Windows
 

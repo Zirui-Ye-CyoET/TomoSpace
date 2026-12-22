@@ -1,5 +1,10 @@
 # Release history
 
+## v0.7.9
+
+- Allow Lamella Leveling after declaring input binning without resampling, including saved projects. Keep the original-grid check for resampled copies.
+- Label unchanged sampling in Start and show leveling errors at the top of the panel.
+
 ## v0.7.8
 
 - Queue streaming originals from Start, keeping queued work alive across view changes and subsequent imports.
