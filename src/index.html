@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.5</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.6</title>
 <style>/*CSS1*/</style><style>/*CSS2*/</style>
 
 <style>/*CSS3*/</style>
@@ -18,6 +18,14 @@
 <label><input id="pinImage" type="checkbox" checked> Keep Image open with tools</label>
 </div>
 
+<dialog id="linkedPick">
+<div class="lpRow"><strong id="lpTitle"></strong><label>Field <select id="lpSize"><option>48</option><option selected>96</option><option>160</option></select> vox</label>
+<select id="lpSign"><option value="-1">Dark density</option><option value="1">Bright density</option></select><button id="lpReset">Reset camera</button><button id="lpClose">Cancel</button></div>
+<div class="lpPair"><div><b>01 · 3D center</b><canvas id="lp3"></canvas>Drag to rotate · Click density · Wheel to refine Z</div>
+<div><b>02 · XY direction</b><canvas id="lp2"></canvas>Click endpoint · Shift-click to refine center</div></div>
+<div class="lpRow"><label>Center Z <input type="number" id="lpZ" step="1"></label><label>End Z <input type="number" id="lpEnd" step="1"></label><span id="lpInfo" role="status"></span></div>
+<div class="lpRow"><button id="lpUndo">Undo point</button><button id="lpReverse">Reverse</button><button id="lpNext">Add &amp; continue</button><button class="on" id="lpFinish">Finish filament</button></div>
+</dialog>
 <dialog id="annDialog"><div class="selRow"><strong>Particle review</strong><select id="annFilter"><option>All</option><option>Unrated</option><option>Accepted</option><option>Uncertain</option><option>Rejected</option></select><button id="annAll">Select page</button><button id="annPrev">←</button><span id="annPage"></span><button id="annNext">→</button><button id="annClose">Done</button></div>
 <div id="annGrid"></div><div class="selRow" id="annRatings"><span>Double-click to locate</span><button>Accepted</button><button>Uncertain</button><button>Rejected</button><button>Unrated</button></div></dialog><main>
 <div id="modTools"><b id="modActive"></b><button id="modPin" aria-pressed="false" title="Center selected particle in all planes"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h8l-1 6 3 3v1H4v-1l3-3zM10 12v6"/></svg>Pin</button><button id="modSelect">Select</button><button id="modAdd">+ Pick</button><button id="modFinish">Finish</button><button id="modBack" title="Undo last demo edit">↶ Undo</button><button id="modFocus">Focus</button></div>
@@ -73,11 +81,15 @@
 <small id="annLength"></small>
 <div class="selRow"><button id="annReverse">Reverse</button><button id="annExtend">Extend end</button></div>
 <div class="selRow"><button id="annInsert">Insert after</button><button id="annSplit">Split</button><button id="annJoin">Join</button></div>
-<div id="annFiber"><label><input type="checkbox" id="annSmooth"> Smooth curve</label><label>Interval (nm)<input id="annStep" type="number" min="0.01" step="any" value="4"></label>
+<div id="annFiber"><button id="linkFiber" class="on">Trace · 3D center + XY direction</button><label><input type="checkbox" id="annSmooth"> Smooth curve</label><label>Interval (nm)<input id="annStep" type="number" min="0.01" step="any" value="4"></label>
 <button id="annSample">Sample particles</button><label>Radius (vox)<input type="number" id="annTube" value="3" min="1"></label><button id="annTubeMask">Create tube mask</button></div>
 <div id="annSurface"><label><input type="checkbox" id="annOpen"> Open contour</label><button id="annFill">Fill XY contours</button><button id="annMesh">Export loft OBJ</button></div>
 </details>
 <details id="annPanel" open><summary>PARTICLE PICKING</summary>
+<div class="selRow" id="pickModes"><button>● Center</button><button>↑ Axis</button><button>⊥ Full</button></div>
+<button id="linkAxis">3D center + XY axis</button>
+<label>Diameter (nm · X)<input type="number" min="0" step="any" id="pickDiameter"></label>
+<label><input type="checkbox" checked id="pickRadius"> Show radius</label><label><input type="checkbox" id="pickIDs"> Show IDs</label>
 <select id="annMode" aria-label="Placement"><option value="center">Center only</option><option value="pair">Tail → Head</option><option value="full">Full · Tail → Head → +X</option></select>
 <div class="selRow"><button id="annPick" class="on">Pick center</button><button id="annFlip">Flip</button></div>
 <small id="annDetails"></small>
@@ -105,6 +117,7 @@
 <button id="relImport" disabled>Append matched particles</button>
 <select id="relQC"><option value="">All reviews</option><option>Accepted</option><option>Uncertain</option><option>Rejected</option><option>Unreviewed</option></select>
 <details id="relOrientation" open><summary>ORIENTATION</summary>
+<label><input type="checkbox" id="relTangent"> Use filament tangent as +Z</label>
 <label>Center % from tail<input type="number" min="0" max="100" value="50" id="relCenter"></label>
 <label><input type="checkbox" id="relFlip"> Reverse Z on export</label>
 <select id="relRoll"><option value="keep">Keep frame · zero for axis</option><option value="manual">Rotate by angle</option><option value="random">Randomize axis-only roll</option></select>
@@ -346,6 +359,11 @@
 <div id="rvLock" hidden></div>
 <div id="gradeBar"><button data-grade="Bad">Bad</button><button data-grade="Medium">Medium</button><button data-grade="Good">Good</button><button id="rvDone">Done</button></div>
 </div><div id="reviewPanel">
+<details id="qualityPanel" open><summary>IMAGE QUALITY</summary>
+<select id="qualityMode" aria-label="Image quality"><option>Preview</option><option selected>Adaptive</option><option>Original</option></select>
+<div id="qualityInfo"></div><div id="densityRange" hidden><canvas width="256" height="44" id="densityPlot"></canvas><small></small></div><button id="qualityLoad">Load Full Volume</button>
+<details><summary>Slice cache</summary><label>Limit<select id="qualityLimit"><option>128</option><option selected>256</option><option>512</option></select> MiB</label>
+<label>Prefetch<select id="qualityAhead"><option value="0">Off</option><option value="1" selected>Next</option><option value="-1">Previous</option></select></label></details></details>
 <details id="viewImage" open><summary>IMAGE</summary></details>
 <div id="rvStatus" role="status"></div>
 <details open><summary>Slicer · View</summary>

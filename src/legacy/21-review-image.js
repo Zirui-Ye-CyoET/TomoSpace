@@ -104,6 +104,7 @@ viewHist.onlostpointercapture=()=>{viewHistDrag=null;queueView()}
 function reviewPixels(raw,im){
  const t=reviewTone(),w=im.width,h=im.height
  viewRaw=raw
+ densityHistogram(raw)
  let values=raw
  if(t.filter){
   values=filterPlane(raw,w,h,t.filter)

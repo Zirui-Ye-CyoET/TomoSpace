@@ -37,7 +37,7 @@ async function streamRead(t, axis, pos, quality, signal) {
       const meta = JSON.parse(res.headers.get("X-Plane"));
       const bytes = await res.arrayBuffer();
       if (stamp !== t.stamp && i === 0) continue;
-      return { ...meta, data: new Uint8ClampedArray(bytes) };
+      return { ...meta, data: quality==="float"?new Float32Array(bytes):new Uint8ClampedArray(bytes) };
     } catch (err) {
       if (i || signal?.aborted || (!t.writingHeader && stamp === t.stamp))
         throw err;
@@ -89,6 +89,7 @@ let streamBytes = 0,
   streamTicket = 0,
   streamLoader;
 function releaseStream() {
+  qualityAheadJob?.abort();qualityAheadJob=null;
   streamTicket++;
   streamLoader?.abort();
   clearTimeout(detailJob?.timer);
@@ -106,7 +107,7 @@ async function openStreamView(i) {
   $("#galleryTotal").textContent = "Preparing View · " + t.name;
   if (browsing >= 0) $("#galleryMessage").textContent = "Preparing " + t.name;
   try {
-    if (browsing < 0 && !restoredView)
+    if (browsing < 0 && !restoredView && quality()==="Adaptive")
       getPlane(t, 0, s.position[2], streamLoader.signal).catch(() => {});
     const { data, w, h, low, high } = await streamRead(
       t,
@@ -143,21 +144,17 @@ function cachedPlane(key) {
   }
   return hit;
 }
-async function getPlane(t, mode, pos, signal) {
+async function getPlane(t, mode, pos, signal, format="display") {
   const axis = ["XY", "XZ", "YZ"][mode],
-    key = [t.index, t.stamp, axis, pos].join("/");
+    key = [t.index, t.stamp, axis, pos,format].join("/");
   const found = cachedPlane(key);
   if (found) return found;
-  const plane = await streamRead(t, axis, pos, "display", signal);
+  const plane = await streamRead(t, axis, pos, format, signal);
   if (signal.aborted) throw new DOMException("Cancelled", "AbortError");
   if (!streamPlanes.has(key)) {
     streamPlanes.set(key, plane);
     streamBytes += plane.data.byteLength;
-    while (streamBytes > 48 * 1024 ** 2) {
-      const id = streamPlanes.keys().next().value;
-      streamBytes -= streamPlanes.get(id).data.byteLength;
-      streamPlanes.delete(id);
-    }
+    trimPlanes();
   }
   return plane;
 }
@@ -171,7 +168,7 @@ function refineSection(s, frame, count) {
     stamp: t.stamp,
     axis: "oblique",
     pos: null,
-    quality: "display",
+    quality: quality()==="Original"?"float":"display",
     radius: 0,
     basis,
     w,
@@ -196,10 +193,10 @@ function refineSection(s, frame, count) {
         job.controller.signal,
       );
       const { low, high } = JSON.parse(res.headers.get("X-Plane"));
-      const img = new Uint16Array(await res.arrayBuffer());
+      const img = new (spec.quality==="float"?Float32Array:Uint16Array)(await res.arrayBuffer());
       if (job !== detailJob || tomos[browsing] !== t) return;
       const scale = (high - low) / 65534;
-      job.value = Float32Array.from(img, (x) =>
+      job.value = spec.quality==="float"?Float32Array.from(img,x=>(x-s.lo)*s.gain):Float32Array.from(img, (x) =>
         x === 65535 ? NaN : (low + x * scale - s.lo) * s.gain,
       );
       queueView();
@@ -211,19 +208,20 @@ function refineSection(s, frame, count) {
 function exactPlane(s, mode) {
   const t = tomos[browsing],
     pos = s.position[viewPlanes[mode][2]];
-  const id = [t.index, t.stamp, mode, pos].join("/");
+  const format=quality()==="Original"?"float":"display";
+  const id = [t.index, t.stamp, mode, pos,format].join("/");
   if (detailJob?.id === id) return detailJob.value;
   clearTimeout(detailJob?.timer);
   detailJob?.controller.abort();
   const job = (detailJob = { id, controller: new AbortController() });
   $("#galleryMessage").textContent = "";
   const cached = cachedPlane(
-    [t.index, t.stamp, ["XY", "XZ", "YZ"][mode], pos].join("/"),
+    [t.index, t.stamp, ["XY", "XZ", "YZ"][mode], pos,format].join("/"),
   );
   if (cached) return (job.value = cached);
   job.timer = setTimeout(async () => {
     try {
-      const result = await getPlane(t, mode, pos, job.controller.signal);
+      const result = await getPlane(t, mode, pos, job.controller.signal,format);
       if (job !== detailJob || tomos[browsing] !== t) return;
       job.value = result;
       queueView();
@@ -240,8 +238,9 @@ function paintStreamPlane(s, mode) {
   viewXY.width = w;
   viewXY.height = h;
   const raw = new Float32Array(w * h);
-  const m = ((high - low) * s.gain) / 255,
-    b = (low - s.lo) * s.gain;
+  if(data instanceof Float32Array)prefetchOriginal(tomos[browsing],mode,s.position[viewPlanes[mode][2]])
+  const m = data instanceof Float32Array?s.gain:((high - low) * s.gain) / 255,
+    b = ((data instanceof Float32Array?0:low) - s.lo) * s.gain;
   for (let y = 0, p = 0; y < h; y++)
     for (let x = 0; x < w; x++) raw[p++] = data[(h - y - 1) * w + x] * m + b;
   reviewPixels(raw, new ImageData(w, h));

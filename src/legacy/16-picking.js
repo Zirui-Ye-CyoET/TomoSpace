@@ -87,10 +87,12 @@ function drawAnnotation(v, g) {
     g.setLineDash([]);
     g.beginPath();
     g.arc(x, y, 4, 0, Math.PI * 2);
+    g.strokeStyle="#ffb762";
     g.stroke();
     if (head) {
       g.fillRect((x + u) / 2 - 2, (y + w) / 2 - 2, 4, 4);
       g.translate(u, w);
+      g.fillStyle=g.strokeStyle="#62ffe1";
       if (Math.hypot(u - x, w - y) < 4) {
         g.font = "bold 13px monospace";
         g.fillText(d > z ? "+" : "−", 6, 4);
@@ -250,6 +252,8 @@ function annotationPanel() {
   const r = Runtime.identify(obj).records[instance],
     p = obj.items[instance]?.[0];
   $("#annMode").value = obj.paired ? (obj.full ? "full" : "pair") : "center";
+  for(const [i,b] of [...$("#pickModes").children].entries()){b.classList.toggle("on",i===$("#annMode").selectedIndex);b.disabled=obj.locked}
+  $("#pickDiameter").disabled=obj.locked||!nmPerVoxel();$("#pickDiameter").value=nmPerVoxel()?+(2*obj.size*nmPerVoxel()).toPrecision(7):"";
   $("#modAdd").textContent = annDraft
     ? annDraft.head
       ? "Pick +X"

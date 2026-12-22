@@ -1,3 +1,7 @@
+# TomoSpace v0.7.6
+
+Linked local extremum projection and XY tracing share native XYZ coordinates. Open Full analysis before modeling remote files. See tests/linked.cjs for native serialization, polarity and sampled RELION axes. View modes, Float32 transport and explicit full loading are covered by tests/fidelity.cjs and stream-large.cjs. Passes on synthetic volumes with Linux Chromium, 47 JS and 22 Python unit tests. The welcome test passed on isolated retry after a path control timing failure. Source archive reproduced the desktop build. Check depth ambiguity on crossing fibers, workstation latency, Windows tray behavior and actual RELION extraction separately. No external deployment.
+
 # TomoSpace v0.7.5
 
 Run tests/stream-large.cjs and tests/cli.cjs with TS_TAR. The streaming regression uses eleven sparse synthetic volumes, blocks the first cover and checks writes, native slices, navigation, leveling and fingerprinting. Synthetic tests passed. Verify physical HDD latency, native Windows tray and RELION extraction on target before relying on lab throughput. Full analysis and binning may still transfer whole inputs. Restart the tray bridge after upgrading.

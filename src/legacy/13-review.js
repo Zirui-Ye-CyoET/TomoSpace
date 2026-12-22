@@ -84,7 +84,7 @@ function rvRender(s){
  depthBar.min=0;depthBar.max=max-min;depthBar.dataset.origin=min;depthBar.step=.01;depthBar.value=pose.offset-min
  const center=pose.pivot.map((a,i)=>a+pose.offset*n[i]+pose.pan[0]*u[i]+pose.pan[1]*v[i])
  const stage=$('#reviewStage'),width=Math.max(1,Math.min(stage.clientWidth,stage.clientHeight*w/h))
- const scale=Math.min(pose.zoom,Math.max(1,width*devicePixelRatio)/w,1800/Math.max(w,h))
+ const scale=Math.min(pose.zoom,quality()==="Original"?1:Math.max(1,width*devicePixelRatio)/w,1800/Math.max(w,h))
  const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale))
  const fx=w/W/pose.zoom,fy=h/H/pose.zoom,cx=W/2-.5+(w%2?0:.5/fx),cy=H/2-.5-(h%2?0:.5/fy)
  const point=(x,y)=>center.map((a,i)=>a+(x-cx)*fx*u[i]+(cy-y)*fy*v[i])
@@ -94,12 +94,14 @@ function rvRender(s){
  }
  const g=viewXY.getContext('2d'),image=g.createImageData(W,H),data=image.data
  const raw=new Float32Array(W*H),high=reviewTone().high
- const full=s.full,[sx,sy,sz]=full?full.stride:[1,s.w,s.w*s.h]
+ const sourceQuality=quality(),full=sourceQuality==="Preview"?s.full:localDensity(t),[sx,sy,sz]=full?full.stride:[1,s.w,s.w*s.h]
  const sample=full?i=>(voxel(full,i)-s.lo)*s.gain:i=>s.data[i]
  const dx=u[0]*fx,dy=u[1]*fx,dz=u[2]*fx
  const count=pose.img||1
- const native=s.remote&&refineSection(s,rvFrame,count)
+ const native=!full&&quality()!=="Preview"&&s.remote&&refineSection(s,rvFrame,count)
+ qualityLabel(s,native)
  if(native)raw.set(native)
+ else if(quality()==="Original"&&!full)raw.fill(NaN)
  else for(let y=0,k=0;y<H;y++){
   let [X,Y,Z]=point(0,y)
   for(let x=0;x<W;x++,X+=dx,Y+=dy,Z+=dz,k+=4){
@@ -107,6 +109,7 @@ function rvRender(s){
    let total=0,sum=0
    for(let l=0;l<count;l++){
     const t=l-(count-1)/2,px=X+n[0]*t,py=Y+n[1]*t,pz=Z+n[2]*t
+    if(full&&(sourceQuality==="Original"||full!==s.full)){const val=triDensity(full,px,py,pz);if(Number.isFinite(val)){sum+=(val-s.lo)*s.gain;total++}continue}
     if(px<-.5||py<-.5||pz<-.5||px>=w-.5||py>=h-.5||pz>=d-.5)continue
     const a=clamp((px+.5)*s.w/w-.5,0,s.w-1),b=clamp((py+.5)*s.h/h-.5,0,s.h-1),c=clamp(pz,0,d-1)
     const i=Math.round(a),j=Math.round(b),z=Math.round(c),base=i*sx+j*sy+z*sz
@@ -127,7 +130,7 @@ function rvRender(s){
  const overlay=$('#rvMarks').getContext('2d')
  fitMarkers(true,overlay,p=>[cx+.5+qdot(qminus(p,center),u)/fx,cy+.5-qdot(qminus(p,center),v)/fy])
  s.position=center.map((a,i)=>clamp(Math.round(a),0,s.shape[i]-1))
- $('#galleryPlane').textContent='Slicer · Z '+rvRound(center[2])+' · '+rvRound(pose.zoom)+'×'+(native?' · Stream':s.full?'':' · Preview')
+ $('#galleryPlane').textContent='Slicer · Z '+rvRound(center[2])+' · '+rvRound(pose.zoom)+'×'+(native?' · Stream':full?' · Local':quality()==='Original'?' · Waiting':' · Preview')
  $('#rvRead').textContent='XYZ '+center.map(rvRound).join(' / ')+' · Img '+(pose.img||1)
 
  for(const [i,row] of [...$('#rvAxes').children].entries()){
@@ -301,6 +304,7 @@ function rvCapture(m){
  const fs=Math.ceil(w/60),line=fs+7
  c.height=h+3*line+14
  g.fillStyle='#111922';g.fillRect(0,0,w,c.height)
+ m.quality={mode:quality(),source:qualitySource,width:viewXY.width,height:viewXY.height}
  m.image=structuredClone(reviewTone())
  g.save();g.filter=viewXY.style.filter||'none';g.drawImage(viewXY,0,0,w,h);g.restore()
  if($('#rvScale').checked&&m.unitsPerPixel){
@@ -323,7 +327,7 @@ $('#rvShot').onclick=async()=>{
  if(rvBusy)return
  rvFlush()
  const t=tomos[browsing],r=reviewOf(t),status=$('#rvStatus')
- if(t.stack.remote&&viewMode!==3&&!detailJob?.value){
+ if(!localDensity(t)&&viewMode!==3&&quality()!=='Preview'&&(t.stack.remote?!detailJob?.value:quality()==='Original')){
   status.textContent='Wait for source detail before saving a snapshot.'
   return
  }

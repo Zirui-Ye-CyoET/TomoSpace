@@ -123,8 +123,9 @@ export function createOverlays(ctx) {
           g.beginPath();
           if (!o.type) {
             if (Math.abs(z) > o.size) return;
-            const r = Math.max(4, Math.sqrt(o.size ** 2 - z * z) * scale);
+            const r = !document.querySelector("#pickRadius").checked ? 3 : Math.max(4, Math.sqrt(o.size ** 2 - z * z) * scale);
             g.arc(x, y, r, 0, 7);
+            if(!selected&&document.querySelector("#pickIDs").checked)g.fillText(ctx.modId(o,i),x+r+5,y);
             g.stroke();
             if (selected) {
               g.beginPath();

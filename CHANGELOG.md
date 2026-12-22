@@ -1,5 +1,10 @@
 # Release history
 
+## v0.7.6
+
+- Link a rotatable local density projection to XY for filament tracing and symmetric particle axes. Allow RELION export to initialize +Z from sampled tangents.
+- Add Preview, Adaptive and Original, Float32 streamed sections, source density histograms, bounded directional prefetch and a single explicit full-volume slot.
+
 ## v0.7.5
 
 - Stream large workstation inputs via header reads, bounded center covers and on-demand review proxies. Refine visible planes and slicers on the server.

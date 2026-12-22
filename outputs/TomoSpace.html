@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.5</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.7.6</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:var(--ui-bg,#0a0d11);color:var(--ui-text,#dce2ea);font:13px "Segoe UI",sans-serif;min-width:970px;display:grid;grid-template-rows:54px 1fr 36px;height:100vh;min-height:660px}header,footer,.bar{display:flex;align-items:center;gap:12px;background:var(--ui-panel,#191f27);padding:0 16px}strong{font-size:18px;letter-spacing:-.6px}b,em{color:var(--ui-accent,#64dec8);font-style:normal}small,label{color:var(--ui-soft,#99a9bb);font-size:12px}small{margin-right:auto}button,input{font:inherit;color:inherit;background:var(--ui-raised,#262f3a);border:1px solid var(--ui-line,#394452);border-radius:5px;padding:7px;cursor:pointer}button:hover{border-color:var(--ui-accent,#64dec8)}.on{color:var(--ui-accent,#64dec8);background:var(--ui-active,#173939);border-color:var(--ui-accent,#31766c)}main{display:grid;grid-template-columns:1fr 252px;gap:4px;min-height:0}section{display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:1fr 1fr;gap:4px;min-height:0}article{position:relative;background:#10151c;overflow:hidden}canvas{position:absolute;top:33px;left:0;width:100%;height:calc(100% - 33px);cursor:crosshair;touch-action:none}.bar{height:33px;padding:0 12px;font:12px Consolas,monospace;justify-content:space-between}.bar span{color:var(--ui-soft,#a6b6c8)}aside{padding:16px;background:var(--ui-panel,#191f27);overflow:auto}h3{font-size:11px;color:var(--ui-soft,#a7b7ca);letter-spacing:1.5px;margin:0 0 12px}hr{border:none;border-top:1px solid var(--ui-line,#303844);margin:18px 0}p{line-height:1.55;color:var(--ui-soft,#adbaca);font-size:12px}aside button{width:100%;margin-top:8px}#focus{background:var(--ui-accent,#63dcc5);color:var(--ui-ink,#102823);font-weight:600}#grid{display:grid;grid-template-columns:20px 1fr 1fr;align-items:center;gap:6px}input{width:100%;min-width:0;accent-color:var(--ui-accent,#64dec8)}output,footer{font:12px Consolas,monospace}output{display:block;margin-top:12px;color:#ffbd76}footer{justify-content:space-between}#note{color:#ffbd76}
 section{grid-template-columns:3fr 2fr;grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -1166,6 +1166,19 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 #fastNav figcaption{position:absolute;top:8px;left:10px;padding:4px 7px;background:#0e1926dc;font:12px monospace;color:#7cd8c8;pointer-events:none}
 #fastNav label{display:flex;align-items:center;gap:8px}
 #fastNav output{margin:0 0 0 auto;color:#91d8cb}
+
+#linkedPick{width:min(90vw,1100px,145vh);max-height:94vh;padding:20px;background:#101923;color:#bcccdc;border:1px solid #394958;border-radius:12px;font-size:13px}
+#linkedPick::backdrop{background:#030a11dc}
+.lpRow,.lpPair{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.lpPair>div{flex:1;min-width:0;color:#96adbf}
+.lpPair canvas{display:block;width:100%;margin:9px 0;cursor:crosshair;touch-action:none}
+.lpPair b,#lpInfo,#qualityInfo{color:#78ddce}
+.lpRow strong,#lpReverse{margin-right:auto}
+.lpRow input{width:75px}
+#qualityPanel select,#qualityLoad,#linkFiber,#linkAxis{max-width:100%;margin:5px 0}
+#qualityInfo{font:12px/1.5 monospace;overflow-wrap:anywhere}
+#linkedPick canvas{position:static;height:auto;aspect-ratio:1;transform:none}
+#gallery #reviewPanel #densityPlot{pointer-events:none;transform:none;position:static;width:100%;height:44px;display:block;background:#0d141c}
 </style><div id="navTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong><nav><button id="projectsBtn">Project</button><button id="openLibrary">Library</button><button id="navStart">Start</button><button id="galleryBtn">Gallery</button><button id="navView">View</button><button id="navSummary">Summary</button></nav></div><header><button class="on" id="open" title="Use desktop picker for Library and original header updates. Shift-click for browser files.">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small></small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><div id="layoutBtns"><button id="leftBtn" title="Left panel">◧</button><button id="focusAll" title="Toggle panels (F)">Focus</button><button id="rightBtn" title="Right panel">◨</button></div><button id="nav">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice · &#92;">Slicer · &#92;</button><button id="box" aria-pressed="false">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure · D</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model · M</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></header><div id="projectMenu" hidden role="region" aria-label="Project">
 <h3>Project <button id="closeProject" title="Close">×</button></h3>
 <label>Project name<input id="projectName" type="text" maxlength="64" placeholder="My project"></label>
@@ -1182,6 +1195,14 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <label><input id="pinImage" type="checkbox" checked> Keep Image open with tools</label>
 </div>
 
+<dialog id="linkedPick">
+<div class="lpRow"><strong id="lpTitle"></strong><label>Field <select id="lpSize"><option>48</option><option selected>96</option><option>160</option></select> vox</label>
+<select id="lpSign"><option value="-1">Dark density</option><option value="1">Bright density</option></select><button id="lpReset">Reset camera</button><button id="lpClose">Cancel</button></div>
+<div class="lpPair"><div><b>01 · 3D center</b><canvas id="lp3"></canvas>Drag to rotate · Click density · Wheel to refine Z</div>
+<div><b>02 · XY direction</b><canvas id="lp2"></canvas>Click endpoint · Shift-click to refine center</div></div>
+<div class="lpRow"><label>Center Z <input type="number" id="lpZ" step="1"></label><label>End Z <input type="number" id="lpEnd" step="1"></label><span id="lpInfo" role="status"></span></div>
+<div class="lpRow"><button id="lpUndo">Undo point</button><button id="lpReverse">Reverse</button><button id="lpNext">Add &amp; continue</button><button class="on" id="lpFinish">Finish filament</button></div>
+</dialog>
 <dialog id="annDialog"><div class="selRow"><strong>Particle review</strong><select id="annFilter"><option>All</option><option>Unrated</option><option>Accepted</option><option>Uncertain</option><option>Rejected</option></select><button id="annAll">Select page</button><button id="annPrev">←</button><span id="annPage"></span><button id="annNext">→</button><button id="annClose">Done</button></div>
 <div id="annGrid"></div><div class="selRow" id="annRatings"><span>Double-click to locate</span><button>Accepted</button><button>Uncertain</button><button>Rejected</button><button>Unrated</button></div></dialog><main>
 <div id="modTools"><b id="modActive"></b><button id="modPin" aria-pressed="false" title="Center selected particle in all planes"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h8l-1 6 3 3v1H4v-1l3-3zM10 12v6"/></svg>Pin</button><button id="modSelect">Select</button><button id="modAdd">+ Pick</button><button id="modFinish">Finish</button><button id="modBack" title="Undo last demo edit">↶ Undo</button><button id="modFocus">Focus</button></div>
@@ -1237,11 +1258,15 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <small id="annLength"></small>
 <div class="selRow"><button id="annReverse">Reverse</button><button id="annExtend">Extend end</button></div>
 <div class="selRow"><button id="annInsert">Insert after</button><button id="annSplit">Split</button><button id="annJoin">Join</button></div>
-<div id="annFiber"><label><input type="checkbox" id="annSmooth"> Smooth curve</label><label>Interval (nm)<input id="annStep" type="number" min="0.01" step="any" value="4"></label>
+<div id="annFiber"><button id="linkFiber" class="on">Trace · 3D center + XY direction</button><label><input type="checkbox" id="annSmooth"> Smooth curve</label><label>Interval (nm)<input id="annStep" type="number" min="0.01" step="any" value="4"></label>
 <button id="annSample">Sample particles</button><label>Radius (vox)<input type="number" id="annTube" value="3" min="1"></label><button id="annTubeMask">Create tube mask</button></div>
 <div id="annSurface"><label><input type="checkbox" id="annOpen"> Open contour</label><button id="annFill">Fill XY contours</button><button id="annMesh">Export loft OBJ</button></div>
 </details>
 <details id="annPanel" open><summary>PARTICLE PICKING</summary>
+<div class="selRow" id="pickModes"><button>● Center</button><button>↑ Axis</button><button>⊥ Full</button></div>
+<button id="linkAxis">3D center + XY axis</button>
+<label>Diameter (nm · X)<input type="number" min="0" step="any" id="pickDiameter"></label>
+<label><input type="checkbox" checked id="pickRadius"> Show radius</label><label><input type="checkbox" id="pickIDs"> Show IDs</label>
 <select id="annMode" aria-label="Placement"><option value="center">Center only</option><option value="pair">Tail → Head</option><option value="full">Full · Tail → Head → +X</option></select>
 <div class="selRow"><button id="annPick" class="on">Pick center</button><button id="annFlip">Flip</button></div>
 <small id="annDetails"></small>
@@ -1269,6 +1294,7 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <button id="relImport" disabled>Append matched particles</button>
 <select id="relQC"><option value="">All reviews</option><option>Accepted</option><option>Uncertain</option><option>Rejected</option><option>Unreviewed</option></select>
 <details id="relOrientation" open><summary>ORIENTATION</summary>
+<label><input type="checkbox" id="relTangent"> Use filament tangent as +Z</label>
 <label>Center % from tail<input type="number" min="0" max="100" value="50" id="relCenter"></label>
 <label><input type="checkbox" id="relFlip"> Reverse Z on export</label>
 <select id="relRoll"><option value="keep">Keep frame · zero for axis</option><option value="manual">Rotate by angle</option><option value="random">Randomize axis-only roll</option></select>
@@ -1510,6 +1536,11 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 <div id="rvLock" hidden></div>
 <div id="gradeBar"><button data-grade="Bad">Bad</button><button data-grade="Medium">Medium</button><button data-grade="Good">Good</button><button id="rvDone">Done</button></div>
 </div><div id="reviewPanel">
+<details id="qualityPanel" open><summary>IMAGE QUALITY</summary>
+<select id="qualityMode" aria-label="Image quality"><option>Preview</option><option selected>Adaptive</option><option>Original</option></select>
+<div id="qualityInfo"></div><div id="densityRange" hidden><canvas width="256" height="44" id="densityPlot"></canvas><small></small></div><button id="qualityLoad">Load Full Volume</button>
+<details><summary>Slice cache</summary><label>Limit<select id="qualityLimit"><option>128</option><option selected>256</option><option>512</option></select> MiB</label>
+<label>Prefetch<select id="qualityAhead"><option value="0">Off</option><option value="1" selected>Next</option><option value="-1">Previous</option></select></label></details></details>
 <details id="viewImage" open><summary>IMAGE</summary></details>
 <div id="rvStatus" role="status"></div>
 <details open><summary>Slicer · View</summary>
@@ -2255,7 +2286,7 @@ window.welcomeProject = function (cfg, enter) {
   #dirPath{font:13px/1.5 monospace;max-height:72px;overflow:auto;overflow-wrap:anywhere;color:#9ddcca}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.5</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.7.6</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
@@ -5905,8 +5936,9 @@ var Runtime = (function(exports) {
             g.beginPath();
             if (!o.type) {
               if (Math.abs(z) > o.size) return;
-              const r = Math.max(4, Math.sqrt(o.size ** 2 - z * z) * scale);
+              const r = !document.querySelector("#pickRadius").checked ? 3 : Math.max(4, Math.sqrt(o.size ** 2 - z * z) * scale);
               g.arc(x, y, r, 0, 7);
+              if (!selected && document.querySelector("#pickIDs").checked) g.fillText(ctx.modId(o, i), x + r + 5, y);
               g.stroke();
               if (selected) {
                 g.beginPath();
@@ -11507,6 +11539,7 @@ function paintView(){
  const s=tomos[browsing]?.stack
  if(!gallery.open||!s)return
  $('#rvCursor').hidden=true;$('#rvGuide').hidden=true;guideEdges=[]
+ qualityControls()
  const projection=viewMode===3
  $('#rvMag').textContent=+reviewZoom().toFixed(2)+'×'
  $('#rvVol').hidden=!projection
@@ -11528,7 +11561,7 @@ function paintView(){
  $('#rvUnit').textContent=projection?'—':rvState(tomos[browsing]).unit
  depthBar.min=0;depthBar.step=1
  if(projection){
-  reviewVolume(s,viewXY)
+  reviewVolume(s,viewXY);qualityLabel(s,false)
   const im=viewXY.getContext('2d').getImageData(0,0,viewXY.width,viewXY.height)
   const raw=new Float32Array(im.width*im.height)
   for(let i=0;i<raw.length;i++)raw[i]=im.data[4*i+1]
@@ -11539,8 +11572,12 @@ function paintView(){
  const box=$('#reviewStage'),aspect=s.shape[i]/s.shape[j]
  const width=Math.min(box.clientWidth,box.clientHeight*aspect)
  viewXY.style.width=width+'px';viewXY.style.height=width/aspect+'px'
- const refined=s.remote&&paintStreamPlane(s,viewMode)
- if(!refined)planeImage(viewXY,s,viewMode,Math.ceil(Math.max(width,width/aspect)*devicePixelRatio))
+ const localV=quality()!=='Preview'&&localDensity(tomos[browsing])
+ const refined=!localV&&quality()!=='Preview'&&s.remote&&paintStreamPlane(s,viewMode)
+ if(localV&&(quality()==='Original'||!s.full))localOriginal(s,viewMode,localV)
+ else if(!refined&&quality()==='Original'){$('#densityRange').hidden=true;viewXY.width=s.shape[i];viewXY.height=s.shape[j]}
+ else if(!refined)planeImage(viewXY,s,viewMode,Math.ceil(Math.max(width,width/aspect)*devicePixelRatio))
+ qualityLabel(s,refined)
  const zoom=reviewZoom()
  if(zoom!==1){
   const tmp=document.createElement('canvas'),W=tmp.width=viewXY.width,H=tmp.height=viewXY.height
@@ -11548,7 +11585,7 @@ function paintView(){
   const g=viewXY.getContext('2d');g.clearRect(0,0,W,H);g.imageSmoothingEnabled=reviewTone().high;g.imageSmoothingQuality='high';g.drawImage(tmp,W*(1-zoom)/2,H*(1-zoom)/2,W*zoom,H*zoom)
  }
  reviewMarker()
- $('#galleryPlane').textContent=axes[i]+axes[j]+' · '+axes[k]+' '+s.position[k]+' / '+(s.shape[k]-1)+(refined?' · Stream':s.w<s.shape[0]?' · Preview '+s.w+'×'+s.h:'')
+ $('#galleryPlane').textContent=axes[i]+axes[j]+' · '+axes[k]+' '+s.position[k]+' / '+(s.shape[k]-1)+(refined?' · Stream':localV?' · Local':quality()==='Original'?' · Waiting':s.w<s.shape[0]?' · Preview '+s.w+'×'+s.h:'')
 }
 function queueView(){if(!viewFrame)viewFrame=requestAnimationFrame(paintView)}
 function chooseView(mode){
@@ -12136,7 +12173,7 @@ async function navigateXY(i=browsing,fullVolume=false){
  const message=$(browsing<0?'#galleryTotal':'#galleryMessage')
  if(!entry.stack)return
  if(browsing===i)rvFlush()
- if(entry.stack.remote&&!fullVolume&&entry!==currentTomo){releaseStream();return streamNavigate(i)}
+ if(entry.stack.remote&&!localDensity(entry)&&!fullVolume&&entry!==currentTomo){releaseStream();return streamNavigate(i)}
  opening=true
  message.textContent='Opening…'
  try{
@@ -12419,7 +12456,7 @@ function rvRender(s){
  depthBar.min=0;depthBar.max=max-min;depthBar.dataset.origin=min;depthBar.step=.01;depthBar.value=pose.offset-min
  const center=pose.pivot.map((a,i)=>a+pose.offset*n[i]+pose.pan[0]*u[i]+pose.pan[1]*v[i])
  const stage=$('#reviewStage'),width=Math.max(1,Math.min(stage.clientWidth,stage.clientHeight*w/h))
- const scale=Math.min(pose.zoom,Math.max(1,width*devicePixelRatio)/w,1800/Math.max(w,h))
+ const scale=Math.min(pose.zoom,quality()==="Original"?1:Math.max(1,width*devicePixelRatio)/w,1800/Math.max(w,h))
  const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale))
  const fx=w/W/pose.zoom,fy=h/H/pose.zoom,cx=W/2-.5+(w%2?0:.5/fx),cy=H/2-.5-(h%2?0:.5/fy)
  const point=(x,y)=>center.map((a,i)=>a+(x-cx)*fx*u[i]+(cy-y)*fy*v[i])
@@ -12429,12 +12466,14 @@ function rvRender(s){
  }
  const g=viewXY.getContext('2d'),image=g.createImageData(W,H),data=image.data
  const raw=new Float32Array(W*H),high=reviewTone().high
- const full=s.full,[sx,sy,sz]=full?full.stride:[1,s.w,s.w*s.h]
+ const sourceQuality=quality(),full=sourceQuality==="Preview"?s.full:localDensity(t),[sx,sy,sz]=full?full.stride:[1,s.w,s.w*s.h]
  const sample=full?i=>(voxel(full,i)-s.lo)*s.gain:i=>s.data[i]
  const dx=u[0]*fx,dy=u[1]*fx,dz=u[2]*fx
  const count=pose.img||1
- const native=s.remote&&refineSection(s,rvFrame,count)
+ const native=!full&&quality()!=="Preview"&&s.remote&&refineSection(s,rvFrame,count)
+ qualityLabel(s,native)
  if(native)raw.set(native)
+ else if(quality()==="Original"&&!full)raw.fill(NaN)
  else for(let y=0,k=0;y<H;y++){
   let [X,Y,Z]=point(0,y)
   for(let x=0;x<W;x++,X+=dx,Y+=dy,Z+=dz,k+=4){
@@ -12442,6 +12481,7 @@ function rvRender(s){
    let total=0,sum=0
    for(let l=0;l<count;l++){
     const t=l-(count-1)/2,px=X+n[0]*t,py=Y+n[1]*t,pz=Z+n[2]*t
+    if(full&&(sourceQuality==="Original"||full!==s.full)){const val=triDensity(full,px,py,pz);if(Number.isFinite(val)){sum+=(val-s.lo)*s.gain;total++}continue}
     if(px<-.5||py<-.5||pz<-.5||px>=w-.5||py>=h-.5||pz>=d-.5)continue
     const a=clamp((px+.5)*s.w/w-.5,0,s.w-1),b=clamp((py+.5)*s.h/h-.5,0,s.h-1),c=clamp(pz,0,d-1)
     const i=Math.round(a),j=Math.round(b),z=Math.round(c),base=i*sx+j*sy+z*sz
@@ -12462,7 +12502,7 @@ function rvRender(s){
  const overlay=$('#rvMarks').getContext('2d')
  fitMarkers(true,overlay,p=>[cx+.5+qdot(qminus(p,center),u)/fx,cy+.5-qdot(qminus(p,center),v)/fy])
  s.position=center.map((a,i)=>clamp(Math.round(a),0,s.shape[i]-1))
- $('#galleryPlane').textContent='Slicer · Z '+rvRound(center[2])+' · '+rvRound(pose.zoom)+'×'+(native?' · Stream':s.full?'':' · Preview')
+ $('#galleryPlane').textContent='Slicer · Z '+rvRound(center[2])+' · '+rvRound(pose.zoom)+'×'+(native?' · Stream':full?' · Local':quality()==='Original'?' · Waiting':' · Preview')
  $('#rvRead').textContent='XYZ '+center.map(rvRound).join(' / ')+' · Img '+(pose.img||1)
 
  for(const [i,row] of [...$('#rvAxes').children].entries()){
@@ -12636,6 +12676,7 @@ function rvCapture(m){
  const fs=Math.ceil(w/60),line=fs+7
  c.height=h+3*line+14
  g.fillStyle='#111922';g.fillRect(0,0,w,c.height)
+ m.quality={mode:quality(),source:qualitySource,width:viewXY.width,height:viewXY.height}
  m.image=structuredClone(reviewTone())
  g.save();g.filter=viewXY.style.filter||'none';g.drawImage(viewXY,0,0,w,h);g.restore()
  if($('#rvScale').checked&&m.unitsPerPixel){
@@ -12658,7 +12699,7 @@ $('#rvShot').onclick=async()=>{
  if(rvBusy)return
  rvFlush()
  const t=tomos[browsing],r=reviewOf(t),status=$('#rvStatus')
- if(t.stack.remote&&viewMode!==3&&!detailJob?.value){
+ if(!localDensity(t)&&viewMode!==3&&quality()!=='Preview'&&(t.stack.remote?!detailJob?.value:quality()==='Original')){
   status.textContent='Wait for source detail before saving a snapshot.'
   return
  }
@@ -13051,7 +13092,7 @@ async function switchTomo(entry,navigate=false,progress=null){
  $('main').inert=$('header').inert=true
  tomoNote.textContent='Loading · '+entry.name
  try{
-  const cached=entry.stack?.full
+  const cached=localDensity(entry)
   const f=cached?.file||await entryFile(entry,undefined,progress ? fraction=>progress(fraction*.8) : undefined),handle=entry.handle||null
   const loaded=cached||await readMRC(f,progress ? fraction=>progress(.8+fraction*.2) : undefined)
   if(dirtyModel){await flushModel();if(dirtyModel)throw Error('Model not saved')}
@@ -14409,10 +14450,12 @@ function drawAnnotation(v, g) {
     g.setLineDash([]);
     g.beginPath();
     g.arc(x, y, 4, 0, Math.PI * 2);
+    g.strokeStyle="#ffb762";
     g.stroke();
     if (head) {
       g.fillRect((x + u) / 2 - 2, (y + w) / 2 - 2, 4, 4);
       g.translate(u, w);
+      g.fillStyle=g.strokeStyle="#62ffe1";
       if (Math.hypot(u - x, w - y) < 4) {
         g.font = "bold 13px monospace";
         g.fillText(d > z ? "+" : "−", 6, 4);
@@ -14572,6 +14615,8 @@ function annotationPanel() {
   const r = Runtime.identify(obj).records[instance],
     p = obj.items[instance]?.[0];
   $("#annMode").value = obj.paired ? (obj.full ? "full" : "pair") : "center";
+  for(const [i,b] of [...$("#pickModes").children].entries()){b.classList.toggle("on",i===$("#annMode").selectedIndex);b.disabled=obj.locked}
+  $("#pickDiameter").disabled=obj.locked||!nmPerVoxel();$("#pickDiameter").value=nmPerVoxel()?+(2*obj.size*nmPerVoxel()).toPrecision(7):"";
   $("#modAdd").textContent = annDraft
     ? annDraft.head
       ? "Pick +X"
@@ -15178,8 +15223,9 @@ function relPose(r, p) {
   const f = r.rel ? 0.5 : $("#relCenter").valueAsNumber / 100;
   if (!(f >= 0 && f <= 1)) throw Error("Set center between 0 and 100%");
   const center = r.tail ? r.tail.map((x, i) => x + (r.head[i] - x) * f) : p;
+  const pose = !r.tail && r.tangent && $("#relTangent").checked ? {...r,tail:[0,0,0],head:r.tangent} : r;
   const frame = Runtime.relFrame(
-    r,
+    pose,
     [1, 1, 1],
     relRotation(r),
     $("#relFlip").checked,
@@ -15206,7 +15252,7 @@ function relInspect() {
     relScopeChange();
   }
   const r = obj?.records?.[instance];
-  if (!r?.head || !volume || obj.type) return;
+  if (!(r?.head || (r?.tangent && $("#relTangent").checked)) || !volume || obj.type) return;
   try {
     const { center, frame } = relPose(r, obj.items[instance][0]);
     for (const [i, j, k, title] of [
@@ -15228,6 +15274,7 @@ for (const id of [
   "relRoll",
   "relAngle",
   "relCenter",
+  "relTangent",
   "relFlip",
   "relQC",
   "relVersion",
@@ -17565,6 +17612,7 @@ viewHist.onlostpointercapture=()=>{viewHistDrag=null;queueView()}
 function reviewPixels(raw,im){
  const t=reviewTone(),w=im.width,h=im.height
  viewRaw=raw
+ densityHistogram(raw)
  let values=raw
  if(t.filter){
   values=filterPlane(raw,w,h,t.filter)
@@ -18560,7 +18608,7 @@ async function streamRead(t, axis, pos, quality, signal) {
       const meta = JSON.parse(res.headers.get("X-Plane"));
       const bytes = await res.arrayBuffer();
       if (stamp !== t.stamp && i === 0) continue;
-      return { ...meta, data: new Uint8ClampedArray(bytes) };
+      return { ...meta, data: quality==="float"?new Float32Array(bytes):new Uint8ClampedArray(bytes) };
     } catch (err) {
       if (i || signal?.aborted || (!t.writingHeader && stamp === t.stamp))
         throw err;
@@ -18612,6 +18660,7 @@ let streamBytes = 0,
   streamTicket = 0,
   streamLoader;
 function releaseStream() {
+  qualityAheadJob?.abort();qualityAheadJob=null;
   streamTicket++;
   streamLoader?.abort();
   clearTimeout(detailJob?.timer);
@@ -18629,7 +18678,7 @@ async function openStreamView(i) {
   $("#galleryTotal").textContent = "Preparing View · " + t.name;
   if (browsing >= 0) $("#galleryMessage").textContent = "Preparing " + t.name;
   try {
-    if (browsing < 0 && !restoredView)
+    if (browsing < 0 && !restoredView && quality()==="Adaptive")
       getPlane(t, 0, s.position[2], streamLoader.signal).catch(() => {});
     const { data, w, h, low, high } = await streamRead(
       t,
@@ -18666,21 +18715,17 @@ function cachedPlane(key) {
   }
   return hit;
 }
-async function getPlane(t, mode, pos, signal) {
+async function getPlane(t, mode, pos, signal, format="display") {
   const axis = ["XY", "XZ", "YZ"][mode],
-    key = [t.index, t.stamp, axis, pos].join("/");
+    key = [t.index, t.stamp, axis, pos,format].join("/");
   const found = cachedPlane(key);
   if (found) return found;
-  const plane = await streamRead(t, axis, pos, "display", signal);
+  const plane = await streamRead(t, axis, pos, format, signal);
   if (signal.aborted) throw new DOMException("Cancelled", "AbortError");
   if (!streamPlanes.has(key)) {
     streamPlanes.set(key, plane);
     streamBytes += plane.data.byteLength;
-    while (streamBytes > 48 * 1024 ** 2) {
-      const id = streamPlanes.keys().next().value;
-      streamBytes -= streamPlanes.get(id).data.byteLength;
-      streamPlanes.delete(id);
-    }
+    trimPlanes();
   }
   return plane;
 }
@@ -18694,7 +18739,7 @@ function refineSection(s, frame, count) {
     stamp: t.stamp,
     axis: "oblique",
     pos: null,
-    quality: "display",
+    quality: quality()==="Original"?"float":"display",
     radius: 0,
     basis,
     w,
@@ -18719,10 +18764,10 @@ function refineSection(s, frame, count) {
         job.controller.signal,
       );
       const { low, high } = JSON.parse(res.headers.get("X-Plane"));
-      const img = new Uint16Array(await res.arrayBuffer());
+      const img = new (spec.quality==="float"?Float32Array:Uint16Array)(await res.arrayBuffer());
       if (job !== detailJob || tomos[browsing] !== t) return;
       const scale = (high - low) / 65534;
-      job.value = Float32Array.from(img, (x) =>
+      job.value = spec.quality==="float"?Float32Array.from(img,x=>(x-s.lo)*s.gain):Float32Array.from(img, (x) =>
         x === 65535 ? NaN : (low + x * scale - s.lo) * s.gain,
       );
       queueView();
@@ -18734,19 +18779,20 @@ function refineSection(s, frame, count) {
 function exactPlane(s, mode) {
   const t = tomos[browsing],
     pos = s.position[viewPlanes[mode][2]];
-  const id = [t.index, t.stamp, mode, pos].join("/");
+  const format=quality()==="Original"?"float":"display";
+  const id = [t.index, t.stamp, mode, pos,format].join("/");
   if (detailJob?.id === id) return detailJob.value;
   clearTimeout(detailJob?.timer);
   detailJob?.controller.abort();
   const job = (detailJob = { id, controller: new AbortController() });
   $("#galleryMessage").textContent = "";
   const cached = cachedPlane(
-    [t.index, t.stamp, ["XY", "XZ", "YZ"][mode], pos].join("/"),
+    [t.index, t.stamp, ["XY", "XZ", "YZ"][mode], pos,format].join("/"),
   );
   if (cached) return (job.value = cached);
   job.timer = setTimeout(async () => {
     try {
-      const result = await getPlane(t, mode, pos, job.controller.signal);
+      const result = await getPlane(t, mode, pos, job.controller.signal,format);
       if (job !== detailJob || tomos[browsing] !== t) return;
       job.value = result;
       queueView();
@@ -18763,8 +18809,9 @@ function paintStreamPlane(s, mode) {
   viewXY.width = w;
   viewXY.height = h;
   const raw = new Float32Array(w * h);
-  const m = ((high - low) * s.gain) / 255,
-    b = (low - s.lo) * s.gain;
+  if(data instanceof Float32Array)prefetchOriginal(tomos[browsing],mode,s.position[viewPlanes[mode][2]])
+  const m = data instanceof Float32Array?s.gain:((high - low) * s.gain) / 255,
+    b = ((data instanceof Float32Array?0:low) - s.lo) * s.gain;
   for (let y = 0, p = 0; y < h; y++)
     for (let x = 0; x < w; x++) raw[p++] = data[(h - y - 1) * w + x] * m + b;
   reviewPixels(raw, new ImageData(w, h));
@@ -18944,4 +18991,598 @@ function streamNavigate(index) {
   resize.observe(el(".fastViews"));
   change();
 }
+
+// One explicit volume slot. Never add volumes to the proxy LRU.
+let qualitySlot = null,
+  qualityAheadJob,
+  qualitySource;
+const quality = () => $("#qualityMode").value;
+function localDensity(t) {
+  return (
+    t?.stack?.full ||
+    (qualitySlot?.t === t && qualitySlot?.stamp === t?.stamp
+      ? qualitySlot?.volume
+      : null)
+  );
+}
+function qualityControls() {
+  const t = tomos[browsing],
+    b = $("#qualityLoad");
+  if (!t) return;
+  b.disabled = !!t.stack.full;
+  b.textContent = t.stack.full
+    ? "Local volume"
+    : qualitySlot?.t === t
+      ? qualitySlot.volume
+        ? "Release Full Volume"
+        : "Cancel · " + qualitySlot.percent + "%"
+      : "Load Full Volume" +
+        (t.streamHeader
+          ? " · " + (t.streamHeader.size / 1024 ** 3).toFixed(2) + " GiB"
+          : "");
+}
+$("#qualityLoad").onclick = async () => {
+  const t = tomos[browsing];
+  if (!t || t.stack.full) return;
+  const prior = qualitySlot;
+  prior?.controller.abort();
+  qualitySlot = null;
+  if (prior?.t === t) {
+    qualityControls();
+    queueView();
+    return;
+  }
+  const job = (qualitySlot = {
+    t,
+    stamp: t.stamp,
+    controller: new AbortController(),
+    percent: 0,
+  });
+  function progress(x) {
+    if (job !== qualitySlot) throw new DOMException("Cancelled", "AbortError");
+    const n = Math.floor(x * 100);
+    if (n !== job.percent) {
+      job.percent = n;
+      qualityControls();
+    }
+  }
+  qualityControls();
+  try {
+    const f = await entryFile(t, job.controller.signal, (x) =>
+      progress(0.8 * x),
+    );
+    progress(0.8);
+    const v = await readMRC(f, (x) => progress(0.8 + 0.2 * x));
+    if (job !== qualitySlot) return;
+    if (t.stamp !== job.stamp || v.shape.some((x, i) => x !== t.stack.shape[i]))
+      throw Error("Source changed · reload the volume");
+    job.volume = v;
+    if (t === tomos[browsing]) {
+      $("#qualityMode").value = "Original";
+      releaseStream();
+      queueView();
+    }
+  } catch (e) {
+    if (job === qualitySlot) {
+      qualitySlot = null;
+      $("#galleryMessage").textContent = e.message;
+    }
+  } finally {
+    qualityControls();
+  }
+};
+$("#qualityMode").onchange = () => {
+  releaseStream();
+  queueView();
+};
+function trimPlanes() {
+  while (streamBytes > +$("#qualityLimit").value * 1024 ** 2) {
+    const key = streamPlanes.keys().next().value;
+    streamBytes -= streamPlanes.get(key).data.byteLength;
+    streamPlanes.delete(key);
+  }
+}
+$("#qualityLimit").onchange = trimPlanes;
+$("#qualityAhead").onchange = () => {
+  qualityAheadJob?.abort();
+  qualityAheadJob = null;
+  queueView();
+};
+function prefetchOriginal(t, mode, pos) {
+  const delta = +$("#qualityAhead").value,
+    k = viewPlanes[mode][2];
+  if (!delta || pos + delta < 0 || pos + delta >= t.stack.shape[k]) return;
+  const key = [t.index, t.stamp, mode, pos, delta].join("/");
+  if (qualityAheadJob?.key === key) return;
+  qualityAheadJob?.abort();
+  const job = (qualityAheadJob = new AbortController());
+  job.key = key;
+  setTimeout(() => {
+    if (!job.signal.aborted)
+      getPlane(t, mode, pos + delta, job.signal, "float").catch(() => {});
+  }, 180);
+}
+function qualityLabel(s, native) {
+  const full = localDensity(tomos[browsing]);
+  qualitySource =
+    viewMode === 3
+      ? "3D · preview"
+      : native
+        ? quality() === "Original"
+          ? "Stream · Float32"
+          : "Stream · display"
+        : full && quality() !== "Preview"
+          ? "Local · MRC " + full.mode
+          : quality() === "Original"
+            ? s.remote
+              ? "Waiting for source"
+              : "Load Full Volume for Original"
+            : "Preview";
+  $("#qualityInfo").textContent =
+    qualitySource + " · " + viewXY.width + " × " + viewXY.height;
+}
+function localOriginal(s, mode, v) {
+  const [i, j, k] = viewPlanes[mode],
+    w = (viewXY.width = s.shape[i]),
+    h = (viewXY.height = s.shape[j]);
+  const raw = new Float32Array(w * h),
+    stride = v.stride;
+  for (let y = h - 1, p = 0; y >= 0; y--) {
+    const base = s.position[k] * stride[k] + y * stride[j];
+    for (let x = 0; x < w; x++)
+      raw[p++] = (voxel(v, base + x * stride[i]) - s.lo) * s.gain;
+  }
+  reviewPixels(raw, new ImageData(w, h));
+  return true;
+}
+function triDensity(v, x, y, z) {
+  const [w, h, d] = v.shape;
+  if (
+    x < -1e-7 ||
+    y < -1e-7 ||
+    z < -1e-7 ||
+    x > w - 1 + 1e-7 ||
+    y > h - 1 + 1e-7 ||
+    z > d - 1 + 1e-7
+  )
+    return NaN;
+  x = clamp(x, 0, w - 1);
+  y = clamp(y, 0, h - 1);
+  z = clamp(z, 0, d - 1);
+  const i = x | 0,
+    j = y | 0,
+    k = z | 0,
+    [sx, sy, sz] = v.stride,
+    base = i * sx + j * sy + k * sz;
+  const a = i < w - 1 ? sx : 0,
+    b = j < h - 1 ? sy : 0,
+    c = k < d - 1 ? sz : 0;
+  x -= i;
+  y -= j;
+  z -= k;
+  const row = (n) => voxel(v, n) * (1 - x) + voxel(v, n + a) * x;
+  return (
+    (row(base) * (1 - y) + row(base + b) * y) * (1 - z) +
+    (row(base + c) * (1 - y) + row(base + b + c) * y) * z
+  );
+}
+function densityHistogram(raw) {
+  const root = $("#densityRange"),
+    s = tomos[browsing]?.stack;
+  root.hidden = !s || quality() !== "Original" || viewMode === 3;
+  if (root.hidden) return;
+  let min = Infinity,
+    max = -Infinity;
+  for (let i = 0; i < raw.length; i++) {
+    const x = raw[i];
+    if (!Number.isFinite(x)) continue;
+    min = Math.min(min, x);
+    max = Math.max(max, x);
+  }
+  if (!Number.isFinite(min)) {
+    root.hidden = true;
+    return;
+  }
+  const bins = new Uint32Array(256),
+    scale = 255 / (max - min || 1);
+  for (let i = 0; i < raw.length; i++)
+    if (Number.isFinite(raw[i])) bins[Math.round((raw[i] - min) * scale)]++;
+  const g = $("#densityPlot").getContext("2d"),
+    peak = Math.sqrt(Math.max(...bins));
+  g.clearRect(0, 0, 256, 44);
+  g.fillStyle = "#6edac9";
+  bins.forEach((n, i) => g.fillRect(i, 44, 1, (-42 * Math.sqrt(n)) / peak));
+  root.querySelector("small").textContent =
+    "Density · " +
+    [min, max].map((x) => +(x / s.gain + s.lo).toPrecision(6)).join(" … ");
+}
+
+// Coordinates stay in the original XYZ grid. The projection keeps a depth
+// buffer so a pick and its XY verification always refer to the same voxel.
+(() => {
+  const dlg = $("#linkedPick"),
+    left = $("#lp3"),
+    right = $("#lp2"),
+    side = 512;
+  for (const c of [left, right]) c.width = c.height = side;
+  let origin,
+    center,
+    end,
+    points,
+    owner,
+    source,
+    yaw,
+    pitch,
+    drag,
+    frame,
+    depth,
+    project,
+    span,
+    reverse,
+    hover;
+  const valid = (p) => p && p.every((x, i) => x >= 0 && x < D[i]) && inCrop(p);
+  const density = ([x, y, z]) =>
+    voxel(
+      source,
+      x * source.stride[0] + y * source.stride[1] + z * source.stride[2],
+    );
+  const pixel = (c, e, n = side) => {
+    const r = c.getBoundingClientRect();
+    return [
+      ((e.clientX - r.left) * n) / r.width,
+      ((e.clientY - r.top) * n) / r.height,
+    ];
+  };
+  function raster(values) {
+    const tmp = document.createElement("canvas");
+    tmp.width = tmp.height = span;
+    const g = tmp.getContext("2d"),
+      im = g.createImageData(span, span);
+    let sum = 0,
+      sq = 0,
+      num = 0;
+    for (const x of values)
+      if (Number.isFinite(x)) {
+        sum += x;
+        sq += x * x;
+        num++;
+      }
+    const mean = sum / (num || 1),
+      gain = 55 / (Math.sqrt(Math.max(0, sq / (num || 1) - mean * mean)) || 1);
+    values.forEach((x, i) => {
+      const k = i * 4;
+      im.data[k] =
+        im.data[k + 1] =
+        im.data[k + 2] =
+          Number.isFinite(x) ? 126 + (x - mean) * gain : 9;
+      im.data[k + 3] = 255;
+    });
+    g.putImageData(im, 0, 0);
+    return tmp;
+  }
+  let mip, section;
+  function render3() {
+    span = +$("#lpSize").value;
+    const [lo, hi] = viewBox();
+    const C = Math.cos(yaw),
+      S = Math.sin(yaw),
+      a = Math.cos(pitch),
+      b = Math.sin(pitch),
+      h = span / 2,
+      sign = +$("#lpSign").value;
+    const values = new Float32Array(span ** 2).fill(NaN);
+    depth = new Int32Array(values.length).fill(-1);
+    project = (p) => {
+      const [x, y, z] = p.map((t, i) => t - origin[i]);
+      return [h + C * x - S * y, h - a * (S * x + C * y) + b * z].map(
+        (t) => ((t + 0.5) * side) / span,
+      );
+    };
+    // Orthographic rays, tie-break towards the plane through the current pivot.
+    for (let j = 0, k = 0; j < span; j++)
+      for (let i = 0; i < span; i++, k++) {
+        const u = i - h,
+          v = h - j;
+        let best = -Infinity,
+          nearest = Infinity;
+        for (let d = -h; d < h; d++) {
+          const t = a * v + b * d,
+            x = Math.round(origin[0] + C * u + S * t),
+            y = Math.round(origin[1] - S * u + C * t),
+            z = Math.round(origin[2] - b * v + a * d);
+          if (
+            x < lo[0] ||
+            x >= hi[0] ||
+            y < lo[1] ||
+            y >= hi[1] ||
+            z < lo[2] ||
+            z >= hi[2]
+          )
+            continue;
+          const f = voxel(
+            source,
+            x * source.stride[0] + y * source.stride[1] + z * source.stride[2],
+          );
+          if (
+            Number.isFinite(f) &&
+            (sign * f > best || (sign * f === best && Math.abs(d) < nearest))
+          ) {
+            best = sign * f;
+            nearest = Math.abs(d);
+            values[k] = f;
+            depth[k] = x + D[0] * (y + D[1] * z);
+          }
+        }
+      }
+    mip = raster(values);
+    paint();
+  }
+  function xy(x, y) {
+    return [
+      center[0] + Math.floor((x * span) / side) - span / 2,
+      center[1] - Math.floor((y * span) / side) + span / 2,
+      +$("#lpEnd").value,
+    ];
+  }
+  function refresh(z = end?.[2] ?? center[2]) {
+    $("#lpZ").value = center[2];
+    $("#lpEnd").value = z;
+    const values = new Float32Array(span ** 2).fill(NaN);
+    for (let i = 0; i < values.length; i++) {
+      const p = xy(
+        (((i % span) + 0.5) * side) / span,
+        ((Math.floor(i / span) + 0.5) * side) / span,
+      );
+      if (valid(p)) values[i] = density(p);
+    }
+    section = raster(values);
+    paint();
+  }
+  function path(q = end) {
+    return [...points, center, ...(q ? [q] : [])];
+  }
+  function paint() {
+    if (!section || !mip) return;
+    const q = hover || end;
+    for (const c of [left, right]) {
+      const g = c.getContext("2d"),
+        map =
+          c === left
+            ? project
+            : (p) => [
+                ((span / 2 + 0.5 + p[0] - center[0]) * side) / span,
+                ((span / 2 + 0.5 + center[1] - p[1]) * side) / span,
+              ];
+      g.drawImage(c === left ? mip : section, 0, 0, side, side);
+      const line = (
+        !owner.type && q
+          ? [center.map((x, i) => 2 * x - q[i]), center, q]
+          : path(q)
+      ).map(map);
+      if (reverse) line.reverse();
+      g.lineWidth = 2;
+      g.strokeStyle = "#60ffe1";
+      g.fillStyle = "#ffbf54";
+      g.beginPath();
+      for (const p of line) g.lineTo(...p);
+      g.stroke();
+      if (line.length > 1) {
+        const [x, y] = line.at(-1),
+          [u, v] = line.at(-2);
+        g.save();
+        g.translate(x, y);
+        g.rotate(Math.atan2(y - v, x - u));
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(-13, 6);
+        g.lineTo(-13, -6);
+        g.fill();
+        g.restore();
+      }
+      g.beginPath();
+      g.arc(...map(center), 6, 0, 7);
+      g.stroke();
+    }
+    $("#lpReverse").classList.toggle("on", reverse);
+    $("#lpInfo").textContent =
+      (reverse ? "Reversed · " : "") +
+      "XYZ " +
+      center.join(" / ") +
+      (q ? " → " + q.join(" / ") : " · Pick direction in XY") +
+      " · XY Z " +
+      $("#lpEnd").value;
+    $("#lpUndo").disabled = !points.length && !end;
+    $("#lpNext").disabled = !end;
+    $("#lpFinish").disabled = !end && !points.length;
+  }
+  function setCenter(p) {
+    if (!valid(p)) return;
+    center = p;
+    end = hover = null;
+    refresh();
+  }
+  function start() {
+    if (!volume || !obj || obj.locked || !obj.shown || obj.type > 1) {
+      modelStatus.textContent =
+        "Select an editable particle or filament and load a volume.";
+      return;
+    }
+    owner = obj;
+    source = volume;
+    points = [];
+    reverse = false;
+    end = hover = section = drag = null;
+    origin = center = P.map(Math.round);
+    yaw = 0.28;
+    pitch = 0.52;
+    $("#lpTitle").textContent = owner.type
+      ? "Filament · local projection"
+      : "Particle · local axis";
+    $("#lpFinish").textContent = owner.type ? "Finish filament" : "Save axis";
+    $("#lpNext").hidden = !owner.type;
+    $("#lpZ").max = $("#lpEnd").max = D[2] - 1;
+    $("#lpZ").min = $("#lpEnd").min = 0;
+    dlg.showModal();
+    render3();
+    refresh();
+  }
+  $("#linkFiber").onclick = $("#linkAxis").onclick = start;
+  $("#lpClose").onclick = () => dlg.close();
+  dlg.onclose = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    owner = source = mip = section = depth = drag = null;
+  };
+  dlg.onkeydown = (e) => e.stopPropagation();
+  $("#lpReset").onclick = () => {
+    yaw = pitch = 0;
+    origin = center;
+    render3();
+  };
+  $("#lpSign").onchange = render3;
+  $("#lpSize").onchange = () => {
+    render3();
+    refresh();
+  };
+  left.onpointerdown = (e) => {
+    left.setPointerCapture(e.pointerId);
+    drag = [e.clientX, e.clientY, yaw, pitch, false];
+  };
+  left.onpointermove = (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag[0],
+      dy = e.clientY - drag[1];
+    if (Math.hypot(dx, dy) < 4 && !drag[4]) return;
+    drag[4] = true;
+    yaw = drag[2] + dx * 0.01;
+    pitch = drag[3] + dy * 0.01;
+    if (!frame)
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        render3();
+      });
+  };
+  left.onpointercancel = () => (drag = null);
+  left.onpointerup = (e) => {
+    if (!drag) return;
+    if (!drag[4]) {
+      const [x, y] = pixel(left, e, span).map(Math.floor),
+        i = depth[x + y * span];
+      if (i >= 0)
+        setCenter([
+          i % D[0],
+          Math.floor(i / D[0]) % D[1],
+          Math.floor(i / D[0] / D[1]),
+        ]);
+    }
+    drag = null;
+  };
+  function moveZ(z) {
+    const p = [center[0], center[1], z];
+    if (valid(p) && Number.isInteger(z)) {
+      if (end && end[2] === center[2]) end[2] = z;
+      center = p;
+    }
+    refresh();
+  }
+  $("#lpZ").onchange = (e) => moveZ(e.target.valueAsNumber);
+  left.onwheel = (e) => {
+    e.preventDefault();
+    moveZ(center[2] - Math.sign(e.deltaY));
+  };
+  function moveEnd(z) {
+    if (Number.isInteger(z) && z >= 0 && z < D[2]) {
+      if (end) end[2] = z;
+      hover = null;
+      refresh(z);
+    } else refresh();
+  }
+  $("#lpEnd").onchange = (e) => moveEnd(e.target.valueAsNumber);
+  right.onwheel = (e) => {
+    e.preventDefault();
+    moveEnd(+$("#lpEnd").value - Math.sign(e.deltaY));
+  };
+  right.onpointermove = (e) => {
+    if (!end) {
+      const q = xy(...pixel(right, e));
+      hover = valid(q) ? q : null;
+      paint();
+    }
+  };
+  right.onpointerleave = () => {
+    hover = null;
+    paint();
+  };
+  right.onclick = (e) => {
+    const p = xy(...pixel(right, e));
+    if (e.shiftKey) return setCenter(p);
+    if (!valid(p) || p.every((x, i) => x === center[i])) return;
+    hover = null;
+    end = p;
+    paint();
+  };
+  $("#lpReverse").onclick = () => {
+    reverse = !reverse;
+    paint();
+  };
+  $("#lpNext").onclick = () => {
+    points.push(center);
+    origin = center = end;
+    end = null;
+    render3();
+    refresh();
+  };
+  $("#lpUndo").onclick = () => {
+    if (end) end = null;
+    else origin = center = points.pop();
+    render3();
+    refresh();
+  };
+  $("#lpFinish").onclick = () => {
+    if (owner !== obj || source !== volume || obj.locked || !obj.shown) return;
+    let line = path();
+    if (!obj.type) {
+      if (!end) return;
+      line = [center.map((x, i) => 2 * x - end[i]), end];
+    }
+    if (reverse) line.reverse();
+    if (
+      line.length < 2 ||
+      line.some(
+        (p, i) => !valid(p) || (i && p.every((x, j) => x === line[i - 1][j])),
+      )
+    ) {
+      $("#lpInfo").textContent =
+        "Check bounds and duplicate points. Both axis ends must fit.";
+      return;
+    }
+    annCancel();
+    if (obj.type) {
+      modRemember();
+      instance = appendInstance(obj);
+      obj.items[instance] = line;
+      Runtime.identify(obj);
+      modVertex = line.at(-1);
+      P = modVertex.slice();
+      adding = drawingModel = objectSelected = false;
+      modReveal();
+    } else {
+      obj.paired = true;
+      obj.full = false;
+      placeParticle(line[0]);
+      placeParticle(line[1]);
+    }
+    dlg.close();
+  };
+  for (const [i, b] of [...$("#pickModes").children].entries())
+    b.onclick = () => {
+      const m = $("#annMode");
+      m.selectedIndex = i;
+      m.dispatchEvent(new Event("change"));
+    };
+  $("#pickDiameter").onchange = (e) => {
+    if (nmPerVoxel()) setRadius(e.target.valueAsNumber / 2 / nmPerVoxel());
+  };
+  $("#pickRadius").onchange = $("#pickIDs").onchange = modPaint;
+})();
 </script>

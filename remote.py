@@ -86,6 +86,8 @@ def oblique(f,body):
     vals=image[np.isfinite(image)]
     low,high=(float(vals.min()),float(vals.max())) if vals.size else (0.,1.)
     if high<=low:high=low+1
+    if body.get("quality")=="float":
+        return dict(w=w,h=h,low=low,high=high),image.astype("<f4",copy=False).tobytes()
     # 16-bit display transport, with 65535 reserved for pixels outside the grid.
     valid=np.isfinite(image)
     image[~valid]=low

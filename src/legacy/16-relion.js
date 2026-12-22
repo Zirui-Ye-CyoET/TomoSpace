@@ -339,8 +339,9 @@ function relPose(r, p) {
   const f = r.rel ? 0.5 : $("#relCenter").valueAsNumber / 100;
   if (!(f >= 0 && f <= 1)) throw Error("Set center between 0 and 100%");
   const center = r.tail ? r.tail.map((x, i) => x + (r.head[i] - x) * f) : p;
+  const pose = !r.tail && r.tangent && $("#relTangent").checked ? {...r,tail:[0,0,0],head:r.tangent} : r;
   const frame = Runtime.relFrame(
-    r,
+    pose,
     [1, 1, 1],
     relRotation(r),
     $("#relFlip").checked,
@@ -367,7 +368,7 @@ function relInspect() {
     relScopeChange();
   }
   const r = obj?.records?.[instance];
-  if (!r?.head || !volume || obj.type) return;
+  if (!(r?.head || (r?.tangent && $("#relTangent").checked)) || !volume || obj.type) return;
   try {
     const { center, frame } = relPose(r, obj.items[instance][0]);
     for (const [i, j, k, title] of [
@@ -389,6 +390,7 @@ for (const id of [
   "relRoll",
   "relAngle",
   "relCenter",
+  "relTangent",
   "relFlip",
   "relQC",
   "relVersion",
