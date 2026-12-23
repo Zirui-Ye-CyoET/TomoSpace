@@ -34,7 +34,16 @@ const { chromium } = require("playwright"),
       1024 + (nz >> 1) * pixels.length,
     );
     if(process.env.TS_DENSE){
-      for(let z=0;z<nz;z++)fs.writeSync(fd,pixels,0,pixels.length,1024+z*pixels.length);
+      const noise=Array.from({length:8},(_,seed)=>{
+        const buf=Buffer.alloc(pixels.length)
+        let state=seed+1
+        for(let j=0;j<buf.length;j+=4){
+          state=(Math.imul(state,1664525)+1013904223)>>>0
+          buf.writeFloatLE(state/4294967296,j)
+        }
+        return buf
+      })
+      for(let z=0;z<nz;z++)fs.writeSync(fd,noise[z%8],0,pixels.length,1024+z*pixels.length);
       fs.fsyncSync(fd);
     }
     fs.closeSync(fd);
@@ -133,6 +142,8 @@ const { chromium } = require("playwright"),
       else assert.match(exec("ffprobe",["-v","error","-count_frames","-show_entries","stream=width,height,nb_read_frames",file]).toString(),/width=1024\nheight=1024\nnb_read_frames=3/)
     }
     await field('more').click()
+    await a.evaluate(()=>setDepth(100))
+    await a.waitForFunction(()=>detailJob?.value?.pos===100&&!viewFrame)
     await a.click("#goNavigate")
     await a.waitForFunction(()=>document.querySelector("#fastNav")?.ready?.())
     await play("#fastNav canvas >> nth=0")

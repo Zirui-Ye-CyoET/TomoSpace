@@ -1,3 +1,7 @@
+# TomoSpace v0.8.6
+
+Rebuilt from 94a7802. Source-grid server rendering lives in cinema.py and volume_ray.cpp. src/legacy/32-cinema.js drives ordered runs, playback and export. See tests/cinema.cjs and tests/timeline.cjs. Check CUDA compilation and sustained cadence on real workstation data before claiming frame-rate targets. Preserve the previous branch and the native CLI.
+
 # TomoSpace v0.8.2
 
 Server-first workstation review in remote.py and legacy 12, 13, 17, 19, 23, 25 and 26. Run tests/server-frames.cjs through scripts/browser.cjs with TS_DENSE=1 TS_WIFI=1 for a fully written synthetic 2 GiB Linux test with Chromium throttling. 1,312,625 response body bytes through first XY. No proxy or full requests through a depth round trip, profile, projection and Navigate. 47 JS and 23 Python unit checks passed. Validate cold YZ, 3D rotation, Z estimates and first frames on real workstation SSH. Full analysis remains client-side. Keep previous branches and packages.
