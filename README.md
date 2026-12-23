@@ -2,26 +2,28 @@
 
 Review cryo-electron tomograms, score quality and trace structures in a browser. Work on Windows or connect to a Linux workstation over SSH.
 
-## [TomoSpace v0.8.2](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.8.2)
+## [TomoSpace v0.8.6](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.8.6)
 
-**Use the links below for v0.8.2.** The default branch still contains the earlier HPC preview.
+**Use the links below for v0.8.6.** The default branch still contains the earlier HPC preview.
 
 | Setup | Download | Getting started |
 | --- | --- | --- |
-| Windows browser + Linux workstation | [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/94a7802f399d1843286bec928e168745129068c9/packages/TomoSpace-v0.8.2-Workstation.zip) | Includes the Linux installer, Windows SSH Bridge and Chinese manual. |
-| Local Windows desktop | [Desktop ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/94a7802f399d1843286bec928e168745129068c9/packages/TomoSpace-v0.8.2-Desktop.zip) | Extract the folder and run `Start_TomoSpace.cmd`. |
-| Linux server only | [Server archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/94a7802f399d1843286bec928e168745129068c9/packages/TomoSpace-v0.8.2-Server.tar.gz) | Extract and run `sudo bash install-system.sh` for shared installation. Run TomoSpace as a regular user. |
-| Development | [Source archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/94a7802f399d1843286bec928e168745129068c9/packages/TomoSpace-v0.8.2-Source.tar.gz) | See the [build instructions](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.2/README.md). |
+| Windows browser + Linux workstation | [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/85c90a3e329cdc4bf10942b603ed46edc09f4b59/packages/TomoSpace-v0.8.6-Workstation.zip) | Includes the Linux installer, Windows SSH Bridge and Chinese manual. |
+| Local Windows desktop | [Desktop ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/85c90a3e329cdc4bf10942b603ed46edc09f4b59/packages/TomoSpace-v0.8.6-Desktop.zip) | Extract the folder and run `Start_TomoSpace.cmd`. |
+| Linux server only | [Server archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/raw/85c90a3e329cdc4bf10942b603ed46edc09f4b59/packages/TomoSpace-v0.8.6-Server.tar.gz) | Extract and run `sudo bash install-system.sh` for shared installation. Run TomoSpace as a regular user. |
+| Development | [Source archive](https://github.com/Zirui-Ye-CyoET/TomoSpace/archive/85c90a3e329cdc4bf10942b603ed46edc09f4b59.tar.gz) | See the [build instructions](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.6/README.md). |
 
-[Chinese user guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.2/guides/TomoSpace-v0.8.2-zh.md) · [English field guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.2/outputs/Manual.md) · [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.2/packages/SHA256SUMS-v0.8.2.txt) · [Release notes](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.2/CHANGELOG.md)
+[Chinese user guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.6/guides/TomoSpace-v0.8.6-zh.md) · [English field guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.6/outputs/Manual.md) · [Release notes](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.8.6/CHANGELOG.md)
+
+[Validation run](https://github.com/Zirui-Ye-CyoET/TomoSpace/actions/runs/51273214279) · [Checksums](SHA256SUMS-v0.8.6.txt) · [Private download page](DOWNLOADS-v0.8.6.md)
 
 ### What's new
 
-- Linux workstations serve the first XY slice before secondary views. Leave **Download originals** off to browse large inputs without copying the full volume over SSH.
-- View requests the current section, a central XZ image and Z statistics. The server renders 3D previews on demand. Navigate reuses cached slices.
-- Full analysis, restoring active edits and some processing tools can still transfer the original volume. Files below 16 MiB retain the local path.
+- Middle-click XY, XZ or YZ to play or pause in View or Navigate Stream. The default is 20 fps. Late frames wait in order. Use the wheel for manual steps and Esc to pause.
+- Choose Movie for an inclusive range and grayscale MP4, FFV1 MKV or PNG ZIP export. The workstation saves files in Movie/. Install FFmpeg for MP4 and MKV.
+- Streamed 3D renders the original voxel grid using Volume, Maximum or Minimum. Install g++ before setup. A compatible nvcc enables the optional CUDA build. The image panel reports the backend in use.
 
-[Previous version · v0.8.1](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.8.1)
+[Downloads and earlier packages](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.8.6/packages) · [Previous version · v0.8.2](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.8.2)
 
 ### Workstation quick start
 
