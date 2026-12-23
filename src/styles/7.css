@@ -523,3 +523,21 @@ dialog.deskDialog::backdrop{background:#040810df}
 #rapidPrefs input{width:auto}
 #taskDesk>span{flex:1;min-width:0}
 #taskDesk>div{flex:none}
+
+.cineBar{display:flex;align-items:center;gap:5px;padding:5px 8px;background:#111e2bf5;color:#cce0ed;border:1px solid #345064;border-radius:8px;font:12px system-ui;z-index:8}
+.cineBar[hidden],.cineBar [hidden]{display:none!important}
+#reviewStage .cineBar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);max-width:97%;width:max-content;flex-wrap:wrap;justify-content:center;opacity:.42}
+#reviewStage:hover .cineBar,#reviewStage .cineBar:focus-within,#reviewStage .cineBar:has(.on),#reviewStage .cineBar:has(.cineOptions:not([hidden])){opacity:1}
+.cineBar button,.cineBar input,.cineBar select{font:12px system-ui;padding:4px 6px;min-height:25px;min-width:0;background:#203349;color:#def3fe;border:1px solid #39566a;border-radius:5px}
+.cineBar button:hover,.cineBar button.on{background:#80e3d1;color:#102832}
+.cineBar input[type=number]{width:56px}
+.cineBar output{font:11px monospace;color:#88ead6;white-space:nowrap}
+.cineBar .cineOptions{position:absolute;bottom:calc(100% + 5px);right:0;width:237px;padding:12px;display:grid;gap:9px;background:#142231;border:1px solid #486679;border-radius:9px;box-shadow:0 8px 26px #0008;max-height:55vh;overflow:auto}
+.cineOptions label{display:flex;align-items:center;justify-content:space-between}
+.cineOptions output{white-space:normal;overflow-wrap:anywhere;user-select:text}
+.cineOptions small{color:#a5bacb}
+.cineOptions input[type=number]{width:79px}
+#fastNav[open]{grid-template-rows:auto 1fr auto auto}
+#fastNav .fastTop,#fastNav .fastBottom{flex-wrap:wrap;min-height:43px;padding:6px 9px}
+#fastNav .cineBar{position:relative;justify-self:center;flex-wrap:wrap;margin:3px}
+#fastNav .cineBar output{font:11px monospace;color:#88ead6}

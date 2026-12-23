@@ -330,7 +330,7 @@ function qualityLabel(s, native) {
   const full = localDensity(tomos[browsing]);
   qualitySource =
     viewMode === 3
-      ? s.remote ? "3D · Server preview" : "3D · preview"
+      ? s.remote ? "3D · "+(serverRay?.renderer||"Rendering")+" · Source grid" : "3D · preview"
       : native
         ? quality() === "Original"
           ? "Stream · Float32"

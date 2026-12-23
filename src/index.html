@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.8.2</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TomoSpace · v0.8.6</title>
 <style>/*CSS1*/</style><style>/*CSS2*/</style>
 
 <style>/*CSS3*/</style>
@@ -369,7 +369,7 @@
 <div id="rvStatus" role="status"></div>
 <details open><summary>Slicer · View</summary>
 <div class="line"><button onclick="zoomReview(-1)">−</button><span id="rvMag"></span><button onclick="zoomReview(1)">+</button><button onclick="zoomReview(0)">Fit</button></div>
-<div id="rvVol" hidden><label>Low<input id="vollow" type="range" max="255"></label><label>High<input id="volhigh" type="range" max="255"></label><label>Opacity<input id="volopacity" type="range" min="1"></label><label>Invert<input type="checkbox" id="volinvert"></label></div>
+<div id="rvVol" hidden><label>Projection<select id="rayMethod"><option value="volume">Volume</option><option value="max">Maximum</option><option value="min">Minimum</option></select></label><label>Low<input id="vollow" type="range" max="255"></label><label>High<input id="volhigh" type="range" max="255"></label><label>Opacity<input id="volopacity" type="range" min="1"></label><label>Invert<input type="checkbox" id="volinvert"></label></div>
 <div id="rvRead"></div>
 <div class="line" id="rvAxes"></div>
 <div class="line"><button id="rvPin" title="Keep the selected point centered" aria-pressed="false">Pin</button><button title="Toggle drag rotation" id="rvRotate" aria-pressed="false">Rotate</button><button id="rvTwo">Align 2 pts</button><button id="rvThree">Align 3 pts</button><button id="rvReset">Reset</button></div>

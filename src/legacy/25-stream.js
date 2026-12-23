@@ -90,6 +90,7 @@ let streamBytes = 0,
   streamTicket = 0,
   streamLoader;
 function releaseStream() {
+  cineStop()
   qualityAheadJob?.abort();qualityAheadJob=null;
   serverRay?.controller.abort();serverRay=null
   viewXY.frameStack=null
@@ -202,6 +203,7 @@ function paintStreamPlane(s, mode) {
     s.lo=low;s.gain=255/(high-low);s.windowSet=true;
   }
   viewXY.frameStack=s;viewXY.frameMode=mode;
+  if(cinePaint(frame,s))return true
   viewXY.width = w;
   viewXY.height = h;
   const raw = new Float32Array(w * h);
@@ -259,6 +261,7 @@ function streamNavigate(index, saved=null) {
         dims[k] - 1,
       );
       change();
+      cineLook(entry,a,s.position[k],Math.sign(e.deltaY),dialog)
     };
     return { box, canvas, title, i, j, k, a };
   });
@@ -287,20 +290,24 @@ function streamNavigate(index, saved=null) {
       );
       canvas.style.width = w * scale + "px";
       canvas.style.height = h * scale + "px";
-      canvas.width = w;
-      canvas.height = h;
-      const g = canvas.getContext("2d"),
-        im = g.createImageData(w, h),
-        contrast = +el("input").value;
-      for (let y = 0, p = 0; y < h; y++)
-        for (let x = 0; x < w; x++, p += 4) {
-          im.data[p] =
-            im.data[p + 1] =
-            im.data[p + 2] =
-              128 + (data[(h - 1 - y) * w + x] - 128) * contrast;
-          im.data[p + 3] = 255;
+      if(canvas.width!==w)canvas.width=w
+      if(canvas.height!==h)canvas.height=h
+      const g=canvas.getContext('2d'),contrast=+el("input").value
+      if(canvas.lastFrame!==frame||canvas.gain!==contrast){
+        const lut=new Uint32Array(256)
+        for(let i=0;i<256;i++){
+          const gray=Math.round(clamp(128+(i-128)*contrast,0,255))
+          lut[i]=0xff000000|gray*0x010101
         }
-      g.putImageData(im, 0, 0);
+        if(!canvas.image||canvas.image.width!==w||canvas.image.height!==h)canvas.image=new ImageData(w,h)
+        const pixels=new Uint32Array(canvas.image.data.buffer)
+        for(let y=0,p=0;y<h;y++){
+          let source=(h-1-y)*w
+          for(let x=0;x<w;x++)pixels[p++]=lut[data[source++]]
+        }
+        canvas.lastFrame=frame;canvas.gain=contrast
+      }
+      g.putImageData(canvas.image,0,0)
       if (guides) {
         g.fillStyle = "#69e2d79c";
         g.fillRect(s.position[i], 0, 1, h);
@@ -343,8 +350,19 @@ function streamNavigate(index, saved=null) {
       }
     }, 0);
   }
+  dialog.ready=()=>canvases.every(c=>c.frame?.pos===s.position[c.k])
+  dialog.present=(a,z,frame)=>{
+    const c=canvases[a]
+    s.position[c.k]=z
+    c.frame=frame
+    el('output').textContent='XYZ '+s.position.join(' / ')
+    draw()
+  }
+  const controls=cineUI(dialog,dialog,entry)
+  controls.sync()
   const resize = new ResizeObserver(draw);
   dialog.onclose = () => {
+    cineStop()
     if(!dialog.fullOpen)lastStream={entry,saved:dialog.session(),position:s.position.slice()}
     seq++;
     controller?.abort();
@@ -415,6 +433,9 @@ function streamNavigate(index, saved=null) {
       el("#fastGuides").click();
     }
   };
+  el('#fastLevel').before(deskButton('3D',()=>{
+    cineStop();dialog.close();entry.selected=true;showXY(index);chooseView(3)
+  }))
   dialog.showModal();
   resize.observe(el(".fastViews"));
   change();
@@ -460,9 +481,9 @@ function prepareSide(t){
 }
 let serverRay=null;
 function paintServerRay(s,c,u,down,n,W,H,m,scale,dims,settings){
-  const t=tomos[browsing], k=Math.min(1,384/Math.max(W,H)), extent=Math.hypot(...dims);
+  const t=tomos[browsing], k=Math.min(1,2048/Math.max(W,H)), extent=Math.hypot(...dims);
   const spec={index:t.index,stamp:t.stamp,axis:"projection",quality:"display",pos:null,radius:0,
-    w:Math.max(1,Math.round(W*k)),h:Math.max(1,Math.round(H*k)),
+    dims,method:$("#rayMethod").value,w:Math.max(1,Math.round(W*k)),h:Math.max(1,Math.round(H*k)),
     camera:u.map((a,i)=>[a*W/m,down[i]*H/m,n[i]*extent].map(x=>x/(scale[i]*s.shape[i]))),
     window:[settings.low,settings.high,settings.opacity,+settings.invert]};
   const id=JSON.stringify(spec);
@@ -472,12 +493,12 @@ function paintServerRay(s,c,u,down,n,W,H,m,scale,dims,settings){
     return true;
   }
   serverRay?.controller.abort();
-  const job=serverRay={id,controller:new AbortController()};
+  const job=serverRay={id,spec,controller:new AbortController()};
   setTimeout(async()=>{
     if(job!==serverRay||viewMode!==3)return;
     try{
       const res=await new window.VolumeAPI(local.key).slice(spec,job.controller.signal);
-      const {w,h,grid}=JSON.parse(res.headers.get("X-Plane"));
+      const {w,h,grid,renderer}=JSON.parse(res.headers.get("X-Plane"));
       const pixels=new Uint8Array(await res.arrayBuffer());
       if(job!==serverRay||t!==tomos[browsing])return;
       const canvas=document.createElement("canvas");
@@ -489,9 +510,9 @@ function paintServerRay(s,c,u,down,n,W,H,m,scale,dims,settings){
       }
       canvas.getContext("2d").putImageData(im,0,0);
       s.projection={w:grid[0],h:grid[1],d:grid[2]};
-      job.value=canvas;
+      job.renderer=renderer;job.value=canvas;
       queueView();
     }catch(e){if(job===serverRay)$("#galleryMessage").textContent=e.message}
-  },65);
+  },25);
   return false;
 }

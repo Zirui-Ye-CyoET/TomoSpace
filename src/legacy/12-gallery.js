@@ -325,10 +325,11 @@ function paintView(){
 }
 function queueView(){if(!viewFrame)viewFrame=requestAnimationFrame(paintView)}
 function chooseView(mode){
+ cineStop()
  if(mode!==3){serverRay?.controller.abort();serverRay=null}
  if(mode!==3)endFaceXZ()
  pointFit=rvDrag=null;alignHint()
- viewXY.style.cursor='';viewMode=mode;guideDrag=orbit=null
+ viewXY.style.cursor='';viewMode=mode;viewCinema.sync();guideDrag=orbit=null
  document.querySelectorAll('#viewTools button').forEach((b,i)=>b.classList.toggle('on',i===mode))
  viewXY.style.width=viewXY.style.height=''
  queueView()
@@ -342,6 +343,7 @@ function setDepth(n){
  queueView()
 }
 depthBar.oninput=()=>{
+ cineStop()
  if(viewMode===4){reviewNow().pose.offset=depthBar.valueAsNumber+Number(depthBar.dataset.origin);queueView()}
  else setDepth(depthBar.valueAsNumber)
 }
@@ -353,6 +355,7 @@ $('#reviewStage').onwheel=depthBar.onwheel=e=>{
  if(!s||viewMode===3)return
  const k=viewPlanes[viewMode][2]
  setDepth(s.position[k]+Math.sign(e.deltaY)*(e.shiftKey?10:1))
+ cineLook(tomos[browsing],viewMode,s.position[k],Math.sign(e.deltaY),null)
 }
 viewXY.onpointerdown=e=>{
  if(viewMode===4)return rvDown(e)

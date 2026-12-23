@@ -195,6 +195,8 @@ const local=window.localOutput
 const defaultRoot=local?.defaultPath||local?.path
 let directoryKey=local?.directory||''
 appState.tools.shortcut('startup',e=>{
+ if(e.key==='Escape'&&cine){e.preventDefault();e.stopImmediatePropagation();cineStop();return}
+ if(e.target.closest?.('.cineBar'))return
  if(e.target.closest?.("#serverProjects,#lamella,#fastNav,.deskDialog"))return
  if(workbenchKey(e))return
  if(e.target.closest('#projectMenu'))return
