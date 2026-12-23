@@ -6,7 +6,7 @@ import argparse, glob, hashlib, shutil
 import tempfile, json, secrets, webbrowser, os, threading, re
 ROOT=Path(__file__).resolve().parent
 TOKEN=secrets.token_urlsafe(32)
-FEATURES={'Project','Image','Measure','ROI','Volume','Model','Summary','Selection'}
+FEATURES={'Project','Image','Measure','ROI','Volume','Movie','Model','Summary','Selection'}
 folders={}
 def feature_folder(feature,root=None):
     if feature not in FEATURES:

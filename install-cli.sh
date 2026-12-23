@@ -20,6 +20,7 @@ work=$(cd "$work" && pwd -P)
 test "$work" != /
 touch "$dest/.managed"
 cp -R "$src/app" "$dest/"
+sh "$dest/app/build-ray.sh" "$dest/app"
 "$python" - "$bin" "$work" "$dest" "$@" <<'PY'
 from pathlib import Path
 import sys,json,shlex,secrets

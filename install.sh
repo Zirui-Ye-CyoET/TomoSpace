@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 app="$HOME/.local/lib/tomospace"
 bin="$HOME/.local/bin/tomospace"
 menu="${XDG_DATA_HOME:-$HOME/.local/share}/applications/tomospace.desktop"
-files="tomospace cli_bridge.py volume-api.js volume_source.py leveling.py browser_files.py remote.py remote.html TomoSpace.py library_store.py README.md outputs/TomoSpace.html outputs/Manual.md install.sh"
+files="tomospace cli_bridge.py volume-api.js volume_source.py leveling.py cinema.py volume_ray.cpp build-ray.sh browser_files.py remote.py remote.html TomoSpace.py library_store.py README.md outputs/TomoSpace.html outputs/Manual.md install.sh"
 if [ "${1:-}" = --uninstall ]; then
     [ -f "$app/.tomospace-linux" ] || { echo "No managed installation."; exit 1; }
     if [ "$(readlink "$bin" || :)" = "$app/tomospace" ]; then rm "$bin"; fi
@@ -28,6 +28,7 @@ touch "$app/.tomospace-linux"
 for f in $files; do
     if [ ! "$f" -ef "$app/$f" ]; then install -m 600 "$f" "$app/$f"; fi
 done
+sh build-ray.sh "$app"
 chmod 700 "$app/tomospace"
 if [ ! -L "$bin" ]; then ln -s "$app/tomospace" "$bin"; fi
 if [ ! -L "$menu" ] && { [ ! -e "$menu" ] || grep -qs '^X-TomoSpace-Managed=true$' "$menu"; }; then

@@ -4,7 +4,7 @@ from collections import OrderedDict
 from pathlib import Path
 import numpy as np
 import library_store as lib
-import volume_source
+import volume_source, cinema
 
 def layout(f):
     h=f.read(1024)
@@ -138,37 +138,6 @@ def section_profile(f):
     return dict(w=z,h=2),out.tobytes()
 
 
-def project_frame(proxy,body):
-    """Bounded CPU ray compositing. Reuse a private server-side preview across poses."""
-    meta,data=proxy
-    nx,ny,nz=grid=(meta['w'],meta['h'],meta['shape'][2])
-    density=np.frombuffer(data,'u1').reshape(nz,ny,nx)
-    matrix=np.asarray(body['camera'],dtype='f4')
-    values=np.asarray(body['window'],dtype='f4')
-    if matrix.shape!=(3,3) or values.shape!=(4,) or not np.isfinite(matrix).all() or not np.isfinite(values).all():
-        raise ValueError('Invalid camera')
-    lo,hi,opacity,invert=values
-    w,h=int(body['w']),int(body['h'])
-    if not (1<=w<=384 and 1<=h<=384 and 0<=opacity<=100 and np.abs(matrix).max()<1e8):
-        raise ValueError('Invalid projection')
-    y,x=np.ogrid[:h,:w]
-    base=[(.5+u*((x+.5)/w-.5)+v*((y+.5)/h-.5)).astype('f4') for u,v,_ in matrix]
-    alpha=np.zeros((h,w),'f4')
-    light=np.zeros_like(alpha)
-    steps=min(192,max(16,int(max(abs(row[2])*n for row,n in zip(matrix,grid)))))
-    for j in range(steps):
-        pos=[p+row[2]*(.5-(j+.5)/steps) for p,row in zip(base,matrix)]
-        ok=np.ones_like(alpha,dtype=bool)
-        for a in pos:ok&=(a>=0)&(a<1)
-        if not ok.any():continue
-        i,k,l=[np.minimum((a[ok]*n).astype('i4'),n-1) for a,n in zip(pos,grid)]
-        v=density[l,k,i].astype('f4')
-        inc=np.where((v>=lo)&(v<=hi),(opacity/100)**2*(1-alpha[ok])*(1-.92*(v-lo)/max(1,hi-lo)),0)
-        light[ok]+=inc*(1-.62*j/steps)
-        alpha[ok]+=inc
-    return dict(w=w,h=h,grid=grid),np.rint(255*(1-light if invert else light)).clip(0,255).astype('u1').tobytes()
-
-
 class Stripe:
     """The fastest file axis can require every disk page. Reuse adjacent planes."""
     def __init__(self, budget):
@@ -248,7 +217,8 @@ class Stream:
         self.cache=OrderedDict()
         # Leave a foreground slot available during expensive secondary reads.
         self.background=threading.BoundedSemaphore(1)
-        self.preview=None
+        self.rays=cinema.Rays()
+        self.movies=cinema.Movies()
         self.digests=OrderedDict()
         self.used=0
         self.lock=threading.Lock()
@@ -262,7 +232,7 @@ class Stream:
             if body.get('stamp') and body['stamp']!=lib.stamp(info):raise ValueError('Source changed. Reload the volume.')
             key=(i,version,body['axis'],body['pos'],body['radius'],body['quality'])
             if body['axis']=='projection':
-                key+=(body['w'],body['h'],json.dumps(body['camera']),json.dumps(body['window']))
+                key+=(body.get('method','volume'),body['w'],body['h'],json.dumps(body['camera']),json.dumps(body['window']))
             if body['axis']=='oblique':
                 key+=(body['w'],body['h'],body['count'],json.dumps(body['basis']))
             with self.lock:
@@ -274,10 +244,7 @@ class Stream:
             if body['axis']=='proxy':result=review_proxy(f)
             elif body['axis']=='profile':result=section_profile(f)
             elif body['axis']=='projection':
-                if not self.preview or self.preview[0]!=(i,version):
-                    self.preview=((i,version),review_proxy(f))
-                result=project_frame(self.preview[1],body)
-                if not self.capacity:self.preview=None
+                result=self.rays.frame(f,(i,version),body)
             elif body['axis']=='oblique':result=oblique(f,body)
             else:result=self.backend.render(f,body,self.stripe,version)
             result[0]['version']=version
@@ -314,6 +281,11 @@ def post(handler,app):
         count=int(handler.headers['Content-Length'])
         if not 0<count<=524288:raise ValueError("Bad request")
         body=json.loads(handler.rfile.read(count))
+        if handler.path=='/stream/frames':return cinema.send_frames(handler,body)
+        if handler.path=='/stream/movie':
+            root=server.destinations[handler.headers.get('X-Directory',server.pinned)]
+            result=server.stream.movies.request(server,app,root,body)
+            return handler.reply(json.dumps(result),'application/json')
         if handler.path=='/stream/choose-root' and server.desktop and not server.guard:
             selected=app.pick_local('output')
             if not selected:return handler.reply('null','application/json')
