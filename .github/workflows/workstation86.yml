@@ -24,13 +24,16 @@ jobs:
           pip install numpy
           npm ci
           npm run build
+          git diff --exit-code --stat -- outputs/TomoSpace.html
           npm test
           if test -f build-ray.sh; then sh build-ray.sh; fi
+          python scripts/demo.py
           python -m unittest discover -s tests
           sh build-server.sh
       - run: |
           npx playwright install chromium
           node tests/server-frames.cjs
+          TS_TAR="$PWD/TomoSpace-Server.tar.gz" node tests/cli.cjs
           if test -f tests/cinema.cjs; then TS_WIFI=1 node tests/cinema.cjs; fi
       - uses: actions/upload-artifact@v4
         with:
