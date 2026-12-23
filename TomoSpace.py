@@ -2,7 +2,7 @@ import library_store, sqlite3, volume_source
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
-import argparse, glob, hashlib, shutil
+import argparse, glob, gzip, hashlib, shutil
 import tempfile, json, secrets, webbrowser, os, threading, re
 ROOT=Path(__file__).resolve().parent
 TOKEN=secrets.token_urlsafe(32)
@@ -103,13 +103,20 @@ def link_volume(root,source,stem,factor):
     raise ValueError('Too many conflicting volume names')
 
 class Handler(BaseHTTPRequestHandler):
+    protocol_version="HTTP/1.1"
     def log_message(self,format,*args):
         # A closed or redirected console must not interrupt the HTTP response.
         pass
     def reply(self,text,mime='text/plain',code=200):
         data=text.encode('utf8')
+        use_gzip=len(data)>=4096 and 'gzip' in self.headers.get('Accept-Encoding','').lower()
+        if use_gzip:
+            data=gzip.compress(data,compresslevel=5)
         self.send_response(code)
         self.send_header('Content-Type',mime+'; charset=utf-8')
+        if use_gzip:
+            self.send_header('Content-Encoding','gzip')
+            self.send_header('Vary','Accept-Encoding')
         self.send_header('Content-Length',str(len(data)))
         self.send_header('Cache-Control','no-store')
         self.send_header('X-Frame-Options','SAMEORIGIN' if getattr(self,'analysis',False) else 'DENY')
@@ -118,7 +125,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path!='/' or self.headers.get('Host')!=self.server.host:
             return self.send_error(404)
-        html=(getattr(self.server,'assets',ROOT)/'outputs/TomoSpace.html').read_text(encoding='utf8')
+        html_path=getattr(self.server,'assets',ROOT)/'outputs/TomoSpace.html'
+        st=html_path.stat()
+        ckey=(str(html_path),st.st_mtime_ns,st.st_size)
+        cache=getattr(self.server,'_html_cache',None)
+        if cache and cache[0]==ckey:
+            html=cache[1]
+        else:
+            html=html_path.read_text(encoding='utf8')
+            self.server._html_cache=(ckey,html)
         pinned=self.server.pinned if not self.server.guard else ''
         setup='window.localOutput='+json.dumps(dict(key=TOKEN,streaming=hasattr(self.server,'stream'),desktop=getattr(self.server,'desktop',True),path=str(self.server.destinations[pinned]),defaultPath=str(ROOT),directory=pinned,inputCount=0 if hasattr(self.server,'stream') else self.server.initial_count)).replace('<',r'\u003c')+';'
         self.reply(html.replace('<script>','<script>'+setup,1),'text/html')

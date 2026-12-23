@@ -80,7 +80,7 @@
       });
     }
     pump() {
-      while (this.wait.length && this.active < 2) {
+      while (this.wait.length && this.active < 4) {
         if (this.wait[0].background && this.active) return;
         const j = this.wait.shift();
         this.active++;
@@ -154,7 +154,7 @@ window.welcomeProject = function (cfg, enter) {
   #dirPath{font:13px/1.5 monospace;max-height:72px;overflow:auto;overflow-wrap:anywhere;color:#9ddcca}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.8.6</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.8.7</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>

@@ -1,3 +1,9 @@
+## v0.8.7 (2026-12-23)
+
+- **Native 3D renderer & VRAM management (`volume_ray.cpp`, `cinema.py`)**: Added native-precision (`int8`/`uint8`/`int16`/`uint16`/`float32`) ray-casting templates to eliminate 2–4x float32 memory/VRAM expansion, reused CUDA output buffers across frames, exported `release()` with automatic idle GPU/host memory reclamation, and replaced hardcoded OpenMP `num_threads(8)` with cgroup/affinity-aware adaptive threading.
+- **Streaming concurrency & cache (`remote.py`, `TomoSpace.py`, `volume-api.js`)**: Upgraded `Stripe` to a multi-segment LRU block cache, added a thread-safe `MemmapPool` with `stat`-verified identity checks, decoupled interactive `YZ` slices from heavy `projection`/`profile`/`proxy` jobs, raised configurable read slots and `ReadQueue` foreground concurrency to 4, enabled HTTP/1.1 Keep-Alive with chunked `/stream/frames`, and added in-memory HTML caching with gzip compression.
+- **C++/OpenMP trilinear resampling (`volume_ray.cpp`, `leveling.py`)**: Added `sample_plane` C++/OpenMP fast path (with automatic NumPy fallback) for `leveling.py` and oblique slicing, plus double-buffered async disk writes and optional native-dtype preservation (`preserveDtype`) in `leveling.generate()`.
+
 # Release history
 
 ## v0.8.6

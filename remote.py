@@ -1,4 +1,5 @@
 """Bounded, read-only slice service for launcher-authorized MRC files."""
+from contextlib import contextmanager, nullcontext
 import json, os, struct, threading, time, sqlite3
 from collections import OrderedDict
 from pathlib import Path
@@ -7,6 +8,7 @@ import library_store as lib
 import volume_source, cinema
 
 def layout(f):
+    f.seek(0)
     h=f.read(1024)
     if len(h)!=1024: raise ValueError("Short MRC header")
     for e in ('>','<') if h[212:214]==b'\x11\x11' else ('<','>'):
@@ -24,10 +26,11 @@ def layout(f):
     raise ValueError("Unsupported or incomplete MRC")
 
 
-def review_proxy(f):
+def review_proxy(f, mapped_raw=None, lay=None):
     """Bound XY cost, retain every Z plane. Only called for an opened view."""
-    shape,dtype,start,perm=layout(f)
-    volume=np.memmap(f,dtype=dtype,mode='r',shape=shape,offset=start).transpose(perm)
+    shape,dtype,start,perm=lay or layout(f)
+    raw=mapped_raw if mapped_raw is not None else np.memmap(f,dtype=dtype,mode='r',shape=shape,offset=start)
+    volume=raw.transpose(perm)
     nz,ny,nx=volume.shape
     scale=min(1.,128/max(nx,ny),(6*1024**2/(nx*ny*nz))**.5)
     w,h=max(1,int(nx*scale)),max(1,int(ny*scale))
@@ -86,7 +89,7 @@ def source_digest(f):
     return dict(hash=normal.hexdigest(),contentHash=content.hexdigest())
 
 
-def oblique(f,body):
+def oblique(f,body,mapped_raw=None,lay=None):
     """Request a single working plane in original XYZ voxel coordinates."""
     from leveling import sample
     w,h,count=body['w'],body['h'],body['count']
@@ -95,8 +98,9 @@ def oblique(f,body):
     basis=np.asarray(body['basis'],dtype=float)
     if basis.shape!=(3,4) or not np.isfinite(basis).all() or np.max(abs(basis))>1e6:
         raise ValueError('Invalid slice transform')
-    shape,dtype,start,perm=layout(f)
-    v=np.memmap(f,dtype=dtype,mode='r',shape=shape,offset=start).transpose(perm)
+    shape,dtype,start,perm=lay or layout(f)
+    raw=mapped_raw if mapped_raw is not None else np.memmap(f,dtype=dtype,mode='r',shape=shape,offset=start)
+    v=raw.transpose(perm)
     image=np.zeros((h,w),dtype=np.float32)
     for j in range(0,h,96):
         out=image[j:j+96]
@@ -119,10 +123,11 @@ def oblique(f,body):
     pixels[~valid]=65535
     return dict(w=w,h=h,low=low,high=high),pixels.tobytes()
 
-def section_profile(f):
+def section_profile(f,mapped_raw=None,lay=None):
     """Return two scalar statistics per Z section. No voxels leave the server."""
-    shape,dtype,start,perm=layout(f)
-    a=np.memmap(f,dtype=dtype,mode='r',shape=shape,offset=start).transpose(perm)
+    shape,dtype,start,perm=lay or layout(f)
+    raw=mapped_raw if mapped_raw is not None else np.memmap(f,dtype=dtype,mode='r',shape=shape,offset=start)
+    a=raw.transpose(perm)
     z,y,x=a.shape
     dy,dx=(y+55)//56,(x+55)//56
     if z>16384:raise ValueError('Too many sections')
@@ -139,26 +144,150 @@ def section_profile(f):
 
 
 class Stripe:
-    """The fastest file axis can require every disk page. Reuse adjacent planes."""
+    """Multi-segment LRU cache for the fastest file axis to avoid thrashing across volumes."""
+    BLOCK=32
     def __init__(self, budget):
         self.lock=threading.Lock()
-        self.budget=budget
-        self.key=None
-        self.start=0
+        self.budget=max(0,int(budget))
+        self.blocks=OrderedDict()
+        self.used=0
 
     def read(self,planes,version,first,last):
-        count=min(64,self.budget//planes[0].nbytes)
-        if count<last-first:return planes[first:last]
-        with self.lock:
-            if self.key!=version or first<self.start or last>self.start+len(self.data):
-                start=max(0,min(len(planes)-count,(first+last-count)//2))
-                # Copy in file row order, preserving the original element precision.
-                data=np.array(planes[start:start+count],order='K',copy=True)
-                self.data,self.key,self.start=data,version,start
-            return self.data[first-self.start:last-self.start]
+        if self.budget<=0 or not len(planes):
+            return planes[first:last]
+        plane_bytes=planes[0].nbytes
+        if plane_bytes<=0:
+            return planes[first:last]
+        block_len=min(self.BLOCK,max(1,self.budget//plane_bytes))
+        if block_len<last-first or block_len*plane_bytes>self.budget:
+            return planes[first:last]
+        b0=first//block_len
+        b1=(last-1)//block_len
+        parts=[]
+        for b in range(b0,b1+1):
+            start=b*block_len
+            end=min(len(planes),start+block_len)
+            key=(version,start,end)
+            with self.lock:
+                data=self.blocks.get(key)
+                if data is not None:
+                    self.blocks.move_to_end(key)
+            if data is None:
+                data=np.array(planes[start:end],order='K',copy=True)
+                with self.lock:
+                    if key not in self.blocks:
+                        self.blocks[key]=data
+                        self.used+=data.nbytes
+                        while self.used>self.budget and self.blocks:
+                            _,evicted=self.blocks.popitem(last=False)
+                            self.used-=evicted.nbytes
+                    else:
+                        data=self.blocks[key]
+                        self.blocks.move_to_end(key)
+            lo=max(first,start)-start
+            hi=min(last,end)-start
+            parts.append(data[lo:hi])
+        return parts[0] if len(parts)==1 else np.concatenate(parts,axis=0)
 
-def render(f,body,stripe=None,version=None):
-    shape,dtype,start,perm=layout(f)
+
+class MemmapPool:
+    """Thread-safe LRU pool of open MRC file handles and numpy memmaps verified by stat identity."""
+    def __init__(self, maxsize=8):
+        self.maxsize=max(1,int(maxsize))
+        self.lock=threading.Lock()
+        self.entries=OrderedDict()
+
+    @staticmethod
+    def _close_entry(entry):
+        try:
+            mm=entry['raw']
+            if mm is not None and getattr(mm,'_mmap',None) is not None:
+                mm._mmap.close()
+        except Exception:
+            pass
+        try:
+            entry['f'].close()
+        except Exception:
+            pass
+
+    @contextmanager
+    def acquire(self,server,index):
+        source=lib.input_path(server,index)
+        if lib.read_path(server,index)!=source:
+            raise ValueError('Link no longer matches source')
+        st=os.stat(source)
+        version=lib.identity(st)
+        entry=None
+        to_close=[]
+        with self.lock:
+            cached=self.entries.get(index)
+            if cached is not None and cached['path']==source and cached['version']==version:
+                self.entries.move_to_end(index)
+                cached['refs']+=1
+                entry=cached
+            elif cached is not None:
+                self.entries.pop(index)
+                cached['evicted']=True
+                if cached['refs']==0:
+                    to_close.append(cached)
+        for old in to_close:
+            self._close_entry(old)
+        if entry is None:
+            f=source.open('rb')
+            try:
+                info=os.fstat(f.fileno())
+                version=lib.identity(info)
+                lay=layout(f)
+                shape,dtype,start,_=lay
+                raw=np.memmap(f,dtype=dtype,mode='r',shape=shape,offset=start)
+            except Exception:
+                f.close()
+                raise
+            entry=dict(path=source,f=f,info=info,version=version,layout=lay,raw=raw,refs=1,evicted=False)
+            evicted=[]
+            with self.lock:
+                prev=self.entries.pop(index,None)
+                if prev is not None:
+                    prev['evicted']=True
+                    if prev['refs']==0:evicted.append(prev)
+                self.entries[index]=entry
+                while len(self.entries)>self.maxsize:
+                    _,old=self.entries.popitem(last=False)
+                    old['evicted']=True
+                    if old['refs']==0:evicted.append(old)
+            for old in evicted:
+                self._close_entry(old)
+        if hasattr(server,'library_identity'):
+            server.library_identity[index]=entry['version']
+        try:
+            yield entry['f'],entry['info'],entry['version'],entry['layout'],entry['raw']
+        finally:
+            close_now=False
+            with self.lock:
+                entry['refs']-=1
+                if entry['evicted'] and entry['refs']==0:
+                    close_now=True
+            if close_now:
+                self._close_entry(entry)
+
+    def __del__(self):
+        try:self.close_all()
+        except Exception:pass
+
+    def close_all(self):
+        with self.lock:
+            items=list(self.entries.values())
+            self.entries.clear()
+            to_close=[]
+            for e in items:
+                e['evicted']=True
+                if e['refs']==0:to_close.append(e)
+        for e in to_close:
+            self._close_entry(e)
+
+
+def render(f,body,stripe=None,version=None,mapped_raw=None,lay=None):
+    shape,dtype,start,perm=lay or layout(f)
     axis=body['axis']
     a=['XY','XZ','YZ'].index(axis)
     dims=tuple(shape[i] for i in perm)
@@ -169,7 +298,7 @@ def render(f,body,stripe=None,version=None):
     first,last=max(0,mid-radius),min(n,mid+radius+1)
     size=np.prod(dims,dtype=np.int64)//n
     if size>16777216 or size*(last-first)>64000000:raise ValueError("Plane or slab too large")
-    raw=np.memmap(f,dtype=dtype,mode='r',shape=shape,offset=start)
+    raw=mapped_raw if mapped_raw is not None else np.memmap(f,dtype=dtype,mode='r',shape=shape,offset=start)
     # Avoid pulling the entire volume into the OS read-ahead cache on strided reads.
     if perm[a]==1:
         import mmap
@@ -215,20 +344,20 @@ class Stream:
         self.stripe=Stripe(self.capacity//4)
         self.capacity-=self.stripe.budget
         self.cache=OrderedDict()
-        # Leave a foreground slot available during expensive secondary reads.
+        # Separate heavy operations from interactive XY/XZ/YZ slicing.
         self.background=threading.BoundedSemaphore(1)
         self.rays=cinema.Rays()
         self.movies=cinema.Movies()
+        self.pool=MemmapPool(int(os.getenv('TOMOSPACE_MMAP_POOL','8')))
         self.digests=OrderedDict()
         self.used=0
         self.lock=threading.Lock()
-        self.slots=threading.BoundedSemaphore(2)
+        self.slots=threading.BoundedSemaphore(max(2,int(os.getenv('TOMOSPACE_SLOTS','4'))))
 
     def read(self,server,body):
         i=body['index']
-        from contextlib import nullcontext
-        gate=self.background if body['axis'] in ('projection','profile','proxy','YZ') else nullcontext()
-        with gate, self.slots, volume_source.open_volume(server,i) as (f,info,version):
+        gate=self.background if body['axis'] in ('projection','profile','proxy') else nullcontext()
+        with gate, self.slots, self.pool.acquire(server,i) as (f,info,version,lay,raw):
             if body.get('stamp') and body['stamp']!=lib.stamp(info):raise ValueError('Source changed. Reload the volume.')
             key=(i,version,body['axis'],body['pos'],body['radius'],body['quality'])
             if body['axis']=='projection':
@@ -241,12 +370,16 @@ class Stream:
                     self.cache.move_to_end(key)
                     return self.cache[key],True
                 self.loads+=1
-            if body['axis']=='proxy':result=review_proxy(f)
-            elif body['axis']=='profile':result=section_profile(f)
+            if body['axis']=='proxy':result=review_proxy(f,raw,lay)
+            elif body['axis']=='profile':result=section_profile(f,raw,lay)
             elif body['axis']=='projection':
                 result=self.rays.frame(f,(i,version),body)
-            elif body['axis']=='oblique':result=oblique(f,body)
-            else:result=self.backend.render(f,body,self.stripe,version)
+            elif body['axis']=='oblique':result=oblique(f,body,raw,lay)
+            else:
+                if self.backend.render is render:
+                    result=render(f,body,self.stripe,version,raw,lay)
+                else:
+                    result=self.backend.render(f,body,self.stripe,version)
             result[0]['version']=version
             if lib.identity(os.fstat(f.fileno()))!=version:raise ValueError('File changed during read')
             with self.lock:
@@ -326,16 +459,16 @@ def post(handler,app):
             return handler.reply(json.dumps(data),'application/json')
         if handler.path=='/stream/meta':
             index=body['index']
-            with volume_source.open_volume(server,index) as (f,info,version):
-                shape,dtype,start,perm=layout(f)
+            with server.stream.pool.acquire(server,index) as (f,info,version,lay,_):
+                shape,dtype,start,perm=lay
                 voxels=int(np.prod(shape,dtype=np.int64))
                 meta=dict(index=index,size=info.st_size,version=version,shape=[shape[j] for j in reversed(perm)],
                           canAnalyze=max(shape)<=16384 and voxels<=2**32 and voxels*dtype.itemsize<=8*2**30 and voxels//min(shape)<=16777216)
             return handler.reply(json.dumps(meta),'application/json')
         if handler.path=='/stream/stats':
             s=server.stream
-            with s.lock:
-                counts=dict(rss=resident_bytes(),engine=s.backend.name,used=s.used,stripe=getattr(s.stripe,'data',np.empty(0)).nbytes,
+            with s.lock, s.stripe.lock:
+                counts=dict(rss=resident_bytes(),engine=s.backend.name,used=s.used,stripe=s.stripe.used,
                             budget=s.capacity+s.stripe.budget,hits=s.hits,loads=s.loads,evictions=s.evictions)
             return handler.reply(json.dumps(counts),'application/json')
         if handler.path=='/stream/catalog':
