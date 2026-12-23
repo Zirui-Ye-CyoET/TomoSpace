@@ -1,0 +1,43 @@
+name: TomoSpace workstation validation
+on:
+  push:
+    branches: [linux/v0.8.6]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          pip install numpy
+          npm ci
+          npm run build
+          npm test
+          if test -f build-ray.sh; then sh build-ray.sh; fi
+          python -m unittest discover -s tests
+          sh build-server.sh
+      - run: |
+          npx playwright install chromium
+          node tests/server-frames.cjs
+          if test -f tests/cinema.cjs; then TS_WIFI=1 node tests/cinema.cjs; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TomoSpace-Workstation
+          path: |
+            TomoSpace-Server.tar.gz
+            TomoSpace-Bridge.cmd
+            TomoSpace-Background.cmd
+            TomoSpace-Bridge.ps1
+            guides/TomoSpace-v0.8.6-zh.md
