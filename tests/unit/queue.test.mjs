@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import vm from "node:vm";
 import fs from "node:fs";
 const out = {};
-vm.runInNewContext(fs.readFileSync("volume-api.js", "utf8"), {
+vm.runInNewContext(fs.readFileSync("outputs/modules/02-api.js", "utf8"), {
   window: out,
   DOMException,
 });
@@ -27,7 +27,7 @@ test("foreground requests supersede waiting predictions and cancel obsolete task
   assert.deepEqual(order, ["selected", "warm"]);
   assert.equal(q.cancelled, 1);
 });
-test("two is the foreground concurrency ceiling", async () => {
+test("foreground ceiling defaults to four", async () => {
   const q = new out.ReadQueue();
   let active = 0,
     max = 0;
@@ -40,5 +40,15 @@ test("two is the foreground concurrency ceiling", async () => {
       }, new AbortController().signal),
     ),
   );
-  assert.equal(max, 2);
+  assert.equal(max, 4);
+});
+test("a cancelled read cannot run and completed reads detach abort handlers", async()=>{
+ const q=new out.ReadQueue(1), ctrl=new AbortController();
+ const value=await q.schedule(()=>42,ctrl.signal);
+ assert.equal(value,42);
+ await new Promise(resolve=>setImmediate(resolve));
+ ctrl.abort();
+ assert.equal(q.cancelled,0);
+ await assert.rejects(q.schedule(()=>assert.fail(),ctrl.signal),{name:'AbortError'});
+ assert.equal(q.active,0);
 });

@@ -2,7 +2,6 @@
 from contextlib import contextmanager, nullcontext
 import json, os, struct, threading, time, sqlite3
 from collections import OrderedDict
-import os
 from pathlib import Path
 import numpy as np
 import library_store as lib
@@ -408,8 +407,14 @@ class Stream:
         gate=self.background if body['axis'] in ('profile','proxy') else nullcontext()
         with gate, self.slots, self.pool.acquire(server,i) as (f,info,version,lay,raw):
             if body.get('stamp') and body['stamp']!=lib.stamp(info):raise ValueError('Source changed. Reload the volume.')
-            key=(i,version,body['axis'],body['pos'],body['radius'],body['quality'],body.get('proj','Mean'))
+            quality=body['quality']
+            if body['axis'] in ('XY','XZ','YZ') and quality=='display8':
+                quality='display'
+            key=(i,version,body['axis'],body['pos'],body['radius'],quality,body.get('proj','Mean'))
             if body['axis']=='projection':
+                if body.get('maskIndex') is not None:
+                    with self.pool.acquire(server,int(body['maskIndex'])) as (_,_,mask_version,_,_):
+                        key+=(mask_version,)
                 key+=(body.get('method','volume'),body['w'],body['h'],json.dumps(body['camera']),json.dumps(body['window']),json.dumps(body.get('rawBand')),json.dumps(body.get('origin')),json.dumps(body.get('bounds')),body.get('maskIndex'),body.get('weight',-1))
             if body['axis']=='oblique':
                 key+=(body['w'],body['h'],body['count'],json.dumps(body['basis']))
@@ -437,7 +442,7 @@ class Stream:
             result[0]['version']=version
             if lib.identity(os.fstat(f.fileno()))!=version:raise ValueError('File changed during read')
             with self.lock:
-                if key not in self.cache:
+                if key not in self.cache and len(result[1])<=self.capacity:
                     self.cache[key]=result
                     self.used+=len(result[1])
                     while self.used>self.capacity:
@@ -445,12 +450,34 @@ class Stream:
                         self.used-=len(self.cache.popitem(last=False)[1][1])
             return result,False
 
+    def sample_points(self, server, body):
+        # Only authorized, version-matched grids. Gather in physical disk order.
+        pts = np.asarray(body['xyz'])
+        if (pts.ndim != 2 or pts.shape[1] != 3 or not 1 <= len(pts) <= 8192
+                or pts.dtype.kind not in 'iu'):
+            raise ValueError('Expected 1-8192 integer XYZ coordinates')
+        with self.slots, self.pool.acquire(server, body['index']) as (f,info,version,lay,raw):
+            if body.get('stamp') != lib.stamp(info):
+                raise ValueError('Map changed. Relink the file.')
+            grid = raw.transpose(lay[3])
+            if list(grid.shape[::-1]) != body['shape'] or (pts<0).any() or (pts>=grid.shape[::-1]).any():
+                raise ValueError('Map grid mismatch or out-of-range point')
+            idx = pts[:, ::-1].astype(np.intp)
+            order = np.argsort(idx @ np.asarray(grid.strides))
+            out = np.empty(len(idx), dtype='<f4')
+            out[order] = grid[tuple(idx[order].T)]
+            if lib.identity(os.fstat(f.fileno())) != version:
+                raise ValueError('Map changed during sampling')
+            return out.tobytes()
+
     def read_subvolume(self,server,body):
         index=int(body['index'])
         x0,x1=int(body['x0']),int(body['x1'])
         y0,y1=int(body['y0']),int(body['y1'])
         z0,z1=int(body['z0']),int(body['z1'])
-        with self.pool.acquire(server,index) as (f,info,version,lay,raw):
+        with self.slots, self.pool.acquire(server,index) as (f,info,version,lay,raw):
+            if body.get('stamp') and body['stamp']!=lib.stamp(info):
+                raise ValueError('Source changed. Reload the volume.')
             shape,dtype,start,perm=lay
             vol=raw.transpose(perm) # (Z, Y, X)
             nz,ny,nx=vol.shape
@@ -462,7 +489,7 @@ class Stream:
                 raise ValueError("Empty subvolume box")
             if bx*by*bz>16777216:
                 raise ValueError("Subvolume too large (max 256^3)")
-            cube=np.ascontiguousarray(vol[z0:z1,y0:y1,x0:x1],dtype='<f4')
+            cube=vol[z0:z1,y0:y1,x0:x1].astype('<f4',copy=False)
             meta=dict(x0=x0,x1=x1,y0=y0,y1=y1,z0=z0,z1=z1,shape=[bx,by,bz])
             return meta,cube.tobytes()
 
@@ -585,6 +612,15 @@ def post(handler,app):
             return handler.reply(json.dumps(rows),'application/json')
         if handler.path=='/prefs':
             return handler.reply(json.dumps(write_prefs(body)),'application/json')
+        if handler.path=='/stream/points':
+            data=server.stream.sample_points(server,body)
+            handler.send_response(200)
+            handler.send_header('Content-Type','application/octet-stream')
+            handler.send_header('Cache-Control','no-store')
+            handler.send_header('Content-Length',str(len(data)))
+            handler.end_headers()
+            handler.wfile.write(data)
+            return
         if handler.path=='/stream/subvolume':
             t=time.perf_counter()
             meta,data=server.stream.read_subvolume(server,body)

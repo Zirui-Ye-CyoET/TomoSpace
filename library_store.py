@@ -444,12 +444,6 @@ def catalog(server,base,work,action,data):
         tmp.replace(marker)
         server.pinned=next(k for k,v in server.destinations.items() if v==work)
         return True
-    if action=='sync_mask_spacing':
-        path=input_path(server,data['index'])
-        if not path.is_file():
-            raise ValueError('Mask file unavailable')
-        cur_stamp=stamp(path.stat())
-        return write_spacing(path,cur_stamp,data.get('spacing'),work,False,None)
     if action in ('spacing','restore'):
         path=input_path(server,data['index'])
         observed=server.library_identity.get(data['index'])

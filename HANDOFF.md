@@ -1,3 +1,9 @@
+## v0.9.5b
+
+Read docs/ARCHITECTURE.md and README.md first. Retired the legacy build and split Model and streaming responsibilities. Keep outputs as source. Package using python3 scripts/package.py.
+
+Synthetic Linux Chromium testing covered CLI, project round trips, annotation and streaming. In one cold-read-advised 2 GiB dense simulation at 355 Mbps download and 15 ms latency, first View took 671 ms from Add and 285 ms from double-click. After buffering, 60-frame runs in View XY and Navigate XY/XZ/YZ averaged about 20 fps. No full file transfer was requested in that scenario. Results vary with contention. Actual Windows SSH, long runs, GPU and real datasets remain unverified. See ROADMAP.md.
+
 ## v0.9.5 Handoff (2026-12-25)
 
 - Modular frontend lives under `outputs/TomoSpace.html` and `outputs/modules/00-styles.css`..`12-shell-router.js` (served directly by `TomoSpace.py` / `tomospace`).

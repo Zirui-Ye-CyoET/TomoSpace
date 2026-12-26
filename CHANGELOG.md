@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.9.5b
+
+- Unified the live modular client, worker decoder, version checks and packaging. Removed the stale parallel source tree.
+- Added bounded, ordered playback with queued slice protection, deferred side scans, performance counters and shared display data.
+- Added reversible particle review, sparse map sampling, filament inspection, membrane loft measurements and label cleanup.
+- Fixed small-volume decoding, leveled Gallery navigation and stale deletion history. Particle interchange conventions remain unchanged.
+
 ## v0.9.5 (2026-12-25)
 
 ### Highlights

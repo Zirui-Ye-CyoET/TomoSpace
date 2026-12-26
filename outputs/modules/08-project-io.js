@@ -258,6 +258,7 @@ async function resumeProject(allowPartial=false){
  else if(enabled&&!doc.model&&!doc.slice)showTool('roiPanel')
  updatePanel();render()
  }else listTomos()
+ appState.project.resetDeletionHistory()
  appState.project.saved(id,name,appState.project.revision);projectField.value=name;appState.project.recoveryRevision=appState.project.revision
  appState.project.pending=null;$('#relinkBox').hidden=$('#saveNameRow').hidden=true
  if($('#skipMissingProject'))$('#skipMissingProject').hidden=true
@@ -361,6 +362,7 @@ async function newBlankSession(){
  tomos.splice(0,tomos.length)
  currentTomo=null;volume=null
  if(typeof resetMask==='function')resetMask()
+ appState.project.resetDeletionHistory()
  appState.project.id=projectID()
  appState.project.name=''
  appState.project.dirty=false

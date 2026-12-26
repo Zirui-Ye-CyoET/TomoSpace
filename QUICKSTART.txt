@@ -1,28 +1,44 @@
-TomoSpace 0.9.1a
+TomoSpace 0.9.5b | Ubuntu workstation and Windows browser
 
-## v0.9.1a
+1. Save your projects. Exit the old Windows Bridge from its tray icon.
+   Extract the Workstation ZIP. Copy the Server.tar.gz file to a new,
+   empty directory on the Ubuntu workstation. Keep old versions available.
 
-- Middle-click XY, XZ or YZ in View or Navigate Stream to play and pause. Drag vertically for speed and direction. Escape pauses. Playback queues source-sized frames over the existing authenticated Bridge and waits when a frame is late. The 20 fps default is a target.
-- Movie supports full, slab and inclusive custom ranges, loop, ping-pong, once and reverse export. The workstation writes grayscale MP4, FFV1 MKV or a PNG ZIP to Movie/. MP4 and MKV require FFmpeg. Overlays, filters and 2D screen crops are excluded.
-- Streamed 3D samples the source grid. Install with g++ for the CPU backend or nvcc for optional CUDA. Select Volume, Maximum or Minimum. 3D export rotates about physical Y. Renderer availability and memory determine speed. Check the Image Quality label. NumPy fallback is slower.
+2. In that directory on Ubuntu, install the shared command once.
+   The shared installer uses system Python 3.9+ and NumPy.
 
-## v0.8.2
+   sudo apt-get install python3-numpy g++ ffmpeg
+   tar -xzf TomoSpace-v0.9.5b-Server.tar.gz
+   sudo bash install-system.sh
 
-- Linux workstations now open supported MRC files of 16 MiB or larger on demand. Leave **Download originals** off. Start reads headers and thumbnails. View requests the current plane immediately and Navigate draws XY before XZ and YZ. Hot slices are reused.
-- The server computes the Z profile and renders a bounded 3D preview on demand. Z slab now shows a central XZ section. The browser still handles display adjustments, guides and interaction. Original requests a float section. Avoid Full analysis for routine inspection.
-- Full analysis, restoring active editing sessions, binning and some exports may still transfer the volume. Smaller inputs retain the local path. Previous automatic download settings are ignored on project import.
+   As a regular user, verify the command and version.
+   type -a tomospace
+   /usr/local/bin/tomospace --check
 
-1. Extract the Desktop ZIP. Run Start_TomoSpace.cmd with Python 3.11 or 3.12 installed.
-2. Keep the terminal open. Choose New Project and a writable folder, or Import Project > Choose .tsp… > Done. Done restores the saved screen. For SSH sessions choose the server .tsp in the Linux workspace.
-3. In Start use +Tomo. Delete removes selected rows only. Use Undo to restore them. To group data first, use Library > + Folder > Open in Start.
-4. Choose Original or a registered version on the thumbnail. Click Gallery cards to toggle selection. Double-click for View or use Navigate for one volume.
-5. In View press F for Focus and Ctrl+T for QC and markers. In Navigate use Ctrl+T or click T in the XY toolbar. Semicolon and apostrophe toggle side panels.
-6. Save from Session and verify the displayed path. Keep raw files available.
+   If a user alias or old ~/.local/bin command wins, use the absolute path.
+   The installer refuses to overwrite the same version or an unrelated command.
+   No Conda activation is needed. CUDA is optional.
 
-See outputs/Manual.md for calibration, recovery and more shortcuts.
+3. On Windows, run TomoSpace-Bridge.cmd in the extracted folder.
+   Use your SSH user@host and port. Keep the Bridge connected.
+   To reconfigure, run TomoSpace-Bridge.cmd -Configure.
+   For tray-only startup use TomoSpace-Background.cmd after configuring SSH
+   keys or an agent and verifying the host. Do not share the session URL.
 
-Library 2.0: star a row or save filters under Smart collections. Open Batch progress to see completion by date. Run Source tools > Check duplicates before moving older sources. See the field guide for relinking precautions.
+4. In your usual SSH terminal, enter a writable project directory and run
+   one of the following commands as yourself.
 
-In Navigate press M. Choose Center only or Tail → Head. Use Pick to add with the left button. Export particles writes a ZIP. See outputs/Manual.md before using PEET tables.
+   tomospace &
+   tomospace "one volume.mrc"
+   tomospace *.mrc
 
-On Linux run tomospace from your working directory. The default workspace is ./TomoSpace/.
+   No arguments opens project setup. One supported file opens View.
+   Multiple files open Gallery. Default workspace is ./TomoSpace/.
+   In Start choose +Tomo to add files. Double-click a thumbnail for View.
+   Use Navigate for detailed work. Save the project before disconnecting.
+
+5. Use Adaptive for routine remote inspection. Middle-click a
+   plane to play or pause. Escape stops playback. Movie > Buffer trades
+   startup time for a longer lead. Original float slices use more bandwidth.
+   Back up the project before making edits. Never move or rename the original
+   data or transform files without relinking them.

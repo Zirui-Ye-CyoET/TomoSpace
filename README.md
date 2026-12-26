@@ -1,34 +1,48 @@
-# TomoSpace v0.9.5
+# TomoSpace v0.9.5b
 
-Browse cryo-electron tomograms, review image quality and trace structures from a Windows browser connected to a Linux workstation.
+TomoSpace is a cryo-electron tomography workstation viewer for project management, multi-volume QC and 3D annotation. A Linux process serves data over a private SSH Bridge to the local Windows browser. The same modular client also runs with the desktop launcher.
 
-## Downloads
+## Install
 
-| File | Use |
-| --- | --- |
-| [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.5/TomoSpace-v0.9.5-Workstation.zip) | Linux server and Windows client |
-| [Filament workflow guide (PDF)](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.5/TomoSpace_v0.9.5_Filament_Workflow_Guide.pdf) | Picking, resampling and review |
-| [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.5/SHA256SUMS-v0.9.5.txt) | Verify downloaded files |
-| [Source archive (ZIP)](https://github.com/Zirui-Ye-CyoET/TomoSpace/archive/7519d13d8965cc6df3bb33fc714f022c595a5857.zip) | Exact source snapshot from the supplied archive |
+- [Workstation ZIP](packages/TomoSpace-v0.9.5b-Workstation.zip) includes the Windows Bridge, server archive, quick start and Chinese upgrade guide.
+- [Linux server only](packages/TomoSpace-v0.9.5b-Server.tar.gz) and [SHA-256 checksums](packages/SHA256SUMS-v0.9.5b.txt)
+- [Installation steps](QUICKSTART.txt) · [Chinese guide](guides/TomoSpace-v0.9.5b-zh.md) · [Field guide](outputs/Manual.md)
 
-[Release](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/tag/v0.9.5) · [Source branch](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.9.5) · [Chinese manual](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.9.5/guides/TomoSpace-v0.9.5-zh.md) · [Changelog](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.9.5/CHANGELOG.md)
+Use a fresh directory on Ubuntu. Stop the old Windows Bridge after saving your project.
 
-**Source note.** The original GitHub release tag points to an earlier homepage commit. Use the source archive above for v0.9.5. GitHub’s automatic source links on the release page still follow the original tag.
+```sh
+sudo apt-get install python3-numpy g++ ffmpeg
+tar -xzf TomoSpace-v0.9.5b-Server.tar.gz
+sudo bash install-system.sh
+/usr/local/bin/tomospace --check
+```
+
+Run TomoSpace-Bridge.cmd on Windows. In a regular SSH terminal, run `tomospace &` to create or import a project, `tomospace one.mrc` for View, or `tomospace *.mrc` for multiple volumes. Keep the Bridge connected and the session URL private. The shared install uses system Python. Check `type -a tomospace` if an older user command takes precedence.
 
 ## What changed
 
-- Sample an entire filament object with **Sample all** and keep tube IDs, track lengths and direction vectors.
-- Review filament poses in **RELION · STA** and exchange helical metadata with RELION 5.
-- Stream local subvolumes for orthogonal thumbnails and projections. Gallery keeps the selected lane when switching variants, and the app remembers the selected theme.
+- View and Navigate use bounded batches of ordered, source-grid slices. The default target is 20 fps. Adaptive transports 8-bit display values. Original in View requests float data. During playback, new side scans wait and Navigate redraws the active plane. Frame timing is visible in the playback tooltip.
+- Model adds reversible particle review with score, mask and duplicate filters, trace inspection, and membrane measurements and interpolation. Segment adds six-connected island cleanup in a crop.
+- The client, decoder worker, tests and packages use the same live sources. [Architecture](docs/ARCHITECTURE.md) · [Changes](CHANGELOG.md) · [Next milestones](ROADMAP.md)
 
-## Earlier versions
+Spatial registration still needs visual inspection. Check source data and calibrations before editing. Preserve project backups and all leveled transform files. This release leaves particle interchange conventions unchanged.
 
-[Previous downloads (v0.8.6)](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/main/DOWNLOADS-v0.8.6.md) · [v0.8.7 source](https://github.com/Zirui-Ye-CyoET/TomoSpace/tree/linux/v0.8.7)
+## Developer checks
 
-## Working with this snapshot
+Use Node.js 22.12+ and Python 3.9+ with NumPy. Run commands at the repository root on Linux. Use Chromium, FFmpeg, ffprobe and unzip for the end-to-end checks.
 
-The running client uses `outputs/TomoSpace.html` and [frontend modules](outputs/modules/). The older `npm run build` pipeline overwrites the modular entry point. Run it only in a separate working copy.
+```sh
+npm ci
+python3 scripts/demo.py
+npm run build
+npm test
+python3 -m unittest discover -s tests
+export TOMO_CHROMIUM=/usr/bin/chromium
+npm run e2e
+TS_DENSE=1 TS_WIFI=1 node -r ./scripts/browser.cjs tests/cinema.cjs
+python3 scripts/package.py
+TS_SYSTEM=1 TS_TAR="$PWD/packages/TomoSpace-v0.9.5b-Server.tar.gz" node -r ./scripts/browser.cjs tests/cli.cjs
+(cd packages && sha256sum -c SHA256SUMS-v0.9.5b.txt)
+```
 
-Run `sh build-server.sh` from the source root to package the Linux server. Extract the resulting archive in a separate directory before running the installer. Back up projects and stop previous services before upgrading.
-
-For unit tests run `npm ci` and `npm test`. At import, 46 of 47 JavaScript tests passed. The queue test expected two concurrent foreground requests and observed four.
+The demo generator creates synthetic local phantoms. The dense benchmark writes a temporary 2 GiB volume. Set TOMO_CHROMIUM to the installed browser path or install Playwright Chromium. See [handoff notes](HANDOFF.md) for the validation scope and open risks.

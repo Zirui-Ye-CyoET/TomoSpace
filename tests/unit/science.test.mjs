@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import * as s from "../../src/core/index.mjs";
+import {Science as s} from "../live.mjs";
 function fixture(order = [1, 2, 3], le = true) {
   const shape = [4, 6, 2],
     dims = order.map((i) => shape[i - 1]);

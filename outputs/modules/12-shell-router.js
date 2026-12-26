@@ -249,9 +249,7 @@ async function deleteLibrarySelected() {
         removedSession++;
       }
     }
-    window._libDelUndo = window._libDelUndo || [];
-    window._libDelUndo.push({ rows: delRes?.rows || [], sessionItems: removedSessionItems.reverse() });
-    if (window._libDelUndo.length > 20) window._libDelUndo.shift();
+    appState.project.rememberDeletion(directoryKey, "library", { rows: delRes?.rows || [], sessionItems: removedSessionItems.reverse() });
     for (const id of idSet) libSelection.delete(id);
     if (removedSession) {
       listTomos();
@@ -300,20 +298,19 @@ window.addEventListener("keydown", (e) => {
     }
   }
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.code === "KeyZ" || e.key.toLowerCase() === "z")) {
-    if (page === "start" && window._startDelUndo?.length) {
+    if (page !== "library" || _libDeleting) return;
+    const history = appState.project.deletionHistory(directoryKey);
+    if (history.library.length) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      const fn = window._startDelUndo.pop();
-      if (typeof fn === "function") fn();
-    } else if (page === "library" && window._libDelUndo?.length) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      const batch = window._libDelUndo.pop();
+      const batch = history.library.pop();
+      _libDeleting = true;
       (async () => {
         try {
           if (libraryDesktop && batch.rows?.length) {
             await catalogCall("restore_deleted", { rows: batch.rows });
           }
+          if (history !== appState.project.deletionHistory(directoryKey)) return;
           for (const { item, idx } of (batch.sessionItems || [])) {
             if (!tomos.includes(item)) tomos.splice(Math.min(idx, tomos.length), 0, item);
           }
@@ -324,6 +321,8 @@ window.addEventListener("keydown", (e) => {
         } catch (err) {
           const note = $("#libNote");
           if (note) note.textContent = "Undo failed · " + (err?.message || err);
+        } finally {
+          _libDeleting = false;
         }
       })();
     }

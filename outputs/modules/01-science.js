@@ -1,4 +1,4 @@
-var Science = (function(exports) {
+function createScience(exports) {
   "use strict";
   function histogram(raw, width, height, l, u, i, j) {
     const bins = new Uint32Array(256);
@@ -507,4 +507,5 @@ var Science = (function(exports) {
   exports.voxel = voxel;
   Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
   return exports;
-})({});
+}
+var Science = createScience({});

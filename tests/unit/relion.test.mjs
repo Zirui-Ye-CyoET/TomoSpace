@@ -1,6 +1,7 @@
+import {Runtime} from "../live.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
+const {
   relFrame,
   relGrid,
   relMatch,
@@ -9,12 +10,12 @@ import {
   relWrite,
   relAngles,
   relApply,
-} from "../../src/features/relion.mjs";
-import {
+} = Runtime;
+const {
   rescaleObjects,
   moveParticle,
   validateRecords,
-} from "../../src/features/annotations.mjs";
+} = Runtime;
 const close = (a, b) =>
   assert(
     a.flat().every((x, i) => Math.abs(x - b.flat()[i]) < 1e-7),

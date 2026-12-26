@@ -148,6 +148,12 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('X-Frame-Options','SAMEORIGIN' if getattr(self,'analysis',False) else 'DENY')
         self.end_headers()
         self.wfile.write(data)
+    def handle_one_request(self):
+        try:
+            return super().handle_one_request()
+        except (ConnectionResetError, BrokenPipeError):
+            self.close_connection = True
+
     def do_GET(self):
         if self.headers.get('Host')!=self.server.host:
             return self.send_error(404)

@@ -61,7 +61,7 @@ class PersonalHandler(app.Handler):
                         recent=(app.ROOT/'.last-volume').read_text(encoding='ascii')
                         if app.re.fullmatch('[a-f0-9]{32}',recent):cfg['recent']=recent
                     except (OSError,ValueError):pass
-                return self.reply((APP/'remote.html').read_text(encoding='utf8').replace('/*VOLUME_API*/',(APP/'volume-api.js').read_text(encoding='utf8')).replace('__CONFIG__',app.json.dumps(cfg).replace('<',r'\u003c')), 'text/html')
+                return self.reply((APP/'remote.html').read_text(encoding='utf8').replace('/*VOLUME_API*/','\n'.join((APP/'outputs/modules'/name).read_text(encoding='utf8') for name in ('02-api.js','02-welcome.js'))).replace('__CONFIG__',app.json.dumps(cfg).replace('<',r'\u003c')), 'text/html')
             if self.path==self.server.entry+'&full=1':
                 self.analysis=True
                 self.path=self.server.entry
@@ -76,7 +76,7 @@ class PersonalHandler(app.Handler):
         super().end_headers()
 
 def main():
-    parser = argparse.ArgumentParser(description="TomoSpace v0.9.3e Linux · local desktop")
+    parser = argparse.ArgumentParser(description="TomoSpace v0.9.5b Linux · local desktop")
     parser.add_argument("--workspace", type=Path, help="use this directory instead of the pinned workspace")
     parser.add_argument("--no-browser", action="store_true", help="print the private URL without opening a browser")
     parser.add_argument("--check", action="store_true", help="check runtime and exit")
@@ -166,7 +166,7 @@ def main():
     if not args.remote and (not desktop or not (tk or shutil.which("zenity"))):
         print("Desktop picker may be unavailable. Use --workspace DIR and MRC paths.", file=sys.stderr)
     if args.check:
-        print("TomoSpace 0.9.3e | Python", sys.version.split()[0], "| SQLite", app.sqlite3.sqlite_version,
+        print("TomoSpace 0.9.5b | Python", sys.version.split()[0], "| SQLite", app.sqlite3.sqlite_version,
               "| Tk", tk, "| Zenity", bool(shutil.which("zenity")), "| display", bool(desktop))
         return
     try:

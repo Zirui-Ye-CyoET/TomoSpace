@@ -1,11 +1,12 @@
+import {Runtime} from "../live.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
+const {
   expandSlab,
   parseTags,
   matchRecord,
   csvRecord,
-} from "../../src/features/library.mjs";
+} = Runtime;
 test("padding expands from raw cuts without cumulative drift and clips at the available depth", () => {
   const p = { lo: 4, hi: 39, cuts: [6, 26] };
   assert.deepEqual(expandSlab(p), [4, 29]);

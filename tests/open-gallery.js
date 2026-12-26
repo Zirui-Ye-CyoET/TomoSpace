@@ -1,6 +1,7 @@
 module.exports=async page=>{
- await page.waitForSelector('#galleryGrid:visible')
- await page.locator('#galleryGrid .cardNav[aria-disabled=false]').last().waitFor()
- await page.locator('#galleryGrid .cardNav').last().click()
+ await page.evaluate(()=>importTail)
+ await page.evaluate(()=>warmTask)
+ await page.waitForFunction(()=>!!tomos.at(-1)?.stack)
+ await page.evaluate(()=>navigateXY(tomos.length-1))
  await page.waitForSelector('#gallery',{state:'hidden'})
 }

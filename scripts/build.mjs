@@ -1,45 +1,24 @@
-import { build } from "vite";
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
-import { Script } from "node:vm";
-const read = (p) => readFileSync("src/" + p, "utf8");
-const files = (d) =>
-  readdirSync("src/" + d)
-    .sort()
-    .filter((n) => !n.startsWith("."));
-const result = await build({
-  configFile: false,
-  build: {
-    write: false,
-    minify: false,
-    lib: { entry: "src/core/index.mjs", name: "Science", formats: ["iife"] },
-  },
-});
-const core = result[0].output[0].code;
-const shaders = Object.fromEntries(
-  files("shaders").map((n) => [n, read("shaders/" + n)]),
-);
-const runtime = await build({
-  configFile: false,
-  build: {
-    write: false,
-    minify: false,
-    lib: { entry: "src/runtime.mjs", name: "Runtime", formats: ["iife"] },
-  },
-});
-const app =
-  (await readFileSync("volume-api.js","utf8")) + "\n" +
-  runtime[0].output[0].code +
-  "\nconst shaders=" +
-  JSON.stringify(shaders) +
-  ";\n" +
-  files("legacy")
-    .filter((n) => n.endsWith(".js"))
-    .map((n) => read("legacy/" + n))
-    .join("\n");
-new Script(core + "\n" + app);
-const html = read("index.html")
-  .replace(/\/\*CSS(\d+)\*\//g, (_, n) => read("styles/" + n + ".css"))
-  .replace("/*CORE*/", () => core)
-  .replace("/*APP*/", () => app);
-mkdirSync("outputs", { recursive: true });
-writeFileSync("outputs/TomoSpace.html", html);
+// The modular application is source. Build into a separate, clean staging directory.
+import {version} from './version.mjs';
+import fs from 'node:fs';
+import {Script} from 'node:vm';
+const html=fs.readFileSync('outputs/TomoSpace.html','utf8');
+const files=Array.from(html.matchAll(/(?:src|href)="modules\/([\w.-]+)"/g),m=>m[1]);
+const modules=fs.readdirSync('outputs/modules').filter(x=>/\.(css|js)$/.test(x));
+if(files.length!==modules.length||modules.some(x=>!files.includes(x)))throw Error("HTML and modules disagree");
+let source='';
+for(const f of files){
+ const code=fs.readFileSync('outputs/modules/'+f,'utf8');
+ if(f.endsWith('.js')){
+   new Script(code,{filename:f});
+   source+=code+'\n;\n';
+ }
+}
+new Script(source); // Duplicate global bindings across classic scripts.
+const dir=fs.mkdtempSync('./.build-');
+fs.cpSync('outputs',dir+'/outputs',{recursive:true});
+fs.mkdirSync('dist',{recursive:true});
+fs.rmSync('dist/outputs',{recursive:true,force:true});
+fs.renameSync(dir+'/outputs','dist/outputs');
+fs.rmdirSync(dir);
+console.log('TomoSpace '+version+' · checked '+files.length+' modules, staged dist/outputs');

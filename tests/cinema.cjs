@@ -88,6 +88,14 @@ const { chromium } = require("playwright"),
     const a = p.frames().find((f) => f.url().endsWith("full=1"));
     let bytes=0,full=0;
     const axes=[];
+    const batches=[];
+    let runs=[];
+    p.on("request",r=>{if(r.url().endsWith("/stream/frames"))runs.push(...r.postDataJSON().positions)});
+    p.on('requestfinished',async r=>{
+      if(!r.url().endsWith('/stream/frames'))return;
+      const spec=r.postDataJSON(), t=r.timing();
+      batches.push({n:spec.positions.length,axis:spec.axis,fmt:spec.quality,ms:Math.round(t.responseEnd)});
+    });
     p.on("response",r=>{
       const route=new URL(r.url()).pathname;
       if(/^\/input\/\d+$/.test(route))full++;
@@ -113,15 +121,16 @@ const { chromium } = require("playwright"),
       await a.locator(sel).click({button:'middle'})
       await a.waitForFunction(()=>cine?.shown>=60||!cine,null,{timeout:30000})
       const stats=await a.evaluate(()=>({count:cine?.shown,fps:cine?.fps,pos:tomos[0].stack.position[2]}))
-      console.log(sel,stats)
+      console.log(sel,stats,await a.evaluate(()=>[cine?.ui.report.title,quality()]),batches.splice(0))
       assert(stats.count>=60)
       await p.keyboard.press("Escape")
       assert(await a.evaluate(()=>!cine))
       return stats
     }
+    if(process.env.TS_BUFFER)await a.evaluate(value=>{viewCinema.buffer.value=navCinema.buffer.value=value},process.env.TS_BUFFER)
     const stats=await play("#viewXY")
     assert.equal(stats.pos,256+stats.count)
-    const field=k=>a.locator('#reviewStage [data-c='+k+']')
+    const field=k=>a.locator('#galleryBottom [data-c='+k+']')
     await field('more').click()
     await field('range').selectOption('Custom')
     await field('first').fill('255')
@@ -144,10 +153,17 @@ const { chromium } = require("playwright"),
     await field('more').click()
     await a.evaluate(()=>setDepth(100))
     await a.waitForFunction(()=>detailJob?.value?.pos===100&&!viewFrame)
-    await a.click("#goNavigate")
-    await a.waitForFunction(()=>document.querySelector("#fastNav")?.ready?.())
-    await play("#fastNav canvas >> nth=0")
-    await a.click("#fastExit")
+    await a.evaluate(()=>navigateXY())
+    await a.waitForFunction(()=>volume?.streaming&&!gallery.open)
+    for (const mode of [0,1,2]) {
+      runs=[];
+      await a.evaluate(i=>{navCinema.axis.selectedIndex=i;navCinema.sync();navCinema.toggle(1,true)},mode)
+      await a.waitForFunction(()=>cine?.shown>=60||!cine,null,{timeout:30000})
+      const stat=await a.evaluate(()=>{const s=[cine?.shown,cine?.fps,navCinema.report.textContent,volume._bytes,cine?.ui.report.title];cineStop();return s})
+      console.log("Navigate",mode,stat,batches.splice(0))
+      assert(stat[0]>=60)
+      assert.equal(runs.length,new Set(runs).size,"Do not evict and refetch queued planes")
+    }
     assert.equal(full,0)
     assert.deepEqual(errors,[])
     console.log("PASS cine and exports")

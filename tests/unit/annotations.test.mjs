@@ -1,6 +1,7 @@
+import {Runtime} from "../live.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
+const {
   direction,
   components,
   spherePlanes,
@@ -8,7 +9,7 @@ import {
   motiveAngles,
   particleTables,
   validateRecords,
-} from "../../src/features/annotations.mjs";
+} = Runtime;
 test("directed edits preserve identity, unknown poses and fractional centers", () => {
   const r = { uid: "abc", tail: [10, 20, 4], head: [14, 20, 7] },
     center = [12, 20, 5.5];
@@ -78,12 +79,12 @@ test("bounded masks respect spacing and six-connected components", () => {
     { point: [4, 3, 2], count: 15 },
   ]);
 });
-import {
+const {
   tracePath,
   resample,
   maskTiles,
   refineMask,
-} from "../../src/features/annotations.mjs";
+} = Runtime;
 test("arc length and control points respect anisotropy", () => {
   const p = [
       [0, 0, 0],
@@ -116,7 +117,7 @@ test("sparse refinement and tile boundaries", () => {
     8,
   );
 });
-import { rescaleObjects } from "../../src/features/annotations.mjs";
+const { rescaleObjects } = Runtime;
 test("rescaling preserves source endpoints, stable IDs and physical radius", () => {
   const o = {
     uid: "class",
@@ -129,10 +130,10 @@ test("rescaling preserves source endpoints, stable IDs and physical radius", () 
   assert.deepEqual(b[0].items[0][0], [1.75, 2.25, 2.75]);
   assert.deepEqual(rescaleObjects(b, 0.5), [o]);
 });
-import {
+const {
   loftTriangles,
   nearestSurface,
-} from "../../src/features/annotations.mjs";
+} = Runtime;
 test("loft queries use physical distance inside and beyond triangle edges", () => {
   const rows = [1, 3].map((z) => [
     [0, 0, z],

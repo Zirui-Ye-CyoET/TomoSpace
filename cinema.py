@@ -185,8 +185,12 @@ class Rays:
                     ma = mapped(mask_file)
                     if ma.shape != self.data.shape:
                         raise ValueError('Mask must match the full XYZ dimensions.')
-                    masked = np.array(self.data, dtype='f4', copy=True, order='C')
-                    masked[ma <= 0] = np.nan
+                    self.masked_data = self.mask_key = None
+                    masked = np.empty(self.data.shape, dtype='f4')
+                    # Bound temporary mask memory to one section rather than a volume.
+                    for z, section in enumerate(ma):
+                        masked[z] = self.data[z]
+                        masked[z][section <= 0] = np.nan
                     self.masked_data = masked
                     self.masked_serial = next(_serial)
                     self.mask_key = full_mk
@@ -288,7 +292,10 @@ def send_frames(handler, spec):
             not all(type(x) == int and x >= 0 for x in positions) or
             spec['axis'] not in ('XY', 'XZ', 'YZ') or spec['quality'] not in ('display', 'float')):
         raise ValueError('Invalid slice run')
-    request = dict(index=spec['index'], stamp=spec.get('stamp'), axis=spec['axis'], radius=0, quality=spec['quality'])
+    radius, proj = spec.get('radius',0), spec.get('proj','Mean')
+    if type(radius) != int or not 0 <= radius <= 50 or proj not in ('Mean','Max','Min'):
+        raise ValueError('Invalid frame projection')
+    request = dict(index=spec['index'], stamp=spec.get('stamp'), axis=spec['axis'], radius=radius, proj=proj, quality=spec['quality'])
     chunked = getattr(handler, 'protocol_version', 'HTTP/1.0') == 'HTTP/1.1' and getattr(handler, 'request_version', 'HTTP/1.0') == 'HTTP/1.1'
     started = False
     try:

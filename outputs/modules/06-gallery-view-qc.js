@@ -366,7 +366,6 @@ function openStart(){
  $('#galleryTab').classList.remove('on');$('#startTab').classList.add('on')
  $('#gallerySelect').hidden=true;$('#startPage').hidden=$('#startFooter').hidden=false
  $('#startAll').before($('#galleryAdd'))
- if($('#startFolders')){$('#startFolders').hidden=true}
  updateStartTarget()
  const empty=!tomos.length
  $('#startEmpty').hidden=!empty
@@ -870,9 +869,10 @@ function galleryKeys(e){
  if(applyingStart){e.preventDefault();return}
  if(!$('#startPage').hidden){
   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.code==='KeyZ'||e.key.toLowerCase()==='z')&&!e.target.closest('input,textarea,select,[contenteditable=true]')){
-   if(window._startDelUndo?.length){
+   const stack=appState.project.deletionHistory(directoryKey).start;
+   if(stack.length){
     e.preventDefault();e.stopImmediatePropagation();
-    const fn=window._startDelUndo.pop();if(typeof fn==='function')fn();
+    const fn=stack.pop();if(typeof fn==='function')fn();
    }
    return
   }
@@ -1839,13 +1839,15 @@ async function switchTomo(entry,navigate=false,progress=null){
      const [nx,ny,nz]=hdr.shape
      const midZ=Math.floor(nz/2)
      if(progress)progress(.5)
-     const mid=await streamRead(entry,'XY',midZ,'float',undefined,0)
+     const mid=cachedPlane(cineKey(entry,0,midZ,'float'))||
+       (quality()!=='Original'&&cachedPlane(cineKey(entry,0,midZ,'display')))||
+       await getPlane(entry,0,midZ,new AbortController().signal,quality()==='Original'?'float':'display')
      const low=Number.isFinite(mid?.low)?mid.low:0
      const high=Number.isFinite(mid?.high)&&mid.high>low?mid.high:low+1
      const cache=new Map()
      let firstXY=null
      if(mid?.data&&mid.data.length===nx*ny){
-      firstXY=flipStreamPlane(mid.data,nx,ny)
+      firstXY=flipStreamPlane(mid.data,nx,ny,mid.low,mid.high)
       cache.set('XY/'+midZ+'/0/Mean',firstXY)
      }
      loaded={
@@ -1861,7 +1863,7 @@ async function switchTomo(entry,navigate=false,progress=null){
       min:low,max:high,sampleMin:low,sampleMax:high,
       center:(low+high)/2,width:Math.max(high-low,1e-6),
       blocks:[],file:{name:entry.name,size:hdr.size||entry.size||0},
-      _cache:cache,_inflight:[null,null,null],_pendingKey:[null,null,null],
+      _cache:cache,_bytes:planeCost(firstXY),_inflight:[null,null,null],_pendingKey:[null,null,null],
       _lastPlane:[null,null,firstXY]
      }
      if(progress)progress(1)

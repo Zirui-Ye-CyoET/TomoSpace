@@ -27,7 +27,7 @@ const { createInterface } = require("node:readline");
     const cli =
       home +
       (system ? "/shared install/bin/tomospace" : "/.local/bin/tomospace");
-    assert.match(run(cli, ["--check"]), /TomoSpace 0.8.6/);
+    assert.ok(run(cli, ["--check"]).includes("TomoSpace "+fs.readFileSync("VERSION","utf8").trim()));
     for (const [i, name] of ["a test.mrc", "b.mrc"].entries())
       fs.copyFileSync("Demo/Phantom-" + (i + 1) + ".mrc", path.join(cwd, name));
     for (const name of ["A", "B", "C"]) {
@@ -63,7 +63,7 @@ const { createInterface } = require("node:readline");
       });
       page.on("pageerror", (e) => {
         errors.push(e.message);
-        console.log(e.message);
+        console.log(e.stack);
       });
       page.setDefaultTimeout(14000);
       run(cli, args);
@@ -147,7 +147,7 @@ const { createInterface } = require("node:readline");
     await p.click("#add");
     await a.waitForFunction(() => tomos.length === 1 && warming);
     assert(await a.isEnabled("#galleryAdd"));
-    await a.click("#startFolders");
+    await a.click("#galleryAdd");
     await p.waitForSelector(".folderRow");
     await p.locator(".folderRow span").first().click();
     await p
@@ -184,7 +184,7 @@ const { createInterface } = require("node:readline");
     await p.keyboard.press("Delete");
     await a.waitForFunction(()=>tomos.length===3);
     assert(fs.existsSync(path.join(cwd,"a test.mrc")));
-    await a.click("#startMessage button");
+    await p.keyboard.press("Control+z");
     await a.waitForFunction(()=>tomos.length===4&&!warming);
     await a.click("#startAll");
     await p.keyboard.press("Delete");
@@ -194,6 +194,8 @@ const { createInterface } = require("node:readline");
     await p.close();
     const q = await open(["*.mrc"]);
     const f = await full(q);
+    await f.waitForFunction(()=>gallery.open && tomos.length===2 && !warming && tomos.every(t=>t.stack));
+    await f.evaluate(()=>navigateXY(0));
     await f.waitForFunction(
       () => currentTomo?.name === "a test.mrc" && !switching,
     );
@@ -307,7 +309,7 @@ const { createInterface } = require("node:readline");
     await f.locator("#galleryGrid button").first().dblclick();
     await f.waitForSelector("#viewXY");
     await f.click("#rvBookmark");
-    await f.click("#goNavigate");
+    await f.evaluate(()=>navigateXY());
     await f.waitForFunction(()=>!gallery.open);
     await f.evaluate(()=>{const z=D[2]>>1,x=D[0]>>1,y=D[1]>>1;addLayer();activeLayer.strokes.push(planeStroke(new Uint8Array(49).fill(1),[0,1,2],z,[[x-3,y-3,z],[x+4,y+4,z+1]],"test"))});
     await f.evaluate(()=>{projectField.value="Versions";return writeProject()});
@@ -331,7 +333,7 @@ const { createInterface } = require("node:readline");
     assert(await f.isVisible("#relPanel"));
     await f.click("#modToggle");
     await q.close();
-    // The default command uses linked slices. Only Full analysis transfers a large file.
+    // One file goes straight to View. Open Navigate from the same session.
     const large=path.join(cwd,"large.mrc")
     fs.copyFileSync("Demo/Phantom-1.mrc",large)
     const fd=fs.openSync(large,'r+')
@@ -340,13 +342,13 @@ const { createInterface } = require("node:readline");
     fs.ftruncateSync(fd,1024+192*192*256*2);fs.closeSync(fd)
     const fast=await open(["large.mrc"])
     const frame=await full(fast)
-    await frame.waitForSelector("#fastFull")
-    assert.equal(await frame.evaluate(()=>currentTomo==null),true)
-    await frame.click("#fastFull")
+
+    await frame.waitForFunction(()=>browsing===0&&tomos[0].name==="large.mrc"&&tomos[0].stack);
+    await frame.evaluate(()=>navigateXY());
     await frame.waitForFunction(()=>currentTomo?.name==="large.mrc"&&!switching)
     assert.equal(await frame.isVisible("#gallery"),false)
     await fast.close()
-    console.log("PASS direct Stream Navigate and explicit Full analysis")
+    console.log("PASS direct View to Navigate")
     const r = await open(["--slices", "a test.mrc"]);
     await r.waitForFunction(() => frame && row.name === "a test.mrc");
     assert(!(await r.isVisible("#analysis")));

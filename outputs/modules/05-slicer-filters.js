@@ -1,8 +1,11 @@
+// Keep the exact display codes for cheap tone mapping during playback.
+const navCodes=new WeakMap();
 function flipStreamPlane(data,w,h,low,high){
  const out=new Float32Array(w*h)
  if(data instanceof Uint8ClampedArray||data instanceof Uint8Array){
   const lo=Number.isFinite(low)?low:0, hi=Number.isFinite(high)&&high>lo?high:lo+1
   const scale=(hi-lo)/255
+  navCodes.set(out,{data,lo,scale})
   for(let y=0;y<h;y++){
    const srcOff=(h-1-y)*w,dstOff=y*w
    for(let x=0;x<w;x++)out[dstOff+x]=lo+data[srcOff+x]*scale
@@ -15,16 +18,24 @@ function flipStreamPlane(data,w,h,low,high){
  }
  return out
 }
+const planeCost=p=>p?p.byteLength+(navCodes.get(p)?.data.byteLength||0):0
 function putNavStreamCache(vol,key,plane,quality){
+ if(vol._cacheQ?.get(key)==='float'&&quality!=='float'&&vol._cache.has(key))return
+ const old=vol._cache.get(key)
+ vol._bytes=(vol._cache.size?vol._bytes||0:0)+planeCost(plane)-planeCost(old)
+ vol._cache.delete(key)
  vol._cache.set(key,plane)
  if(!vol._cacheQ)vol._cacheQ=new Map()
  vol._cacheQ.set(key,quality)
- if(vol._cache.size>160){
-  const firstKey=vol._cache.keys().next().value
+ const budget=(+$('#qualityLimit').value||256)*1048576
+ while(vol._cache.size>1&&(vol._bytes>budget||vol._cache.size>320)){
+  const firstKey=cineEvictionKey(vol._cache,cine?.nav==='navigate'?cine.queued:null)
+  vol._bytes-=planeCost(vol._cache.get(firstKey))
   vol._cache.delete(firstKey);vol._cacheQ.delete(firstKey)
  }
 }
 function prefetchNavStreamNeighbors(vol,i,j,k,axisName,pos,radius,proj,dir){
+ if(cine||!+$('#qualityAhead').value)return
  if(!vol._prefetching)vol._prefetching=new Set()
  const step=dir<0?-1:1
  const offsets=[step,step*2,step*3,-step]
@@ -103,7 +114,8 @@ function imageFor(v,i,j,k){
   const key=axisName+'/'+pos+'/'+radius+'/'+proj
   const hit=volume._cache.get(key)
   if(hit){
-   if(!v.raw||v.planeKey!==key){v.raw=hit;v.planeKey=key;v.histogram=null;v.realKey=null}
+   volume._cache.delete(key);volume._cache.set(key,hit)
+   if(v.raw!==hit||v.planeKey!==key){v.raw=hit;v.planeKey=key;v.histogram=null;v.realKey=null}
   }else{
    requestNavStreamPlane(volume,v,i,j,k,axisName,pos,radius,proj,key)
    if(!v.raw||v.raw.length!==D[i]*D[j]){
@@ -336,6 +348,22 @@ function mappedPlane(v,width,height){
  const residual=useProcessed&&(activeFilter?.mode==='high'||activeFilter?.mode==='band')
  const gain=v.contrast?.gain??1,bias=residual?(black+white)/2:(v.contrast?.bias??0)
  const hasScopedResidual=residual&&activeFilter.bounds&&v!==oblique
+ const codes=navCodes.get(pixels)
+ if(codes&&!activeFilter&&cine?.nav==='navigate'){
+  // Dedicated 2D canvas avoids synchronous GPU readback on software WebGL.
+  const frame=v.cineSurface??=document.createElement('canvas')
+  if(frame.width!==width||frame.height!==height){frame.width=width;frame.height=height;v.cineBuffer=null}
+  const ctx=frame.getContext('2d'), im=v.cineBuffer??=ctx.createImageData(width,height)
+  const lut=new Uint32Array(256), target=new Uint32Array(im.data.buffer)
+  for(let n=0;n<256;n++)lut[n]=0xff000000|Math.round(grayFor(Math.fround(codes.lo+n*codes.scale)*gain+bias))*0x10101
+  for(let y=0;y<height;y++){
+    let dst=(height-1-y)*width,src=y*width
+    for(let x=0;x<width;x++)target[dst++]=lut[codes.data[src++]]
+  }
+  ctx.putImageData(im,0,0)
+  v.realKey=null
+  return frame
+ }
  if(!hasScopedResidual&&typeof SharedImageUI!=='undefined'&&SharedImageUI.gpuMapPlane(img,pixels,width,height,{black,white,gamma,bright:brightness,invert:inverted,gain,bias})){
   v.real=img
   if(!activeFilter||useProcessed)v.realKey=mapping

@@ -1,28 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import ts from "typescript";
-import { camera, sliceBasis } from "../../src/engine/camera.mjs";
-import { createRenderer } from "../../src/engine/webgl.mjs";
-import {
-  migrateProject,
-  packSession,
-  unpackSession,
-} from "../../src/app/project.mjs";
-import * as h from "../../src/app/history.mjs";
-const source = readFileSync(
-  new URL("../../src/app/runtime.ts", import.meta.url),
-  "utf8",
-);
-const js = ts.transpileModule(source, {
-  compilerOptions: {
-    target: ts.ScriptTarget.ES2022,
-    module: ts.ModuleKind.ESNext,
-  },
-}).outputText;
-const { ProjectState, PreviewTasks, ToolManager, modeLabel } = await import(
-  "data:text/javascript;base64," + Buffer.from(js).toString("base64")
-);
+import {Runtime as h} from "../live.mjs";
+const {camera,sliceBasis,createRenderer,migrateProject,packSession,unpackSession,ProjectState,PreviewTasks,ToolManager,modeLabel}=h;
 test("oblique basis stays orthonormal", () => {
   for (const angles of [
     [0, 0, 0],

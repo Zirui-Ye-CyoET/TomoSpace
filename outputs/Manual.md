@@ -1,4 +1,14 @@
-# TomoSpace 0.9.1a field guide
+# TomoSpace 0.9.5b field guide
+
+## Current workstation workflow
+
+Use the Bridge and a regular SSH shell. With no files choose a project, with one file enter View, with several enter Gallery. Movie > Buffer sets the playback lead within the cache budget. Quick, Steady and Long target 8, 32 and 64 frames. Adaptive displays source-sized 8-bit orthogonal slices. Original in View requests float slices.
+
+In Model, choose an editable particle object. Verify linked maps visually in Compare. On the original grid use Particle Cleaning to preview low scores, excluded centers and nearby duplicates in the crop. Mark rejected preserves records. Confirm deletion only after inspecting candidates. Ctrl+Z undoes the edit.
+
+Trace Inspection flags sharp turns and gaps. Membrane Loft measures uncapped area and interpolates closed XY contours with corresponding vertices into a label. Segment supports six-connected island cleanup within a crop of at most 16,777,216 voxels. Inspect the preview before applying.
+
+The following notes describe earlier versions.
 
 ## v0.9.1a
 

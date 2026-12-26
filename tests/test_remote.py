@@ -62,7 +62,7 @@ class Remote(unittest.TestCase):
         (_,data),hit=stream.read(self.server,self.args)
         self.assertFalse(hit)
         self.assertEqual(np.frombuffer(data,'<f4')[0],10)
-        for args in [dict(pos=-1),dict(radius=11),dict(index=2),dict(axis='XX')]:
+        for args in [dict(pos=-1),dict(radius=51),dict(index=2),dict(axis='XX')]:
             with self.assertRaises(ValueError):stream.read(self.server,dict(self.args,**args))
         self.p.write_bytes(self.p.read_bytes()[:-1])
         with self.assertRaises(ValueError):stream.read(self.server,self.args)

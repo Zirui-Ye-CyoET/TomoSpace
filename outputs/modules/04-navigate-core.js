@@ -2324,8 +2324,7 @@ function zProfile(){
     if(prof&&volume?.entry===entry){
      if(currentTomo===entry){
       currentTomo.qProfile=prof
-      if(!currentTomo.stack)currentTomo.stack={}
-      currentTomo.stack.profile=prof
+      if(currentTomo.stack?.shape)currentTomo.stack.profile=prof
      }
      profile=zProfile()
      const reviewed=currentTomo?.review?.slab

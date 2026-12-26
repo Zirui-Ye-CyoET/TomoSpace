@@ -111,8 +111,8 @@ const { chromium } = require("playwright"),
     await a.waitForFunction(()=>!!serverRay?.value&&!viewFrame);
     assert.equal(await a.evaluate(()=>tomos[0].stack.projection.d),512);
     await a.evaluate(()=>chooseView(0));
-    await a.click("#goNavigate");
-    await a.waitForFunction(()=>document.querySelectorAll("#fastNav canvas").length===3&&[...document.querySelectorAll("#fastNav canvas")].every(c=>c.width===1024));
+    await a.evaluate(()=>navigateXY())
+    await a.waitForFunction(()=>volume?.streaming&&!gallery.open&&volume._cache.size>=3)
     console.log("including profile, 3D and Navigate",bytes,"bytes",axes);
     assert.equal(full,0);
     assert(!axes.includes("proxy"));
