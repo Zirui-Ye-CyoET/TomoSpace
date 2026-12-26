@@ -113,7 +113,7 @@ window.welcomeProject = function (cfg, enter) {
   .stepRow{display:grid;grid-template-columns:1fr 165px;gap:10px;align-items:end}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.9.6</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.9.6a</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
