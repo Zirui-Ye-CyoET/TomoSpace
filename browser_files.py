@@ -4,6 +4,13 @@ import os
 import library_store as lib
 
 def resolve(server,body,relative):
+    if body.get('directPath') and not getattr(server,'guard',False):
+        root=Path(body['directPath']).expanduser().resolve(strict=True)
+        if not root.is_dir():raise ValueError('Not a directory: '+str(root))
+        if not relative:return root
+        p=Path(relative)
+        path=(p if p.is_absolute() else root/p).resolve(strict=True)
+        return path
     i=body['root']
     if type(i)!=int or not 0<=i<len(server.roots):raise ValueError('Invalid root')
     root=server.roots[i]
@@ -17,7 +24,13 @@ def resolve(server,body,relative):
 def handle(server,base,action,body,directory=None):
     if action=='roots':return [str(p) for p in server.roots]
     if action=='browse':
-        folder=resolve(server,body,body['folder'])
+        if body.get('directPath'):
+            dp = Path(body['directPath']).expanduser().resolve(strict=True)
+            if not dp.is_dir():
+                raise ValueError('Not a directory: ' + str(dp))
+            folder = dp
+        else:
+            folder=resolve(server,body,body['folder'])
         entries=[]
         with os.scandir(folder) as files:
             for f in files:
@@ -46,7 +59,7 @@ def handle(server,base,action,body,directory=None):
                 file=parent/name
                 if (name.startswith('.') or file.suffix.lower() not in lib.FORMATS
                     or match not in name.casefold() or file.is_symlink() or not file.is_file()):continue
-                paths[resolve(server,body,str(file.relative_to(server.roots[body['root']])))] = None
+                paths[file.resolve(strict=True) if body.get('directPath') and not getattr(server,'guard',False) else resolve(server,body,str(file.relative_to(server.roots[body['root']])))] = None
     if not paths:raise ValueError('No matching MRC, REC, MAP or ST volumes in these folders')
     project=body.get('project','').strip()
     day=body.get('date','')

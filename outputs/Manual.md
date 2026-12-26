@@ -1,6 +1,6 @@
-# TomoSpace 0.8.6 field guide
+# TomoSpace 0.9.1a field guide
 
-## v0.8.6
+## v0.9.1a
 
 - Middle-click XY, XZ or YZ in View or Navigate Stream to play and pause. Drag vertically for speed and direction. Escape pauses. Playback queues source-sized frames over the existing authenticated Bridge and waits when a frame is late. The 20 fps default is a target.
 - Movie supports full, slab and inclusive custom ranges, loop, ping-pong, once and reverse export. The workstation writes grayscale MP4, FFV1 MKV or a PNG ZIP to Movie/. MP4 and MKV require FFmpeg. Overlays, filters and 2D screen crops are excluded.

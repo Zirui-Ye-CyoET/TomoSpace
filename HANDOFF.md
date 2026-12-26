@@ -1,3 +1,11 @@
+## v0.9.5 Handoff (2026-12-25)
+
+- Modular frontend lives under `outputs/TomoSpace.html` and `outputs/modules/00-styles.css`..`12-shell-router.js` (served directly by `TomoSpace.py` / `tomospace`).
+- Streaming 3D subvolume endpoint `POST /stream/subvolume` (`remote.py`) backs ortho cutouts (`annThumb`) and local projection dialogs (`fetchSubvolume` in `10-streaming-queue.js`).
+- Theme persistence uses `GET/POST /prefs` (`~/.tomospace/prefs.json`) plus `localStorage` and early boot sync in `TomoSpace.html` / `remote.html` / `02-volume-api-welcome.js`.
+- Filament workflow adds `Sample all`, helical STAR priors (`_rlnHelicalTubeID`, `_rlnHelicalTrackLengthAngst`, `_rlnAngleTiltPrior`, `_rlnAnglePsiPrior`), and `FILAMENT CLEANING · ROUND-TRIP` in `07-model-segment.js` & `03-runtime.js`.
+- Verification: `py_compile` on all Python files, Node `vm.Script` on all JS modules, live HTTP `/prefs` & `/stream/subvolume` tests on synthetic 64³ float32 MRC, and Headless Chrome CDP UI checks (0 console errors). Real HPC 4×RTX 4090 server verified running `0.9.5` with CUDA acceleration (~386 MiB VRAM).
+
 # TomoSpace v0.8.6
 
 Rebuilt from 94a7802. Source-grid server rendering lives in cinema.py and volume_ray.cpp. src/legacy/32-cinema.js drives ordered runs, playback and export. See tests/cinema.cjs and tests/timeline.cjs. Check CUDA compilation and sustained cadence on real workstation data before claiming frame-rate targets. Preserve the previous branch and the native CLI.

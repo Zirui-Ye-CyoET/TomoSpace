@@ -1,3 +1,22 @@
+# Changelog
+
+## v0.9.5 (2026-12-25)
+
+### Highlights
+- **Filament Picking & Smooth Spline Resampling (`Model · Filament`)**:
+  - Added `Sample all` (`#annSampleAll`) alongside `Sample active` (`#annSample`) to resample every filament in the active Filament object into a single Particle object at physical spacing `Interval (nm)`.
+  - Automatically assigns per-filament `tubeId` (`1..N`), cumulative `trackLength` (Å), and `tail → head` polarity vectors; auto-enables `Show direction` and `Use filament tangent as +Z` for immediate 2D/3D polarity arrows.
+- **RELION-5 Helical STAR I/O & Round-Trip Cleaning (`RELION · STA`)**:
+  - `Runtime.relWrite` automatically emits `_rlnHelicalTubeID`, `_rlnHelicalTrackLengthAngst`, `_rlnAngleTiltPrior`, and `_rlnAnglePsiPrior` for filament-derived particles; `Runtime.relRead` / `relGrid.decode` preserve them on import.
+  - Added `FILAMENT CLEANING · ROUND-TRIP` (`#filCleanPanel`) with `Max spacing (nm)`, `Max angle (°)`, `Min tube size`, and 4 actions: `Analyze poses`, `Fix flipped` (with `Ctrl+Z` undo), `Mark QC`, and `Delete bad`.
+- **Streaming Subvolume & UI Fixes**:
+  1. Navigate bottom-left footer (`#modeBadge`) displays the active Leveled variant filename instead of always showing the original tomogram name.
+  2. Gallery `versionPicker` and `restoreGrid` preserve `lane` so switching versions on a `Finished` item does not bounce it back to Import.
+  3. Fixed `annThumb()` XZ/YZ flat-gray + 1px band bug in Server streaming mode via `POST /stream/subvolume` (`Stream.read_subvolume`) and shared `window.fetchSubvolume` LRU+dedup cache.
+  4. Fixed `Particle · local axis` / `Filament · local projection` (`01 · 3D center` & `02 · XY direction`) sparse-stripe gray bug in Server streaming mode.
+  5. Fixed Start `#startLanes` layout collision when returning from Model (`.modDemo`) or Slicer (`.slicing`) by changing `<section class="startLane">` to `<div class="startLane">` and scoping `.modDemo`/`.slicing` selectors to `main > section`.
+  6. Persisted last-selected UI theme across restarts (`localStorage` + `~/.tomospace/prefs.json` via `GET/POST /prefs`) and synced the Welcome screen palette on boot.
+
 ## v0.8.7 (2026-12-23)
 
 - **Native 3D renderer & VRAM management (`volume_ray.cpp`, `cinema.py`)**: Added native-precision (`int8`/`uint8`/`int16`/`uint16`/`float32`) ray-casting templates to eliminate 2–4x float32 memory/VRAM expansion, reused CUDA output buffers across frames, exported `release()` with automatic idle GPU/host memory reclamation, and replaced hardcoded OpenMP `num_threads(8)` with cgroup/affinity-aware adaptive threading.

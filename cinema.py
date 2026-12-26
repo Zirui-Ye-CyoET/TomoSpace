@@ -43,7 +43,10 @@ class Params(ct.Structure):
     _fields_ = [
         ('w', ct.c_int), ('h', ct.c_int), ('n', ct.c_int * 3), ('mode', ct.c_int), ('dtype', ct.c_int),
         ('m', ct.c_float * 9),
-    ] + [(k, ct.c_float) for k in ('low', 'high', 'opacity', 'invert', 'base', 'scale')]
+    ] + [(k, ct.c_float) for k in ('low', 'high', 'opacity', 'invert', 'base', 'scale')] + [
+        ('orig', ct.c_float * 3), ('bmin', ct.c_float * 3), ('bmax', ct.c_float * 3),
+        ('weight', ct.c_float),
+    ]
 
 
 def backend(name):
@@ -110,6 +113,9 @@ class Rays:
         self.data = None
         self.dtype_code = 0
         self.serial = 0
+        self.mask_key = None
+        self.masked_data = None
+        self.masked_serial = 0
         self.last_used = 0.0
         self._active_device = -1
         if idle_seconds is None:
@@ -129,6 +135,8 @@ class Rays:
             self.key = None
             self.data = None
             self.dtype_code = 0
+            self.mask_key = None
+            self.masked_data = None
             dev = self._active_device
             self._active_device = -1
             if dev >= 0 and self.cuda_release is not None:
@@ -136,7 +144,7 @@ class Rays:
                     self.cuda_release(dev)
             return had
 
-    def frame(self, f, key, spec):
+    def frame(self, f, key, spec, mask_file=None, mask_key=None):
         w, h = int(spec['w']), int(spec['h'])
         matrix = np.asarray(spec['camera'], dtype='f4')
         options = np.asarray(spec['window'], dtype='f4')
@@ -166,31 +174,68 @@ class Rays:
                     self.dtype_code = 0
                 self.serial = next(_serial)
                 self.key = key
+                self.mask_key = self.masked_data = None
             self.last_used = time.monotonic()
             a = self.data
+            dtype_code = self.dtype_code
+            serial = self.serial
+            if mask_file is not None and mask_key is not None:
+                full_mk = (self.key, mask_key)
+                if self.mask_key != full_mk:
+                    ma = mapped(mask_file)
+                    if ma.shape != self.data.shape:
+                        raise ValueError('Mask must match the full XYZ dimensions.')
+                    masked = np.array(self.data, dtype='f4', copy=True, order='C')
+                    masked[ma <= 0] = np.nan
+                    self.masked_data = masked
+                    self.masked_serial = next(_serial)
+                    self.mask_key = full_mk
+                a = self.masked_data
+                dtype_code = 0
+                serial = self.masked_serial
             grid = a.shape[::-1]
             if max(abs(matrix[:, 2]) * grid) > 65536:
                 raise ValueError('Invalid ray depth')
             low, high = self.range
-            p = Params(w, h, (ct.c_int * 3)(*grid), mode, self.dtype_code, (ct.c_float * 9)(*matrix.ravel()),
-                       lo, hi, (opacity / 100) ** 2, invert, low, 255 / (high - low))
+            raw_band = spec.get('rawBand')
+            if raw_band is not None and len(raw_band) == 2 and all(np.isfinite(raw_band)) and high > low:
+                r0, r1 = float(raw_band[0]), float(raw_band[1])
+                if r0 > r1:
+                    r0, r1 = r1, r0
+                lo = float(np.clip((r0 - low) * 255.0 / (high - low), 0.0, 254.5))
+                hi = float(np.clip((r1 - low) * 255.0 / (high - low), lo + 0.5, 255.0))
+            orig = spec.get('origin')
+            if orig is not None and len(orig) == 3 and all(np.isfinite(orig)):
+                orig3 = tuple(float(v) for v in orig)
+            else:
+                orig3 = (0.5, 0.5, 0.5)
+            bnd = spec.get('bounds')
+            if bnd is not None and len(bnd) == 6 and all(np.isfinite(bnd)):
+                bmin3 = tuple(max(0.0, min(1.0, float(bnd[k]))) for k in range(3))
+                bmax3 = tuple(max(bmin3[k], min(1.0, float(bnd[3 + k]))) for k in range(3))
+            else:
+                bmin3, bmax3 = (0.0, 0.0, 0.0), (1.0, 1.0, 1.0)
+            weight = float(spec.get('weight', -1.0))
+            p = Params(w, h, (ct.c_int * 3)(*grid), mode, dtype_code, (ct.c_float * 9)(*matrix.ravel()),
+                       lo, hi, (opacity / 100) ** 2, invert, low, 255 / (high - low),
+                       (ct.c_float * 3)(*orig3), (ct.c_float * 3)(*bmin3), (ct.c_float * 3)(*bmax3), weight)
             out = np.empty((h, w), 'u1')
             device = os.getenv('TOMOSPACE_GPU', '0')
             status = -1
             if self.cuda and device.isdecimal():
                 dev_id = int(device)
                 with _gpu_lock:
-                    status = self.cuda(a.ctypes.data, ct.byref(p), out.ctypes.data, self.serial, dev_id)
+                    status = self.cuda(a.ctypes.data, ct.byref(p), out.ctypes.data, serial, dev_id)
                 if status == 0:
                     self._active_device = dev_id
                 label = 'CUDA ' + device
             if status and self.cpu:
-                status = self.cpu(a.ctypes.data, ct.byref(p), out.ctypes.data, self.serial, cpu_threads())
+                status = self.cpu(a.ctypes.data, ct.byref(p), out.ctypes.data, serial, cpu_threads())
                 label = 'CPU'
             if status:
                 label = 'NumPy'
                 self.fallback(a, p, matrix, out)
-            return dict(w=w, h=h, grid=grid, renderer=label), out.tobytes()
+            return dict(w=w, h=h, grid=grid, renderer=label, range=[float(low), float(high)]), out.tobytes()
 
     @staticmethod
     def fallback(a, p, m, out):
@@ -199,14 +244,15 @@ class Rays:
         for start in range(0, p.h, 96):
             end = min(start + 96, p.h)
             y, x = np.ogrid[start:end, :p.w]
-            base = [(.5 + u * ((x + .5) / p.w - .5) + v * ((y + .5) / p.h - .5)).astype('f4') for u, v, _ in m]
+            base = [(p.orig[k] + u * ((x + .5) / p.w - .5) + v * ((y + .5) / p.h - .5)).astype('f4')
+                    for k, (u, v, _) in enumerate(m)]
             alpha = np.zeros((end - start, p.w), 'f4')
             light = np.zeros_like(alpha)
             for j in range(steps):
                 coords = [b + row[2] * (.5 - (j + .5) / steps) for b, row in zip(base, m)]
                 ok = alpha < .995
-                for q in coords:
-                    ok &= (q >= 0) & (q < 1)
+                for k, q in enumerate(coords):
+                    ok &= (q >= p.bmin[k]) & (q < p.bmax[k])
                 if not ok.any():
                     continue
                 xyz = [np.clip(q[ok] * n - .5, 0, n - 1) for q, n in zip(coords, grid)]
@@ -224,8 +270,10 @@ class Rays:
                 if p.mode:
                     light[ok] = np.maximum(light[ok], val / 255 if p.mode == 1 else 1 - val / 255)
                 else:
-                    inc = np.where((val >= p.low) & (val <= p.high),
-                                   p.opacity * (1 - alpha[ok]) * (1 - .92 * (val - p.low) / max(1, p.high - p.low)), 0)
+                    norm = (val - p.low) / max(1, p.high - p.low)
+                    w_val = (0.08 + 0.92 * norm) if p.weight > 0.5 else ((1 - 0.92 * norm) if p.weight < -0.5 else 1.0)
+                    inc = np.where(np.isfinite(val) & (val >= p.low) & (val <= p.high),
+                                   p.opacity * (1 - alpha[ok]) * w_val, 0)
                     light[ok] += inc * (1 - .62 * (j + .5) / steps)
                     alpha[ok] += inc
             if p.mode == 2:

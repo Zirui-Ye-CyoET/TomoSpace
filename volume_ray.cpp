@@ -13,6 +13,7 @@ using std::isfinite;
 struct View {
     int w, h, n[3], op, dtype;
     float m[9], low, high, alpha, invert, base, gain;
+    float orig[3], bmin[3], bmax[3];
 };
 
 static inline size_t dtype_size(int dtype) {
@@ -58,12 +59,13 @@ PIX unsigned char ray(const T* v, const View& p, int x, int y) {
     float a[3], d[3], enter = -.5f, exit = .5f, rate = 1;
     for (int k = 0; k < 3; k++) {
         const float* m = p.m + 3 * k;
-        a[k] = .5f + m[0] * ((x + .5f) / p.w - .5f) + m[1] * ((y + .5f) / p.h - .5f);
+        a[k] = p.orig[k] + m[0] * ((x + .5f) / p.w - .5f) + m[1] * ((y + .5f) / p.h - .5f);
         d[k] = -m[2];
+        float lo = p.bmin[k], hi = p.bmax[k];
         if (fabsf(d[k]) < 1e-9f) {
-            if (a[k] < 0 || a[k] >= 1) return p.invert ? 255 : 0;
+            if (a[k] < lo || a[k] >= hi) return p.invert ? 255 : 0;
         } else {
-            float u = -a[k] / d[k], b = (1 - a[k]) / d[k];
+            float u = (lo - a[k]) / d[k], b = (hi - a[k]) / d[k];
             enter = fmaxf(enter, fminf(u, b));
             exit = fminf(exit, fmaxf(u, b));
         }
@@ -197,6 +199,88 @@ extern "C" int sample_plane(
         case 2: run_sample_plane(static_cast<const uint8_t*>(v), n, strides, inv, w, h, x0, y0, z_pos, out, valid, nthreads); return 0;
         case 3: run_sample_plane(static_cast<const int16_t*>(v), n, strides, inv, w, h, x0, y0, z_pos, out, valid, nthreads); return 0;
         case 4: run_sample_plane(static_cast<const uint16_t*>(v), n, strides, inv, w, h, x0, y0, z_pos, out, valid, nthreads); return 0;
+        default: return 2;
+    }
+}
+
+template <typename T>
+static void run_oblique_slab(
+    const T* v, const int n[3], const int64_t strides[3], const double inv[12],
+    int w, int h, int count, float* out, int nthreads
+) {
+    const int nx = n[0], ny = n[1], nz = n[2];
+    const int64_t sx = strides[0], sy = strides[1], sz = strides[2];
+    const double z_half = 0.5 * double(count - 1);
+    const double z_step_x = inv[2], z_step_y = inv[6], z_step_z = inv[10];
+    const double x_step_x = inv[0], x_step_y = inv[4], x_step_z = inv[8];
+
+    #pragma omp parallel for schedule(static) num_threads(nthreads)
+    for (int j = 0; j < h; j++) {
+        const double y = double(j);
+        const double bx0 = inv[1] * y + inv[3] - z_half * z_step_x;
+        const double by0 = inv[5] * y + inv[7] - z_half * z_step_y;
+        const double bz0 = inv[9] * y + inv[11] - z_half * z_step_z;
+        float* row_out = out + int64_t(j) * w;
+        for (int i = 0; i < w; i++) {
+            const double x = double(i);
+            double ux = x_step_x * x + bx0;
+            double uy = x_step_y * x + by0;
+            double uz = x_step_z * x + bz0;
+            double sum = 0.0;
+            int cnt = 0;
+            for (int k = 0; k < count; k++) {
+                if (ux >= -1e-7 && ux <= nx - 1 + 1e-7 &&
+                    uy >= -1e-7 && uy <= ny - 1 + 1e-7 &&
+                    uz >= -1e-7 && uz <= nz - 1 + 1e-7) {
+                    double cx = ux < 0.0 ? 0.0 : (ux > nx - 1 ? double(nx - 1) : ux);
+                    double cy = uy < 0.0 ? 0.0 : (uy > ny - 1 ? double(ny - 1) : uy);
+                    double cz = uz < 0.0 ? 0.0 : (uz > nz - 1 ? double(nz - 1) : uz);
+                    int ix = int(cx), iy = int(cy), iz = int(cz);
+                    double fx = cx - ix, fy = cy - iy, fz = cz - iz;
+                    int64_t dx = (ix + 1 < nx) ? sx : 0;
+                    int64_t dy = (iy + 1 < ny) ? sy : 0;
+                    int64_t dz = (iz + 1 < nz) ? sz : 0;
+                    int64_t base = ix * sx + iy * sy + iz * sz;
+
+                    double c000 = double(v[base]);
+                    double c100 = double(v[base + dx]);
+                    double c010 = double(v[base + dy]);
+                    double c110 = double(v[base + dy + dx]);
+                    double c001 = double(v[base + dz]);
+                    double c101 = double(v[base + dz + dx]);
+                    double c011 = double(v[base + dz + dy]);
+                    double c111 = double(v[base + dz + dy + dx]);
+
+                    double c00 = c000 + (c100 - c000) * fx;
+                    double c10 = c010 + (c110 - c010) * fx;
+                    double c01 = c001 + (c101 - c001) * fx;
+                    double c11 = c011 + (c111 - c011) * fx;
+                    double c0 = c00 + (c10 - c00) * fy;
+                    double c1 = c01 + (c11 - c01) * fy;
+                    sum += c0 + (c1 - c0) * fz;
+                    cnt++;
+                }
+                ux += z_step_x;
+                uy += z_step_y;
+                uz += z_step_z;
+            }
+            row_out[i] = cnt ? float(sum / cnt) : NAN;
+        }
+    }
+}
+
+extern "C" int oblique_slab(
+    const void* v, int dtype, const int n[3], const int64_t strides[3], const double inv[12],
+    int w, int h, int count, float* out, int threads
+) {
+    if (!v || !n || !strides || !inv || !out || w <= 0 || h <= 0 || count <= 0) return 1;
+    int nthreads = (threads > 0) ? threads : 4;
+    switch (dtype) {
+        case 0: run_oblique_slab(static_cast<const float*>(v), n, strides, inv, w, h, count, out, nthreads); return 0;
+        case 1: run_oblique_slab(static_cast<const int8_t*>(v), n, strides, inv, w, h, count, out, nthreads); return 0;
+        case 2: run_oblique_slab(static_cast<const uint8_t*>(v), n, strides, inv, w, h, count, out, nthreads); return 0;
+        case 3: run_oblique_slab(static_cast<const int16_t*>(v), n, strides, inv, w, h, count, out, nthreads); return 0;
+        case 4: run_oblique_slab(static_cast<const uint16_t*>(v), n, strides, inv, w, h, count, out, nthreads); return 0;
         default: return 2;
     }
 }

@@ -24,11 +24,17 @@
         body: body === undefined ? undefined : JSON.stringify(body),
         signal,
       });
+          if(safeRead && (res.status===502||res.status===503||res.status===504) && attempt<4){
+            this.retries=(this.retries||0)+1;
+            await new Promise(resolve=>setTimeout(resolve,200*2**attempt));
+            signal?.throwIfAborted();
+            continue;
+          }
           break;
         } catch(error) {
-          if(!safeRead || signal?.aborted || !(error instanceof TypeError) || attempt>=3)throw error;
+          if(!safeRead || signal?.aborted || !(error instanceof TypeError) || attempt>=4)throw error;
           this.retries=(this.retries||0)+1;
-          await new Promise(resolve=>setTimeout(resolve,250*2**attempt));
+          await new Promise(resolve=>setTimeout(resolve,200*2**attempt));
           signal?.throwIfAborted();
         }
       }
@@ -98,80 +104,126 @@
   window.ReadQueue = ReadQueue;
 })();
 
+
+// Shared 5-theme palette for Shadow-DOM popups (Welcome, FolderBrowser, ServerPickers)
+const _TS_THEMES = {
+  classic: { bg:'#0a0d11', panel:'#191f27', raised:'#262f3a', surface:'#0e151f', line:'#394452', text:'#dce2ea', soft:'#99a9bb', accent:'#64dec8', active:'#173939', ink:'#091d1d', warn:'#f7c080', backdrop:'rgba(3,8,16,0.82)', scheme:'dark' },
+  polar:   { bg:'#080f22', panel:'#121e36', raised:'#203355', surface:'#0b152a', line:'#385178', text:'#e1efff', soft:'#a4beda', accent:'#80caff', active:'#173e63', ink:'#082034', warn:'#ffd27d', backdrop:'rgba(4,9,22,0.82)', scheme:'dark' },
+  iris:    { bg:'#14111e', panel:'#231e31', raised:'#372e4a', surface:'#191426', line:'#52466f', text:'#f5ecff', soft:'#c4b5da', accent:'#c7a6ff', active:'#493862', ink:'#26163a', warn:'#f7c080', backdrop:'rgba(12,9,20,0.82)', scheme:'dark' },
+  ember:   { bg:'#161411', panel:'#24211e', raised:'#38322d', surface:'#1c1915', line:'#524941', text:'#f8f0df', soft:'#cdbda9', accent:'#ffd078', active:'#514129', ink:'#271b09', warn:'#ffb593', backdrop:'rgba(14,11,8,0.82)', scheme:'dark' },
+  paper:   { bg:'#c2cedb', panel:'#edf2f7', raised:'#ffffff', surface:'#f7fafc', line:'#acbccd', text:'#172e48', soft:'#455c72', accent:'#005e75', active:'#c7e6ea', ink:'#ffffff', warn:'#a86408', backdrop:'rgba(23,46,72,0.45)', scheme:'light' }
+};
+function _tsApplyTheme(host) {
+  let id = document.documentElement.dataset.theme;
+  if (!id) { try { id = localStorage.getItem('TomoSpace.theme') || 'classic'; } catch { id = 'classic'; } }
+  const pal = _TS_THEMES[id] || _TS_THEMES.classic;
+  const cs = getComputedStyle(document.documentElement);
+  const gv = (k, d) => cs.getPropertyValue(k).trim() || d;
+  host.style.setProperty('--ui-bg', gv('--ui-bg', pal.bg));
+  host.style.setProperty('--ui-panel', gv('--ui-panel', pal.panel));
+  host.style.setProperty('--ui-raised', gv('--ui-raised', pal.raised));
+  host.style.setProperty('--ui-surface', gv('--ui-surface', pal.surface));
+  host.style.setProperty('--ui-line', gv('--ui-line', pal.line));
+  host.style.setProperty('--ui-text', gv('--ui-text', pal.text));
+  host.style.setProperty('--ui-soft', gv('--ui-soft', pal.soft));
+  host.style.setProperty('--ui-accent', gv('--ui-accent', pal.accent));
+  host.style.setProperty('--ui-active', gv('--ui-active', pal.active));
+  host.style.setProperty('--ui-ink', gv('--ui-ink', pal.ink));
+  host.style.setProperty('--ui-warn', pal.warn);
+  host.style.setProperty('--ui-backdrop', pal.backdrop);
+  host.style.setProperty('--ui-scheme', pal.scheme);
+}
+
 // Shared startup screen. Keep styles isolated from both workbenches.
 window.welcomeProject = function (cfg, enter) {
   const host = document.createElement('div');
   host.id='workspaceWelcome';
+  _tsApplyTheme(host);
   document.body.append(host);
   const root = host.attachShadow({mode:'open'});
   const q = s => root.querySelector(s);
   root.innerHTML = `
   <style>
   *{box-sizing:border-box}
-  dialog{border:0;color:#e5edf1;background:radial-gradient(ellipse at 68% 48%,#122932 0%,transparent 51%),#090f16;margin:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;font:14px/1.55 system-ui,sans-serif;color-scheme:dark}
-  dialog::backdrop{background:#090f16}
+  dialog{border:0;color:var(--ui-text);background:radial-gradient(ellipse at 68% 48%,color-mix(in srgb,var(--ui-accent) 12%,transparent) 0%,transparent 52%),var(--ui-bg);margin:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;font:14px/1.55 system-ui,sans-serif;color-scheme:var(--ui-scheme,dark)}
+  dialog::backdrop{background:var(--ui-bg)}
   main{position:relative;min-height:100%;display:grid;align-items:center;grid-template-columns:1fr 1fr;max-width:1240px;margin:auto;padding:80px 6%}
   section{position:relative;z-index:1;max-width:440px}
-  small,footer,header{font:11px ui-monospace,monospace;letter-spacing:2px;color:#84acae}
+  small,footer,header{font:11px ui-monospace,monospace;letter-spacing:2px;color:var(--ui-soft)}
   header,footer{position:absolute;left:6%;right:6%;display:flex;align-items:center;justify-content:space-between}
-  header{top:34px}footer{bottom:34px;color:#698591}
-  h1{font-size:clamp(44px,6vw,82px);letter-spacing:-.06em;font-weight:550;line-height:1.1;margin:0 0 14px}
-  h2{font-size:33px;letter-spacing:-1px;font-weight:500;margin:14px 0}
-  b{color:#79dbc8;font-weight:400}
-  p,label{display:block;color:#9baebd;margin:12px 0}
-  button,input,select{font:inherit;color:inherit;border:1px solid #354755;border-radius:7px;background:#121e29;padding:12px 15px;min-width:0}
-  input,select{width:100%}button{cursor:pointer;white-space:nowrap;font-weight:500}
-  button:hover{border-color:#85e2d1;color:white;background:#203539}
-  #go:disabled{background:#26363e;color:#9aaeb7;cursor:default}button:disabled{opacity:.55;cursor:wait}
-  :focus-visible{outline:2px solid #7dd6c8;outline-offset:3px}
+  header{top:34px}footer{bottom:34px;color:var(--ui-soft)}
+  h1{font-size:clamp(44px,6vw,82px);letter-spacing:-.06em;font-weight:550;line-height:1.1;margin:0 0 14px;color:var(--ui-text)}
+  h2{font-size:33px;letter-spacing:-1px;font-weight:500;margin:14px 0;color:var(--ui-text)}
+  b{color:var(--ui-accent);font-weight:500}
+  p,label{display:block;color:var(--ui-soft);margin:12px 0}
+  button,input,select{font:inherit;color:var(--ui-text);border:1px solid var(--ui-line);border-radius:7px;background:var(--ui-raised);padding:12px 15px;min-width:0}
+  input,select{width:100%;background:var(--ui-surface)}button{cursor:pointer;white-space:nowrap;font-weight:500}
+  button:hover:not(:disabled){border-color:var(--ui-accent);color:var(--ui-accent);background:var(--ui-active)}
+  #go:disabled{background:var(--ui-raised);color:var(--ui-soft);cursor:default;opacity:.55}button:disabled{opacity:.55;cursor:wait}
+  :focus-visible{outline:2px solid var(--ui-accent);outline-offset:3px}
   .actions{display:flex;gap:12px;margin:36px 0 22px;flex-wrap:wrap}
-  .primary{background:#87e1ce;color:#092122;border-color:transparent}
-  .primary:hover{background:#aff9e9;color:#051717}
-  .link{padding:6px 0;color:#9eb8c2;border:0;background:none;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .primary{background:var(--ui-accent);color:var(--ui-ink);border-color:var(--ui-accent);font-weight:600}
+  .primary:hover:not(:disabled){filter:brightness(1.08);background:var(--ui-accent);color:var(--ui-ink)}
+  .link{padding:6px 0;color:var(--ui-soft);border:0;background:none;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .link:hover:not(:disabled){background:none;color:var(--ui-accent)}
   .line{display:flex;align-items:center;gap:8px;margin-top:6px}
-  #preview{font:12px/1.7 monospace;overflow-wrap:anywhere;color:#88b9b4}
-  #error{color:#ffb593;overflow-wrap:anywhere}
+  #preview{font:12px/1.7 monospace;overflow-wrap:anywhere;color:var(--ui-accent)}
+  #error{color:var(--ui-warn);overflow-wrap:anywhere}
   svg{width:100%;overflow:visible}
   [hidden]{display:none!important}
   @media(max-width:850px){main{grid-template-columns:1fr}svg{position:absolute;right:6%;top:12%;width:48%;opacity:.18}footer,header{letter-spacing:1px}section{max-width:100%;min-width:0}}
-  #folderBrowser{margin:auto;width:min(680px,94vw);height:min(560px,92dvh);border:1px solid #37535b;border-radius:14px;background:#0e1822;padding:18px;box-shadow:0 24px 90px #0009}
+  #folderBrowser{margin:auto;width:min(680px,94vw);height:min(560px,92dvh);border:1px solid var(--ui-line);border-radius:14px;background:var(--ui-panel);color:var(--ui-text);padding:18px;box-shadow:0 24px 90px rgba(0,0,0,.45)}
   #folderBrowser[open]{display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;gap:10px}
-  #folderBrowser::backdrop{background:#03080eba}
+  #folderBrowser::backdrop{background:var(--ui-backdrop)}
   #folderBrowser button,#folderBrowser input{font-size:13px;padding:8px 12px}
   #folderBrowser button:disabled{cursor:default}
   .dirTop,#dirRoots{display:flex;align-items:center;gap:8px;justify-content:space-between}
   #dirRoots{justify-content:start;overflow:auto;flex-shrink:0}
-  #dirRoots button[aria-pressed=true]{background:#163932;color:#8de6cf;border-color:#347263}
-  #dirTrail{flex:1;max-height:75px;overflow:auto;color:#82a3b4;overflow-wrap:anywhere}
-  #dirTrail button{border:none;background:transparent;white-space:normal;overflow-wrap:anywhere;padding:4px 6px;color:#cbe3e7}
-  #dirTrail button:hover{text-decoration:underline}
-  #dirBody{overflow:auto;border:1px solid #263946;border-radius:8px;background:#09121b}
-  #dirList button{display:flex;gap:12px;align-items:center;text-align:left;width:100%;white-space:normal;overflow-wrap:anywhere;background:transparent;border:0;border-radius:0;padding:11px 14px}
-  #dirList button:hover,#dirList button:focus-visible{background:#1b303a;outline-offset:-2px}
-  #dirList button::before{content:"";width:17px;height:13px;flex:none;background:#78d6c3;clip-path:polygon(0 0,40% 0,55% 18%,100% 18%,100% 100%,0 100%)}
-  #dirList button::after{content:"›";margin-left:auto;color:#87a6b9}
-  #dirStatus:not(:empty){padding:24px;text-align:center;color:#a7bbc7}
-  #dirPath{font:13px/1.5 monospace;max-height:72px;overflow:auto;overflow-wrap:anywhere;color:#9ddcca}
+  #dirRoots button[aria-pressed=true]{background:var(--ui-active);color:var(--ui-accent);border-color:var(--ui-accent);font-weight:600}
+  #dirTrail{flex:1;max-height:75px;overflow:auto;color:var(--ui-soft);overflow-wrap:anywhere}
+  #dirTrail button{border:none;background:transparent;white-space:normal;overflow-wrap:anywhere;padding:4px 6px;color:var(--ui-text)}
+  #dirTrail button:hover{text-decoration:underline;background:transparent;color:var(--ui-accent)}
+  #dirBody{overflow:auto;border:1px solid var(--ui-line);border-radius:8px;background:var(--ui-surface)}
+  #dirList button{display:flex;gap:12px;align-items:center;text-align:left;width:100%;white-space:normal;overflow-wrap:anywhere;background:transparent;border:0;border-radius:0;padding:11px 14px;color:var(--ui-text)}
+  #dirList button:hover,#dirList button:focus-visible{background:var(--ui-active);color:var(--ui-accent);outline-offset:-2px}
+  #dirList button::before{content:"";width:17px;height:13px;flex:none;background:var(--ui-accent);clip-path:polygon(0 0,40% 0,55% 18%,100% 18%,100% 100%,0 100%)}
+  #dirList button::after{content:"›";margin-left:auto;color:var(--ui-soft)}
+  #dirStatus:not(:empty){padding:24px;text-align:center;color:var(--ui-soft)}
+  #dirPath{font:13px/1.5 monospace;max-height:72px;overflow:auto;overflow-wrap:anywhere;color:var(--ui-accent)}
+  .stepTag{font:600 10.5px/1 system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--ui-accent);margin-right:6px}
+  .chipRow{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;max-height:92px;overflow:auto}
+  .chipBtn{padding:5px 10px;font-size:12px;border-radius:999px;background:var(--ui-raised);border:1px solid var(--ui-line);color:var(--ui-text);cursor:pointer}
+  .chipBtn:hover{border-color:var(--ui-accent);color:var(--ui-accent);background:var(--ui-active)}
+  .chipBtn.active{background:var(--ui-active);border-color:var(--ui-accent);color:var(--ui-accent);font-weight:600}
+  .chipBtn.newDate{border-style:dashed;color:var(--ui-accent)}
+  #dateHint{font-size:11.5px;color:var(--ui-soft);min-height:1.3em}
+  .stepRow{display:grid;grid-template-columns:1fr 165px;gap:10px;align-items:end}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.8.7</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.9.5</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
         <small>CRYO-ET  /  VOLUME EXPLORER</small>
-        <div class="actions"><button class="primary" id="newProject">+ New Project</button><button id="importProject">↗ Import Project</button></div>
+        <div class="actions"><button class="primary" id="newProject">+ New Session</button><button id="importProject">↗ Open Session</button></div>
         <button class="link" id="resume"></button>
       </div>
       <form hidden>
         <button type="button" class="link" id="welcomeBack">← Back</button>
         <h2></h2>
-        <label id="nlabel">Project name<input id="name" maxlength="64" placeholder="e.g. Zooxanthellae" autocomplete="off"></label>
         <label><span id="pathLabel"></span><span class="line"><input id="path" spellcheck="false"><button id="pick" type="button">Browse…</button></span></label>
+        <div class="stepRow" id="sessionStepRow">
+          <label id="nlabel"><span><b class="stepTag">Step 1</b>Session name</span><input id="name" maxlength="64" autocomplete="off"></label>
+          <label id="dlabel"><span><b class="stepTag">Step 2</b>Date</span><input id="sessionDate" type="date"></label>
+        </div>
+        <div id="sessionChips" class="chipRow" hidden></div>
+        <div id="dateChips" class="chipRow" hidden></div>
+        <div id="dateHint"></div>
         <div id="preview"></div>
         <div id="sources">
           <input type="file" accept=".tsp" id="welcomeFile" hidden>
           <div class="line"><button type="button" id="chooseTsp">Choose .tsp…</button><span id="fileName" style="overflow-wrap:anywhere" role="status"></span></div>
-          <button type="button" class="link" id="savedList">Browse saved projects &amp; recovery →</button>
+          <button type="button" class="link" id="savedList">Browse saved sessions &amp; recovery →</button>
         </div>
         <button type="submit" class="primary" id="go"></button>
       </form>
@@ -188,6 +240,7 @@ window.welcomeProject = function (cfg, enter) {
   </main></dialog>
   <dialog id="folderBrowser" aria-labelledby="dirHeading">
     <div class="dirTop"><strong id="dirHeading">Select folder</strong><button id="cancelFolder">Cancel</button></div>
+    <div class="dirTop"><input id="dirDirect" type="text" spellcheck="false" placeholder="Type or paste full path, then press Enter…" style="flex:1;min-width:0"><button id="dirDirectGo" type="button">Go</button></div>
     <div id="dirRoots" aria-label="Server locations"></div>
     <div class="dirTop"><button id="dirUp">↑ Up</button><nav id="dirTrail" aria-label="Folder path"></nav></div>
     <input id="dirFilter" type="search" placeholder="Filter folders" aria-label="Filter folders">
@@ -223,30 +276,126 @@ window.welcomeProject = function (cfg, enter) {
   resume.textContent=cfg?'Continue in '+cfg.path+' →':'Continue with browser downloads →';
   resume.title=cfg?.path||'';
   if(cfg?.projectFirst)resume.hidden=true;
+  const dateEl=q('#sessionDate'),sessionChips=q('#sessionChips'),dateChips=q('#dateChips'),dateHint=q('#dateHint');
+  const _pad2 = n => String(n).padStart(2, '0');
+  const _sessionTitle = (nm, dt) => {
+    const now = new Date();
+    const ymd = (dt ? String(dt).replaceAll('-', '') : (now.getFullYear() + _pad2(now.getMonth() + 1) + _pad2(now.getDate())));
+    const hhmm = _pad2(now.getHours()) + _pad2(now.getMinutes());
+    return nm ? (nm + '_' + ymd + '_' + hhmm) : (ymd + '_' + hhmm);
+  };
+  const todayIso=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  let knownDates=[],dateFetchTicket=0;
+  const syncGoState=()=>{
+    if(mode==='new'){
+      q('#go').textContent='Create session →';
+      q('#go').disabled=!name.value.trim()||!dateEl.value;
+      return;
+    }
+    if(mode==='import'){
+      if(file.files.length){q('#go').textContent='Open local .tsp →';q('#go').disabled=false;return;}
+      if(serverFile){q('#go').textContent='Open session →';q('#go').disabled=false;return;}
+      const nm=name.value.trim(),dt=dateEl.value.trim();
+      if(nm&&dt){
+        const hit=knownDates.find(d=>d.date===dt);
+        if(hit&&hit.hasTsp){
+          q('#go').textContent='Open '+nm+' ('+dt+') →';
+          dateHint.textContent='Restores saved session from '+dt+'.';
+        }else if(hit){
+          q('#go').textContent='Open '+nm+' ('+dt+') →';
+          dateHint.textContent='Opens existing empty workspace for '+dt+'.';
+        }else{
+          q('#go').textContent='Create empty workspace ('+dt+') →';
+          dateHint.textContent='New date under “'+nm+'” · creates a clean empty workspace without loading older dates.';
+        }
+        q('#go').disabled=false;
+      }else{
+        q('#go').textContent='Open session →';
+        q('#go').disabled=true;
+        if(!dateHint.textContent)dateHint.textContent='Step 1: pick or enter a session name · Step 2: choose an existing date or a new date.';
+      }
+    }
+  };
   const preview=()=>{
     const base=path.value.trim(),sep=base.includes('\\')?'\\':'/';
-    q('#preview').textContent=mode==='new'?
-      (base+(base.endsWith(sep)?'':sep)+(name.value.trim()||'Project name')+' · Creates Project, Library, Volume, Image, Measure, ROI, Model, Selection and Summary. Save a .tsp after adding data.'):'';
+    const nm=name.value.trim()||'Session',dt=dateEl.value.trim()||todayIso();
+    q('#preview').textContent=mode?
+      (base+(base.endsWith(sep)?'':sep)+nm+sep+dt+' · Shared Library across dates under '+nm+'/Library.'):'';
+    syncGoState();
   };
+  async function refreshSessionDates(){
+    if(!cfg||!mode)return;
+    const myTicket=++dateFetchTicket;
+    const basePath=path.value.trim()||cfg.path||'';
+    const nm=name.value.trim();
+    try{
+      const info=await (await api.request('/workspace/session-dates',{path:basePath,name:nm})).json();
+      if(myTicket!==dateFetchTicket)return;
+      knownDates=info.dates||[];
+      if(mode==='import'){
+        sessionChips.replaceChildren();
+        const sessList=info.sessions||[];
+        sessionChips.hidden=!sessList.length;
+        for(const s of sessList){
+          const b=document.createElement('button');
+          b.type='button';b.className='chipBtn'+(s===nm?' active':'');
+          b.textContent=s;
+          b.onclick=()=>{name.value=s;serverFile=null;refreshSessionDates();preview();};
+          sessionChips.append(b);
+        }
+        dateChips.replaceChildren();
+        dateChips.hidden=!nm;
+        if(nm){
+          for(const d of knownDates){
+            const b=document.createElement('button');
+            b.type='button';b.className='chipBtn'+(d.date===dateEl.value?' active':'');
+            b.textContent=d.date+(d.hasTsp?' · saved':'');
+            b.onclick=()=>{dateEl.value=d.date;serverFile=null;preview();refreshDateChipActive();};
+            dateChips.append(b);
+          }
+          const td=todayIso();
+          if(!knownDates.some(d=>d.date===td)){
+            const nb=document.createElement('button');
+            nb.type='button';nb.className='chipBtn newDate'+(dateEl.value===td?' active':'');
+            nb.textContent='+ New empty ('+td+')';
+            nb.onclick=()=>{dateEl.value=td;serverFile=null;preview();refreshDateChipActive();};
+            dateChips.append(nb);
+          }
+        }
+      }else{
+        sessionChips.hidden=true;dateChips.hidden=true;dateHint.textContent='';
+      }
+      syncGoState();
+    }catch{
+      if(myTicket===dateFetchTicket){knownDates=[];sessionChips.hidden=true;dateChips.hidden=true;syncGoState();}
+    }
+  }
+  function refreshDateChipActive(){
+    for(const b of dateChips.children)b.classList.toggle('active',b.textContent.includes(dateEl.value));
+  }
   function screen(next){
     mode=next;
     q('#home').hidden=!!mode;q('form').hidden=!mode;
-    q('#error').textContent='';
+    q('#error').textContent='';dateHint.textContent='';
     if(!mode){q('#newProject').focus();return}
     const create=mode==='new';
-    q('h2').textContent=create?'New Project':'Import Project';
-    q('#nlabel').hidden=!create;q('#sources').hidden=create;
-    q('#pathLabel').textContent=create?'Workspace · Choose a parent folder':'Workspace · Choose the project root';
-    q('#go').textContent=create?'Create project →':'Done';
-    q('#go').disabled=!create;q('#fileName').textContent='No project selected';
+    q('h2').textContent=create?'New Session':'Open Session';
+    q('#sessionStepRow').hidden=false;
+    q('#nlabel').hidden=false;q('#sources').hidden=create;
+    q('#pathLabel').textContent=create?'Workspace root · Choose parent folder':'Workspace root · Sessions parent folder';
+    q('#fileName').textContent='No session selected';
     path.value=cfg?.path||'';path.readOnly=!cfg;handle=null;file.value='';serverFile=null;
-
-    preview();(create?name:path).focus();
+    name.value='';dateEl.value=todayIso();knownDates=[];
+    sessionChips.hidden=true;dateChips.hidden=true;
+    preview();refreshSessionDates();name.focus();
   }
   q('#newProject').onclick=()=>screen('new');
   q('#importProject').onclick=()=>screen('import');
   q('#welcomeBack').onclick=()=>screen('');
-  path.oninput=()=>{if(serverFile){serverFile=null;q('#fileName').textContent='No project selected';q('#go').disabled=true}preview()};name.oninput=preview;
+  path.oninput=()=>{if(serverFile){serverFile=null;q('#fileName').textContent='No session selected';}preview();refreshSessionDates()};
+  name.oninput=()=>{if(serverFile){serverFile=null;q('#fileName').textContent='No session selected';}preview();refreshSessionDates()};
+  dateEl.oninput=()=>{serverFile=null;refreshDateChipActive();preview()};
+  name.onkeydown=e=>{if(e.key==='Enter'&&name.value.trim()&&dateEl.value){e.preventDefault();q('#go').click()}};
   dialog.oncancel=e=>{e.preventDefault();if(!busy)screen('')};
   dialog.onkeydown=e=>e.stopPropagation();
   async function run(fn){
@@ -255,7 +404,7 @@ window.welcomeProject = function (cfg, enter) {
     const controls=root.querySelectorAll('button,input');
     controls.forEach(el=>el.disabled=true);
     try{await fn()}catch(e){if(e.name!=='AbortError')q('#error').textContent=e.message}
-    finally{busy=false;controls.forEach(el=>el.disabled=false);q('#go').disabled=mode==='import'&&!file.files.length&&!serverFile}
+    finally{busy=false;controls.forEach(el=>el.disabled=false);syncGoState()}
   }
   q('#chooseTsp').onclick=()=>remote?window.pickServerProject(cfg,path.value.trim(),item=>{
     serverFile=item;file.value='';path.value=item.path
@@ -263,7 +412,7 @@ window.welcomeProject = function (cfg, enter) {
     q('#go').disabled=false;q('#error').textContent='';q('#go').focus()
   }):file.click();
   file.onchange=()=>{serverFile=null;
-    q('#fileName').textContent=file.files[0]?.name||'No project selected';
+    q('#fileName').textContent=file.files[0]?.name||'No session selected';
     q('#error').textContent='';
     q('#go').disabled=!file.files.length;
   };
@@ -298,6 +447,7 @@ window.welcomeProject = function (cfg, enter) {
     Array.from(q('#dirRoots').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
     const full=base+(folder?'/'+folder:'')
     q('#dirPath').textContent=full
+    if(q('#dirDirect'))q('#dirDirect').value=full
     try{
       const data=await (await api.request('/stream/browse',{root:index,folder,foldersOnly:true})).json()
       if(id!==ticket)return
@@ -312,6 +462,33 @@ window.welcomeProject = function (cfg, enter) {
   }
   browser.onkeydown=e=>e.stopPropagation()
   browser.onclose=()=>{ticket++;current='';q('#pick').focus()}
+  async function jumpDirectPath(){
+    const raw=(q('#dirDirect')?.value||'').trim().replace(/\/+$/,'');
+    if(!raw)return;
+    let best=-1;
+    roots.forEach((base,i)=>{
+      const b=base.replace(/\/+$/,'');
+      if((raw===b||raw.startsWith(b+'/'))&&(best<0||b.length>roots[best].length))best=i;
+    });
+    if(best>=0){
+      const b=roots[best].replace(/\/+$/,'');
+      await visit(best,raw===b?'':raw.slice(b.length+1));
+    }else{
+      const id=++ticket;
+      current='';accept.disabled=true;list.replaceChildren();q('#dirStatus').textContent='Opening path…';
+      try{
+        const data=await (await api.request('/stream/browse',{root:0,folder:raw,directPath:raw,foldersOnly:true})).json();
+        if(id!==ticket)return;
+        const nodes=document.createDocumentFragment();
+        for(const entry of data)if(entry.dir)
+          nodes.append(dirButton(entry.name,()=>{q('#dirDirect').value=raw+'/'+entry.name;jumpDirectPath()}));
+        list.replaceChildren(nodes);list.scrollTop=0;
+        current=raw;q('#dirPath').textContent=raw;filter.disabled=false;accept.disabled=false;filter.oninput();
+      }catch(err){if(id===ticket)q('#dirStatus').textContent=err.message}
+    }
+  }
+  if(q('#dirDirectGo'))q('#dirDirectGo').onclick=jumpDirectPath;
+  if(q('#dirDirect'))q('#dirDirect').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();jumpDirectPath()}};
   q('#cancelFolder').onclick=()=>browser.close()
   accept.onclick=()=>{
     if(!current)return
@@ -352,27 +529,43 @@ window.welcomeProject = function (cfg, enter) {
   async function start(browse=false){
     if(mode==='import'&&!browse&&serverFile){
       const ws=await window.openServerProject(cfg,serverFile)
-      if(!/^TSP2[a-f0-9]{32}\n$/.test(await ws.source.slice(0,37).text()))throw Error('Invalid server project header.')
+      if(!/^TSP2[a-f0-9]{32}\n$/.test(await ws.source.slice(0,37).text()))throw Error('Invalid server session header.')
       await enter({...ws,title:'',importing:true});dialog.close();host.remove();return
     }
-    const title=mode==='new'?name.value.trim():'',source=mode==='import'&&!browse?file.files[0]:null;
-    if(mode==='import'&&!browse&&!source)throw Error('Choose a .tsp file first.');
-    if(mode==='new'&&(!/^[\p{L}\p{N}_(). -]{1,64}$/u.test(title)||title.endsWith('.')||title.startsWith('.')))throw Error('Enter a valid project name.');
+    const nm=name.value.trim(),dt=dateEl.value.trim();
+    const source=mode==='import'&&!browse?file.files[0]:null;
+    if(mode==='import'&&!browse&&!source){
+      if(!nm)throw Error('Enter or select a session name (Step 1), or choose a .tsp file.');
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(dt))throw Error('Select a valid date (Step 2).');
+      if(cfg){
+        const hit=knownDates.find(d=>d.date===dt);
+        if(hit&&hit.hasTsp&&hit.file){
+          const ws=await window.openServerProject(cfg,{path:hit.path,name:hit.file,direct:!!hit.direct,archive:!!hit.archive});
+          if(!/^TSP2[a-f0-9]{32}\n$/.test(await ws.source.slice(0,37).text()))throw Error('Invalid server session header.');
+          await enter({...ws,title:'',importing:true});dialog.close();host.remove();return;
+        }
+        const dest=await (await api.request('/workspace/prepare',{path:path.value.trim()||cfg.path,name:nm,date:dt,allowExistingSession:true,remember:true})).json();
+        await enter({...dest,title:_sessionTitle(nm,dt),source:null,importing:false});dialog.close();host.remove();return;
+      }
+    }
+    const title=mode==='new'?nm:'',dateArg=mode==='new'?dt:'';
+    if(mode==='new'&&(!/^[\p{L}\p{N}_(). -]{1,64}$/u.test(title)||title.endsWith('.')||title.startsWith('.')))throw Error('Enter a valid session name.');
+    if(mode==='new'&&!/^\d{4}-\d{2}-\d{2}$/.test(dateArg))throw Error('Select a valid date.');
     if(source&&!/^TSP2[a-f0-9]{32}\n$/.test(await source.slice(0,37).text()))throw Error('Choose a valid TomoSpace .tsp file.');
     let dest={};
     if(cfg){
-      dest=await (await api.request('/workspace/prepare',{path:mode?path.value.trim():cfg.path,name:title,remember:!!mode})).json();
+      dest=await (await api.request('/workspace/prepare',{path:mode?path.value.trim():cfg.path,name:title,date:dateArg,allowExistingSession:false,remember:!!mode})).json();
     }else if(mode){
       if(!handle)throw Error('Choose a workspace first.');
       let dir=handle;
       if(title){
-        for await(const key of dir.keys())if(key.toLowerCase()===title.toLowerCase())throw Error('Folder already exists.');
         dir=await dir.getDirectoryHandle(title,{create:true});
+        if(dateArg)dir=await dir.getDirectoryHandle(dateArg,{create:true});
       }
       for(const key of 'Project Library Volume Image Measure ROI Model Selection Summary'.split(' '))await dir.getDirectoryHandle(key,{create:true});
       dest.handle=dir;
     }
-    await enter({...dest,title,source,importing:mode==='import'});
+    await enter({...dest,title:title&&dateArg?_sessionTitle(title,dateArg):title,source,importing:mode==='import'});
     dialog.close();host.remove();
   }
   q('form').onsubmit=e=>{e.preventDefault();run(start)};
@@ -385,15 +578,19 @@ window.pickServerProject = function(cfg, initial, selected) {
   const api=new VolumeAPI(cfg.key,cfg.dir||cfg.directory)
   const host=document.createElement('div')
   host.id='serverProjects'
+  _tsApplyTheme(host)
   const shadow=host.attachShadow({mode:'open'})
   shadow.innerHTML=`<style>
-    dialog{background:#101922;color:#dbe8f1;border:1px solid #36485a;width:min(660px,88vw);padding:22px;border-radius:14px;font:14px/1.5 system-ui;color-scheme:dark}
-    dialog::backdrop{background:#020811d9}header,section,nav{display:flex;align-items:center;gap:9px;margin-bottom:12px}
-    header{justify-content:space-between}button,input{font:inherit;border:1px solid #36485a;background:#192733;color:inherit;padding:7px 12px;border-radius:6px}
-    button{cursor:pointer}button:hover{background:#20454a}input{flex:1;min-width:0}nav{overflow:auto}
-    nav button{white-space:nowrap}main{height:min(48vh,420px);overflow:auto}main button{width:100%;display:block;text-align:left;margin:4px 0;overflow-wrap:anywhere}
-    output{display:block;color:#99acc0;margin-bottom:8px;overflow-wrap:anywhere}.file{color:#78ebd1}.backup{color:#f7c080}
-  </style><dialog aria-label="Open server project"><header><strong>Open project · Linux server</strong><button id="cancel">Cancel</button></header>
+    dialog{background:var(--ui-panel);color:var(--ui-text);border:1px solid var(--ui-line);width:min(660px,88vw);padding:22px;border-radius:14px;font:14px/1.5 system-ui;color-scheme:var(--ui-scheme,dark);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+    dialog::backdrop{background:var(--ui-backdrop)}header,section,nav{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+    header{justify-content:space-between}button,input{font:inherit;border:1px solid var(--ui-line);background:var(--ui-raised);color:var(--ui-text);padding:7px 12px;border-radius:6px}
+    input{flex:1;min-width:0;background:var(--ui-surface)}input:focus{outline:none;border-color:var(--ui-accent)}
+    button{cursor:pointer}button:hover:not(:disabled){background:var(--ui-active);border-color:var(--ui-accent);color:var(--ui-accent)}nav{overflow:auto;flex-wrap:wrap}
+    nav button{white-space:nowrap;font-size:12px;padding:4px 9px}main{height:min(48vh,420px);overflow:auto;border:1px solid var(--ui-line);border-radius:8px;padding:6px;background:var(--ui-surface)}
+    main button{width:100%;display:block;text-align:left;margin:3px 0;overflow-wrap:anywhere;border-color:transparent;background:transparent}
+    main button:hover{background:var(--ui-active);border-color:var(--ui-accent);color:var(--ui-accent)}
+    output{display:block;color:var(--ui-soft);margin-bottom:8px;overflow-wrap:anywhere;font-size:12px}.file{color:var(--ui-accent)}.backup{color:var(--ui-warn)}
+  </style><dialog aria-label="Open server session"><header><strong>Open project · Linux server</strong><button id="cancel">Cancel</button></header>
   <section><button id="up">Up</button><input id="where" aria-label="Server workspace"><button id="go">Go</button></section>
   <nav></nav><output role="status"></output><main></main></dialog>`
   document.body.append(host)
@@ -414,7 +611,7 @@ window.pickServerProject = function(cfg, initial, selected) {
       where.value=result.path
       q('#up').disabled=!result.up;q('#up').onclick=()=>visit(result.up)
       q('nav').replaceChildren(...result.roots.map(p=>button(p,()=>visit(p))))
-      status.textContent=result.files.length?'Saved projects · '+result.path+'/Project/':'No saved projects here. Open a workspace folder below.'
+      status.textContent=result.files.length?'Saved sessions · '+result.path+'/Project/':'No saved sessions here. Open a workspace folder below.'
       for(const f of result.files){
         list.append(button((f.archive?'Recovery · ':'')+f.name+'   ·   '+new Date(f.time).toLocaleString('en-GB'),()=>{
           box.close();selected({...f,path:result.path})

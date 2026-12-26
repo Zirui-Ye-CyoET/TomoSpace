@@ -2,6 +2,7 @@
 from contextlib import contextmanager, nullcontext
 import json, os, struct, threading, time, sqlite3
 from collections import OrderedDict
+import os
 from pathlib import Path
 import numpy as np
 import library_store as lib
@@ -89,39 +90,79 @@ def source_digest(f):
     return dict(hash=normal.hexdigest(),contentHash=content.hexdigest())
 
 
+_OBLIQUE_SLAB = None
+_OBLIQUE_DTYPES = {np.dtype('float32'): 0, np.dtype('int8'): 1, np.dtype('uint8'): 2, np.dtype('int16'): 3, np.dtype('uint16'): 4}
+try:
+    import ctypes as _ct
+    _ray_so = _ct.CDLL(str(Path(__file__).with_name('ray_cpu.so')))
+    _fn = getattr(_ray_so, 'oblique_slab', None)
+    if _fn is not None:
+        _fn.argtypes = [
+            _ct.c_void_p, _ct.c_int, _ct.POINTER(_ct.c_int), _ct.POINTER(_ct.c_int64), _ct.POINTER(_ct.c_double),
+            _ct.c_int, _ct.c_int, _ct.c_int, _ct.c_void_p, _ct.c_int,
+        ]
+        _fn.restype = _ct.c_int
+        _OBLIQUE_SLAB = _fn
+except OSError:
+    _OBLIQUE_SLAB = None
+
+
 def oblique(f,body,mapped_raw=None,lay=None):
     """Request a single working plane in original XYZ voxel coordinates."""
     from leveling import sample
     w,h,count=body['w'],body['h'],body['count']
     if any(type(n)!=int for n in (w,h,count)) or not (1<=w<=1800 and 1<=h<=1800 and 1<=count<=99 and w*h*count<=16000000):
         raise ValueError('Reduce the slice depth or zoom out for native refinement')
-    basis=np.asarray(body['basis'],dtype=float)
+    basis=np.asarray(body['basis'],dtype=np.float64)
     if basis.shape!=(3,4) or not np.isfinite(basis).all() or np.max(abs(basis))>1e6:
         raise ValueError('Invalid slice transform')
     shape,dtype,start,perm=lay or layout(f)
     raw=mapped_raw if mapped_raw is not None else np.memmap(f,dtype=dtype,mode='r',shape=shape,offset=start)
     v=raw.transpose(perm)
-    image=np.zeros((h,w),dtype=np.float32)
-    for j in range(0,h,96):
-        out=image[j:j+96]
-        weight=np.zeros_like(out)
-        for k in range(count):
-            a,valid=sample(v,basis,[np.arange(w)[None,:],np.arange(j,j+len(out))[:,None],k-(count-1)/2])
-            out+=a
-            weight+=valid
-        out[weight==0]=np.nan
-        out/=np.maximum(1,weight)
+    image=np.empty((h,w),dtype=np.float32)
+    dt_code=_OBLIQUE_DTYPES.get(v.dtype) if (_OBLIQUE_SLAB is not None and v.dtype.isnative) else None
+    used_cpp=False
+    if dt_code is not None:
+        nz,ny,nx=v.shape
+        itemsize=v.dtype.itemsize
+        if all(s % itemsize == 0 for s in v.strides):
+            n_arr=(_ct.c_int * 3)(nx, ny, nz)
+            s_arr=(_ct.c_int64 * 3)(v.strides[2]//itemsize, v.strides[1]//itemsize, v.strides[0]//itemsize)
+            inv_arr=(_ct.c_double * 12)(*basis.ravel())
+            nthreads=max(2, min(os.cpu_count() or 4, 16))
+            rc=_OBLIQUE_SLAB(
+                _ct.c_void_p(v.ctypes.data), dt_code, n_arr, s_arr, inv_arr,
+                w, h, count, _ct.c_void_p(image.ctypes.data), nthreads
+            )
+            used_cpp=(rc == 0)
+    if not used_cpp:
+        image.fill(0.0)
+        for j in range(0,h,96):
+            out=image[j:j+96]
+            weight=np.zeros_like(out)
+            for k in range(count):
+                a,valid=sample(v,basis,[np.arange(w)[None,:],np.arange(j,j+len(out))[:,None],k-(count-1)/2])
+                out+=a
+                weight+=valid
+            out[weight==0]=np.nan
+            out/=np.maximum(1,weight)
     vals=image[np.isfinite(image)]
     low,high=(float(vals.min()),float(vals.max())) if vals.size else (0.,1.)
     if high<=low:high=low+1
-    if body.get("quality")=="float":
+    q=body.get("quality")
+    if q=="float":
         return dict(w=w,h=h,low=low,high=high),image.astype("<f4",copy=False).tobytes()
-    # 16-bit display transport, with 65535 reserved for pixels outside the grid.
     valid=np.isfinite(image)
     image[~valid]=low
+    if q=="display8":
+        # 8-bit fast display transport, with 255 reserved for pixels outside the grid.
+        pixels=np.clip(np.rint((image-low)*(254/(high-low))),0,254).astype(np.uint8)
+        pixels[~valid]=255
+        return dict(w=w,h=h,low=low,high=high,bits=8),pixels.tobytes()
+    # 16-bit display transport, with 65535 reserved for pixels outside the grid.
     pixels=np.clip(np.rint((image-low)*(65534/(high-low))),0,65534).astype('<u2')
     pixels[~valid]=65535
-    return dict(w=w,h=h,low=low,high=high),pixels.tobytes()
+    return dict(w=w,h=h,low=low,high=high,bits=16),pixels.tobytes()
 
 def section_profile(f,mapped_raw=None,lay=None):
     """Return two scalar statistics per Z section. No voxels leave the server."""
@@ -294,10 +335,10 @@ def render(f,body,stripe=None,version=None,mapped_raw=None,lay=None):
     n=dims[a]
     mid=n//2 if body['pos'] is None else int(body['pos'])
     radius=int(body['radius'])
-    if not 0<=mid<n or not 0<=radius<=10:raise ValueError("Slice out of bounds")
+    if not 0<=mid<n or not 0<=radius<=50:raise ValueError("Slice out of bounds")
     first,last=max(0,mid-radius),min(n,mid+radius+1)
     size=np.prod(dims,dtype=np.int64)//n
-    if size>16777216 or size*(last-first)>64000000:raise ValueError("Plane or slab too large")
+    if size>16777216 or size*(last-first)>160000000:raise ValueError("Plane or slab too large")
     raw=mapped_raw if mapped_raw is not None else np.memmap(f,dtype=dtype,mode='r',shape=shape,offset=start)
     # Avoid pulling the entire volume into the OS read-ahead cache on strided reads.
     if perm[a]==1:
@@ -305,11 +346,17 @@ def render(f,body,stripe=None,version=None,mapped_raw=None,lay=None):
         if hasattr(raw._mmap,'madvise'):raw._mmap.madvise(mmap.MADV_RANDOM)
     planes=np.moveaxis(raw.transpose(perm),a,0)
     slab=stripe.read(planes,version,first,last) if stripe and perm[a]==2 else planes[first:last]
+    proj=body.get('proj','Mean')
     pixels=np.array(slab[0],dtype=np.float32,copy=True,order='C')
-    for plane in slab[1:]:pixels+=plane
-    if last-first>1:pixels/=last-first
+    if proj=='Min':
+        for plane in slab[1:]:np.minimum(pixels,plane,out=pixels)
+    elif proj=='Max':
+        for plane in slab[1:]:np.maximum(pixels,plane,out=pixels)
+    else:
+        for plane in slab[1:]:pixels+=plane
+        if last-first>1:pixels/=last-first
     depth=body['quality']
-    if depth not in ('tiny','quick','display','float'):raise ValueError("Unknown resolution")
+    if depth not in ('tiny','quick','display','display8','float','mask'):raise ValueError("Unknown resolution")
     height,width=pixels.shape
     step=1
     if depth in ('quick','tiny'):
@@ -327,6 +374,8 @@ def render(f,body,stripe=None,version=None,mapped_raw=None,lay=None):
         if high<=low:low,high=low-0.5,high+0.5
     if depth=='float':
         data=pixels.astype('<f4',copy=False).tobytes()
+    elif depth=='mask':
+        data=np.where(np.isfinite(pixels)&(pixels>0),255,0).astype('u1').tobytes()
     else:
         with np.errstate(all='ignore'):
             pixels-=low
@@ -356,12 +405,12 @@ class Stream:
 
     def read(self,server,body):
         i=body['index']
-        gate=self.background if body['axis'] in ('projection','profile','proxy') else nullcontext()
+        gate=self.background if body['axis'] in ('profile','proxy') else nullcontext()
         with gate, self.slots, self.pool.acquire(server,i) as (f,info,version,lay,raw):
             if body.get('stamp') and body['stamp']!=lib.stamp(info):raise ValueError('Source changed. Reload the volume.')
-            key=(i,version,body['axis'],body['pos'],body['radius'],body['quality'])
+            key=(i,version,body['axis'],body['pos'],body['radius'],body['quality'],body.get('proj','Mean'))
             if body['axis']=='projection':
-                key+=(body.get('method','volume'),body['w'],body['h'],json.dumps(body['camera']),json.dumps(body['window']))
+                key+=(body.get('method','volume'),body['w'],body['h'],json.dumps(body['camera']),json.dumps(body['window']),json.dumps(body.get('rawBand')),json.dumps(body.get('origin')),json.dumps(body.get('bounds')),body.get('maskIndex'),body.get('weight',-1))
             if body['axis']=='oblique':
                 key+=(body['w'],body['h'],body['count'],json.dumps(body['basis']))
             with self.lock:
@@ -373,7 +422,12 @@ class Stream:
             if body['axis']=='proxy':result=review_proxy(f,raw,lay)
             elif body['axis']=='profile':result=section_profile(f,raw,lay)
             elif body['axis']=='projection':
-                result=self.rays.frame(f,(i,version),body)
+                mi=body.get('maskIndex')
+                if mi is not None:
+                    with self.pool.acquire(server,int(mi)) as (mf,minfo,mver,_,_):
+                        result=self.rays.frame(f,(i,version),body,mask_file=mf,mask_key=(int(mi),mver))
+                else:
+                    result=self.rays.frame(f,(i,version),body)
             elif body['axis']=='oblique':result=oblique(f,body,raw,lay)
             else:
                 if self.backend.render is render:
@@ -391,6 +445,27 @@ class Stream:
                         self.used-=len(self.cache.popitem(last=False)[1][1])
             return result,False
 
+    def read_subvolume(self,server,body):
+        index=int(body['index'])
+        x0,x1=int(body['x0']),int(body['x1'])
+        y0,y1=int(body['y0']),int(body['y1'])
+        z0,z1=int(body['z0']),int(body['z1'])
+        with self.pool.acquire(server,index) as (f,info,version,lay,raw):
+            shape,dtype,start,perm=lay
+            vol=raw.transpose(perm) # (Z, Y, X)
+            nz,ny,nx=vol.shape
+            x0=max(0,min(nx,x0)); x1=max(x0,min(nx,x1))
+            y0=max(0,min(ny,y0)); y1=max(y0,min(ny,y1))
+            z0=max(0,min(nz,z0)); z1=max(z0,min(nz,z1))
+            bx,by,bz=x1-x0,y1-y0,z1-z0
+            if bx<=0 or by<=0 or bz<=0:
+                raise ValueError("Empty subvolume box")
+            if bx*by*bz>16777216:
+                raise ValueError("Subvolume too large (max 256^3)")
+            cube=np.ascontiguousarray(vol[z0:z1,y0:y1,x0:x1],dtype='<f4')
+            meta=dict(x0=x0,x1=x1,y0=y0,y1=y1,z0=z0,z1=z1,shape=[bx,by,bz])
+            return meta,cube.tobytes()
+
 def resident_bytes():
     try:
         if os.name=='nt':
@@ -404,6 +479,35 @@ def resident_bytes():
             return int(Path('/proc/self/statm').read_text().split()[1])*os.sysconf('SC_PAGE_SIZE')
     except (ValueError,IndexError,AttributeError,OSError):pass
     return None
+
+
+def _prefs_path():
+    p = Path.home() / '.tomospace' / 'prefs.json'
+    p.parent.mkdir(parents=True, exist_ok=True)
+    return p
+
+def read_prefs():
+    try:
+        p = _prefs_path()
+        if p.is_file():
+            d = json.loads(p.read_text('utf-8'))
+            if isinstance(d, dict): return d
+    except Exception:
+        pass
+    return {}
+
+def write_prefs(patch):
+    try:
+        cur = read_prefs()
+        if isinstance(patch, dict):
+            for k, v in patch.items():
+                if k in ('theme',) and isinstance(v, str) and len(v) <= 32:
+                    cur[k] = v
+        _prefs_path().write_text(json.dumps(cur), 'utf-8')
+        return cur
+    except Exception:
+        return {}
+
 
 def post(handler,app):
     server=handler.server
@@ -479,6 +583,19 @@ def post(handler,app):
                 else:
                     rows=lib.catalog(server,app.ROOT,work,'list',{'lazy':True})
             return handler.reply(json.dumps(rows),'application/json')
+        if handler.path=='/prefs':
+            return handler.reply(json.dumps(write_prefs(body)),'application/json')
+        if handler.path=='/stream/subvolume':
+            t=time.perf_counter()
+            meta,data=server.stream.read_subvolume(server,body)
+            handler.send_response(200)
+            handler.send_header('Content-Type','application/octet-stream')
+            handler.send_header('Cache-Control','no-store')
+            handler.send_header('X-Box',json.dumps(dict(meta,ms=round((time.perf_counter()-t)*1000,1))))
+            handler.send_header('Content-Length',str(len(data)))
+            handler.end_headers()
+            handler.wfile.write(data)
+            return
         if handler.path!='/stream/slice':return handler.send_error(404)
         t=time.perf_counter()
         (meta,data),hit=server.stream.read(server,body)

@@ -15,6 +15,12 @@ FORMATS = ('.mrc', '.rec', '.map', '.st')
 QC = ('thicknessRating', 'quality', 'ice', 'decision', 'grade', 'note', 'done', 'slab','pixelZ')
 
 
+def _is_date_dir(work):
+    return bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}', work.name))
+
+def _library_parent(work):
+    return work.parent if _is_date_dir(work) else work
+
 def safe_dir(parent, name):
     folder = parent / name
     folder.mkdir(exist_ok=True)
@@ -170,15 +176,17 @@ def project_changes(work, old, new, ids, day=None, new_day=None):
     files=safe_dir(work,'Project')
     for path in (*files.glob('*.tsp'),*safe_dir(files,'.recovery').glob('*.tsp')):
         if path.is_symlink() or not path.is_file():continue
-        with path.open('rb') as f:
-            marker=f.read(37)
-            if not re.fullmatch(rb'TSP2[a-f0-9]{32}\n',marker):continue
-            with gzip.GzipFile(fileobj=f) as src:
-                raw=src.read(512*1024**2+1)
-            if len(raw)>512*1024**2:raise ValueError('Project too large')
-            doc=json.loads(raw)
-        if doc.get('format')!='TomoSpace/2' or doc.get('schema')!=1:
-            raise ValueError('Unsupported project: '+path.name)
+        try:
+            with path.open('rb') as f:
+                marker=f.read(37)
+                if not re.fullmatch(rb'TSP2[a-f0-9]{32}\n',marker):continue
+                with gzip.GzipFile(fileobj=f) as src:
+                    raw=src.read(512*1024**2+1)
+                if len(raw)>512*1024**2:continue
+                doc=json.loads(raw)
+            if doc.get('format')!='TomoSpace/2' or doc.get('schema')!=1:continue
+        except Exception:
+            continue
         changed=False
         for kind,fields in doc['data']:
             if kind!='obj':continue
@@ -194,7 +202,7 @@ def project_changes(work, old, new, ids, day=None, new_day=None):
         if not day and doc['name']==old and (changed or path.name==old+'.tsp'):
             doc['name']=new
             changed=True
-            if path.name.startswith(old+'.'):target=path.with_name(new+path.name[len(old):])
+            if path.name.startswith(old+'.') or path.name.startswith(old+'-'):target=path.with_name(new+path.name[len(old):])
         if not changed:continue
         packed=json.dumps(doc,ensure_ascii=False,separators=(',',':')).encode()
         if len(packed)>512*1024**2:raise ValueError('Renamed project too large')
@@ -219,6 +227,27 @@ def manage_groups(server,work,root,con,action,data):
     con.execute('CREATE TABLE IF NOT EXISTS folders (name TEXT PRIMARY KEY)')
     names={r[0] for r in con.execute('SELECT name FROM folders UNION SELECT project FROM volumes')}
     if action=='folders':return sorted(names)
+    if action=='deleteDate':
+        proj,day=group(data['project'],data['date'])
+        con.execute('CREATE TABLE IF NOT EXISTS thumbs (id TEXT PRIMARY KEY, version TEXT, pixels TEXT)')
+        rows=list(con.execute('SELECT * FROM volumes WHERE project=? AND day=?',(proj,day)))
+        ids=[r['id'] for r in rows]
+        for r in rows:
+            try:
+                lp=safe_dir(safe_dir(root,proj),day)/r['link']
+                if lp.is_symlink() or lp.suffix=='.tslink':lp.unlink(missing_ok=True)
+            except (OSError,ValueError):pass
+            con.execute('DELETE FROM volumes WHERE id=?',(r['id'],))
+            con.execute('DELETE FROM thumbs WHERE id=?',(r['id'],))
+        day_dir=root/proj/day
+        if day_dir.is_dir() and not day_dir.is_symlink():
+            for junk in ('.DS_Store','Thumbs.db'):
+                try:(day_dir/junk).unlink(missing_ok=True)
+                except OSError:pass
+            try:day_dir.rmdir()
+            except OSError:pass
+        con.commit()
+        return {'deleted':ids,'count':len(ids),'project':proj,'date':day}
     day=new_day=None
     if action=='renameDate':
         name,day=group(data['old'],data['date'])
@@ -239,17 +268,22 @@ def manage_groups(server,work,root,con,action,data):
         return name
     old=group(data['old'],'20000101')[0]
     origin=root/old
-    if old not in names or not origin.is_dir() or origin.resolve()!=origin:
+    if old not in names:
         raise ValueError('Select an existing project folder')
-    # A directory containing original data must never be moved.
     rows=list(con.execute('SELECT * FROM volumes WHERE project=?',(old,)))
-    expected={origin/r['day']/r['link'] for r in rows}
-    for folder in origin.iterdir():
-        if folder.is_symlink() or not folder.is_dir() or not re.fullmatch('[0-9]{8}',folder.name):
-            raise ValueError('Unmanaged file inside Library folder')
-        for entry in folder.iterdir():
-            if entry not in expected or not (entry.is_symlink() or entry.suffix=='.tslink'):
-                raise ValueError('Unmanaged file inside Library folder')
+    has_origin=origin.is_dir() and origin.resolve()==origin
+    if has_origin:
+        # Never move a directory containing real non-symlink MRC/data files; ignore benign hidden files or stale links.
+        for folder in origin.iterdir():
+            if folder.name in ('.DS_Store','Thumbs.db') or folder.name.startswith('._'):continue
+            if folder.is_symlink() or not folder.is_dir():
+                if folder.suffix.lower() in ('.mrc','.rec','.map','.st') and not folder.is_symlink():
+                    raise ValueError('Original volume file inside Library folder')
+                continue
+            for entry in folder.iterdir():
+                if entry.name in ('.DS_Store','Thumbs.db') or entry.name.startswith('._'):continue
+                if not entry.is_symlink() and entry.suffix!='.tslink' and entry.suffix.lower() in ('.mrc','.rec','.map','.st'):
+                    raise ValueError('Original volume file inside Library folder')
     if day:
         origin=origin/day
         target=target/new_day
@@ -286,8 +320,12 @@ def manage_groups(server,work,root,con,action,data):
                     query['date']=new_day
                 else:query['project']=name
                 con.execute('UPDATE collections SET query=? WHERE name=?',(json.dumps(query),title))
-        origin.rename(target)
-        moved=True
+        if has_origin:
+            origin.rename(target)
+            moved=True
+        else:
+            target.mkdir(parents=True,exist_ok=True)
+            moved=True
         for src,dst,tmp in staged:
             bak=src.with_name(secrets.token_hex(16)+'.bak')
             src.rename(bak)
@@ -406,6 +444,12 @@ def catalog(server,base,work,action,data):
         tmp.replace(marker)
         server.pinned=next(k for k,v in server.destinations.items() if v==work)
         return True
+    if action=='sync_mask_spacing':
+        path=input_path(server,data['index'])
+        if not path.is_file():
+            raise ValueError('Mask file unavailable')
+        cur_stamp=stamp(path.stat())
+        return write_spacing(path,cur_stamp,data.get('spacing'),work,False,None)
     if action in ('spacing','restore'):
         path=input_path(server,data['index'])
         observed=server.library_identity.get(data['index'])
@@ -413,7 +457,7 @@ def catalog(server,base,work,action,data):
         info=write_spacing(path,data['stamp'],data.get('spacing'),work,action=='restore',observed)
         server.library_identity[data['index']]=identity(path.stat())
         return info
-    root=safe_dir(work,'Library')
+    root=safe_dir(_library_parent(work),'Library')
     db=root/'catalog.sqlite3'
     if db.is_symlink() or db.resolve()!=db:
         raise ValueError('Invalid catalog')
@@ -421,7 +465,7 @@ def catalog(server,base,work,action,data):
         con.row_factory=sqlite3.Row
         con.execute('CREATE TABLE IF NOT EXISTS volumes (id TEXT PRIMARY KEY, path TEXT UNIQUE, project TEXT, day TEXT, link TEXT, meta TEXT, updated TEXT)')
         con.execute('CREATE TABLE IF NOT EXISTS collections (name TEXT PRIMARY KEY, query TEXT)')
-        if action in ('folders','createFolder','renameFolder','renameDate'):
+        if action in ('folders','createFolder','renameFolder','renameDate','deleteDate'):
             return manage_groups(server,work,root,con,action,data)
         def describe(r,check=False):
             project,day=group(r['project'],r['day'])
@@ -468,6 +512,45 @@ def catalog(server,base,work,action,data):
             meta['sample']=key
             con.execute('UPDATE volumes SET meta=? WHERE id=?',(json.dumps(meta),r['id']))
             return key
+        if action=='delete':
+            ids=[str(x) for x in (data.get('ids') or []) if isinstance(x,str) and x]
+            con.execute('CREATE TABLE IF NOT EXISTS thumbs (id TEXT PRIMARY KEY, version TEXT, pixels TEXT)')
+            deleted=[]
+            removed_rows=[]
+            for uid in ids:
+                r=con.execute('SELECT * FROM volumes WHERE id=?',(uid,)).fetchone()
+                if not r:continue
+                removed_rows.append(dict(id=r['id'],path=r['path'],project=r['project'],day=r['day'],link=r['link'],meta=r['meta'],updated=r['updated']))
+                p_orig=Path(r['path']) if r['path'] else None
+                try:
+                    link_dir=safe_dir(safe_dir(root,r['project']),r['day'])
+                    link_p=link_dir/r['link'] if r['link'] else None
+                    if link_p and (link_p.is_symlink() or (p_orig and valid(link_p,p_orig))):
+                        link_p.unlink(missing_ok=True)
+                except (OSError,ValueError):
+                    pass
+                con.execute('DELETE FROM volumes WHERE id=?',(uid,))
+                con.execute('DELETE FROM thumbs WHERE id=?',(uid,))
+                deleted.append(uid)
+            con.commit()
+            return {'deleted':deleted,'count':len(deleted),'rows':removed_rows}
+        if action=='restore_deleted':
+            restored=0
+            for item in (data.get('rows') or []):
+                try:
+                    project,day=group(item['project'],item['day'])
+                    p_orig=Path(item['path'])
+                    link_dir=safe_dir(safe_dir(root,project),day)
+                    link_p=link_dir/item['link']
+                    if not link_p.exists() and not link_p.is_symlink() and p_orig.is_file():
+                        try:os.symlink(p_orig,link_p)
+                        except OSError:link_p.write_text(str(p_orig),encoding='utf8')
+                    con.execute('INSERT OR REPLACE INTO volumes VALUES (?,?,?,?,?,?,?)',(item['id'],item['path'],project,day,item['link'],item['meta'],item['updated']))
+                    restored+=1
+                except Exception:
+                    pass
+            con.commit()
+            return {'restored':restored}
         if action=='list':
             return [describe(r,not data.get('lazy')) for r in con.execute('SELECT * FROM volumes ORDER BY day DESC, path')]
         result=[]
@@ -495,7 +578,9 @@ def catalog(server,base,work,action,data):
             if action in ('register','move','repair','open'):
                 if not authorized(base,path) or path.suffix.lower() not in FORMATS or not path.is_file() or path.resolve()!=path:
                     raise ValueError('Offline or unrecognized source: '+path.name)
-                project,day=group(item.get('project') or (row['project'] if row else 'Inbox'),item.get('date') or (row['day'] if row else infer_date(path))) if action in ('register','move') else group(row['project'],row['day'])
+                def_proj=(work.parent.name if _is_date_dir(work) else 'Inbox')
+                def_day=(work.name.replace('-','') if _is_date_dir(work) else infer_date(path))
+                project,day=group(item.get('project') or (row['project'] if row else def_proj),item.get('date') or (row['day'] if row else def_day)) if action in ('register','move') else group(row['project'],row['day'])
                 folder=safe_dir(safe_dir(root,project),day)
                 current=folder/row['link'] if row and (project,day)==(row['project'],row['day']) else None
                 link=current if current and valid(current,path) else link_file(folder,path,uid)

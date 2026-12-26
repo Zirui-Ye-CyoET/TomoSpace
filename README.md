@@ -1,6 +1,6 @@
-# TomoSpace v0.8.6
+# TomoSpace v0.9.1a
 
-## v0.8.6
+## v0.9.1a
 
 - Middle-click XY, XZ or YZ in View or Navigate Stream to play and pause. Drag vertically for speed and direction. Escape pauses. Playback queues source-sized frames over the existing authenticated Bridge and waits when a frame is late. The 20 fps default is a target.
 - Movie supports full, slab and inclusive custom ranges, loop, ping-pong, once and reverse export. The workstation writes grayscale MP4, FFV1 MKV or a PNG ZIP to Movie/. MP4 and MKV require FFmpeg. Overlays, filters and 2D screen crops are excluded.
@@ -39,7 +39,7 @@ Use **Import Project → Choose server .tsp…** over SSH. Select a Linux worksp
 
 Enable **Download originals** to queue streaming originals (16 MiB or larger) one by one on import. View and Navigate reuse decoded data. **Ready** means decoded, **Cached** means the browser can decode the local file again without another whole-volume transfer. The 16 GiB default is a decoded cache target, excluding active tools, previews and browser file storage. Reduce it on smaller computers. Leave downloads off for slice-only work. Refreshing the tab or reopening the project starts a new cache session.
 
-[Chinese manual](guides/TomoSpace-v0.8.6-zh.md) · [Packages](packages)
+[Chinese manual](guides/TomoSpace-v0.9.1a-zh.md) · [Packages](packages)
 
 ## Windows
 

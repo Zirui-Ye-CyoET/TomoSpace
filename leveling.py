@@ -3,6 +3,7 @@ import base64
 from concurrent.futures import ThreadPoolExecutor
 import ctypes as ct
 import json
+import re
 import math
 from pathlib import Path
 import secrets
@@ -201,7 +202,11 @@ def generate(v, g, root, source, meta):
     if count * out_dtype.itemsize + 64 * 1024**2 > shutil.disk_usage(root).free:
         raise ValueError("Insufficient free disk space")
     folder = lib.safe_dir(lib.safe_dir(root, 'Volume'), 'Derived')
-    stem = source.stem[:40] + '_' + secrets.token_hex(5) + '_leveled'
+    base = source.stem[:48]
+    idx = 1
+    while (folder / f"{base}_leveled{idx}.mrc").exists() or (folder / f"{base}_leveled{idx}.transform.json").exists():
+        idx += 1
+    stem = f"{base}_leveled{idx}" 
     out = folder / (stem + '.mrc')
     side = out.with_suffix('.transform.json')
     header = bytearray(1024)
@@ -258,7 +263,7 @@ def resolve_variant(server, root, body):
     source = lib.input_path(server, body['index'])
     folder = root / 'Volume' / 'Derived'
     name = body['name']
-    if not isinstance(name, str) or '/' in name or '\\' in name or not name.endswith('_leveled.mrc'):
+    if not isinstance(name, str) or '/' in name or '\\' in name or not re.search(r'_leveled\d*\.mrc$', name):
         raise ValueError('Invalid derived volume name')
     out = folder / name
     side = out.with_suffix('.transform.json')

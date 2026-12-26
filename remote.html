@@ -4,6 +4,76 @@
     TomoSpace · Remote QC
   </title>
   <style>
+    :root {
+      --ui-bg: #0a0d11;
+      --ui-panel: #191f27;
+      --ui-raised: #262f3a;
+      --ui-surface: #0e151f;
+      --ui-line: #394452;
+      --ui-text: #dce2ea;
+      --ui-soft: #99a9bb;
+      --ui-accent: #64dec8;
+      --ui-active: #173939;
+      --ui-ink: #091d1d;
+      --ui-backdrop: rgba(3, 8, 16, 0.78);
+      color-scheme: dark;
+    }
+    :root[data-theme="polar"] {
+      --ui-bg: #080f22;
+      --ui-panel: #121e36;
+      --ui-raised: #203355;
+      --ui-surface: #0b152a;
+      --ui-line: #385178;
+      --ui-text: #e1efff;
+      --ui-soft: #a4beda;
+      --ui-accent: #80caff;
+      --ui-active: #173e63;
+      --ui-ink: #082034;
+      --ui-backdrop: rgba(4, 9, 22, 0.78);
+      color-scheme: dark;
+    }
+    :root[data-theme="iris"] {
+      --ui-bg: #14111e;
+      --ui-panel: #231e31;
+      --ui-raised: #372e4a;
+      --ui-surface: #191426;
+      --ui-line: #52466f;
+      --ui-text: #f5ecff;
+      --ui-soft: #c4b5da;
+      --ui-accent: #c7a6ff;
+      --ui-active: #493862;
+      --ui-ink: #26163a;
+      --ui-backdrop: rgba(12, 9, 20, 0.78);
+      color-scheme: dark;
+    }
+    :root[data-theme="ember"] {
+      --ui-bg: #161411;
+      --ui-panel: #24211e;
+      --ui-raised: #38322d;
+      --ui-surface: #1c1915;
+      --ui-line: #524941;
+      --ui-text: #f8f0df;
+      --ui-soft: #cdbda9;
+      --ui-accent: #ffd078;
+      --ui-active: #514129;
+      --ui-ink: #271b09;
+      --ui-backdrop: rgba(14, 11, 8, 0.78);
+      color-scheme: dark;
+    }
+    :root[data-theme="paper"] {
+      --ui-bg: #c2cedb;
+      --ui-panel: #edf2f7;
+      --ui-raised: #ffffff;
+      --ui-surface: #f7fafc;
+      --ui-line: #acbccd;
+      --ui-text: #172e48;
+      --ui-soft: #455c72;
+      --ui-accent: #005e75;
+      --ui-active: #c7e6ea;
+      --ui-ink: #ffffff;
+      --ui-backdrop: rgba(23, 46, 72, 0.42);
+      color-scheme: light;
+    }
     * {
       box-sizing: border-box;
     }
@@ -12,8 +82,8 @@
     }
     body {
       margin: 0;
-      background: #10151c;
-      color: #dbe4ef;
+      background: var(--ui-bg);
+      color: var(--ui-text);
       font: 14px/1.5 system-ui;
       display: grid;
       grid-template-rows: 54px 1fr 35px;
@@ -30,7 +100,8 @@
     header,
     footer {
       padding: 0 18px;
-      background: #192330;
+      background: var(--ui-panel);
+      border-bottom: 1px solid var(--ui-line);
     }
     header strong {
       font-size: 19px;
@@ -46,7 +117,7 @@
     main.foldLeft.foldRight { grid-template-columns: 0 1fr 0; }
     main.foldLeft aside:first-child, main.foldRight aside:last-child {visibility:hidden;padding:0}
     aside {
-      background: #151e29;
+      background: var(--ui-panel);
       padding: 14px;
       overflow: auto;
       display: flex;
@@ -77,9 +148,9 @@
     button,
     textarea,
     a {
-      background: #212e3f;
-      color: inherit;
-      border: 1px solid #334459;
+      background: var(--ui-raised);
+      color: var(--ui-text);
+      border: 1px solid var(--ui-line);
       border-radius: 6px;
       padding: 7px;
       font: inherit;
@@ -90,15 +161,24 @@
       cursor: pointer;
       text-decoration: none;
     }
-    button:hover,
+    button:hover:not(:disabled),
     a:hover {
-      border-color: #61d6c2;
+      background: var(--ui-active);
+      border-color: var(--ui-accent);
+      color: var(--ui-accent);
+    }
+    input, select, textarea {
+      background: var(--ui-surface);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--ui-accent);
     }
     select,
     input,
     textarea {
       width: 100%;
-      accent-color: #55ccbd;
+      accent-color: var(--ui-accent);
     }
     textarea {
       resize: vertical;
@@ -106,8 +186,15 @@
     }
     button.on,
     .active {
-      background: #144942;
-      border-color: #439a8d;
+      background: var(--ui-accent);
+      border-color: var(--ui-accent);
+      color: var(--ui-ink);
+      font-weight: 600;
+    }
+    button.on:hover:not(:disabled) {
+      filter: brightness(1.06);
+      background: var(--ui-accent);
+      color: var(--ui-ink);
     }
     #list {
       overflow: auto;
@@ -126,7 +213,7 @@
     footer,
     label {
       font-size: 12px;
-      color: #a5b7cb;
+      color: var(--ui-soft);
     }
     small {
       display: block;
@@ -134,13 +221,14 @@
     b,
     #save,
     #number {
-      color: #74decb;
+      color: var(--ui-accent);
     }
     #msg {
       position: absolute;
       top: 12px;
       left: 12px;
-      background: #14202fe0;
+      background: var(--ui-panel);
+      border: 1px solid var(--ui-line);
       padding: 5px 10px;
       border-radius: 5px;
       max-width: 90%;
@@ -184,20 +272,21 @@
     }
     hr {
       border: 0;
-      border-top: 1px solid #324151;
+      border-top: 1px solid var(--ui-line);
       width: 100%;
       margin: 2px 0;
     }
     dialog {
       width: min(710px, 92vw);
-      border: 1px solid #41546b;
+      border: 1px solid var(--ui-line);
       border-radius: 14px;
-      background: #151e29;
-      color: #dbe4ef;
+      background: var(--ui-panel);
+      color: var(--ui-text);
       padding: 22px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
     }
     dialog::backdrop {
-      background: #02070ec9;
+      background: var(--ui-backdrop);
     }
     dialog .row {
       margin: 10px 0;
@@ -208,8 +297,9 @@
     #files {
       height: 36vh;
       overflow: auto;
-      background: #0e151f;
-      border-radius: 7px;
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-line);
+      border-radius: 8px;
       padding: 6px;
     }
     #files > * {
@@ -224,9 +314,10 @@
     #files .folderRow {display:flex;align-items:center;padding:0 6px;gap:6px}
     #files .folderRow button {margin-left:auto;padding:4px 10px}
     #files .folderRow span {flex:1;padding:7px 0}
-    #files .picked {background:#184140;color:#87f4dd}
-    #files label:hover {
-      background: #233349;
+    #files .picked {background:var(--ui-active);color:var(--ui-accent);border-radius:5px}
+    #files label:hover, #files .folderRow:hover {
+      background: var(--ui-raised);
+      border-radius: 5px;
     }
     #files input {
       width: auto;
@@ -234,7 +325,8 @@
     }
     #pwd {
       overflow-wrap: anywhere;
-      color: #8bd9ce;
+      color: var(--ui-accent);
+      font: 12px/1.4 Consolas, monospace;
     }
     button:disabled {
       opacity: 0.5;
@@ -249,15 +341,15 @@
       width: 100%;
       height: calc(100% - 54px);
       border: 0;
-      background: #10151c;
+      background: var(--ui-bg);
       z-index: 5;
     }
     body.direct #analysis {inset:0;height:100%;z-index:100}
     body.direct > header,body.direct > main,body.direct > footer {display:none}
-    #launchWait {position:fixed;inset:0;z-index:150;background:#09121c;color:#dceef2;place-content:center;text-align:center}
+    #launchWait {position:fixed;inset:0;z-index:150;background:var(--ui-bg);color:var(--ui-text);place-content:center;text-align:center}
     #launchWait:not([hidden]) {display:grid}
-    #launchWait b {color:#78e6d0;letter-spacing:3px;font:12px monospace}
-    #launchWait progress {margin:14px auto;width:min(360px,72vw);accent-color:#78e6d0}
+    #launchWait b {color:var(--ui-accent);letter-spacing:3px;font:12px monospace}
+    #launchWait progress {margin:14px auto;width:min(360px,72vw);accent-color:var(--ui-accent)}
     #launchWait span {overflow-wrap:anywhere;max-width:78vw;font:14px system-ui}
     #meter {
       line-height: 2;
@@ -276,6 +368,10 @@
   <dialog id="picker">
     <div class="row">
       <b class="stretch">Add tomograms</b><button id="closePick">Close</button>
+    </div>
+    <div class="row">
+      <input id="directPath" class="stretch" placeholder="Direct path, e.g. /data1/project/tomos (Enter to jump)" autocomplete="off"
+      ><button id="directGo">Go</button>
     </div>
     <div class="row">
       <select id="roots" class="stretch"></select
@@ -309,7 +405,7 @@
     </div>
   </dialog>
   <header>
-    <strong>TomoSpace</strong><b id="workspaceName" style="max-width:22vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">0.8.6</b
+    <strong>TomoSpace</strong><b id="workspaceName" style="max-width:22vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">0.9.1a</b
     ><span id="title" class="stretch"></span><span id="save"></span
     ><button id="monitor">Performance</button><button id="full">Full analysis</button>
   </header>
@@ -555,7 +651,7 @@
             item.classList.add("folderRow")
             const open=document.createElement("button")
             open.textContent="Open"
-            open.onclick=event=>{event.stopPropagation();browse([folder,e.name].filter(Boolean).join("/"))}
+            open.onclick=event=>{event.stopPropagation();if(directFolder){browseDirect(directFolder.replace(/\/+$/,"")+"/"+e.name)}else{browse([folder,e.name].filter(Boolean).join("/"))}}
             item.append(open)
           }
           item.onclick=event=>{
@@ -581,7 +677,37 @@
       if (!items.length) $("#files").textContent = "No matching files or folders.";
       summary();
     }
+    let directFolder = "";
+    async function browseDirect(absPath) {
+      const clean = (absPath || "").trim();
+      if (!clean) return browse("");
+      const ticket = ++browseId;
+      selected.clear();
+      entries = [];
+      $("#pattern").value = "";
+      summary();
+      $("#files").textContent = "Reading folder…";
+      try {
+        const result = await call("browse", {
+          root: +$("#roots").value || 0,
+          folder: "",
+          directPath: clean,
+        });
+        if (ticket !== browseId) return;
+        directFolder = clean;
+        folder = "";
+        entries = result;
+        $("#pwd").textContent = clean;
+        if ($("#directPath")) $("#directPath").value = clean;
+        $("#up").disabled = clean === "/" || clean.length <= 1;
+        renderEntries();
+        $("#files").scrollTop = 0;
+      } catch (e) {
+        if (ticket === browseId) $("#files").textContent = e.message;
+      }
+    }
     async function browse(target) {
+      directFolder = "";
       const ticket = ++browseId;
       selected.clear();
       entries = [];
@@ -596,7 +722,10 @@
         if (ticket !== browseId) return;
         folder = target;
         entries = result;
-        $("#pwd").textContent = "/" + folder;
+        const rootBase = dataRoots[+$("#roots").value] || "";
+        const fullPwd = rootBase ? (target ? rootBase.replace(/\/+$/, "") + "/" + target : rootBase) : ("/" + folder);
+        $("#pwd").textContent = fullPwd;
+        if ($("#directPath")) $("#directPath").value = fullPwd;
         $("#up").disabled = !folder;
         renderEntries();
         $("#files").scrollTop = 0;
@@ -609,15 +738,20 @@
       if(workspace.title===old){workspace.title=name;$("#workspaceName").textContent=name}
       if($("#byProject").value===old)$("#byProject").value=""
     }
-    window.pickForStart=(dir,target,relink)=>{
-      startPicker=new VolumeAPI(cfg.key,dir);startPicker.target=target;startPicker.relink=relink;
-      $("#openPick").click();
+    const syncRemoteTheme = () => {
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem("TomoSpace.theme") || "classic";
+      } catch {
+        document.documentElement.dataset.theme = "classic";
+      }
     };
-    pick.addEventListener("close",()=>{startPicker=null});
-    $("#openPick").onclick = async () => {
+    syncRemoteTheme();
+    window.addEventListener("storage", (e) => { if (e.key === "TomoSpace.theme") syncRemoteTheme(); });
+    async function openServerPicker() {
+      syncRemoteTheme();
       entries = [];
       ++browseId;
-      pick.showModal();
+      if (!pick.open) pick.showModal();
       $("#folderMatch").value="";
       $("#files").textContent = "Connecting…";
       selected.clear();
@@ -633,13 +767,20 @@
           ...dataRoots.map((v, i) => new Option(v, String(i))),
         );
         $("#roots").value = previous;
-        $("#project").value = startPicker?.target?.project || $("#byProject").value || workspace?.title || "";
-        $("#day").value = startPicker?.target?.date?.replace(/^(....)(..)(..)$/,"$1-$2-$3") || "";
+        const rawProj = startPicker?.target?.project || $("#byProject").value || workspace?.sessionName || (workspace?.title || "").replace(/_\d{8}_\d{4}$/, "").split(" · ")[0] || "";
+        $("#project").value = rawProj.replace(/_\d{8}_\d{4}$/, "").split(" · ")[0].trim();
+        $("#day").value = startPicker?.target?.date?.replace(/^(....)(..)(..)$/,"$1-$2-$3") || workspace?.sessionDate || "";
         await browse(folder);
       } catch (e) {
         $("#files").textContent = e.message;
       }
+    }
+    window.pickForStart=(dir,target,relink)=>{
+      startPicker=new VolumeAPI(cfg.key,dir);startPicker.target=target;startPicker.relink=relink;
+      openServerPicker();
     };
+    pick.addEventListener("close",()=>{startPicker=null});
+    $("#openPick").onclick = () => openServerPicker();
     $("#chooseRoot").hidden=!cfg.desktop
     $("#chooseRoot").onclick=async()=>{
       try{
@@ -651,8 +792,18 @@
         await browse("")
       }catch(err){$("#pickStatus").textContent=err.message}
     }
+    $("#directGo").onclick = () => browseDirect($("#directPath").value);
+    $("#directPath").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); browseDirect($("#directPath").value); } };
     $("#roots").onchange = () => browse("");
-    $("#up").onclick = () => browse(folder.split("/").slice(0, -1).join("/"));
+    $("#up").onclick = () => {
+      if (directFolder) {
+        const trimmed = directFolder.replace(/\/+$/, "");
+        const idx = trimmed.lastIndexOf("/");
+        browseDirect(idx > 0 ? trimmed.slice(0, idx) : "/");
+      } else {
+        browse(folder.split("/").slice(0, -1).join("/"));
+      }
+    };
     $("#pattern").oninput = renderEntries;
     $("#allFiles").onclick = () => {
       selected = new Set(
@@ -674,11 +825,12 @@
     $("#add").onclick = async () => {
       if (!selected.size) return;
       const data = {
-        root: +$("#roots").value,
-        files:entries.filter(e=>!e.dir&&selected.has(e.name)).map(e=>[folder,e.name].filter(Boolean).join("/")),
-        folders:entries.filter(e=>e.dir&&selected.has(e.name)).map(e=>[folder,e.name].filter(Boolean).join("/")),
+        root: +$("#roots").value || 0,
+        directPath: directFolder || undefined,
+        files:entries.filter(e=>!e.dir&&selected.has(e.name)).map(e=>directFolder?e.name:[folder,e.name].filter(Boolean).join("/")),
+        folders:entries.filter(e=>e.dir&&selected.has(e.name)).map(e=>directFolder?e.name:[folder,e.name].filter(Boolean).join("/")),
         match:$("#folderMatch").value,
-        project: $("#project").value.trim(),
+        project: $("#project").value.replace(/_\d{8}_\d{4}$/, "").split(" · ")[0].trim(),
         date: $("#day").value,
       };
       pick
@@ -1060,7 +1212,7 @@
     }
     $("#metricClear").onclick=()=>{timings.length=0;firstSlice=null;metrics()};
     $("#metricSave").onclick=()=>{
-      const payload={version:"0.8.6",at:new Date().toISOString(),firstSlice,scrollP95:percentile("scroll"),switchP95:percentile("switch"),timings,server:lastStats,used,limit,hits,bytes,loads,evictions,retries:api.retries||0,cancelled:queue.cancelled};
+      const payload={version:"0.9.1a",at:new Date().toISOString(),firstSlice,scrollP95:percentile("scroll"),switchP95:percentile("switch"),timings,server:lastStats,used,limit,hits,bytes,loads,evictions,retries:api.retries||0,cancelled:queue.cancelled};
       const a=document.createElement("a");
       a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
       a.download="TomoSpace-performance.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
@@ -1622,11 +1774,11 @@
         else $("#openPick").click();
         return;
       }
-      if(rows.length){
+      if(rows.length===1){
         const info=await api.meta(rows[0].index);
-        if(!info.canAnalyze||info.size>3*2**30){
+        if(!info.canAnalyze){
           list();groups();await choose(rows[0]);
-          $("#save").textContent="Volume exceeds analysis limits · slice preview";
+          $("#save").textContent="Volume format requires slice preview";
           return;
         }
       }
@@ -1652,7 +1804,7 @@
     else window.welcomeProject(cfg,async ws=>{
       workspace=ws;
       $("#workspaceName").title=ws.path;
-      $("#workspaceName").textContent=ws.title||"0.8.6";
+      $("#workspaceName").textContent=ws.title||"0.9.1a";
       cfg.dir=api.dir=ws.key;cfg.path=ws.path;
       if(ws.title||ws.importing){
         await $("#full").onclick({preventDefault(){}});

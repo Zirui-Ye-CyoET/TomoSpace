@@ -2,12 +2,38 @@ import library_store, sqlite3, volume_source
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
-import argparse, glob, gzip, hashlib, shutil
-import tempfile, json, secrets, webbrowser, os, threading, re
+import argparse, datetime as dt, glob, gzip, hashlib, shutil
+import tempfile, json, gzip, secrets, webbrowser, os, threading, re
 ROOT=Path(__file__).resolve().parent
 TOKEN=secrets.token_urlsafe(32)
 FEATURES={'Project','Image','Measure','ROI','Volume','Movie','Model','Summary','Selection'}
 folders={}
+
+def _prefs_path():
+    p = Path.home() / '.tomospace' / 'prefs.json'
+    p.parent.mkdir(parents=True, exist_ok=True)
+    return p
+def read_prefs():
+    try:
+        p = _prefs_path()
+        if p.is_file():
+            d = json.loads(p.read_text('utf-8'))
+            if isinstance(d, dict): return d
+    except Exception:
+        pass
+    return {}
+def write_prefs(patch):
+    try:
+        cur = read_prefs()
+        if isinstance(patch, dict):
+            for k, v in patch.items():
+                if k in ('theme',) and isinstance(v, str) and len(v) <= 32:
+                    cur[k] = v
+        _prefs_path().write_text(json.dumps(cur), 'utf-8')
+        return cur
+    except Exception:
+        return {}
+
 def feature_folder(feature,root=None):
     if feature not in FEATURES:
         raise ValueError('Unknown feature')
@@ -123,7 +149,21 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
-        if self.path!='/' or self.headers.get('Host')!=self.server.host:
+        if self.headers.get('Host')!=self.server.host:
+            return self.send_error(404)
+        clean_path=self.path.split('?',1)[0]
+        if clean_path=='/prefs':
+            return self.reply(json.dumps(read_prefs()),'application/json')
+        if clean_path.startswith('/modules/'):
+            fname=clean_path[len('/modules/'):]
+            if not fname or '/' in fname or '\\' in fname or '..' in fname:
+                return self.send_error(404)
+            mod_file=(getattr(self.server,'assets',ROOT)/'outputs'/'modules'/fname)
+            if not mod_file.is_file():
+                return self.send_error(404)
+            ctype='text/css; charset=utf-8' if fname.endswith('.css') else 'application/javascript; charset=utf-8' if fname.endswith('.js') else 'text/plain; charset=utf-8'
+            return self.reply(mod_file.read_text(encoding='utf8'),ctype)
+        if clean_path!='/':
             return self.send_error(404)
         html_path=getattr(self.server,'assets',ROOT)/'outputs/TomoSpace.html'
         st=html_path.stat()
@@ -238,23 +278,22 @@ class Handler(BaseHTTPRequestHandler):
                         remaining-=len(block)
                     out.flush()
                     os.fsync(out.fileno())
-                if target.exists():
-                    with target.open('rb') as src:
-                        if src.read(37)!=marker:raise ValueError('Name in use. Use Save As with a new name.')
-                    # Keep the previous two generations. A failed rotation leaves the primary intact.
-                    a=archive/target.with_suffix('.previous.tsp').name
-                    b=archive/target.with_suffix('.older.tsp').name
-                    for file in (a,b):
-                        if file.resolve()!=file:raise ValueError('Invalid backup destination')
-                        if file.exists():
-                            with file.open('rb') as src:
-                                if src.read(37)!=marker:raise ValueError('Backup name in use')
-                    if a.exists():a.replace(b)
-                    backup=tmp.with_suffix('.bak')
-                    try:
-                        shutil.copyfile(target,backup)
-                        backup.replace(a)
-                    finally:backup.unlink(missing_ok=True)
+                if target.exists() and action=='save':
+                    # Keep timestamped backup copies in .recovery without .previous/.older suffixes or 400 marker blocks.
+                    stamp=dt.datetime.now().strftime('%Y%m%d-%H%M%S')
+                    bname=f'{target.stem}-{stamp}.tsp'
+                    bdest=archive/bname
+                    if bdest.resolve()==bdest:
+                        backup=tmp.with_suffix('.bak')
+                        try:
+                            shutil.copyfile(target,backup)
+                            backup.replace(bdest)
+                        finally:backup.unlink(missing_ok=True)
+                    # Prune older timestamped backups for this project stem (keep latest 5)
+                    old_baks=sorted(archive.glob(f'{target.stem}-????????-??????.tsp'),key=lambda f:f.stat().st_mtime_ns,reverse=True)
+                    for stale in old_baks[5:]:
+                        try:stale.unlink()
+                        except OSError:pass
                 tmp.replace(target)
             finally:tmp.unlink(missing_ok=True)
             return self.reply(name)
@@ -274,29 +313,114 @@ class Handler(BaseHTTPRequestHandler):
         def allowed(p):
             return any(p.is_relative_to(root) for root in roots) and (
                 not self.server.guard or self.server.guard(p,True))
-        if not allowed(path):raise ValueError('Choose a configured location or use Browse to select a workspace first.')
+        if self.server.guard and not allowed(path):raise ValueError('Choose a configured location or use Browse to select a workspace first.')
         folders=[]
         with os.scandir(path) as items:
             for item in items:
                 if item.name.startswith('.') or item.name=='Project':continue
                 if item.is_dir(follow_symlinks=False):folders.append(item.name)
         files=[]
-        for folder in (path/'Project',path/'Project'/'.recovery'):
-            if folder.resolve()!=folder or not folder.is_dir():continue
+        seen_tsp = set()
+        for folder in (path, path/'Project', path/'Project'/'.recovery'):
+            if not folder.is_dir() or folder.resolve()!=folder:continue
             for f in folder.glob('*.tsp'):
                 if not f.is_symlink() and f.is_file() and re.fullmatch(r'[\w .()-]{1,144}\.tsp',f.name):
-                    files.append(dict(name=f.name,archive=folder.name=='.recovery',time=f.stat().st_mtime_ns//1000000))
+                    key_tsp = (folder==path, folder.name=='.recovery', f.name)
+                    if key_tsp in seen_tsp: continue
+                    seen_tsp.add(key_tsp)
+                    files.append(dict(name=f.name,direct=(folder==path),archive=(folder.name=='.recovery'),time=f.stat().st_mtime_ns//1000000))
         files.sort(key=lambda r:(r['archive'],-r['time']))
         return self.reply(json.dumps(dict(path=str(path),roots=[str(p) for p in roots if allowed(p)],
             up=str(path.parent) if path.parent!=path and allowed(path.parent) else None,
             folders=sorted(folders,key=str.casefold),files=files)),'application/json')
+
+    def session_dates(self):
+        size=int(self.headers['Content-Length'])
+        if not 0<size<=32768:raise ValueError('Invalid request')
+        data=json.loads(self.rfile.read(size))
+        raw_path=data.get('path') or str(self.server.work_root or ROOT)
+        base=Path(raw_path).expanduser()
+        if not base.is_absolute() or not base.is_dir():
+            raise ValueError('Select an existing workspace folder.')
+        base=base.resolve(strict=True)
+        if self.server.guard and not self.server.guard(base,True):
+            raise ValueError('Outside work root')
+        name=(data.get('name') or '').strip()
+        # If base itself is a date dir, step up to its parent session root or work root
+        sessions=[]
+        try:
+            with os.scandir(base) as it:
+                for item in it:
+                    if item.name.startswith('.') or item.name in ('Project','Library','Volume','Image','Measure','ROI','Model','Selection','Summary'):
+                        continue
+                    if item.is_dir(follow_symlinks=False):
+                        sessions.append(item.name)
+        except OSError:
+            pass
+        sessions.sort(key=str.casefold)
+        dates=[]
+        legacy=[]
+        session_dir=None
+        if name:
+            if not re.fullmatch(r'[\w .()-]{1,64}',name) or name.startswith('.') or name.endswith('.'):
+                raise ValueError('Invalid session name.')
+            cand=base/name
+            if cand.is_dir() and cand.resolve()==cand:
+                session_dir=cand
+        elif re.fullmatch(r'\d{4}-\d{2}-\d{2}', base.name):
+            session_dir=base.parent
+            name=session_dir.name
+        if session_dir and session_dir.is_dir():
+            try:
+                with os.scandir(session_dir) as it:
+                    for item in it:
+                        if item.is_dir(follow_symlinks=False) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', item.name):
+                            dpath=session_dir/item.name
+                            tsps=[]
+                            for folder in (dpath/'Project', dpath, dpath/'Project'/'.recovery'):
+                                if not folder.is_dir() or folder.resolve()!=folder:continue
+                                for f in folder.glob('*.tsp'):
+                                    if not f.is_symlink() and f.is_file() and re.fullmatch(r'[\w .()-]{1,144}\.tsp',f.name):
+                                        tsps.append((folder.name=='.recovery', -(f.stat().st_mtime_ns//1000000), f.name, folder==dpath, folder.name=='.recovery', f.stat().st_mtime_ns//1000000))
+                            tsps.sort()
+                            best=tsps[0] if tsps else None
+                            dates.append(dict(
+                                date=item.name,
+                                path=str(dpath),
+                                hasTsp=bool(best),
+                                file=best[2] if best else None,
+                                direct=best[3] if best else False,
+                                archive=best[4] if best else False,
+                                time=best[5] if best else (dpath.stat().st_mtime_ns//1000000),
+                            ))
+            except OSError:
+                pass
+            dates.sort(key=lambda r: r['date'], reverse=True)
+            for folder in (session_dir/'Project', session_dir):
+                if not folder.is_dir() or folder.resolve()!=folder:continue
+                for f in folder.glob('*.tsp'):
+                    if not f.is_symlink() and f.is_file() and re.fullmatch(r'[\w .()-]{1,144}\.tsp',f.name):
+                        legacy.append(dict(name=f.name,path=str(session_dir),direct=(folder==session_dir),archive=False,time=f.stat().st_mtime_ns//1000000))
+            legacy.sort(key=lambda r: -r['time'])
+        return self.reply(json.dumps(dict(
+            path=str(base),
+            session=name,
+            sessionDir=str(session_dir) if session_dir else '',
+            sessions=sessions,
+            dates=dates,
+            legacy=legacy,
+        )),'application/json')
 
     def prepare_workspace(self):
         size=int(self.headers['Content-Length'])
         if not 0<size<=32768:raise ValueError('Invalid directory')
         data=json.loads(self.rfile.read(size))
         path=Path(data['path']).expanduser()
-        name=data.get('name','')
+        name=(data.get('name') or '').strip()
+        date_str=(data.get('date') or '').strip()
+        allow_existing=bool(data.get('allowExistingSession'))
+        if date_str and not re.fullmatch(r'\d{4}-\d{2}-\d{2}', date_str):
+            raise ValueError('Enter a valid date in YYYY-MM-DD format.')
         if not path.is_absolute() or not path.is_dir():
             raise ValueError('Select an existing folder or enter an absolute path.')
         path=path.resolve(strict=True)
@@ -306,15 +430,36 @@ class Handler(BaseHTTPRequestHandler):
             if (not re.fullmatch(r'[\w .()-]{1,64}',name) or name!=name.strip()
                 or name.startswith('.') or name.endswith('.') or re.match(r'(?i)^(con|prn|aux|nul|com\d|lpt\d)(\.|$)',name)):
                 raise ValueError('Use letters, numbers, spaces, underscores, parentheses, periods or hyphens.')
-            path=path/name
+            session_dir=path/name
+            target_dir=(session_dir/date_str) if date_str else session_dir
+        else:
+            session_dir=path
+            target_dir=path
         with self.server.project_lock:
             created=[]
             try:
                 if name:
-                    try:path.mkdir(mode=0o700)
-                    except FileExistsError:raise ValueError('Folder already exists. Choose another name or use Import Project.')
-                    created.append(path)
-                for sub in sorted(FEATURES|{'Library'}):
+                    if not session_dir.exists():
+                        session_dir.mkdir(mode=0o700)
+                        created.append(session_dir)
+                    elif not allow_existing and not date_str:
+                        raise ValueError('Session folder already exists. Choose another name or use Open Session.')
+                    elif not session_dir.is_dir():
+                        raise ValueError('Invalid session path.')
+                    if date_str:
+                        shared_lib=session_dir/'Library'
+                        if not shared_lib.exists():
+                            shared_lib.mkdir(mode=0o700)
+                            created.append(shared_lib)
+                        if target_dir.exists():
+                            if not allow_existing:
+                                raise ValueError(f'Date workspace {date_str} already exists. Choose another date or use Open Session.')
+                        else:
+                            target_dir.mkdir(mode=0o700)
+                            created.append(target_dir)
+                path=target_dir
+                subdirs=sorted(FEATURES) if (name and date_str) else sorted(FEATURES|{'Library'})
+                for sub in subdirs:
                     folder=path/sub
                     if folder.is_symlink() or folder.resolve()!=folder:
                         raise ValueError('Invalid workspace folder: '+sub)
@@ -324,11 +469,19 @@ class Handler(BaseHTTPRequestHandler):
                     if not folder.is_dir() or not os.access(folder,os.W_OK|os.X_OK):
                         raise ValueError('Cannot write to folder '+str(folder))
                 with tempfile.TemporaryFile(dir=path/'Project'):pass
+                if name:
+                    tsp_label=f'{name}_{date_str}' if date_str else name
+                    doc_name=f'{name} · {date_str}' if date_str else name
+                    tsp_file = path / 'Project' / f'{tsp_label}.tsp'
+                    if not tsp_file.exists():
+                        pid = secrets.token_hex(16)
+                        init_doc = json.dumps({'format': 'tomospace-project', 'version': 2, 'name': doc_name, 'entries': [], 'ui': {'page': 'start'}}).encode('utf-8')
+                        tsp_file.write_bytes(b'TSP2' + pid.encode('ascii') + b'\n' + gzip.compress(init_doc))
                 key=next((k for k,v in self.server.destinations.items() if v==path),secrets.token_hex(16))
                 self.server.destinations[key]=path
                 if data.get('remember') and not self.server.guard:
                     library_store.catalog(self.server,ROOT,path,'pin',{})
-                return self.reply(json.dumps(dict(key=key,path=str(path))), 'application/json')
+                return self.reply(json.dumps(dict(key=key,path=str(path),sessionName=name,sessionDate=date_str)), 'application/json')
             except Exception:
                 for folder in reversed(created):
                     try:folder.rmdir()
@@ -355,6 +508,7 @@ class Handler(BaseHTTPRequestHandler):
                 result=leveling.handle(self.server,root,json.loads(self.rfile.read(length)))
                 return self.reply(json.dumps(result),"application/json")
             if self.path=='/workspace/projects':return self.browse_projects()
+            if self.path=='/workspace/session-dates':return self.session_dates()
             if self.path=='/workspace/prepare':
                 return self.prepare_workspace()
             if self.path.startswith('/library/'):
@@ -430,6 +584,10 @@ class Handler(BaseHTTPRequestHandler):
                 if not 1<=minimum<2**53:
                     return self.send_error(400)
                 return self.reply(str(next_slice(self.server,minimum)))
+            if self.path=='/prefs':
+                length=int(self.headers.get('Content-Length','0') or 0)
+                patch=json.loads(self.rfile.read(length).decode('utf-8')) if 0<length<=4096 else {}
+                return self.reply(json.dumps(write_prefs(patch)),'application/json')
             if self.path=='/working-directory':
                 length=int(self.headers['Content-Length'])
                 if not 0<length<=32768:
