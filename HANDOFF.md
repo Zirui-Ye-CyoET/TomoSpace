@@ -1,3 +1,7 @@
+## v0.9.6a
+
+Install scripts/sta-requirements.txt to run the independent validation tests. Verified 62 Node, 29 Python, seven browser scenarios, Linux CLI package and full local STAR comparison. Independent validation used the actual 3,367-row Bake output. Dual angles, nonzero crop, leveling and half-map controls used synthetic data. Missing rlnRandomSubset prevents a valid two-half run on the supplied table. Test Windows password/tray forwarding and real RELION 5 paired reconstructions with valid subsets before claiming downstream validation. No new research data in this release.
+
 ## v0.9.6
 
 ScientificIO runs in Node and the client. Test patch and conversion separately. The paired fixture is anonymized. Keep full reference directories outside Git. Review the new Windows Bridge on a Windows host before rollout.

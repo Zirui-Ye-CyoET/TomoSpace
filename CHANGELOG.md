@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.6a
+
+- Annotate new RELION 5 tables with version, particle identity and tilt-series sampling. Separate crop confirmation from calibration checks. Confirm reduced and subset exports.
+- Add SciPy rotation and physical-center checks, paired reconstruction and unmasked half-map FSC and CC. Verify dual angles, crop offsets and leveled source recovery.
+- Preserve native OpenSSH stderr for foreground diagnostics.
+
 ## v0.9.6
 
 - Preserve STAR tokens and separate origins on patch. Repair polarity in the local frame.

@@ -1,4 +1,4 @@
-TomoSpace 0.9.6 | Ubuntu workstation and Windows browser
+TomoSpace 0.9.6a | Ubuntu workstation and Windows browser
 
 1. Save your projects. Exit the old Windows Bridge from its tray icon.
    Extract the Workstation ZIP. Copy the Server.tar.gz file to a new,
@@ -8,7 +8,7 @@ TomoSpace 0.9.6 | Ubuntu workstation and Windows browser
    The shared installer uses system Python 3.9+ and NumPy.
 
    sudo apt-get install python3-numpy g++ ffmpeg
-   tar -xzf TomoSpace-v0.9.6-Server.tar.gz
+   tar -xzf TomoSpace-v0.9.6a-Server.tar.gz
    sudo bash install-system.sh
 
    As a regular user, verify the command and version.
@@ -42,3 +42,8 @@ TomoSpace 0.9.6 | Ubuntu workstation and Windows browser
    startup time for a longer lead. Original float slices use more bandwidth.
    Back up the project before making edits. Never move or rename the original
    data or transform files without relinking them.
+
+5. Optional STA audit (run from the RELION project root).
+   The ZIP includes verify_sta.py and sta-requirements.txt. The server archive
+   includes them under app/scripts. See the Chinese guide for paired runs.
+   For native Windows SSH prompts use TomoSpace-Bridge.cmd -Foreground.

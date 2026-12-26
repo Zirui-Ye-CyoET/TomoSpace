@@ -1,4 +1,4 @@
-# TomoSpace 0.9.6 field guide
+# TomoSpace 0.9.6a field guide
 
 ## Current workstation workflow
 
@@ -148,3 +148,7 @@ Image Quality defaults to Adaptive. Original requests Float32 source sections on
 In Navigate, use Full analysis for a streamed input. Center near the target, press M, and select a Filament object. Under Geometry choose Trace. Rotate the local projection by dragging. Click a dark or bright feature and verify its depth in XY. The projection uses an extremum along the ray, so overlapping fibers can produce an incorrect depth. Scroll on the left for center Z, Shift-click on the right to refine the center. Click along the fiber in XY and scroll on the right for end Z. Add & continue extends the trace. Reverse changes polarity. Finish filament commits one editable curve. Cancel discards the draft. Sample particles creates a separate group. In RELION export, Use filament tangent as +Z optionally initializes the axis for that group. Validate polarity, spacing and roll before extraction.
 
 For a Particle object choose Center, Axis or Full. The linked 3D center + XY axis tool constructs symmetric endpoints about the center. Use explicit tail and head placement for asymmetric landmarks.
+
+## 0.9.6a sampling and validation
+
+New RELION 5 tables from RELION · STA include version 50001, file-local IDs and bin-1 tilt-series sampling. Confirm crop mapping only accepts a dimension mismatch. Voxel spacing must match bin-1 pixel size times picking bin within 0.5% on every axis. Confirm subset and reduced exports separately. Keep the source STAR and prefer Patch for refinement metadata. The optional verify_sta.py tool compares unedited matched particles with SciPy and checks paired reconstructions only when both original random subsets exist.
