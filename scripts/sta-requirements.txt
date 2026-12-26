@@ -1,0 +1,4 @@
+numpy
+scipy>=1.9
+starfile>=0.5
+mrcfile>=1.4

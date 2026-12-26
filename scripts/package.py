@@ -22,6 +22,8 @@ def add(z,p,name=None):
     z.writestr(info,p.read_bytes(),compress_type=ZIP_DEFLATED)
 with ZipFile(workstation,'w') as z:
     add(z,server)
+    for name in ['verify_sta.py','sta-requirements.txt']:
+        add(z,root/'scripts'/name)
     for name in ['TomoSpace-Background.cmd','TomoSpace-Bridge.cmd','TomoSpace-Bridge.ps1','QUICKSTART.txt']:
         add(z,root/name)
     add(z,root/'guides'/(prefix+'-zh.md'))
