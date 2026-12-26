@@ -23,6 +23,9 @@ $ssh = New-Object System.Diagnostics.Process
 $ssh.StartInfo.FileName = (Get-Command ssh.exe -CommandType Application | Select-Object -First 1).Source
 $ssh.StartInfo.UseShellExecute = $false
 $ssh.StartInfo.RedirectStandardOutput = $true
+$ssh.StartInfo.RedirectStandardError = $true
+$forwardError = 'SSH forwarding was denied. Ask your administrator to check AllowTcpForwarding local, PermitOpen and account restrictions.'
+$denied = $false
 $ssh.StartInfo.Arguments = "-tt -x $login -p $port -o ExitOnForwardFailure=yes -o ServerAliveInterval=20 -o ServerAliveCountMax=3 -L $forward $server `"$command`""
 $tray = $null
 $script:quit = $false
@@ -49,8 +52,19 @@ public static class TomoConsole {
 try {
     $started=$ssh.Start()
     $lineTask = $ssh.StandardOutput.ReadLineAsync()
+    $errTask = $ssh.StandardError.ReadLineAsync()
     while (!$script:quit) {
         if ($tray) { [System.Windows.Forms.Application]::DoEvents() }
+        while ($null -ne $errTask -and $errTask.IsCompleted) {
+            $msg = $errTask.Result
+            if ($null -eq $msg) { $errTask = $null; break }
+            if ($msg -match 'administratively prohibited' -and !$denied) {
+                $denied = $true
+                [Console]::Error.WriteLine($forwardError)
+                if ($tray) { $tray.ShowBalloonTip(10000,'TomoSpace - forwarding denied',$forwardError,[System.Windows.Forms.ToolTipIcon]::Error) }
+            } elseif ($msg -notmatch 'session=') { [Console]::Error.WriteLine($msg) }
+            $errTask = $ssh.StandardError.ReadLineAsync()
+        }
         if (!$lineTask.Wait(100)) { continue }
         if ($null -eq $lineTask.Result) { break }
         $line = $lineTask.Result.Trim()
@@ -63,10 +77,12 @@ try {
         } elseif ($line -notmatch 'session=') { Write-Host $line }
         $lineTask = $ssh.StandardOutput.ReadLineAsync()
     }
+    if (!$script:quit -and $denied) { throw $forwardError }
     if (!$script:quit) { throw 'SSH disconnected. Reopen TomoSpace-Bridge.cmd to reconnect.' }
 } catch {
     if ($Batch) {
-        [void][System.Windows.Forms.MessageBox]::Show('Check SSH key or agent access and run TomoSpace-Bridge.cmd to reconnect.', 'TomoSpace disconnected')
+        $problem = if ($denied) { $forwardError } else { 'Check SSH key or agent access and run TomoSpace-Bridge.cmd to reconnect.' }
+        [void][System.Windows.Forms.MessageBox]::Show($problem, 'TomoSpace disconnected')
     } else { throw }
 } finally {
     if ($tray) {

@@ -7,7 +7,7 @@ let pendingRecordSave = Promise.resolve(),
   recordTimer, catalogRetry,
   libraryError = "";
 function catalogCall(action, data) {
-  const run=()=>postLocal("/library/" + action, JSON.stringify(data)).then(JSON.parse);return ["spacing","restore","relink","register"].includes(action)?monitorRun("Library · "+action+(data.index!=null?" · "+(tomos.find(t=>t.index===data.index)?.name||data.index):""),run):run();
+  const run=()=>postLocal("/library/" + action, JSON.stringify(data)).then(JSON.parse);return ["spacing","restore","relink","register","sync_mask_spacing"].includes(action)?monitorRun("Library · "+action+(data.index!=null?" · "+(tomos.find(t=>t.index===data.index)?.name||data.index):""),run):run();
 }
 function libraryNotice(text, error = false) {
   $("#libNote").textContent = text;

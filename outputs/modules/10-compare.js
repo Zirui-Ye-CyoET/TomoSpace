@@ -85,6 +85,47 @@ const auxDialog = deskDialog(
   '<p>Check each match. Unassigned files are skipped. Only references are saved.</p><div id="auxRows"></div><div class="line"><output></output></div>',
 );
 const auxSessions = new WeakMap();
+// Explicit choice scoped to the linked entry. Never change the source header on link.
+async function maskChoice(file,t,h,root) {
+  if(!h.order||!root.order||String(h.order)!==String(root.order)||
+     String(h.shape)!==String(root.shape)||!root.spacing.every(x=>Number.isFinite(x)&&x>0)||
+     h.spacing.every((x,i)=>x>0&&Math.abs(x-root.spacing[i])<=.001))return null;
+  const dialog=document.createElement('dialog');
+  dialog.style.cssText='max-width:450px;padding:22px;color:var(--ink);background:var(--panel,#18222d)';
+  dialog.innerHTML='<strong>Mask calibration mismatch</strong><p></p><select><option value="project">Use original spacing in project only</option><option value="keep">Keep mismatch · compare only</option></select><p>Check alignment independently. Spacing does not correct origin or orientation.</p><button>Cancel link</button> <button class="on">Apply</button>';
+  const sel=dialog.querySelector('select');
+  if(libraryDesktop&&file.index!=null&&t.index!=null&&file.index!==t.index)
+    sel.add(new Option('Write original mask header (backup)','write'));
+  dialog.querySelector('p').textContent=file.name+' → '+t.name+' · '+h.shape.join(' × ')+' · mask '+h.spacing.join(' / ')+' → '+root.spacing.join(' / ')+' Å';
+  document.body.append(dialog);
+  const action=await new Promise(resolve=>{
+    dialog.onclose=()=>resolve(dialog.returnValue);
+    const [cancel,apply]=dialog.querySelectorAll('button');
+    cancel.onclick=()=>dialog.close('');
+    apply.onclick=()=>dialog.close(sel.value);
+    dialog.showModal();
+  });
+  dialog.remove();
+  if(!action||!auxDialog.open||!listedGrid(t))throw Error('Link cancelled');
+  if(action==='keep')return null;
+  if(action==='write'){
+    if(!confirm('Write spacing to the original mask '+file.name+' now? This also affects other projects.'))throw Error('Write cancelled');
+    const info=await catalogCall('sync_mask_spacing',{index:file.index,source:t.index,stamp:file.stamp,sourceStamp:t.stamp,confirmed:true});
+    file.stamp=info.stamp;
+    for(const k of ['digest','contentHash','streamHeader','digestStamp'])delete file[k];
+    Object.assign(h,await compareHeader(file));
+    return null;
+  }
+  return {spacing:root.spacing.slice(),shape:h.shape.slice(),order:h.order.slice(),disk:h.spacing.slice()};
+}
+function calibratedHeader(h,c){
+  if(!c)return h;
+  if(String(h.shape)!==String(c.shape)||String(h.order)!==String(c.order)||
+     String(h.spacing)!==String(c.disk)||!c.spacing.every(x=>Number.isFinite(x)&&x>0))
+    throw Error('Mask changed. Relink and confirm calibration.');
+  const origin=h.headerBytes?Science.origin(new DataView(h.headerBytes),h.le,h.order,c.spacing):h.origin;
+  return {...h,spacing:c.spacing.slice(),origin};
+}
 function auxLink(files) {
   if (!files.length) return;
   const rows = tomos.map(sourceGrid),
@@ -121,8 +162,9 @@ function auxLink(files) {
         if (!t) continue;
         if (!listedGrid(t)) throw Error("Project changed");
         note.textContent = task.state = "Checking " + file.name;
-        const h = await compareHeader(file),
-          root = await compareHeader(t);
+        const raw=await compareHeader(file),root=await compareHeader(t);
+        const override=kind.selectedIndex===1?await maskChoice(file,t,raw,root):null;
+        const h=calibratedHeader(raw,override);
         const ref = await projectVolumeRef(file);
         let hash = "";
         try {
@@ -136,7 +178,7 @@ function auxLink(files) {
           hash,
           contentHash: file.contentHash || "",
           ref,
-          shape: h.shape,
+          shape: h.shape, override,
           relative:
             h.origin?.some((x, i) => Math.abs(x - root.origin?.[i]) > 1e-4) ||
             h.shape.some((n, i) => n !== root.shape[i]) ||
@@ -167,6 +209,7 @@ function auxLink(files) {
         if (t.auxVariant && t.auxVariant.kind === entry.kind && t.auxVariant.name === entry.name) {
           t.auxVariant = entry;
         }
+        family(root).delete("aux:"+entry.name);
         auxSessions.set(entry, file);
       }
       touchProject();
@@ -217,6 +260,9 @@ async function pickAux() {
 $("#startNone").after(deskButton("+ Score / Mask", pickAux, "auxImport"));
 $("#galleryNone").after(deskButton("+ Score / Mask", pickAux, "galleryAux"));
 async function compareHeader(t) {
+  return calibratedHeader(await diskCompareHeader(t),t.maskOverride);
+}
+async function diskCompareHeader(t) {
   if (t.streamHeader) return t.streamHeader;
   const h = await inspectInput(t);
   if (h) return h;
@@ -225,11 +271,18 @@ async function compareHeader(t) {
   const view = new DataView(buf),
     info = Science.parseHeader(view, f.size);
   return {
-    ...info,
+    ...info,headerBytes:buf,
     origin: Science.origin(view, info.le, info.order, info.spacing),
   };
 }
 async function openAuxiliary(a) {
+  const src=await rawAuxiliary(a);
+  if(!a.override)return src;
+  const entry={...src,maskOverride:a.override};
+  await compareHeader(entry);
+  return entry;
+}
+async function rawAuxiliary(a) {
   if (auxSessions.has(a)) return auxSessions.get(a);
   if (!a.ref || !/^[0-9a-f]{64}$/.test(a.ref))
     throw Error("Relink this map in Start");
@@ -239,7 +292,7 @@ async function openAuxiliary(a) {
   const sameContent = a.contentHash && t.contentHash && a.contentHash === t.contentHash;
   const sameFile = t.name === a.name || (t.label && (t.label === a.name || t.label.endsWith("/" + a.name)));
   if (freshHash !== a.hash) {
-    if (sameContent || sameFile) {
+    if (sameContent || (sameFile&&!a.override)) {
       a.hash = freshHash;
       if (t.contentHash) a.contentHash = t.contentHash;
       touchProject();

@@ -432,9 +432,42 @@ def reconnect_sources(server,base,root,con,lookup,items):
     return len(planned)
 
 
+def mask_grid(path, expected):
+    with path.open('rb') as f:
+        info=os.fstat(f.fileno())
+        if stamp(info)!=expected:raise ValueError('Source changed. Reopen mask and original.')
+        head=f.read(1024)
+    if len(head)!=1024:raise ValueError('Incomplete header')
+    endian='>' if head[212]==17 else '<'
+    dims=struct.unpack_from(endian+'3i',head)
+    axes=struct.unpack_from(endian+'3i',head,64)
+    if axes==(0,0,0):axes=(1,2,3)
+    if sorted(axes)!=[1,2,3] or min(dims)<=0:raise ValueError('Invalid mask grid')
+    grid=struct.unpack_from(endian+'3i',head,28)
+    cell=struct.unpack_from(endian+'3f',head,40)
+    spacing=[x/n if n>0 else 0 for x,n in zip(cell,grid)]
+    return (dims,axes),spacing,identity(info)
+
+
+def sync_mask_spacing(server,data,work):
+    if data.get('confirmed') is not True:raise ValueError('Confirm mask header write')
+    mask=input_path(server,data['index'])
+    source=input_path(server,data['source'])
+    if mask.samefile(source):raise ValueError('Mask must be separate from the original')
+    a,spacing,version=mask_grid(source,data['sourceStamp'])
+    b,_,observed=mask_grid(mask,data['stamp'])
+    if a!=b:raise ValueError('Mask dimensions or axis order differ')
+    if not all(math.isfinite(x) and x>0 for x in spacing):raise ValueError('Invalid original spacing')
+    if identity(source.stat())!=version:raise ValueError('Original changed')
+    result=write_spacing(mask,data['stamp'],spacing,work,False,observed)
+    server.library_identity[data['index']]=identity(mask.stat())
+    return result
+
+
 def catalog(server,base,work,action,data):
     if server.guard or not isinstance(data,dict):
         raise ValueError('Local desktop only')
+    if action=='sync_mask_spacing':return sync_mask_spacing(server,data,work)
     if action=='pin':
         folder=safe_dir(base,'Project')
         marker=folder/'.workspace.json'

@@ -13,7 +13,7 @@ async function inspectInput(t) {
       .match(/^TomoSpace mean bin (\d+)/);
     return (t.streamHeader = {
       size: f.size, origin:Science.origin(view,le,order,spacing),
-      shape,
+      shape,order,
       spacing,
       le,
       mode: view.getInt32(12, le),

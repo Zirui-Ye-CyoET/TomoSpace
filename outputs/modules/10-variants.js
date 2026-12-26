@@ -302,7 +302,7 @@ async function resolveAuxGrid(from, aux) {
       ...(isFile
         ? { file: src, size: src.size }
         : { index: src.index, stamp: src.stamp, size: src.size, remote: true }),
-      calibration: root.calibration ? root.calibration.slice() : null,
+      calibration: aux.override?.spacing.slice() || (root.calibration ? root.calibration.slice() : null),
       factor: root.factor,
       leveling: root.leveling,
       selected: from.selected,
