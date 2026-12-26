@@ -593,6 +593,47 @@ const ScientificIO=(()=>{
     const model=decodeMod({clamp,demoObject:(name,type)=>({name,type,items:[],names:[]}),appendInstance:o=>o.items.push([])-1},buffer,half);
     return model.objects.flatMap(o=>o.items.flat());
   }
-  return {encodeMod,decodeMod,pointModel,readPoints,readXYZ,readMotl,peetAngles,fromPeet,motlRow,motlHeader,motiveAngles,combined,flipRecord,patchParticles,relFrame,relWrite,relParse,relStem,relMatch,relMatrix,relAngles,relApply,relGrid,patchStar};
+  // Convert through the physical center. A raw extraction position and a
+  // refined position are intentionally different products.
+  function convertPick({grid,row,center,frame,cls},bake=false){
+    const physical=grid.encode(center,3);
+    let pos=physical;
+    if(row&&!bake){
+      const initial=grid.encode(grid.decode(row).center,3);
+      const shift=relApply(relMatrix(row.a||zero),row.origin);
+      pos=add(initial,add(mul(shift,1/grid.outStep),row.px));
+    }
+    const angles=!frame?null:row?.b&&!row.a&&equalFrame(frame,relMatrix(row.b))?row.b:relAngles(frame);
+    return {pos,angles,offset:sub(pos,physical),pixel:grid.outStep,name:grid.name,cls:cls??row?.cls??1};
+  }
+  const fmt=x=>String(+num(x).toFixed(10));
+  function relion3(rows,quote){
+    if(!rows.length)throw Error('No matching particles');
+    const oriented=!!rows[0].angles;
+    const columns=['CoordinateX','CoordinateY','CoordinateZ',...oriented?['AngleRot','AngleTilt','AnglePsi']:[],'DetectorPixelSize','MicrographName'];
+    return ['data_particles','','loop_',...columns.map((s,i)=>'_rln'+s+' #'+(i+1)),...rows.map(r=>{
+      if(!!r.angles!==oriented)throw Error('Choose oriented only or zero angles');
+      return [...[...r.pos,...r.angles||[],r.pixel].map(fmt),quote(r.name)].join(' ');
+    })].join('\n')+'\n';
+  }
+  function safeName(name){
+    const s=name.replace(/[^a-zA-Z0-9_.-]/g,'_').replace(/^\.+/,'');
+    if(!s)throw Error('Set a safe tomogram name');
+    return s;
+  }
+  function peetBundle(rows,grid,{half=false,offsets=false}={}){
+    if(!rows.length||rows.some(x=>!x.angles))throw Error('PEET requires orientations. Select oriented only or zero angles.');
+    const name=safeName(grid.name),prefix=name+'/'+name;
+    const text=(f,sep=',')=>rows.map(r=>f(r).map(fmt).join(sep)).join('\n')+'\n';
+    const points=rows.map(r=>r.pos);
+    return [
+      [prefix+'.xyz',text(r=>r.pos,' ')],
+      [prefix+'.mod',pointModel(points,grid.size.map(n=>Math.round(n/grid.out)),Array(3).fill(grid.outStep),half)],
+      [prefix+'.csv',[motlHeader,...rows.map((r,i)=>motlRow(i+1,r.angles,offsets?r.offset:zero,r.cls))].join('\n')+'\n'],
+      [prefix+'_angles.csv',text(r=>r.angles)],
+      [prefix+'_coords.csv',text(r=>r.pos)]
+    ];
+  }
+  return {convertPick,relion3,peetBundle,safeName,encodeMod,decodeMod,pointModel,readPoints,readXYZ,readMotl,peetAngles,fromPeet,motlRow,motlHeader,motiveAngles,combined,flipRecord,patchParticles,relFrame,relWrite,relParse,relStem,relMatch,relMatrix,relAngles,relApply,relGrid,patchStar};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=ScientificIO;

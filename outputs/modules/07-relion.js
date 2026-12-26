@@ -158,7 +158,10 @@ async function relRead(files) {
   const names = [...new Set(rows.map((r) => r.name))];
   if (new Set(rows.map((r) => r.centered)).size > 1)
     throw Error("Load one STAR coordinate convention at a time");
-  if (rows.length) $("#relVersion").value = rows[0].centered ? "5" : "3";
+  if (rows.length) {
+    $("#relVersion").value = rows[0].centered ? "5" : "3";
+    if(rows[0].centered && rows[0].pixel && currentTomo)$("#relOut").value=+binInfo(currentTomo)||1;
+  }
   const candidates = meta.concat(
     names
       .filter((name) => !meta.some((m) => m.name === name))
@@ -429,7 +432,7 @@ $("#relApply").onclick = () =>
     modUpdate();
     relMsg("Adjusted " + edits.length + " frames");
   });
-for(const id of ['ioMode','ioOrigin','ioMissing'])$('#'+id).onchange=()=>{relClear();$('#ioDiff').textContent='Preview again'};
+for(const id of ['ioMode','ioOrigin','ioMissing','ioLayout','peetOffsets'])$('#'+id).onchange=()=>{relClear();$('#ioDiff').textContent='Preview again'};
 function relBuild() {
   relClear();$("#ioDiff").textContent="";
   if (annDraft) throw Error("Finish or cancel the current pick");
@@ -452,7 +455,7 @@ function relBuild() {
             grid,center,rec:r,doc:o.starDoc,index:r.starIndex,
             name,
             pos,
-            cls: o.starClass ?? j + 1,
+            cls: r.cls ?? o.starClass ?? j + 1,
             frame: oriented,
             rel: r.rel,
             tubeId: r.tubeId ?? null,
@@ -468,6 +471,40 @@ function relBuild() {
   const imported=all.filter(x=>x.doc&&x.rec.starId===x.doc.id);
   const sources=new Map(imported.map(x=>[x.doc.id,x.doc]));
   const compatible=all.length&&imported.length===all.length&&sources.size===1&&all.every(x=>x.rec.starVersion===version);
+  if(!all.length)throw Error('No matching particles');
+  const layout=$('#ioLayout').value;
+  if(layout!=='normal'||(version===3&&!(mode!=='new'&&compatible&&$('#ioMissing').value!=='zero'))){
+    if(mode==='patch')throw Error('Use combined output to patch a source STAR.');
+    const peet=layout==='peet';
+    if(!peet&&version!==3)throw Error('Select RELION 3 for per-tomogram STAR output');
+    const docs=new Map(), ordered=all.slice();
+    // Undo class grouping and preserve the original order within each file.
+    const rank=new Map([...new Set(all.map(x=>x.doc?.id))].map((x,i)=>[x,i]));
+    ordered.sort((a,b)=>rank.get(a.doc?.id)-rank.get(b.doc?.id)||(a.index??Infinity)-(b.index??Infinity));
+    const picks=ordered.map(x=>{
+      if(x.doc&&!docs.has(x.doc.id))docs.set(x.doc.id,Runtime.relParse(x.doc.text));
+      const row=x.doc&&docs.get(x.doc.id).rows[x.index];
+      return ScientificIO.convertPick({...x,row},bake);
+    });
+    const paths=new Set();
+    for(const name of layout==='normal'?[null]:names){
+      const set=name?picks.filter(p=>p.name===name):picks;
+      const stem=name?ScientificIO.safeName(name)+'_':'';
+      if(paths.has(stem.toLowerCase()))throw Error('Conflicting output names');
+      paths.add(stem.toLowerCase());
+      if(peet){
+        files.push(...ScientificIO.peetBundle(set,all.find(x=>x.name===name).grid,{half:$('#modHalf').checked,offsets:!bake&&$('#peetOffsets').checked}));
+      }else for(const directed of [true,false]){
+        const batch=set.filter(x=>!!x.angles===directed);
+        if(batch.length)files.push([stem+(directed?'particles':'centers')+'.star',ScientificIO.relion3(batch,starValue)]);
+      }
+    }
+    $('#ioDiff').textContent='Conversion · '+picks.length+' rows · '+(bake?'origins baked':'raw positions')+' · reduced metadata';
+    $('#relText').hidden=false;
+    $('#relText').textContent=files.map(([file])=>file).join('\n')+'\n'+files.filter(([,s])=>typeof s==='string').slice(0,3).map(([,s])=>s.split('\n',14).join('\n')).join('\n');
+    relMsg(names.size+' tomograms · '+groups[1].length+' oriented · '+groups[0].length+' centers');
+    return files;
+  }
   if(mode==='patch'&&!compatible)throw Error('Patch needs one imported STAR, matching format and no new picks.');
   if(mode!=='new'&&compatible&&$('#ioMissing').value!=='zero'){
     const doc=Runtime.relParse(imported[0].doc.text);
@@ -512,14 +549,14 @@ $("#relSave").onclick = () =>
       target = chosen;
     let blob,
       name = "relion" + $("#relVersion").value + "_";
-    if (files.length === 1) {
+    if (files.length === 1 && $("#ioLayout").value==="normal") {
       name += files[0][0];
       blob = new Blob([files[0][1]]);
     } else {
-      const zip = roiArchive("RELION/");
+      const zip = roiArchive($("#ioLayout").value==="normal"?"RELION/":"");
       for (const [key, text] of files) await zip.add(key, new Blob([text]));
       blob = await zip.finish();
-      name += "picks.zip";
+      name = $("#ioLayout").value==="peet"?"PEET.zip":name+"picks.zip";
     }
     if (dir !== directoryKey || src !== volume || target !== chosen)
       throw Error("Workspace changed");

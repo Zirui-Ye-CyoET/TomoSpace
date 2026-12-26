@@ -139,6 +139,8 @@
 <details id="relMapping"><summary>GRID &amp; MATCHES</summary><small>Check bin-1 size and crop offsets before import. XYZ triples use spaces.</small><div id="relMaps"></div></details>
 <label>R3 STAR bin<input type="number" min="0.01" step="any" value="1" id="relOut"></label>
 <button id="relImport" disabled>Append matched particles</button>
+<label>Layout<select id="ioLayout"><option value="normal">Combined STAR</option><option value="split">RELION 3 by tomogram</option><option value="peet">PEET bundle by tomogram</option></select></label>
+<label><input id="peetOffsets" type="checkbox"> MOTL offsets = raw minus refined (vox)</label>
 <label>Output<select id="ioMode"><option value="auto">Auto · patch imported STAR</option><option value="patch">Patch source STAR</option><option value="new">New STAR · reduced columns</option></select></label>
 <label>Origin<select id="ioOrigin"><option value="preserve">Preserve source offsets</option><option value="bake">Bake origins · re-extract</option></select></label>
 <label>Undirected<select id="ioMissing"><option value="split">Keep / separate in new table</option><option value="omit">Oriented only</option><option value="zero">Zero angles · new table</option></select></label>
