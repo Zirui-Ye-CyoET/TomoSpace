@@ -69,7 +69,7 @@ test("Bin 1 dimensions, fractional centers, flips, crop, R3 output bin", () => {
       const star = relWrite(
         [
           {
-            name: "A B",
+            name: "A B", grid,
             cls: 1,
             pos: grid.encode(p, v),
             frame: grid.transform(frame),
@@ -104,7 +104,7 @@ test("R5 composed pose, origin shift and angle split preservation", () => {
   );
   const row = relParse(
     relWrite(
-      [{ name: "A", pos: g.encode(center, 5), frame, rel: r.rel, cls: 3 }],
+      [{ name: "A", grid:g, pos: g.encode(center, 5), frame, rel: r.rel, cls: 3 }],
       5,
       (s) => s,
     ),
@@ -123,4 +123,18 @@ test("STAR project references, metadata, exact and ambiguous matches", () => {
   assert.throws(() => relMatch("TS_001.mrc", [...data.meta, ...data.meta]));
   assert.throws(() => relParse("loop_\n_rlnTomoName\n_rlnCoordinateX\nA 1"));
   assert.throws(() => relParse("loop_\n_rlnTomoName\n_rlnCoordinateX\nA"));
+});
+test("R5 bin-1 sampling, IDs, optics provenance and crop safeguards",()=>{
+  const grid=relGrid(input),row={grid,name:'A B',pos:[0,0,0],cls:2,optics:4};
+  const text=relWrite([row,row],5);
+  assert.match(text,/^# version 50001/);
+  const rows=relParse(text).rows;
+  assert.deepEqual(rows.map(r=>r.pixel),[1.5,1.5]);
+  assert.deepEqual(rows.map(r=>r.id),['A B/1','A B/2']);
+  assert.equal(rows[0].rawRow._rlnOpticsGroup,'4');
+  assert.doesNotMatch(relWrite([row,{...row,optics:null}],5),/OpticsGroup/);
+  assert.throws(()=>relGrid({...input,pixel:6,confirmed:true}),/sampling mismatch/);
+  assert.throws(()=>grid.decode({...rows[0],pixel:6}),/sampling mismatch/);
+  assert.throws(()=>relGrid({...input,size:[200,204,244]}),/crop/);
+  assert.throws(()=>relWrite([{...row,grid:null}],5),/bin-1/);
 });

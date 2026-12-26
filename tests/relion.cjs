@@ -114,10 +114,18 @@ function file(name, nx = 64, mask = false, offset = 0) {
     assert.match(await p.textContent("#relText"), /_coords.csv/);
     assert.match(await p.textContent("#relText"), /_angles.csv/);
     await p.selectOption("#ioLayout","normal");
+    let message="";
+    p.once("dialog",async d=>{message=d.message();await d.dismiss()});
+    await p.click("#relSave");
+    await p.waitForFunction(()=>document.querySelector("#relStatus").textContent.includes("cancelled"));
+    assert.match(message,/Imported particles: 2 .*New picks: 1/);
+    p.once("dialog",d=>d.accept());
     const event = p.waitForEvent("download");
     await p.click("#relSave");
     const download = await event;
     const body = require("fs").readFileSync(await download.path(), "utf8");
+    assert.match(body,/^# version 50001/);
+    assert.match(body,/_rlnTomoTiltSeriesPixelSize/);
     assert.match(body, /spheres 1 2 3 1 15 45 75/);
     assert.match(body, /other 3 2 1 1 30 45 90/);
     await p.selectOption("#relVersion", "3");
@@ -126,6 +134,7 @@ function file(name, nx = 64, mask = false, offset = 0) {
     await p.selectOption("#annMode", "center");
     await place(10, 10, 10);
     await p.selectOption("#relVersion", "5");
+    p.once("dialog",d=>d.accept());
     const zipped = p.waitForEvent("download");
     await p.click("#relSave");
     const zip = await zipped;
