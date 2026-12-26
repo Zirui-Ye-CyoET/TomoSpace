@@ -163,9 +163,7 @@
     }
     modRemember();
     for (const r of flipped) {
-      if (r.tail && r.head) [r.tail, r.head] = [r.head, r.tail];
-      if (r.tangent && Math.hypot(...r.tangent)>1e-9) r.tangent = r.tangent.map((v) => -v);
-      if (r.rel) delete r.rel;
+      Object.assign(r,ScientificIO.flipRecord(r));
       r.cleanStatus = "valid";
     }
     analyzeFilamentPoses(false);

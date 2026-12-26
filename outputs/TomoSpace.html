@@ -135,6 +135,10 @@
 <details id="relMapping"><summary>GRID &amp; MATCHES</summary><small>Check bin-1 size and crop offsets before import. XYZ triples use spaces.</small><div id="relMaps"></div></details>
 <label>R3 STAR bin<input type="number" min="0.01" step="any" value="1" id="relOut"></label>
 <button id="relImport" disabled>Append matched particles</button>
+<label>Output<select id="ioMode"><option value="auto">Auto · patch imported STAR</option><option value="patch">Patch source STAR</option><option value="new">New STAR · reduced columns</option></select></label>
+<label>Origin<select id="ioOrigin"><option value="preserve">Preserve source offsets</option><option value="bake">Bake origins · re-extract</option></select></label>
+<label>Undirected<select id="ioMissing"><option value="split">Keep / separate in new table</option><option value="omit">Oriented only</option><option value="zero">Zero angles · new table</option></select></label>
+<small id="ioDiff" role="status"></small>
 <select id="relQC"><option value="">All reviews</option><option>Accepted</option><option>Uncertain</option><option>Rejected</option><option>Unreviewed</option></select>
 <details id="relOrientation" open><summary>ORIENTATION</summary>
 <label><input type="checkbox" id="relTangent"> Use filament tangent as +Z</label>

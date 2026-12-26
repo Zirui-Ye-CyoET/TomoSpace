@@ -377,7 +377,7 @@ $("#annFlip").onclick = () => {
   modRemember();
   for (const { o, i } of rows) {
     const r = o.records[i];
-    [r.head, r.tail] = [r.tail, r.head];
+    Object.assign(r,ScientificIO.flipRecord(r));
   }
   modUpdate();
 };

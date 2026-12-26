@@ -305,7 +305,7 @@ $("#relImport").onclick = () =>
       const o = classes.get(key),
         i = appendInstance(o, true);
       o.items[i].push(gridPoint(t.variant?.forward,center));
-      o.records.push({ starIndex:row.index,starId:row.doc.id, ...gridRecord(r,t.variant?.forward), uid: Runtime.annotationId() });
+      o.records.push({ starVersion:row.centered?5:3,starIndex:row.index,starId:row.doc.id, ...gridRecord(r,t.variant?.forward), uid: Runtime.annotationId() });
       if (row.id) o.names[i] = row.id;
       count++;
     }
@@ -429,8 +429,9 @@ $("#relApply").onclick = () =>
     modUpdate();
     relMsg("Adjusted " + edits.length + " frames");
   });
+for(const id of ['ioMode','ioOrigin','ioMissing'])$('#'+id).onchange=()=>{relClear();$('#ioDiff').textContent='Preview again'};
 function relBuild() {
-  relClear();
+  relClear();$("#ioDiff").textContent="";
   if (annDraft) throw Error("Finish or cancel the current pick");
   const version = +$("#relVersion").value,
     qc = $("#relQC").value,
@@ -445,11 +446,14 @@ function relBuild() {
           if (qc && (r.qc || "Unreviewed") !== qc) return;
           const { center, frame } = relPose(...onSource(t,r,o.items[i][0]));
           const pos = grid.encode(center, version);
-          groups[+!!frame].push({
+          if(!frame&&$('#ioMissing').value==='omit')return;
+          const oriented=frame?grid.transform(frame):$('#ioMissing').value==='zero'?Runtime.relMatrix([0,0,0]):null;
+          groups[+!!oriented].push({
+            grid,center,rec:r,doc:o.starDoc,index:r.starIndex,
             name,
             pos,
             cls: o.starClass ?? j + 1,
-            frame: frame && grid.transform(frame),
+            frame: oriented,
             rel: r.rel,
             tubeId: r.tubeId ?? null,
             trackLength: r.trackLength ?? null,
@@ -459,6 +463,24 @@ function relBuild() {
       });
   }
   const files = [];
+  const all=groups.flat(),mode=$('#ioMode').value;
+  const bake=$('#ioOrigin').value==='bake';
+  const imported=all.filter(x=>x.doc&&x.rec.starId===x.doc.id);
+  const sources=new Map(imported.map(x=>[x.doc.id,x.doc]));
+  const compatible=all.length&&imported.length===all.length&&sources.size===1&&all.every(x=>x.rec.starVersion===version);
+  if(mode==='patch'&&!compatible)throw Error('Patch needs one imported STAR, matching format and no new picks.');
+  if(mode!=='new'&&compatible&&$('#ioMissing').value!=='zero'){
+    const doc=Runtime.relParse(imported[0].doc.text);
+    const result=ScientificIO.patchParticles(doc,all,{bake});
+    const diff='Patch · '+result.deleted+' excluded · '+result.coordinates+' coordinates · '+result.angles+' poses · '+(bake?'baked':'offsets preserved');
+    $('#ioDiff').textContent=diff;
+    $('#relText').hidden=false;
+    $('#relText').textContent=result.text.split('\n',35).join('\n');
+    relMsg(names.size+' tomograms · '+groups[1].length+' oriented · '+groups[0].length+' centers');
+    return [['patched.star',result.text]];
+  }
+  if(mode==='patch')throw Error('Use a new table to add missing angle columns.');
+  $('#ioDiff').textContent='New table · '+all.length+' rows · source metadata omitted · display centers (offsets applied)';
   groups.forEach((rows, i) => {
     if (rows.length)
       files.push([

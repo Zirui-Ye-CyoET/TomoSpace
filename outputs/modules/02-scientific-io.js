@@ -200,7 +200,7 @@ const ScientificIO=(()=>{
     );
     return {
       name,
-      step: pixel * bin,
+      step: pixel * bin, outStep:pixel*out, pixel, out, size, dims,
       transform,
       encode: (p, v) => {
         const q = point(p, false);
@@ -321,6 +321,61 @@ const ScientificIO=(()=>{
     parts.push(doc.text.slice(end));
     return {text:parts.join(''),deleted,coordinates,angles};
   }
-  return {relFrame,relWrite,relParse,relStem,relMatch,relMatrix,relAngles,relApply,relGrid,patchStar};
+  const zero=[0,0,0];
+  const transpose=m=>m.map((_,i)=>m.map(x=>x[i]));
+  const combined=r=>product(relMatrix(r.a||zero),relMatrix(r.b||zero));
+  const equalFrame=(a,b)=>a.flat().every((n,i)=>Math.abs(n-b.flat()[i])<1e-9);
+  // Column basis. Leave the extraction rotation A fixed whenever B exists.
+  function decompose(r,frame){
+    if(equalFrame(combined(r),frame))return {a:r.a,b:r.b};
+    if(r.b)return {a:r.a,b:relAngles(product(transpose(relMatrix(r.a||zero)),frame))};
+    if(r.a)return {a:relAngles(frame),b:r.b};
+    throw Error('The original STAR has no pose columns. Export a new table.');
+  }
+  function flipRecord(r){
+    const out={...r};
+    if(r.tail&&r.head){out.head=r.tail.slice();out.tail=r.head.slice()}
+    if(r.tangent)out.tangent=mul(r.tangent,-1);
+    if(r.rel){
+      const [x,y,z]=combined(r.rel);
+      out.beforeFlip=structuredClone(r.rel);
+      out.rel={...r.rel,...decompose(r.rel,[x,mul(y,-1),mul(z,-1)])};
+    }
+    return out;
+  }
+  // Input centers are in the picking grid, frames in the source STAR basis.
+  function patchParticles(doc,selected,{bake=false}={}){
+    const changes=new Map(doc.rows.map(row=>[row.index,null]));
+    for(const {index,grid,center,frame} of selected){
+      const row=doc.rows[index];
+      if(!row||changes.get(index)!==null)throw Error('Missing or duplicate source row');
+      if(row.name!==grid.name)throw Error('Source mapping changed. Check the STAR name.');
+      const patch={},put=(names,values)=>names.forEach((k,i)=>patch[k]=values[i]);
+      const restored=grid.decode(row);
+      const oldA=relMatrix(row.a||zero);
+      let A=oldA;
+      if(frame){
+        const angles=decompose(row,frame);
+        if(angles.a){put(abc.map(k=>'TomoSubtomogram'+k),angles.a);A=relMatrix(angles.a)}
+        if(angles.b)put(abc.map(k=>'Angle'+k),angles.b);
+      }else if(row.a||row.b)throw Error('Orientation was removed. Export a new table.');
+      const v=row.centered?5:3;
+      const pos=grid.encode(center,v),delta=sub(pos,grid.encode(restored.center,v));
+      const keys=xyz.map(k=>row.centered?'CenteredCoordinate'+k+'Angst':'Coordinate'+k);
+      const origins=xyz.map(k=>'Origin'+k+'Angst'),px=xyz.map(k=>'Origin'+k);
+      const has=k=>row.columns.includes('_rln'+k);
+      if(bake){
+        put(keys,pos);
+        for(const k of origins.concat(px))if(has(k))patch[k]=0;
+      }else if(origins.every(has)){
+        const shift=sub(relApply(oldA,row.origin),mul(delta,row.centered?1:grid.outStep));
+        put(origins,relApply(transpose(A),shift));
+      }else if(!row.centered&&px.every(has))put(px,sub(row.px,delta));
+      else if(delta.some(n=>Math.abs(n)>1e-9))put(keys,add(row.pos,delta));
+      changes.set(index,patch);
+    }
+    return patchStar(doc,changes);
+  }
+  return {combined,flipRecord,patchParticles,relFrame,relWrite,relParse,relStem,relMatch,relMatrix,relAngles,relApply,relGrid,patchStar};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=ScientificIO;
