@@ -132,6 +132,10 @@
 <input hidden type="file" multiple accept=".star" id="relInput"><input hidden type="file" webkitdirectory multiple id="relDir">
 <select id="relSet" hidden aria-label="Optimisation set"></select>
 <small id="relSummary">Load particles, tomograms or an optimisation set with its referenced files.</small>
+<button id="peetOpen">Import PEET · MOTL + XYZ / MOD</button>
+<input hidden multiple type="file" accept=".csv,.xyz,.mod" id="peetFiles">
+<label><input type="checkbox" id="modHalf"> Legacy IMOD XY +0.5</label>
+<label><input type="checkbox" id="motlSubtract"> Subtract stored Origin offsets on import</label>
 <details id="relMapping"><summary>GRID &amp; MATCHES</summary><small>Check bin-1 size and crop offsets before import. XYZ triples use spaces.</small><div id="relMaps"></div></details>
 <label>R3 STAR bin<input type="number" min="0.01" step="any" value="1" id="relOut"></label>
 <button id="relImport" disabled>Append matched particles</button>
@@ -160,7 +164,7 @@
 <div class="selRow"><button id="relPreview">Preview STAR</button><button id="relSave" class="on">Export STAR</button></div>
 <small id="relStatus" role="status"></small><pre id="relText" hidden></pre></details>
 <details id="annOutputs"><summary>EXPORT OPTIONS</summary>
-<label><input id="annAccepted" type="checkbox"> Accepted only</label>
+<label><input type="checkbox" id="legacyMOTL"> Legacy stalkInit +Y (axis only)</label><label><input id="annAccepted" type="checkbox"> Accepted only</label>
 <label><input id="annRoll" type="checkbox"> Randomize axial roll</label>
 </details><small id="annCounts"></small>
 <button id="annExport">Export particles · ZIP</button></details>

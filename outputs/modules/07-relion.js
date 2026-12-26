@@ -531,3 +531,20 @@ $("#relSave").onclick = () =>
     }
   });
 
+
+$('#peetOpen').onclick=()=>$('#peetFiles').click();
+$('#peetFiles').onchange=e=>relGuard(async()=>{
+  const files=[...e.target.files],source=volume,target=currentTomo;
+  e.target.value='';
+  const csv=files.find(f=>/\.csv$/i.test(f.name));
+  const xyz=files.find(f=>/\.(xyz|mod)$/i.test(f.name));
+  if(files.length!==2||!csv||!xyz)throw Error('Select one MOTL CSV and one XYZ or MOD');
+  const points=/\.mod$/i.test(xyz.name)?ScientificIO.readPoints(await xyz.arrayBuffer(),$('#modHalf').checked):ScientificIO.readXYZ(await xyz.text());
+  const rows=ScientificIO.readMotl(await csv.text(),points,{offsetSign:$('#motlSubtract').checked?-1:1});
+  if(!source||target!==currentTomo||volume!==source||!modOn||annDraft||target?.variant||source.offsetXYZ?.some(Boolean))throw Error('Open the original grid and finish the current edit first');
+  if(rows.some(({center})=>center.some((x,i)=>!Number.isFinite(x)||x<0||x>D[i]-1)))throw Error('Point outside volume. Check grid and offsets.');
+  const o=demoObject('PEET',0,typeColors[0],10,rows.map(x=>[x.center]));
+  o.paired=true;o.records=rows.map(x=>({...x.r,uid:Runtime.annotationId()}));
+  modRemember();objects.push(o);modChoose(o,0);touchProject();
+  relMsg('Imported '+rows.length+' PEET particles');
+});

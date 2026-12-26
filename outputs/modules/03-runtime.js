@@ -1866,19 +1866,8 @@ var Runtime = (function(exports) {
     Object.assign(record, { tail, head });
     center.splice(0, 3, ...midpoint(tail, head));
   }
-  function motiveAngles(axis, roll = 0) {
-    const [x, y, z] = axis, h = Math.hypot(x, y), n = Math.hypot(h, z);
-    if (!n) throw Error("Missing axis");
-    const a = h ? Math.atan2(-x, y) : -Math.PI / 2, b = Math.atan2(z, h);
-    const c = Math.cos(roll), s = Math.sin(roll), v = Math.cos(b), w = Math.sin(b);
-    const u = Math.cos(a), t = Math.sin(a), d = v * c;
-    const theta = Math.acos(Math.max(-1, Math.min(1, d)));
-    const singular = Math.abs(Math.sin(theta)) < 3e-8;
-    const phi = singular ? Math.atan2(Math.sign(d) * (t * c + u * w * s), u * c - t * w * s) : Math.atan2(-v * s, w);
-    const psi = singular ? 0 : Math.atan2(u * s + t * w * c, u * w * c - t * s);
-    return [phi, psi, theta].map((r) => r * 180 / Math.PI);
-  }
-  function particleTables(o, spacing, accepted = false, random = false) {
+  const {motiveAngles}=ScientificIO;
+  function particleTables(o, spacing, accepted = false, random = false, legacy = false) {
     const rows = [], axes = [], motl = [
       "CCC,reserved,reserved,pIndex,wedgeWT,adjCCC,NA,NA,NA,NA,xOffset,yOffset,zOffset,NA,NA,oldClass,EulerZ(1),EulerZ(3),EulerX(2),class,CREATED WITH TomoSpace"
     ];
@@ -1898,7 +1887,10 @@ var Runtime = (function(exports) {
         axes.push(axis.join(","));
         row.index = axes.length;
         row.roll = random ? Math.random() * Math.PI * 2 : 0;
-        motl.push(
+        if(!legacy){
+          const frame=relFrame(r,[1,1,1],row.roll*180/Math.PI);
+          motl.push(ScientificIO.motlRow(row.index,relAngles(frame),[0,0,0],r.cls??o.starClass??0));
+        }else motl.push(
           [
             1,
             0,
@@ -2224,170 +2216,8 @@ var Runtime = (function(exports) {
       }
       return data;
     }
-    function encodeMod(models = ctx.objects) {
-      const enc = new TextEncoder(), parts = [];
-      function block(n) {
-        const bytes = new Uint8Array(n), dv = new DataView(bytes.buffer);
-        parts.push(bytes);
-        return {
-          str: (i, len, t) => enc.encodeInto(t, bytes.subarray(i, i + len)),
-          int: (i, v) => dv.setInt32(i, v),
-          flt: (i, v) => dv.setFloat32(i, v),
-          bytes
-        };
-      }
-      const h = block(240), [sx, , sz] = ctx.metric();
-      h.str(0, 8, "IMODV1.2");
-      h.str(8, 127, ctx.source());
-      ctx.D.forEach((n, i) => h.int(136 + i * 4, n));
-      h.int(148, models.length);
-      h.int(152, 15872);
-      h.int(156, 1);
-      h.int(160, 1);
-      h.int(168, 255);
-      h.flt(184, 1);
-      h.flt(188, 1);
-      h.flt(192, sx > 0 && sz > 0 ? sz / sx : 1);
-      h.int(196, models.length ? 0 : -1);
-      h.int(200, -1);
-      h.int(204, -1);
-      h.int(208, 3);
-      h.int(212, 128);
-      h.flt(216, sx > 0 ? sx : 1);
-      h.int(220, sx > 0 ? -10 : 0);
-      for (const o of models) {
-        const b = block(180);
-        b.str(0, 4, "OBJT");
-        b.str(4, 63, o.name);
-        b.int(132, o.items.length);
-        b.int(136, [536, 24, 0][o.type] | (o.shown ? 0 : 2));
-        for (let j = 0; j < 3; j++)
-          b.flt(
-            148 + 4 * j,
-            parseInt(o.color.slice(1 + 2 * j, 3 + 2 * j), 16) / 255
-          );
-        b.int(160, o.type ? 0 : Math.round(o.size));
-        b.bytes[164] = 1;
-        b.bytes[165] = 3;
-        b.bytes[166] = b.bytes[167] = ctx.clamp(Math.round(o.width), 1, 255);
-        o.items.forEach((pts, i) => {
-          const c = block(20 + 12 * pts.length);
-          c.str(0, 4, "CONT");
-          c.int(4, pts.length);
-          if (pts.some((p) => p[2] !== pts[0][2])) c.int(8, 16);
-          pts.forEach(
-            (p, j) => p.forEach(
-              (n, k) => c.flt(20 + j * 12 + k * 4, n + (k === 2 ? 0 : 0.5))
-            )
-          );
-          const label = enc.encode(o.names[i]), len = Math.ceil((label.length + 1) / 4) * 4, l = block(16 + len);
-          l.str(0, 4, "LABL");
-          l.int(4, len + 8);
-          l.int(12, len);
-          l.bytes.set(label, 16);
-        });
-      }
-      block(4).str(0, 4, "IEOF");
-      return new Blob(parts, { type: "application/octet-stream" });
-    }
-    function decodeMod(buffer) {
-      const d = new DataView(buffer), dec = new TextDecoder(), list = [], notes = /* @__PURE__ */ new Set();
-      let pos = 0, o, remaining = 0, last = [], ended = false;
-      function take(n) {
-        if (n < 0 || pos + n > d.byteLength) throw Error("Truncated IMOD file");
-        pos += n;
-        return pos - n;
-      }
-      const int = () => d.getInt32(take(4)), flt = () => d.getFloat32(take(4));
-      const str = (n) => dec.decode(new Uint8Array(buffer, take(n), n)).split("\0")[0];
-      if (!/^IMODV1\.[12]$/.test(str(8))) throw Error("Unsupported IMOD version");
-      take(128);
-      const dimensions = [int(), int(), int()], count = int(), flags = int();
-      if (!(flags & 1024)) notes.add("Legacy Z");
-      take(84);
-      while (pos < buffer.byteLength) {
-        const tag = str(4);
-        if (tag === "IEOF") {
-          ended = true;
-          break;
-        }
-        if (tag === "OBJT") {
-          if (remaining) throw Error("Missing contours");
-          const name = str(64);
-          take(64);
-          remaining = int();
-          const f = int(), type = f & 512 ? 0 : f & 8 ? 1 : 2;
-          take(8);
-          const color = "#" + [flt(), flt(), flt()].map(
-            (n) => ctx.clamp(Math.round(n * 255), 0, 255).toString(16).padStart(2, "0")
-          ).join("");
-          const radius = int();
-          take(2);
-          const width = d.getUint8(take(1));
-          take(13);
-          o = ctx.demoObject(
-            name || "Object " + (list.length + 1),
-            type,
-            color,
-            ctx.clamp(radius || 5, 1, 100)
-          );
-          o.width = ctx.clamp(width || 1, 1, 12);
-          o.shown = !(f & 2);
-          list.push(o);
-          last = [];
-        } else if (tag === "CONT") {
-          if (!o || remaining-- <= 0) throw Error("Unexpected contour");
-          const n = int(), cf = int();
-          take(8);
-          if (n < 0 || 12 * n > buffer.byteLength - pos)
-            throw Error("Invalid point count");
-          if (cf & 8 && o.type === 2) notes.add("Open contour in closed object");
-          if (!n) notes.add("Empty contours");
-          last = [];
-          for (let i = 0; i < n; i++) {
-            if (!i || !o.type) last.push(ctx.appendInstance(o, true));
-            const p = [
-              flt() - 0.5,
-              flt() - 0.5,
-              flt() - (flags & 1024 ? 0 : 0.5)
-            ];
-            o.items[last.at(-1)].push(p);
-          }
-        } else if (tag === "MESH") {
-          const verts = int(), indices = int();
-          if (verts < 0 || indices < 0) throw Error("Invalid mesh");
-          take(8 + 12 * verts + 4 * indices);
-          notes.add("Mesh skipped");
-        } else {
-          const len = int(), end = pos + len;
-          if (len < 0 || end > buffer.byteLength) throw Error("Invalid " + tag);
-          if (tag === "LABL" && last.length) {
-            const n = int(), text = str(int());
-            if (text && last.length === 1) o.names[last[0]] = text;
-            for (let j = 0; j < n; j++) {
-              const i = int(), label = str(int());
-              if (!o.type && label && last[i] != null) o.names[last[i]] = label;
-            }
-            if (pos > end) throw Error("Invalid label");
-          }
-          if (tag === "SIZE") notes.add("Object radius only");
-          pos = end;
-        }
-      }
-      if (!ended || remaining || count !== list.length)
-        throw Error("Incomplete IMOD model");
-      if (notes.has("Mesh skipped") && !list.some((x) => x.items.length))
-        throw Error("Mesh-only model");
-      return {
-        format: "TomoSpace.Model",
-        version: 1,
-        dimensions,
-        objects: list,
-        notes: [...notes],
-        active: 0,
-        instance: -1
-      };
-    }
+    function encodeMod(models=ctx.objects,half=false){return ScientificIO.encodeMod(ctx,models,half)}
+    function decodeMod(buffer,half=false){return ScientificIO.decodeMod(ctx,buffer,half)}
     function starSpacing() {
       const s = ctx.metric();
       if (!s.every((x) => Number.isFinite(x) && x > 0))

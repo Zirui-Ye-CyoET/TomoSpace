@@ -464,7 +464,7 @@ async function particleBundle(o, accepted, random) {
     o,
     metric(),
     accepted,
-    random,
+    random, $("#legacyMOTL").checked,
   );
   const zip = roiArchive("Particles/"),
     files = new Map();
@@ -472,7 +472,7 @@ async function particleBundle(o, accepted, random) {
   const mod = (name, pts, type = 0) =>
     files.set(
       name + ".mod",
-      encodeMod([demoObject(name, type, o.color, type ? 2 : o.size, pts)]),
+      encodeMod([demoObject(name, type, o.color, type ? 2 : o.size, pts)],$("#modHalf").checked),
     );
   add("coordinates.csv", coords);
   mod("all_centers", [rows.map((r) => r.center)]);
@@ -498,10 +498,10 @@ async function particleBundle(o, accepted, random) {
         dimensions: D,
         spacing: metric(),
         offset: volume?.offsetXYZ,
-        coordinates: "zero-based XYZ voxel centers; IMOD XY +0.5",
-        reference: "Y",
+        coordinates: $("#modHalf").checked?"IMOD XY +0.5":"point2model XYZ",
+        reference: $("#legacyMOTL").checked?"Y":"Z",
         axis: "head minus tail in voxel coordinates",
-        roll: random ? "random radians" : "fixed zero",
+        roll: random ? "random radians" : "stored frame or zero",
         rows,
       },
       null,

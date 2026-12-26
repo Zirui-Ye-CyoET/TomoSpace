@@ -2325,7 +2325,7 @@ async function saveModel(format){
  if(currentTomo?.variant&&['r3','r5'].includes(format)){modelStatus.textContent="Use RELION · STA for original-grid coordinates.";return}
  const name=modelStem()+({mod:'.mod',r3:'.relion3.star',r5:'.relion5.star',native:'.model.json'})[format],rev=modelRevision
  try{
-  const blob=format==='mod'?encodeMod():format==='native'?new Blob([nativeModel()],{type:'application/json'}):encodeStar(format==='r5'?5:3)
+  const blob=format==='mod'?encodeMod(objects,$('#modHalf').checked):format==='native'?new Blob([nativeModel()],{type:'application/json'}):encodeStar(format==='r5'?5:3)
   const coords=format!=='native'&&items.length?particleCoordinates():null
   const companion=file=>new Blob([JSON.stringify({...coords,modelFile:file})],{type:'application/json'})
   if(!chosen&&!serverActive()){
@@ -2370,7 +2370,7 @@ async function openModel(file,star=null,tomo=null){
    }
    tomo=star.groups.keys().next().value
   }
-  const data=validateModel(star?starModel(star,tomo):file?(/\.mod$/i.test(file.name)?decodeMod(await file.arrayBuffer()):JSON.parse(await file.text())):
+  const data=validateModel(star?starModel(star,tomo):file?(/\.mod$/i.test(file.name)?decodeMod(await file.arrayBuffer(),$('#modHalf').checked):JSON.parse(await file.text())):
     JSON.parse(await recoveryStore(recoveryKey())||await recoveryStore(JSON.stringify([source(),D,volume?.offsetXYZ]))||'null'))
   if(volume!==sourceVolume||!modOn)return
   const apply=async()=>{
