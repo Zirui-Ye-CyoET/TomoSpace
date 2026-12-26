@@ -137,7 +137,7 @@ const ScientificIO=(()=>{
         rows.push({
           index:rows.length,columns,cells,
           rawRow:Object.fromEntries(columns.map((k,j)=>[k,cells[j].raw])),
-          pixel:Number(o.TomoTiltSeriesPixelSize??o.DetectorPixelSize)||null,
+          pixel:pixelField(centered?o.TomoTiltSeriesPixelSize:o.DetectorPixelSize),
           tiltPrior:o.AngleTiltPrior,psiPrior:o.AnglePsiPrior,
           name,
           pos,
@@ -170,6 +170,15 @@ const ScientificIO=(()=>{
     if (match.length > 1) throw Error("Ambiguous match: " + file);
     return match[0];
   }
+  function pixelField(value){
+    if(value==null)return null;
+    if(!(num(value)>0))throw Error('STAR pixel size must be positive');
+    return Number(value);
+  }
+  function checkSampling(name,actual,expected){
+    if(!Number.isFinite(expected)||expected<=0||!Number.isFinite(actual)||Math.abs(actual/expected-1)>0.005)
+      throw Error(name+': sampling mismatch. Expected '+expected+' Å/px, found '+actual+' Å/px. Check binning and pixel size.');
+  }
   function relGrid({
     dims,
     spacing,
@@ -185,10 +194,9 @@ const ScientificIO=(()=>{
     const steps = [bin, pixel, out, ...size, ...dims];
     if (!name.trim() || [size, dims, spacing, offset, sign].some((v) => v.length !== 3) || !size.every(Number.isInteger) || steps.some((x) => !Number.isFinite(x) || x <= 0) || !offset.every(Number.isFinite) || !sign.every((x) => Math.abs(x) === 1))
       throw Error("Check name, binning, dimensions and pixel size");
-    if (!confirmed && (dims.some((x, i) => Math.abs(x * bin - size[i]) > 1e-3) || spacing.some((x) => !(x > 0) || Math.abs(x / (pixel * bin) - 1) > 5e-3)))
-      throw Error(
-        name + ": grid mismatch. Check crop, pixel size and flips, then confirm mapping."
-      );
+    spacing.forEach((x,i)=>checkSampling(name+' ('+xyz[i]+')',x,pixel*bin));
+    if(!confirmed&&dims.some((x,i)=>Math.abs(x*bin-size[i])>1e-3))
+      throw Error(name+': dimensions differ. Check crop offsets and confirm the crop mapping.');
     const point = (p, inverse) => p.map((x, k) => {
       const origin = offset[k] + (sign[k] < 0 ? (dims[k] - 1) * bin : 0);
       return inverse ? (x - origin) * sign[k] / bin : origin + sign[k] * x * bin;
@@ -211,6 +219,7 @@ const ScientificIO=(()=>{
         return q.map((x, i) => v === 5 ? (x - size[i] / 2) * pixel : x / out);
       },
       decode: (row) => {
+        if(row.pixel!=null)checkSampling(name,row.pixel,row.centered?pixel:pixel*out);
         const A = relMatrix(row.a || [0, 0, 0]);
         const shift = relApply(A, row.origin);
         const q = row.pos.map(
@@ -259,13 +268,20 @@ const ScientificIO=(()=>{
       keys.push("HelicalTubeID", "HelicalTrackLengthAngst");
       if (directed) keys.push("AngleTiltPrior", "AnglePsiPrior");
     }
+    const isR5=v===5;
+    const optics=isR5&&rows.every(r=>Number.isSafeInteger(r.optics)&&r.optics>0);
+    if(isR5)keys.push('ParticleID','TomoParticleName','TomoTiltSeriesPixelSize');
+    if(optics)keys.push('OpticsGroup');
+    let serial=0;
+    const sampling=new Map();
     const lines = [
+      ...(isR5?['# version 50001','']:[]),
       v === 5 ? "data_particles" : "data_",
       "",
       "loop_",
       ...keys.map((k, i) => "_rln" + k + " #" + (i + 1))
     ];
-    for (const { name, pos, frame, cls, rel, tubeId, trackLength } of rows) {
+    for (const { name, pos, frame, cls, rel, tubeId, trackLength, grid, pixel, optics:group } of rows) {
       if (!!frame !== directed)
         throw Error("Separate undirected particles before writing STAR");
       const values = [...pos, cls];
@@ -285,9 +301,17 @@ const ScientificIO=(()=>{
           values.push(prior[1], prior[2]);
         }
       }
-      lines.push(
-        [quote(name), ...values.map((n) => Number(num(n).toFixed(9)))].join(" ")
-      );
+      const fields=[quote(name), ...values.map(n=>Number(num(n).toFixed(9)))];
+      if(isR5){
+        const step=pixelField(grid?.pixel??pixel);
+        if(step===null)throw Error(name+': provide the bin-1 pixel size');
+        if(sampling.has(name))checkSampling(name,step,sampling.get(name));
+        sampling.set(name,step);
+        serial++;
+        fields.push(serial,quote(name+'/'+serial),step);
+        if(optics)fields.push(group);
+      }
+      lines.push(fields.join(' '));
     }
     return lines.join("\n") + "\n";
   }
@@ -711,6 +735,6 @@ const ScientificIO=(()=>{
       }
       throw Error("No RELION XYZ particle loop");
     }
-  return {starValue,encodeStar,readStar,convertPick,relion3,peetBundle,safeName,encodeMod,decodeMod,pointModel,readPoints,readXYZ,readMotl,peetAngles,fromPeet,motlRow,motlHeader,motiveAngles,combined,flipRecord,patchParticles,relFrame,relWrite,relParse,relStem,relMatch,relMatrix,relAngles,relApply,relGrid,patchStar};
+  return {checkSampling,starValue,encodeStar,readStar,convertPick,relion3,peetBundle,safeName,encodeMod,decodeMod,pointModel,readPoints,readXYZ,readMotl,peetAngles,fromPeet,motlRow,motlHeader,motiveAngles,combined,flipRecord,patchParticles,relFrame,relWrite,relParse,relStem,relMatch,relMatrix,relAngles,relApply,relGrid,patchStar};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=ScientificIO;

@@ -66,7 +66,7 @@ function relMaps() {
       size: "Bin-1 XYZ",
       offset: "Offset px",
       sign: "Signs ±1",
-      confirmed: "Confirm grid override",
+      confirmed: "Confirm crop mapping",
     })) {
       const el = document.createElement("label"),
         input = document.createElement("input");
@@ -168,14 +168,21 @@ async function relRead(files) {
       .map((name) => ({ name })),
   );
   const matches = [];
+  let r3bin=null;
   for (const t of tomos) {
     const m = Runtime.relMatch(t.name, candidates);
     if (!m) continue;
     const patch = { name: m.name };
     const pixels=[...new Set(rows.filter(r=>r.name===m.name&&r.pixel>0).map(r=>r.pixel))];
-    if(!m.size&&pixels.length===1){
-      const b=+binInfo(t)||1;
-      patch.pixel=rows[0].centered?pixels[0]:pixels[0]/b;
+    if(pixels.length>1)throw Error(m.name+': conflicting STAR pixel sizes');
+    if(m.size&&pixels.length&&rows[0].centered)ScientificIO.checkSampling(m.name,pixels[0],m.pixel);
+    if(pixels.length&&!rows[0].centered){
+      const base=m.pixel??relInfo(t).pixel;
+      const ratio=pixels[0]/base;
+      if(r3bin!==null)ScientificIO.checkSampling(m.name,pixels[0],base*r3bin);
+      else r3bin=ratio;
+    }else if(!m.size&&pixels.length){
+      patch.pixel=pixels[0];
       patch.confirmed=false;
     }
     if (m.size)
@@ -187,6 +194,7 @@ async function relRead(files) {
       });
     matches.push([t, patch]);
   }
+  if(r3bin!==null)$("#relOut").value=r3bin;
   for (const [t, patch] of matches) t.relGrid = { ...t.relGrid, ...patch };
   if (matches.length) touchProject();
   relRows = rows;
@@ -433,7 +441,7 @@ $("#relApply").onclick = () =>
     relMsg("Adjusted " + edits.length + " frames");
   });
 for(const id of ['ioMode','ioOrigin','ioMissing','ioLayout','peetOffsets'])$('#'+id).onchange=()=>{relClear();$('#ioDiff').textContent='Preview again'};
-function relBuild() {
+function relBuild(review={}) {
   relClear();$("#ioDiff").textContent="";
   if (annDraft) throw Error("Finish or cancel the current pick");
   const version = +$("#relVersion").value,
@@ -473,8 +481,17 @@ function relBuild() {
   const compatible=all.length&&imported.length===all.length&&sources.size===1&&all.every(x=>x.rec.starVersion===version);
   if(!all.length)throw Error('No matching particles');
   const layout=$('#ioLayout').value;
+  const reduction=imported.length ? [
+    'Export compatibility warning',
+    'Imported particles: '+imported.length+' | New picks: '+(all.length-imported.length),
+    'Source files: '+sources.size,
+    'This conversion can discard source IDs, priors, offsets, optics and other metadata.',
+    'Use Patch source STAR on one matching source to preserve columns.',
+    'Continue with reduced metadata?'
+  ].join('\n') : '';
   if(layout!=='normal'||(version===3&&!(mode!=='new'&&compatible&&$('#ioMissing').value!=='zero'))){
     if(mode==='patch')throw Error('Use combined output to patch a source STAR.');
+    review.warning=reduction;
     const peet=layout==='peet';
     if(!peet&&version!==3)throw Error('Select RELION 3 for per-tomogram STAR output');
     const docs=new Map(), ordered=all.slice();
@@ -511,6 +528,7 @@ function relBuild() {
     const doc=Runtime.relParse(imported[0].doc.text);
     const result=ScientificIO.relWrite(doc,all,{bake});
     const diff='Patch · '+result.deleted+' excluded · '+result.coordinates+' coordinates · '+result.angles+' poses · '+(bake?'baked':'offsets preserved');
+    if(result.deleted)review.warning=diff+'\nRows outside the selection will be omitted. Export this subset?';
     $('#ioDiff').textContent=diff;
     $('#relText').hidden=false;
     $('#relText').textContent=result.text.split('\n',35).join('\n');
@@ -518,6 +536,14 @@ function relBuild() {
     return [['patched.star',result.text]];
   }
   if(mode==='patch')throw Error('Use a new table to add missing angle columns.');
+  review.warning=reduction;
+  const originals=new Map();
+  for(const x of imported){
+    if(!originals.has(x.doc.id))originals.set(x.doc.id,Runtime.relParse(x.doc.text).rows);
+    const source=originals.get(x.doc.id)[x.index];
+    if(!source)throw Error('Source row unavailable');
+    x.optics=Number(source.rawRow._rlnOpticsGroup);
+  }
   $('#ioDiff').textContent='New table · '+all.length+' rows · source metadata omitted · display centers (offsets applied)';
   groups.forEach((rows, i) => {
     if (rows.length)
@@ -544,10 +570,11 @@ function relBuild() {
 $("#relPreview").onclick = () => relGuard(relBuild);
 $("#relSave").onclick = () =>
   relGuard(async () => {
-    const files = relBuild(),
+    const review={}, files = relBuild(review),
       dir = directoryKey,
       src = volume,
       target = chosen;
+    if(review.warning&&!confirm(review.warning)){relMsg('Export cancelled. No files written.');return}
     let blob,
       name = "relion" + $("#relVersion").value + "_";
     if (files.length === 1 && $("#ioLayout").value==="normal") {

@@ -136,7 +136,7 @@
 <input hidden multiple type="file" accept=".csv,.xyz,.mod" id="peetFiles">
 <label><input type="checkbox" id="modHalf"> Legacy IMOD XY +0.5</label>
 <label><input type="checkbox" id="motlSubtract"> Subtract stored Origin offsets on import</label>
-<details id="relMapping"><summary>GRID &amp; MATCHES</summary><small>Check bin-1 size and crop offsets before import. XYZ triples use spaces.</small><div id="relMaps"></div></details>
+<details id="relMapping"><summary>GRID &amp; MATCHES</summary><small>Bin-1 Å/px × picking bin must match the volume voxel size. Confirm crop offsets in bin-1 pixels. XYZ triples use spaces.</small><div id="relMaps"></div></details>
 <label>R3 STAR bin<input type="number" min="0.01" step="any" value="1" id="relOut"></label>
 <button id="relImport" disabled>Append matched particles</button>
 <label>Layout<select id="ioLayout"><option value="normal">Combined STAR</option><option value="split">RELION 3 by tomogram</option><option value="peet">PEET bundle by tomogram</option></select></label>
