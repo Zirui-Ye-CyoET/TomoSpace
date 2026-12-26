@@ -109,6 +109,11 @@ function file(name, nx = 64, mask = false, offset = 0) {
     assert.match(await p.textContent("#relStatus"), /Appended 2/);
     await p.click("#relPreview");
     assert.match(await p.textContent("#relStatus"), /3 oriented/);
+    await p.selectOption("#ioLayout","peet");
+    await p.click("#relPreview");
+    assert.match(await p.textContent("#relText"), /_coords.csv/);
+    assert.match(await p.textContent("#relText"), /_angles.csv/);
+    await p.selectOption("#ioLayout","normal");
     const event = p.waitForEvent("download");
     await p.click("#relSave");
     const download = await event;

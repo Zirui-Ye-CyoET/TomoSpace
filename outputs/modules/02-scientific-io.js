@@ -237,7 +237,9 @@ const ScientificIO=(()=>{
       }
     };
   }
-  function relWrite(rows, v, quote) {
+  function relWrite(rows, v, quote=starValue) {
+    // Document overload keeps the original columns. Arrays create a fresh table.
+    if(!Array.isArray(rows)&&rows?.loops)return patchParticles(rows,v,typeof quote==='object'?quote:{});
     if (!rows.length) throw Error("No particles match the selection");
     const directed = !!rows[0].frame;
     const keys = [
@@ -634,6 +636,81 @@ const ScientificIO=(()=>{
       [prefix+'_coords.csv',text(r=>r.pos)]
     ];
   }
-  return {convertPick,relion3,peetBundle,safeName,encodeMod,decodeMod,pointModel,readPoints,readXYZ,readMotl,peetAngles,fromPeet,motlRow,motlHeader,motiveAngles,combined,flipRecord,patchParticles,relFrame,relWrite,relParse,relStem,relMatch,relMatrix,relAngles,relApply,relGrid,patchStar};
+    function starValue(t) {
+      if (!t || /[\r\n]/.test(t)) throw Error("Invalid tomogram name");
+      if (!/[\s#'"]|^[_;]/.test(t) && !/^(data_|loop_|stop_)/i.test(t)) return t;
+      const quote = t.includes("'") ? '"' : "'";
+      if (t.includes(quote)) throw Error("Invalid quotes in tomogram name");
+      return quote + t + quote;
+    }
+    function encodeStar(version,objects,D,name,spacing) {
+      const centered = version === 5;
+      const tomo = starValue(name);
+      const cols = [
+        centered ? "TomoName" : "MicrographName",
+        ...["X", "Y", "Z"].map(
+          (axis) => centered ? "CenteredCoordinate" + axis + "Angst" : "Coordinate" + axis
+        ),
+        "ClassNumber"
+      ];
+      const lines = [
+        centered ? "data_particles" : "data_",
+        "",
+        "loop_",
+        ...cols.map((c, i) => "_rln" + c + " #" + (i + 1))
+      ];
+      const reserved = new Set(
+        objects.map((o) => o.starClass).filter((n) => Number.isSafeInteger(n) && n > 0)
+      ), used = /* @__PURE__ */ new Set();
+      let next = 1;
+      for (const o of objects) {
+        if (o.type || !o.items.length) continue;
+        while (reserved.has(next) || used.has(next)) next++;
+        const cls = reserved.has(o.starClass) && !used.has(o.starClass) ? o.starClass : next;
+        used.add(cls);
+        for (const [p] of o.items) {
+          const xyz2 = p.map(
+            (x, i) => centered ? (x - D[i] / 2) * spacing[i] : x
+          );
+          lines.push(
+            [tomo, ...xyz2.map((n) => Number(n.toFixed(8))), cls].join(" ")
+          );
+        }
+      }
+      if (!used.size) throw Error("No particles");
+      return new Blob([lines.join("\n") + "\n"], { type: "text/plain" });
+    }
+    function readStar(text,fallback) {
+      const words = text.match(/#[^\n]*|'[^'\n]*'|"[^"\n]*"|[^\s]+/g)?.filter((t) => t[0] !== "#") || [];
+      const unquote = (t) => /^['"]/.test(t) ? t.slice(1, -1) : t;
+      for (let i = 0; i < words.length; i++) {
+        if (words[i].toLowerCase() !== "loop_") continue;
+        const cols = [];
+        while (words[i + 1]?.startsWith("_")) cols.push(words[++i].toLowerCase());
+        const index = (name2) => cols.indexOf("_rln" + name2.toLowerCase());
+        const centered = index("CenteredCoordinateXAngst") >= 0;
+        const axes = ["X", "Y", "Z"].map(
+          (k) => index(centered ? "CenteredCoordinate" + k + "Angst" : "Coordinate" + k)
+        );
+        if (axes.some((k) => k < 0)) continue;
+        const name = index("TomoName") >= 0 ? index("TomoName") : index("MicrographName");
+        const groups = /* @__PURE__ */ new Map(), cls = index("ClassNumber"), id = index("TomoParticleName");
+        let j = i + 1;
+        while (j < words.length && !/^(?:data_|loop_|stop_|save_|_)/i.test(words[j])) {
+          if (j + cols.length > words.length) throw Error("Truncated STAR row");
+          const row = words.slice(j, j + cols.length).map(unquote);
+          j += cols.length;
+          const tomo = row[name] ?? fallback;
+          const xyz2 = axes.map((k) => row[k].trim() ? Number(row[k]) : NaN);
+          if (!xyz2.every(Number.isFinite))
+            throw Error("Invalid STAR coordinates");
+          if (!groups.has(tomo)) groups.set(tomo, []);
+          groups.get(tomo).push({ xyz: xyz2, group: row[cls] || "1", id: row[id] });
+        }
+        if (groups.size) return { groups, centered };
+      }
+      throw Error("No RELION XYZ particle loop");
+    }
+  return {starValue,encodeStar,readStar,convertPick,relion3,peetBundle,safeName,encodeMod,decodeMod,pointModel,readPoints,readXYZ,readMotl,peetAngles,fromPeet,motlRow,motlHeader,motiveAngles,combined,flipRecord,patchParticles,relFrame,relWrite,relParse,relStem,relMatch,relMatrix,relAngles,relApply,relGrid,patchStar};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=ScientificIO;

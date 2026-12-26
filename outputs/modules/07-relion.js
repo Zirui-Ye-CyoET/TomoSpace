@@ -505,10 +505,11 @@ function relBuild() {
     relMsg(names.size+' tomograms · '+groups[1].length+' oriented · '+groups[0].length+' centers');
     return files;
   }
+  if(mode==='patch'&&$('#ioMissing').value==='zero')throw Error('Zero angles requires a new table. Choose Keep or Oriented only to patch.');
   if(mode==='patch'&&!compatible)throw Error('Patch needs one imported STAR, matching format and no new picks.');
   if(mode!=='new'&&compatible&&$('#ioMissing').value!=='zero'){
     const doc=Runtime.relParse(imported[0].doc.text);
-    const result=ScientificIO.patchParticles(doc,all,{bake});
+    const result=ScientificIO.relWrite(doc,all,{bake});
     const diff='Patch · '+result.deleted+' excluded · '+result.coordinates+' coordinates · '+result.angles+' poses · '+(bake?'baked':'offsets preserved');
     $('#ioDiff').textContent=diff;
     $('#relText').hidden=false;

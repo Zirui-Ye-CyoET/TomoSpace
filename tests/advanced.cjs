@@ -55,6 +55,24 @@ const http=require('node:http');
    try{await mapValues(file,[[0,0,0]],{...source,origin:[1,0,0]},new AbortController().signal)}catch{check.guard=true}
    return check;
  });
+ const prior=await p.evaluate(()=>{
+   const tube=demoObject('Pose',0,typeColors[0],12,[40,48,56].map(z=>[[100,100,z]]));
+   objects.push(tube);modChoose(tube,0,false);
+   Runtime.identify(obj).records.forEach((r,i)=>{
+     const z=40+i*8,d=i===1?-1:1;
+     Object.assign(r,{tubeId:1,trackLength:i*80,tail:[100,100,z-d],head:[100,100,z+d],rel:{a:null,b:[37,i===1?180:0,0]}});
+   });
+   $('#filCleanSpacing').value=50*annSpacing()[0];
+   $('#filCleanAnalyze').click();
+   const before=structuredClone(obj.records);
+   $('#filCleanFixFlip').click();
+   return {before,after:obj.records};
+ });
+ assert.deepEqual(prior.after[1].beforeFlip,prior.before[1].rel);
+ assert.deepEqual(prior.after[0].rel,prior.before[0].rel);
+ assert.deepEqual(prior.after[2].rel,prior.before[2].rel);
+ await p.keyboard.press('Control+z');
+ assert.deepEqual(await p.evaluate(()=>obj.records),prior.before);
  console.log(result,errors)
  assert.deepEqual(errors,[]);
  assert.deepEqual(result,{selection:1,rejected:'Rejected',undo:true,unoriented:true,recomputed:true,area:true,trace:true,map:[.75,0],guard:true})

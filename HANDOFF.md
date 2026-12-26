@@ -1,3 +1,7 @@
+## v0.9.6
+
+ScientificIO runs in Node and the client. Test patch and conversion separately. The paired fixture is anonymized. Keep full reference directories outside Git. Review the new Windows Bridge on a Windows host before rollout.
+
 ## v0.9.5b
 
 Read docs/ARCHITECTURE.md and README.md first. Retired the legacy build and split Model and streaming responsibilities. Keep outputs as source. Package using python3 scripts/package.py.

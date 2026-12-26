@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.6
+
+- Preserve STAR tokens and separate origins on patch. Repair polarity in the local frame.
+- Exchange PEET MOTL, MOD and XYZ, export split RELION 3 and test paired reference files.
+- Restore guarded mask calibration and explain SSH forwarding denials.
+
 ## v0.9.5b
 
 - Unified the live modular client, worker decoder, version checks and packaging. Removed the stale parallel source tree.

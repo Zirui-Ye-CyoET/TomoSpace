@@ -31,6 +31,32 @@ class WorkspaceTest(unittest.TestCase):
     def call(self,action,**item):
         return lib.catalog(self.server,self.root,self.root,action,{'items':[item]})
 
+    def test_mask_header_confirmation_grid_and_undo(self):
+        mask=self.root/'mask.mrc'
+        original=mrc()
+        struct.pack_into('<3f',original,40,8,9,10)
+        self.source.write_bytes(original)
+        self.server.inputs=(self.source,mask)
+        def sync(confirm):
+            return lib.catalog(self.server,self.root,self.root,'sync_mask_spacing',
+                dict(index=1,source=0,confirmed=confirm,stamp=lib.stamp(mask.stat()),
+                     sourceStamp=lib.stamp(self.source.stat())))
+        for start,value in [(0,2),(64,1)]:
+            data=mrc()
+            struct.pack_into('<i',data,start,value)
+            mask.write_bytes(data)
+            with self.assertRaises(ValueError):sync(True)
+            self.assertEqual(mask.read_bytes(),data)
+        mask.write_bytes(mrc())
+        with self.assertRaises(ValueError):sync(False)
+        self.assertEqual(mask.read_bytes(),mrc())
+        info=sync(True)
+        self.assertEqual(mask.read_bytes()[40:52],original[40:52])
+        self.assertEqual(mask.read_bytes()[1024:],original[1024:])
+        self.assertEqual(self.source.read_bytes(),original)
+        lib.write_spacing(mask,info['stamp'],None,self.root,True)
+        self.assertEqual(mask.read_bytes(),mrc())
+
     def test_registration_repair_and_duplicate(self):
         rec=self.call('register',index=0,project='Virus')[0]
         self.assertEqual(rec['date'],'20261104')

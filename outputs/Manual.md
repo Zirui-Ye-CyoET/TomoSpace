@@ -1,4 +1,4 @@
-# TomoSpace 0.9.5b field guide
+# TomoSpace 0.9.6 field guide
 
 ## Current workstation workflow
 
@@ -113,7 +113,7 @@ Create a layer before experimenting. History retains up to 100 layer and selecti
 
 Press M in Navigate. In Object Properties choose Center only and Pick center, or Tail → Head. Middle-click adds directly. In Pick mode use left clicks. After the tail you can scroll to another depth. Click the head to commit one particle. Escape cancels a draft. Use Flip to swap endpoints. Select Move center, Move head or Move tail and right-click the new position. Review shows XY crops with batch ratings. Double-click to locate. Native Model JSON v2 keeps IDs, QC and named endpoints. Use new filenames when upgrading.
 
-Export particles writes a ZIP for the active object. Accepted only filters the output. Coordinates use loaded XYZ voxel centers. IMOD adds half a voxel in X and Y. Pair centroid.mod with pairs_InitMOTL.csv. Only directed rows have PEET outputs. all_centers.mod includes center-only particles. The reference is Y in voxel space. The optional random roll is an initialization and is recorded in radians. Verify polarity, anisotropy and row order with local PEET before research use. General STAR exports carry centers.
+Export particles writes a ZIP for the active object. Accepted only filters the output. Coordinates use loaded XYZ voxel centers. IMOD uses XYZ directly by default. Enable Legacy IMOD XY +0.5 only for previously shifted models. Pair centroid.mod with pairs_InitMOTL.csv. Only directed rows have PEET outputs. all_centers.mod includes center-only particles. The default PEET convention is +Z. Use the legacy +Y option only for stalk initialization. The optional random roll is an initialization and is recorded in radians. Verify polarity, anisotropy and row order with local PEET before research use. General STAR exports carry centers.
 
 Create mask makes approximate spheres. Label to particles previews six-connected centroids in a bounding box of up to 16 million voxels. Inspect before accepting. Refine label uses tiled previews in the crop. Start binning maps model coordinates to voxel centers. Masks stay on their source grid. Save each grid before switching.
 
@@ -123,7 +123,7 @@ Filament tools edit traces, smooth, sample by arc length and form tube masks. Me
 
 Navigate > M > Particle Picking > RELION · STA exchanges positions and poses. Choose Full for tail, head and an off-axis +X point. Inspect the local planes. Use Project folder for a local optimisation set or Load STAR files for the tomograms and particles tables. Check the exact names, original pixel size, picking bin and XYZ grid. Offset is the low crop edge in bin-1 pixels. Axis signs reverse around the local voxel grid. Use parallel isotropic volumes. Save a project copy before appending matched particles. Export scope defaults to one object and all reviews.
 
-RELION 5 uses centered Angstroms and local-to-tomogram rotations. Imported origins are baked into positions. RELION 3 uses zero-based coordinates at the specified STAR bin and a single combined rotation. Preview before exporting. Unknown orientations are written separately without angle columns. Verify landmarks and handedness with your own tools. These files contain picks and initial poses only. The older coordinates-only commands omit angles.
+RELION 5 uses centered Angstroms and local-to-tomogram rotations. Inspection shows refined positions. Patch source STAR preserves the coordinate and origin split by default. Bake origins moves the correction into coordinates and zeroes the offsets. RELION 3 uses zero-based coordinates at the specified STAR bin and a single combined rotation. Preview before exporting. Unknown orientations are written separately without angle columns. Verify landmarks and handedness with your own tools. Auto can create a reduced table when mixing sources or new picks. Select Patch source STAR for metadata retention. Preview the excluded count before export. For PEET choose a per-tomogram bundle. When importing raw-minus-refined offsets, enable Subtract stored Origin offsets. The older coordinates-only commands omit angles.
 
 ## Workstation CLI
 
