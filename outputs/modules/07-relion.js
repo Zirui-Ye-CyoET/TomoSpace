@@ -147,7 +147,8 @@ async function relRead(files) {
       throw Error("STAR exceeds 128 MiB: " + f.name);
     const result = Runtime.relParse(await f.text());
     for (const m of result.meta) meta.push(m);
-    for (const row of result.rows) rows.push(row);
+    const doc={id:Runtime.annotationId(),text:result.text};
+    for (const row of result.rows) {row.doc=doc;rows.push(row)}
     refs.push(...result.refs);
   }
   if (owner !== currentTomo) throw Error("Tomogram changed. Retry.");
@@ -168,6 +169,12 @@ async function relRead(files) {
     const m = Runtime.relMatch(t.name, candidates);
     if (!m) continue;
     const patch = { name: m.name };
+    const pixels=[...new Set(rows.filter(r=>r.name===m.name&&r.pixel>0).map(r=>r.pixel))];
+    if(!m.size&&pixels.length===1){
+      const b=+binInfo(t)||1;
+      patch.pixel=rows[0].centered?pixels[0]:pixels[0]/b;
+      patch.confirmed=false;
+    }
     if (m.size)
       Object.assign(patch, {
         size: m.size,
@@ -287,16 +294,18 @@ $("#relImport").onclick = () =>
         { center, r } = grid.decode(row);
       if (!groups.has(t)) groups.set(t, new Map());
       const classes = groups.get(t);
-      if (!classes.has(row.cls)) {
+      const key=row.doc.id+"/"+row.cls;
+      if (!classes.has(key)) {
         const o = demoObject("RELION · " + row.cls, 0, typeColors[0], 10);
         o.starClass = row.cls;
         o.records = [];
-        classes.set(row.cls, o);
+        o.starDoc=row.doc;
+        classes.set(key, o);
       }
-      const o = classes.get(row.cls),
+      const o = classes.get(key),
         i = appendInstance(o, true);
       o.items[i].push(gridPoint(t.variant?.forward,center));
-      o.records.push({ ...gridRecord(r,t.variant?.forward), uid: Runtime.annotationId() });
+      o.records.push({ starIndex:row.index,starId:row.doc.id, ...gridRecord(r,t.variant?.forward), uid: Runtime.annotationId() });
       if (row.id) o.names[i] = row.id;
       count++;
     }
