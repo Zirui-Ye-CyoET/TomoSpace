@@ -23,7 +23,8 @@ $ssh = New-Object System.Diagnostics.Process
 $ssh.StartInfo.FileName = (Get-Command ssh.exe -CommandType Application | Select-Object -First 1).Source
 $ssh.StartInfo.UseShellExecute = $false
 $ssh.StartInfo.RedirectStandardOutput = $true
-$ssh.StartInfo.RedirectStandardError = $true
+# Foreground diagnostics leave the interactive OpenSSH console untouched.
+$ssh.StartInfo.RedirectStandardError = !$Foreground
 $forwardError = 'SSH forwarding was denied. Ask your administrator to check AllowTcpForwarding local, PermitOpen and account restrictions.'
 $denied = $false
 $ssh.StartInfo.Arguments = "-tt -x $login -p $port -o ExitOnForwardFailure=yes -o ServerAliveInterval=20 -o ServerAliveCountMax=3 -L $forward $server `"$command`""
@@ -52,7 +53,8 @@ public static class TomoConsole {
 try {
     $started=$ssh.Start()
     $lineTask = $ssh.StandardOutput.ReadLineAsync()
-    $errTask = $ssh.StandardError.ReadLineAsync()
+    $errTask = $null
+    if (!$Foreground) { $errTask = $ssh.StandardError.ReadLineAsync() }
     while (!$script:quit) {
         if ($tray) { [System.Windows.Forms.Application]::DoEvents() }
         while ($null -ne $errTask -and $errTask.IsCompleted) {
