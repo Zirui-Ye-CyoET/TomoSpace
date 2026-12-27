@@ -1,5 +1,15 @@
 # Changelog
 
+## TomoSpace v0.9.7
+
+- Review class and score overlays, send sampled Model objects to Particles and calibrate masks in Segment.
+- Preview duplicate removal, neighborhood orientation, signed mask ranges and score filters on the current tomogram. Apply exclusions and flips separately, save presets and export metrics and history.
+- Split imported STAR patches from new picks. Audit each source with verify_sta.py in cleaning mode and its corresponding manifest.
+
+Download the Workstation ZIP for Windows Bridge + Ubuntu server + Chinese guide, or the Server tarball alone. Save projects and stop the previous Bridge before upgrading. Use the operating system package python3-scipy for the mask distance service. Full-size distance fields need substantial temporary RAM.
+
+Validation covers local Chromium, Linux, SciPy and table-level round trips. A Windows workstation session, full 1024 × 1024 × 500 mask and paired RELION reconstructions remain to be verified on site. No user datasets are included.
+
 ## v0.9.6a
 
 - Annotate new RELION 5 tables with version, particle identity and tilt-series sampling. Separate crop confirmation from calibration checks. Confirm reduced and subset exports.

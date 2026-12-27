@@ -1,10 +1,10 @@
-# TomoSpace 0.9.6a field guide
+# TomoSpace 0.9.7 field guide
 
 ## Current workstation workflow
 
 Use the Bridge and a regular SSH shell. With no files choose a project, with one file enter View, with several enter Gallery. Movie > Buffer sets the playback lead within the cache budget. Quick, Steady and Long target 8, 32 and 64 frames. Adaptive displays source-sized 8-bit orthogonal slices. Original in View requests float slices.
 
-In Model, choose an editable particle object. Verify linked maps visually in Compare. On the original grid use Particle Cleaning to preview low scores, excluded centers and nearby duplicates in the crop. Mark rejected preserves records. Confirm deletion only after inspecting candidates. Ctrl+Z undoes the edit.
+In Navigate, calibrate linked masks in Segment. Sample geometry in Model and choose Send to Particles. In Particles, use Class or Score coloring and preview Cleaning Pro on unlocked sets in the current tomogram. Green keeps, red excludes, orange suggests a flip and purple indicates insufficient evidence. Apply exclusions and suggested flips separately. Export metrics before applying. Undo recent changes or restore exclusions. Save the project. Recipes carry settings only. Select a calibrated server mask separately. Signed distances use opposite-class voxel centers and are negative inside. Split Export separates each source patch and manifest from new picks.
 
 Trace Inspection flags sharp turns and gaps. Membrane Loft measures uncapped area and interpolates closed XY contours with corresponding vertices into a label. Segment supports six-connected island cleanup within a crop of at most 16,777,216 voxels. Inspect the preview before applying.
 
@@ -149,6 +149,6 @@ In Navigate, use Full analysis for a streamed input. Center near the target, pre
 
 For a Particle object choose Center, Axis or Full. The linked 3D center + XY axis tool constructs symmetric endpoints about the center. Use explicit tail and head placement for asymmetric landmarks.
 
-## 0.9.6a sampling and validation
+## 0.9.7 sampling and validation
 
 New RELION 5 tables from RELION · STA include version 50001, file-local IDs and bin-1 tilt-series sampling. Confirm crop mapping only accepts a dimension mismatch. Voxel spacing must match bin-1 pixel size times picking bin within 0.5% on every axis. Confirm subset and reduced exports separately. Keep the source STAR and prefer Patch for refinement metadata. The optional verify_sta.py tool compares unedited matched particles with SciPy and checks paired reconstructions only when both original random subsets exist.

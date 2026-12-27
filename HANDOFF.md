@@ -1,3 +1,13 @@
+## v0.9.7
+
+The scientific I/O core is unchanged. Geometry is a DOM-free module and worker. Segment manages linked masks, Model hands off sampled objects and Particles hosts review and exchange. Cleaning Pro uses reversible exclusions. Presets contain no volume identifiers and run no batch operations. Keep historical packages intact and upload new binaries and checksums as Release assets only.
+
+Verification on Linux used 65 Node tests, 32 Python tests (including independent SciPy comparisons), eight Chromium scenarios and an installed server archive with the CLI and TSP resume checks. The mixed-export browser test now chooses the three explicit actions in place of the old binary prompt. The signed EDT kernel also passed an anisotropic 257 × 256 × 256 synthetic check.
+
+Local-only TS_GOLDEN_STAR benchmark: 3,367 records grouped by 58 tomogram names, assumed common 1024 × 1024 × 500 grid, source sampling, 180 Å spacing cutoff, k=8. Geometry.preview took 140.5, 65.8, 84.8, 73.8 and 23.1 ms in one final Chromium run. These timings exclude parsing, transfer, DOM, EDT and debounce. No latency guarantee under contention. The split source was byte-identical to the direct patch. Independent cleaning validation confirmed 3,345 retained, 22 omitted, 7 flips, max 1.018e-12 deg / 0 Å residual. These parameters exercise the code and are not recommended biological thresholds. The real table has no RandomSubset. Subset metadata preservation was checked separately with synthetic data.
+
+Next: verify Windows Bridge, an archived 0.9.6a project, full-size EDT peak RAM and paired reconstructions with real half assignments on the workstation. The cloud runner has only 8 GiB. Install python3-scipy in the server environment for EDT. No local research data included.
+
 ## v0.9.6a
 
 Install scripts/sta-requirements.txt to run the independent validation tests. Verified 62 Node, 29 Python, seven browser scenarios, Linux CLI package and full local STAR comparison. Independent validation used the actual 3,367-row Bake output. Dual angles, nonzero crop, leveling and half-map controls used synthetic data. Missing rlnRandomSubset prevents a valid two-half run on the supplied table. Test Windows password/tray forwarding and real RELION 5 paired reconstructions with valid subsets before claiming downstream validation. No new research data in this release.

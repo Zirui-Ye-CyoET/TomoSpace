@@ -60,3 +60,6 @@ Thumbs.db
 !/packages/TomoSpace-v*-Workstation.zip
 /TomoSpace-Server.tar.gz
 /.build-*/
+
+# New release assets live only on GitHub Releases.
+/packages/*

@@ -1,4 +1,4 @@
-TomoSpace 0.9.6a | Ubuntu workstation and Windows browser
+TomoSpace 0.9.7 | Ubuntu workstation and Windows browser
 
 1. Save your projects. Exit the old Windows Bridge from its tray icon.
    Extract the Workstation ZIP. Copy the Server.tar.gz file to a new,
@@ -7,8 +7,8 @@ TomoSpace 0.9.6a | Ubuntu workstation and Windows browser
 2. In that directory on Ubuntu, install the shared command once.
    The shared installer uses system Python 3.9+ and NumPy.
 
-   sudo apt-get install python3-numpy g++ ffmpeg
-   tar -xzf TomoSpace-v0.9.6a-Server.tar.gz
+   sudo apt-get install python3-numpy python3-scipy g++ ffmpeg
+   tar -xzf TomoSpace-v0.9.7-Server.tar.gz
    sudo bash install-system.sh
 
    As a regular user, verify the command and version.
