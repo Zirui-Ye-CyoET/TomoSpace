@@ -18,6 +18,7 @@
     i,
     g: c.getContext("2d"),
     points: [],
+    redraw: update,
     pan: [0, 0],
     factor: 1,
     s: document.createElement("span"),
@@ -25,17 +26,60 @@
   let dragInfo = null,
     stamps = [],
     repaint = 0,
+    selectionDirty=false,viewAngle=0,viewElevation=0,feedback="",
     selection = new Set();
   function rows() {
-    return objects.flatMap((o) =>
-      !o.type && o.shown
-        ? o.items.flatMap((a, i) =>
-            a[0] && !ParticleStyle.hide(o.records?.[i]) && inCrop(a[0])
-              ? [{ o, i, a, p: a[0], r: o.records?.[i] }]
-              : [],
-          )
-        : [],
-    );
+    const picks=[],curves=[];
+    for(const o of objects)if(o.shown)o.items.forEach((a,i)=>{
+      if(!a.length)return;
+      if(o.type){curves.push({o,a});return}
+      const r=o.records?.[i];
+      if(!ParticleStyle.hide(r)&&inCrop(a[0]))picks.push({o,i,a,p:a[0],r});
+    });
+    return {picks,curves};
+  }
+  // Clip segments in voxel-center space so traces crossing the crop survive.
+  function drawCurves(g,curves,project,lo,hi,plane,units){
+    const low=lo.map(x=>x-.5),high=hi.map(x=>x-.5);
+    if(plane){
+      const k=plane[2];low[k]=P[k]-.5;high[k]=P[k]+.5;
+    }
+    for(const {o,a} of curves){
+      const path=Runtime.tracePath(a,units,o.type===1&&o.smooth);
+      if(path.length<2)continue;
+      g.beginPath();
+      const end=path.length+Number(o.type===2&&!o.open);
+      for(let j=1;j<end;j++){
+        const start=path[j-1],next=path[j%path.length],delta=next.map((x,k)=>x-start[k]);
+        let t0=0,t1=1;
+        for(let k=0;k<3;k++){
+          if(!delta[k]){
+            if(start[k]<low[k]||start[k]>high[k])t1=-1;
+            continue;
+          }
+          const u=(low[k]-start[k])/delta[k],v=(high[k]-start[k])/delta[k];
+          t0=Math.max(t0,Math.min(u,v));t1=Math.min(t1,Math.max(u,v));
+        }
+        if(t0>t1)continue;
+        const at=t=>project(start.map((x,k)=>x+t*delta[k]));
+        const [x,y]=at(t0),[u,v]=at(t1);
+        g.moveTo(x,y);g.lineTo(u,v);
+      }
+      ParticleInk.stroke(g,o.color,Math.min(3,o.width||1.5));
+    }
+  }
+  function nearest(panel,x,y){
+    let best=null,dist=Infinity;
+    for(const p of panel.points){
+      const d=(x-p.x)**2+(y-p.y)**2;
+      if(d>p.tolerance**2)continue;
+      if(!best||p.depth>best.depth||(p.depth===best.depth&&d<dist)){best=p;dist=d}
+    }
+    return best;
+  }
+  function changeSelection(next){
+    if(next.size===selection.size&&[...next].every(a=>selection.has(a)))return;
+    selection=next;selectionDirty=true;feedback="";
   }
   function update() {
     if (!repaint)
@@ -55,7 +99,7 @@
     ParticleInk.stroke(g,color,1.25);
   }
   function paint() {
-    const data = rows(),
+    const {picks:data,curves} = rows(),
       mode = leftMode.selectedIndex,
       plane = viewPlanes[mode];
     const spacing = metric(),
@@ -86,8 +130,8 @@
       let project;
       if (flat) {
         const [i, j, k] = plane,
-          W = D[i],
-          H = D[j],
+          W = hi[i]-lo[i],
+          H = hi[j]-lo[j],
           m = Math.min(w / (W * units[i]), h / (H * units[j])) * factor;
         const fx = m * units[i],
           fy = m * units[j],
@@ -95,38 +139,35 @@
           y = h / 2 + pan[1] - (H * fy) / 2;
         px=fx;
         project = (p) => [
-          x + (p[i] + 0.5) * fx,
-          y + (H - p[j] - 0.5) * fy,
+          x + (p[i]-lo[i] + 0.5) * fx,
+          y + (hi[j] - p[j] - 0.5) * fy,
           p[k] - P[k],
         ];
-        const key = [mode, P[k]].join();
-        if (panel.sliceKey !== key) {
-          panel.sliceKey = key;
-          const img = (panel.slice = document.createElement("canvas")),
-            step = Math.max(1, Math.max(W, H) / 1536),
-            iw = Math.ceil(W / step),
-            ih = Math.ceil(H / step);
-          grayCanvas(
-            img,
-            iw,
-            ih,
-            (u, v) =>
-              127.5 +
-              (255 *
-                (voxel(
-                  volume,
-                  Math.floor((u * W) / iw) * volume.stride[i] +
-                    Math.floor((v * H) / ih) * volume.stride[j] +
-                    P[k] * volume.stride[k],
-                ) -
-                  volume.center)) /
-                volume.width,
-          );
+        const key=[mode,P[k],...lo,...hi].join();
+        if(panel.sliceKey!==key){
+          panel.sliceKey=key;
+          panel.load?.abort();
+          const img=panel.slice=document.createElement("canvas");
+          if(volume.streaming){
+            const ctrl=panel.load=new AbortController();
+            deskPlane(img,volume.entry||currentTomo,mode,P[k],ctrl.signal,Math.max(D[i],D[j]))
+              .then(()=>{if(!ctrl.signal.aborted)update()})
+              .catch(e=>{if(!ctrl.signal.aborted)note.textContent=e.message});
+          }else{
+            const step=Math.max(1,Math.max(W,H)/1536),iw=Math.ceil(W/step),ih=Math.ceil(H/step);
+            grayCanvas(img,iw,ih,(u,v)=>127.5+255*(voxel(volume,
+              (lo[i]+Math.floor(u*W/iw))*volume.stride[i]+
+              (lo[j]+Math.floor(v*H/ih))*volume.stride[j]+P[k]*volume.stride[k]
+            )-volume.center)/volume.width);
+          }
         }
-        g.drawImage(panel.slice, x, y, W * fx, H * fy);
+        if(volume.streaming){
+          const img=panel.slice,sx=img.width/D[i],sy=img.height/D[j];
+          g.drawImage(img,lo[i]*sx,(D[j]-hi[j])*sy,W*sx,H*sy,x,y,W*fx,H*fy);
+        }else g.drawImage(panel.slice,x,y,W*fx,H*fy);
       } else {
         panel.zoom = null;
-        Runtime.camera(panel, w, h, lo, hi, units, angle, elevation);
+        Runtime.camera(panel, w, h, lo, hi, units, viewAngle, viewElevation);
         panel.zoom = panel.fit * factor;
         const cam = Runtime.camera(
           panel,
@@ -135,13 +176,13 @@
           lo,
           hi,
           units,
-          angle,
-          elevation,
+          viewAngle,
+          viewElevation,
         );
         project = (p) => cam.proj(p.map((n) => n + 0.5));
         if (!panel.i) {
           g.save();
-          scene(panel, w, h);
+          scene(panel,w,h,viewAngle,viewElevation);
           g.restore();
         } else {
           g.strokeStyle = "#30435a";
@@ -158,6 +199,7 @@
               }
         }
       }
+      drawCurves(g,curves,project,lo,hi,flat,units);
       panel.points = [];
       for (const row of data) {
         const { a, p, r, o } = row,
@@ -165,11 +207,15 @@
           active = selection.has(a);
         if (flat && Math.abs(z) > Math.max(1, o.size || 1) && !active) continue;
         if (x < 0 || x > w || y < 0 || y > h) continue;
-        panel.points.push({ ...row, x, y, z });
+        const radius=flat?Math.sqrt(Math.max(0,o.size**2-z*z))*px:3.5;
+        if(flat&&!radius&&!active)continue;
+        const depth=flat?-Math.abs(z):z;
+        const tolerance=flat?Math.max(6,radius+3):clamp(4+o.size*panel.zoom,6,12);
+        panel.points.push({...row,x,y,z,depth,tolerance});
         g.lineWidth = active ? 2 : 1.25;
         if (panel.i && r?.tail) {
           try {
-            const frame = Runtime.relFrame(r, [1, 1, 1]);
+            const frame = Runtime.relFrame(r,units);
             frame.forEach((v, i) => {
               const [u, b] = project(p.map((n, k) => n + v[k] / units[k]));
               const m = (active ? 32 : 19) / panel.zoom;
@@ -185,7 +231,6 @@
           } catch {}
         }
         const tint=globalThis.cleanTint?.(r),color=tint||ParticleStyle.base(o,r);
-        const radius=flat?Math.sqrt(Math.max(0,o.size**2-z*z))*px:3.5;
         if(radius>0||active)ParticleInk.halo(g,d,x,y,radius||3,flat?z:0,o.size,color,tint,active,panel.hover===a);
         if(flat&&radius>0&&r?.head&&r.tail){
           const [u,v,k]=project(r.head),[a,b,l]=project(r.tail);
@@ -200,7 +245,7 @@
         g.strokeRect(x, y, u - x, v - y);
       }
     }
-    note.textContent =
+    note.textContent = feedback ||
       data.length +
       " visible particles · " +
       selection.size +
@@ -210,17 +255,22 @@
         : "");
   }
   function remove() {
-    const selected = rows().filter((x) => selection.has(x.a));
-    if (!selected.length || selected.some((x) => x.o.locked)) return;
-    modSelection = new Set(selected.map((x) => x.a));
+    const selected=rows().picks.filter(x=>selection.has(x.a));
+    const unlocked=selected.filter(x=>!x.o.locked);
+    const skipped=selected.length-unlocked.length;
+    feedback=skipped?"Skipped "+skipped+" locked particle(s)":"";
+    if(!unlocked.length){update();return}
+    modSelection=new Set(unlocked.map(x=>x.a));
     deleteInstance();
     stamps.push(modHistory.at(-1)?.stamp);
-    selection.clear();
+    for(const x of unlocked)selection.delete(x.a);
+    selectionDirty=true;
     touchProject();
     update();
   }
   function undo() {
     if (!stamps.length || modHistory.at(-1)?.stamp !== stamps.at(-1)) return;
+    feedback="";selectionDirty=true;
     annotationStep(false);
     stamps.pop();
     selection = new Set(
@@ -241,7 +291,7 @@
   tools.append(
     deskButton("Fit", fit),
     deskButton("Clear", () => {
-      selection.clear();
+      changeSelection(new Set());
       update();
     }),
     deskButton("Undo delete", undo),
@@ -274,11 +324,7 @@
     c.onpointerleave=()=>{if(panel.hover){panel.hover=null;update()}};
     c.onpointermove = (e) => {
       if(!dragInfo){
-        let target=null,best=121;
-        for(const p of panel.points){
-          const d=(p.x-e.offsetX)**2+(p.y-e.offsetY)**2;
-          if(d<best){best=d;target=p.a}
-        }
+        const target=nearest(panel,e.offsetX,e.offsetY)?.a||null;
         if(target!==panel.hover){panel.hover=target;update()}
         return;
       }
@@ -289,8 +335,8 @@
       d.u = e.offsetX;
       d.v = e.offsetY;
       if (d.button === 2) {
-        angle += dx * 0.008;
-        elevation = clamp(elevation + dy * 0.008, -1.57, 1.57);
+        viewAngle += dx * 0.008;
+        viewElevation = clamp(viewElevation + dy * 0.008, -1.57, 1.57);
       }
       if (d.button === 1) {
         panel.pan[0] += dx;
@@ -309,19 +355,16 @@
       const u = e.offsetX,
         v = e.offsetY,
         single = Math.hypot(d.x - u, d.y - v) < 4;
-      const dist = (p) => Math.hypot(p.x - u, p.y - v);
       const hit = single
-        ? panel.points
-            .filter((p) => dist(p) <= 11)
-            .sort((a, b) => dist(a) - dist(b) || b.z - a.z)
-            .slice(0, 1)
+        ? [nearest(panel,u,v)].filter(Boolean)
         : panel.points.filter(
             (p) => (d.x - p.x) * (u - p.x) <= 0 && (d.y - p.y) * (v - p.y) <= 0,
           );
-      if (!d.add) selection.clear();
+      const next=new Set(d.add?selection:[]);
       for (const pt of hit)
-        if (single && d.add && selection.has(pt.a)) selection.delete(pt.a);
-        else selection.add(pt.a);
+        if (single && d.add && next.has(pt.a)) next.delete(pt.a);
+        else next.add(pt.a);
+      changeSelection(next);
       if (single && hit.length)
         P = hit[0].p.map((n, i) => clamp(Math.round(n), 0, D[i] - 1));
       update();
@@ -347,15 +390,17 @@
   new ResizeObserver(update).observe(dlg);
   dlg.onclose = () => {
     dragInfo = null;
-    modSelection = selection;
-    const first = selectedEntries()[0];
-    modAnchor = first?.a || null;
-    if (first) modChoose(first.o, first.i, false, null, true);
-    else {
-      instance = -1;
-      modUpdate();
+    if(selectionDirty){
+      modSelection=new Set(selection);
+      const first=selectedEntries()[0];
+      modAnchor=first?.a||null;
+      modVertex=null;
+      if(first)modChoose(first.o,first.i,false,null,true);
+      else{instance=-1;modUpdate()}
     }
     for (const p of panels) {
+      p.load?.abort();p.hover=null;
+      p.ray?.controller?.abort();clearTimeout(p.ray?.hqTimer);p.ray=null;
       p.points = [];
       p.slice = null;
       p.sliceKey = null;
@@ -366,7 +411,8 @@
     if (!volume || switching || annDraft || !projectAllowed()) return;
     if (!modOn) modelMode(true);
     if (!modOn) return;
-    selection = new Set();
+    selection=new Set(modSelection);selectionDirty=false;
+    viewAngle=angle;viewElevation=elevation;feedback="";
     stamps = [];
     leftMode.selectedIndex = 3;
     dlg.showModal();

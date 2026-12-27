@@ -1938,6 +1938,7 @@ for(const button of document.querySelectorAll('#planeToggles button'))button.onc
 }
 $('#sceneShow').onclick=()=>{if(primary!==2)promote(2);else promote(0)}
 let navServerRay=null
+function rayCurrent(s){return s.panel?s.panel.ray===s:navServerRay===s}
 function runNavServerRay(state){
  if(state.inflight||!state.pending)return
  const req=state.pending;state.pending=null;state.inflight=true
@@ -1946,7 +1947,7 @@ function runNavServerRay(state){
   const meta=JSON.parse(res.headers.get('X-Plane')||'{}')
   const rw=meta.w||req.spec.w, rh=meta.h||req.spec.h
   const pixels=new Uint8Array(await res.arrayBuffer())
-  if(navServerRay!==state||volume?.entry!==state.entry)return
+  if(!rayCurrent(state)||volume?.entry!==state.entry)return
   if(Array.isArray(meta.range)&&meta.range.length===2&&Number.isFinite(meta.range[0])&&Number.isFinite(meta.range[1])&&meta.range[1]>meta.range[0]){
    const hadRange=Number.isFinite(volume.sampleMin)&&Number.isFinite(volume.sampleMax)&&(volume.sampleMax>volume.sampleMin)
    volume.sampleMin=meta.range[0];volume.sampleMax=meta.range[1]
@@ -1966,7 +1967,7 @@ function runNavServerRay(state){
   state.lastGrid=meta.grid||D.slice()
   state.lastRenderer=meta.renderer||'Server 3D'
   state.lastError=''
-  render()
+  if(state.panel)state.panel.redraw();else render()
  }).catch(err=>{
   if(err?.name!=='AbortError'){
    console.warn('Nav server 3D:',err)
@@ -1975,18 +1976,19 @@ function runNavServerRay(state){
   }
  }).finally(()=>{
   state.inflight=false
-  if(navServerRay===state&&state.pending)runNavServerRay(state)
+  if(rayCurrent(state)&&state.pending)runNavServerRay(state)
  })
 }
 function paintNavServerRay(v,w,h,lo,hi,units,m,right,down,toward){
  if(!volume?.streaming||!volume.entry||!local?.key)return null
  const t=volume.entry
- if(!navServerRay||navServerRay.entry!==t){
-  navServerRay?.controller?.abort()
-  clearTimeout(navServerRay?.hqTimer)
-  navServerRay={entry:t,inflight:false,pending:null,lastId:null,lastValue:null,lastHiRes:false,lastGrid:null,lastRenderer:null,hqTimer:0,controller:null}
+ let state=v.redraw?v.ray:navServerRay
+ if(state?.entry!==t){
+  state?.controller?.abort()
+  clearTimeout(state?.hqTimer)
+  state={entry:t,inflight:false,pending:null,lastId:null,lastValue:null,lastHiRes:false,lastGrid:null,lastRenderer:null,hqTimer:0,controller:null}
+  if(v.redraw){state.panel=v;v.ray=state}else navServerRay=state
  }
- const state=navServerRay
  const boxDims=[0,1,2].map(i=>Math.max(1,hi[i]-lo[i]))
  const extent=Math.hypot(...boxDims.map((n,i)=>n*units[i]))
  const vmin=volume.sampleMin??volume.min??0, vmax=volume.sampleMax??volume.max??(vmin+1)
@@ -2024,7 +2026,7 @@ function paintNavServerRay(v,w,h,lo,hi,units,m,right,down,toward){
   // Schedule crisp 1024px settle frame 120ms after interaction pauses
   clearTimeout(state.hqTimer)
   state.hqTimer=setTimeout(()=>{
-   if(navServerRay!==state||volume?.entry!==t||!densityActive())return
+   if(!rayCurrent(state)||volume?.entry!==t||!densityActive())return
    if(state.lastPose===poseId&&!(state.lastId===poseId+':hq')){
     state.pending={id:poseId+':hq',spec:hqSpec,hiRes:true}
     runNavServerRay(state)
@@ -2033,10 +2035,10 @@ function paintNavServerRay(v,w,h,lo,hi,units,m,right,down,toward){
  }
  return state.lastGrid||D.slice()
 }
-function scene(v,w,h){
+function scene(v,w,h,yaw=angle,pitch=elevation){
  const g=v.g,[lo,hi]=viewBox(),center=P.map(n=>n+.5)
  const spacing=metric(),units=spacing.every(n=>n>0&&Number.isFinite(n))?spacing.map(n=>n/spacing[0]):[1,1,1]
- const {right,down,toward,m,basis,proj}=Runtime.camera(v,w,h,lo,hi,units,angle,elevation)
+ const {right,down,toward,m,basis,proj}=Runtime.camera(v,w,h,lo,hi,units,yaw,pitch)
  v.project=proj
  const faces=v.faces=[]
  v.sampleAt=null
