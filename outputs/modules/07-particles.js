@@ -342,7 +342,7 @@ function annotationPanel() {
 }
 function annCount() {
   const rows = obj.records.filter(
-    (r) => !$("#annAccepted").checked || r.qc === "Accepted",
+    (r) => !r.excluded && (!$("#annAccepted").checked || r.qc === "Accepted"),
   );
   const n = rows.filter((r) => r.tail).length;
   $("#annCounts").textContent =

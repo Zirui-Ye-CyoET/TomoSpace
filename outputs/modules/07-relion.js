@@ -454,6 +454,7 @@ function relBuild(review={}) {
       .filter((o) => !o.type&&!o.handoffSource)
       .forEach((o, j) => {
         Runtime.identify(o).records.forEach((r, i) => {
+          if(r.excluded)return;
           if (qc && (r.qc || "Unreviewed") !== qc) return;
           const { center, frame } = relPose(...onSource(t,r,o.items[i][0]));
           const pos = grid.encode(center, version);

@@ -105,6 +105,42 @@
 <p id="modInfo"></p><button id="sendParticles">Send to Particles →</button></details>
 <div id="particleSection"><details id="annPanel" open><summary>PARTICLES</summary>
 <label>Color by<select id="staColor"><option>Single</option><option>Class</option><option>Score</option></select></label><div id="staLegend"></div>
+<details id="cleanPro"><summary>CLEANING PRO</summary>
+<small>Current tomogram · all unlocked particle sets</small>
+<label><input id="cpDedup" type="checkbox"> Remove Duplicates</label>
+<div><label>Min distance (Å)<input id="cpDist" type="number" min="0" value="100"></label>
+<details><summary>Advanced</summary><select id="cpPriority"><option value="score">Higher score</option><option value="imported">Imported first</option><option value="stable">Stable ID</option></select></details></div>
+<label><input id="cpOrient" type="checkbox"> Orientation Outlier</label>
+<div><label>Max angle (°)<input id="cpAngle" type="number" min="0" max="180" value="45"></label>
+<details><summary>Advanced</summary>
+<label>Scope<select id="cpScope"><option value="">All sets</option><option value="tube">Same filament</option><option value="cls">Same class</option><option value="object">Same object</option></select></label>
+<label>Search<select id="cpSearch"><option value="knn">k-NN</option><option value="radius">Radius</option></select></label>
+<label>Neighbors<input id="cpK" type="number" min="1" max="256" value="8"></label>
+<label>Radius (Å)<input id="cpRadius" type="number" min="1" value="300"></label>
+<label>Mode<select id="cpMode"><option value="directed">Directed</option><option value="axial">Axial</option></select></label>
+<label>Min neighbors<input id="cpMinN" type="number" min="1" value="4"></label>
+<label>Min consensus<input id="cpCons" type="number" min="0" max="1" step="0.01" value="0.7"></label>
+<label>Flip above (°)<input id="cpFlipDeg" type="number" min="90" max="180" value="135"></label>
+<button id="cpFlip">Apply Suggested Flips</button></details></div>
+<label><input id="cpMask" type="checkbox"> Filter by Mask</label>
+<div><select id="cpMap" aria-label="Segment mask"></select><small id="cpCalibration"></small>
+<label>Condition<select id="cpKind"><option value="inside">Inside Mask</option><option value="outside">Outside Mask</option><option value="near">Near surface ≤ 180 Å</option><option value="range">Custom range</option></select></label>
+<label>Side<select id="cpSide"><option value="both">Both</option><option value="inside">Inside</option><option value="outside">Outside</option></select></label>
+<label>Min |d| (Å)<input id="cpLow" type="number" min="0" value="0"></label>
+<label>Max |d| (Å)<input id="cpHigh" type="number" min="0" value="180"></label></div>
+<label><input id="cpMeta" type="checkbox"> Score / Class</label>
+<div><label>Min probability<input id="cpScore" type="number" step="any" placeholder="Any"></label>
+<label>Min log likelihood<input id="cpLog" type="number" step="any" placeholder="Any"></label>
+<div id="cpClasses"></div>
+<details><summary>Advanced · Local density</summary>
+<label>Radius (Å)<input id="cpDensityR" type="number" min="1" value="300"></label>
+<label>Min / µm³<input id="cpMin" type="number" step="any" min="0" placeholder="Any"></label>
+<label>Max / µm³<input id="cpMax" type="number" step="any" min="0" placeholder="Any"></label></details></div>
+<output id="cpStats" role="status"></output>
+<small>Green keep · Red exclude · Amber flip · Purple uncertain</small>
+<div class="selRow"><button id="cpUndo">Undo</button><button id="cpApply" class="on">Apply</button><button id="cpCSV">Export Metrics (.csv)</button></div>
+<details><summary id="cpExcluded">EXCLUDED</summary><div id="cpReasons"></div><button id="cpRestore">Restore excluded</button></details>
+</details>
 <div class="selRow" id="pickModes"><button>● Center</button><button>↑ Axis</button><button>⊥ Full</button></div>
 <button id="linkAxis">3D center + XY axis</button>
 <label>Diameter (nm · X)<input type="number" min="0" step="any" id="pickDiameter"></label>
@@ -547,5 +583,6 @@
 <script src="modules/10-frame-stream.js"></script>
 <script src="modules/11-compare-cinema.js"></script>
 <script src="modules/11-handoff.js"></script>
+<script src="modules/11-cleaning-pro.js"></script>
 <script src="modules/12-shell-router.js"></script>
 </body></html>

@@ -1876,6 +1876,7 @@ var Runtime = (function(exports) {
     ];
     validateRecords(o, /* @__PURE__ */ new Set());
     o.records.forEach((r, i) => {
+      if (r.excluded) return;
       if (accepted && r.qc !== "Accepted") return;
       const center = o.items[i][0], row = { ...r, center };
       rows.push(row);

@@ -2202,3 +2202,14 @@ body:not(.modDemo) #annPanel,#annPanel[hidden]{display:none!important}
 #annPanel button{white-space:normal}
 #staLegend{display:flex;gap:4px;flex-wrap:wrap;font-size:11px}
 #staLegend button{font-size:11px;padding:3px 6px}
+#cleanPro{border:1px solid #476074;padding:7px;border-radius:6px;margin:7px 0}
+#cleanPro>label{justify-content:flex-start;padding:4px 0;margin:0;gap:7px}
+#cleanPro>label:not(:has(:checked))+div{display:none}
+#cleanPro>label+div{padding:2px 4px 6px 10px;border-left:2px solid #49827c}
+#cleanPro details{margin:5px 0}
+#cleanPro summary{cursor:pointer}
+#cpStats{display:block;white-space:pre-line;color:#87e6d5;margin:6px 0;line-height:1.4}
+#cpReasons,#cpClasses{max-height:135px;overflow:auto}
+#cpClasses{display:flex;flex-wrap:wrap;gap:5px}
+#cleanPro .selRow button{min-width:0;flex:1}
+#cleanPro .selRow button:last-child{flex:2}
