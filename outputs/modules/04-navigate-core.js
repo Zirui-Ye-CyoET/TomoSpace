@@ -785,7 +785,7 @@ if(!a){
 if(i===0){
  const guides=document.createElement('button')
  guides.id='toggleGuides';guides.type='button';guides.textContent='T'
- guides.title='Toggle navigation guides (Ctrl+T)'
+ guides.title='Toggle navigation guides (Ctrl+T) · Hold H to peek at the raw slice'
  guides.setAttribute('aria-label','Navigation guides')
  guides.setAttribute('aria-pressed','true')
  guides.setAttribute('aria-keyshortcuts','Control+T')

@@ -1,4 +1,10 @@
-# TomoSpace v0.9.7
+# TomoSpace v0.9.7b
+
+## Visual revision
+
+This branch pairs the v0.9.7b browser UI with the unchanged v0.9.7 server and launcher. The release links below still point to the base release. To test this revision from the checkout, run `sh build-server.sh` and use the resulting TomoSpace-Server.tar.gz in a separate installation prefix. The system installer protects an existing v0.9.7 directory. The CLI continues to report the server version.
+
+Hold **H** in Navigate or Slicer for the current slice without overlays. Release to restore the previous display. **Ctrl+T** remains independent. [Chinese overlay guide](guides/TomoSpace-v0.9.7b-zh.md).
 
 TomoSpace is a cryo-electron tomography workstation viewer for project management, multi-volume QC and 3D annotation. A Linux process serves data over a private SSH Bridge to the local Windows browser. The same modular client also runs with the desktop launcher.
 

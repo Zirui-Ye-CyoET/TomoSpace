@@ -47,6 +47,12 @@ window._tsApplyTheme = _tsApplyTheme;
   }
 })();
 
+// A visual revision can ship on the unchanged server version.
+const uiRevision=document.documentElement.dataset.uiRevision||'';
+document.title+=uiRevision;
+const demoStatus=document.getElementById('status');
+if(demoStatus?.textContent.startsWith('Demo ·'))demoStatus.textContent+=uiRevision;
+
 // Shared startup screen. Keep styles isolated from both workbenches.
 window.welcomeProject = function (cfg, enter) {
   const host = document.createElement('div');
@@ -113,7 +119,7 @@ window.welcomeProject = function (cfg, enter) {
   .stepRow{display:grid;grid-template-columns:1fr 165px;gap:10px;align-items:end}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.9.7</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.9.7${uiRevision}</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>

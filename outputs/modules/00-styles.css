@@ -2226,3 +2226,8 @@ article .bar>span,#sliceTitle,#galleryPlane{
 #cpLegend span::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink)}
 #cpLegend [data-state=exclude]::before{border-style:dashed}
 #cpLegend [data-state=uncertain]::before{border-style:dotted}
+.rawPeek{position:absolute;inset:33px 0 0;pointer-events:none;z-index:7;background:#10151c}
+.peekHeld :is(.sliceHUD,.zGuide,.segCursor,#sliceOverview){visibility:hidden!important}
+#peekStatus{display:none;color:#9bd9db;font:11px Consolas,monospace;white-space:nowrap}
+.peekHeld #peekStatus{display:inline}
+.peekHeld #world{display:none}

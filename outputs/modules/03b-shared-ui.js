@@ -562,3 +562,56 @@ const ParticleInk=(()=>{
     label.style.setProperty('--ink',tones[label.dataset.state]);
   return {tones,halo,stroke,chevron,batch};
 })();
+
+// Display-only copy of the last tone-mapped plane, before masks or annotations.
+// The covered source keeps painting normally, so release needs no I/O or re-render.
+const RawPeek=(()=>{
+  let held=false;
+  const surfaces=new Map();
+  function present(v){
+    const frame=v.peekFrame;
+    if(!frame||!v.c.width||!v.c.height||!v.c.clientWidth)return;
+    let c=surfaces.get(v);
+    if(!c){
+      const host=document.createElement('div');
+      host.className='rawPeek';host.setAttribute('aria-hidden','true');
+      c=document.createElement('canvas');
+      c.style.cssText='display:block;width:100%;height:100%';
+      host.attachShadow({mode:'closed'}).append(c);
+      v.c.after(host);surfaces.set(v,c);
+    }
+    if(c.width!==v.c.width)c.width=v.c.width;
+    if(c.height!==v.c.height)c.height=v.c.height;
+    const g=c.getContext('2d');
+    g.clearRect(0,0,c.width,c.height);
+    g.imageSmoothingEnabled=frame.smooth;
+    g.drawImage(frame.image,...frame.args);
+  }
+  function remember(v,image,smooth,...args){
+    v.peekFrame={image,smooth,args};
+    if(held)present(v);
+  }
+  function release(){
+    if(!held)return;
+    held=false;
+    document.documentElement.classList.remove('peekHeld');
+    for(const c of surfaces.values())c.getRootNode().host.remove();
+    surfaces.clear();
+  }
+  const editor=e=>e.composedPath().some(t=>t.isContentEditable||t.matches?.('textarea,select,[role=textbox],input:not([type=range],[type=checkbox],[type=button],[type=radio])'));
+  window.addEventListener('keydown',e=>{
+    if(e.key.toLowerCase()!=='h'||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||editor(e))return;
+    if(held){e.preventDefault();e.stopImmediatePropagation();return}
+    if(e.repeat||document.querySelector('dialog[open]')||!document.querySelector('article canvas,#sliceCanvas'))return;
+    for(const v of oblique.on?[oblique]:views.filter(t=>t.a))present(v);
+    if(!surfaces.size)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    held=true;document.documentElement.classList.add('peekHeld');
+  },true);
+  window.addEventListener('keyup',e=>{if(e.key.toLowerCase()==='h'||e.code==='KeyH')release()},true);
+  window.addEventListener('blur',release);
+  window.addEventListener('pagehide',release);
+  document.addEventListener('visibilitychange',release);
+  document.addEventListener('focusin',e=>{if(held&&editor(e))release()},true);
+  return {remember};
+})();

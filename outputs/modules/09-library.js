@@ -1097,7 +1097,7 @@ $('#toggleDock').onclick=()=>{
 $('#toggleGuides').onclick=()=>{
  const off=document.documentElement.classList.toggle('noGuides')
  $('#toggleGuides').setAttribute('aria-pressed',!off)
- $('#toggleGuides').title=(off?'Show':'Hide')+' navigation guides (Ctrl+T)'
+ $('#toggleGuides').title=(off?'Show':'Hide')+' navigation guides (Ctrl+T) · Hold H to peek at the raw slice'
  render()
 }
 function workbenchKey(e){

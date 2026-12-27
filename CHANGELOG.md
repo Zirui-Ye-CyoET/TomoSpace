@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.9.7b · visual branch
+
+- Draw HiDPI guides in a separate layer with a 12 CSS pixel opening. Use muted axis colors and compact screen badges.
+- Add shaded outlines, depth fade, four selection arcs, external pose tips and a Cleaning Pro key. Cache ring sprites and batch small glyphs.
+- Hold H to reveal the tone-mapped plane without marks, mask tints or guides. Text entry is unaffected. Releasing the key or losing focus restores the live display.
+- The 60 fps target remains open. No changes to the server, scientific transforms or file formats.
+
 ## TomoSpace v0.9.7
 
 - Review class and score overlays, send sampled Model objects to Particles and calibrate masks in Segment.

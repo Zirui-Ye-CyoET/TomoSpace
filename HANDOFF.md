@@ -1,3 +1,16 @@
+## v0.9.7b · visual branch
+
+The client revision suffix is independent of the frozen v0.9.7 server version. SliceHUD uses CSS coordinates and a DPR-scaled drawing buffer. RawPeek keeps the exact source image and drawing rectangle used before display overlays. The dense path uses strongest coverage where cached glyphs overlap, to limit occlusion. Class visibility still applies during preview. The preview color takes precedence over the base class or score color.
+
+Run the standard regression suite and the two browser checks below with the same TOMO_PAGE and TOMO_CHROMIUM settings. Use TS_REQUIRE_60=1 for a hard performance check. The normal benchmark logs timings and checks population, classes and preview state without a hardware-dependent assertion.
+
+```sh
+node -r ./scripts/browser.cjs tests/visual-overlay.cjs
+node -r ./scripts/browser.cjs tests/bench-ink.cjs
+```
+
+Cloud Chromium, 625 × 676 CSS pixel XY pane, DPR 1, 512 × 384 × 8 synthetic volume, 3,367 directed particles, five classes and live cleaning: one run measured 18.1 ms median overlay, 35.6 ms median render and 19.5 fps over 60 measured frames. This is a single-pane redraw benchmark, not an SSH throughput test. The 60 Hz target is unmet. Recheck on Windows with hardware acceleration at actual display scale and profile base slice drawing separately. Visual tests also cover DPR 2. Do not attribute cloud timing to the workstation.
+
 ## v0.9.7
 
 The scientific I/O core is unchanged. Geometry is a DOM-free module and worker. Segment manages linked masks, Model hands off sampled objects and Particles hosts review and exchange. Cleaning Pro uses reversible exclusions. Presets contain no volume identifiers and run no batch operations. Keep historical packages intact and upload new binaries and checksums as Release assets only.

@@ -712,6 +712,7 @@ function paintSlicer(panning=false){
  g.clearRect(0,0,width,height)
  g.imageSmoothingEnabled=v.high||s<2||v.interactive
  g.drawImage(img,x,y,w*s,h*s)
+ RawPeek.remember(v,img,g.imageSmoothingEnabled,x,y,w*s,h*s)
  syncZoom()
  const cx=x+(Math.floor(w/2)+.5)*s,cy=y+(h-Math.floor(h/2)-.5)*s
  v.screen={cx,cy,s,x,y}
@@ -1411,7 +1412,9 @@ function paintPlane(g,v,left,top,zoom){
   g.imageSmoothingEnabled=oblique.high||zoom<2
   if(v===oblique)g.drawImage(v.real,0,0,w,h)
   else{
-   g.drawImage(imageFor(v,i,j,k),l[i],D[j]-u[j],w,h,0,0,w,h)
+   const image=imageFor(v,i,j,k)
+   g.drawImage(image,l[i],D[j]-u[j],w,h,0,0,w,h)
+   if(g.canvas===v.c)RawPeek.remember(v,image,g.imageSmoothingEnabled,l[i],D[j]-u[j],w,h,left,top,w*zoom,h*zoom)
    if(typeof paintServerMask2D==='function')paintServerMask2D(g,v,l,u)
    if(densityActive()&&$('#previewBand').checked&&!(hasMarks()&&$('#paintTint').checked&&$('#paintMode').value!=='Off'))paintBand(g,v,l,u)
    if(!segPeek&&hasMarks()&&$('#paintTint').checked&&$('#paintMode').value!=='Off'){
