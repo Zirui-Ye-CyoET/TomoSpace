@@ -30,7 +30,7 @@
     return objects.flatMap((o) =>
       !o.type && o.shown
         ? o.items.flatMap((a, i) =>
-            a[0] && inCrop(a[0])
+            a[0] && !ParticleStyle.hide(o.records?.[i]) && inCrop(a[0])
               ? [{ o, i, a, p: a[0], r: o.records?.[i] }]
               : [],
           )
@@ -187,7 +187,7 @@
         }
         g.beginPath();
         g.arc(x, y, active ? 6 : 3, 0, Math.PI * 2);
-        g.fillStyle = active ? "#ffda60" : o.color || "#d4edff";
+        g.fillStyle = ParticleStyle.color(o,r) || "#d4edff";
         g.fill();
         g.strokeStyle = "#071624";
         g.stroke();
@@ -196,7 +196,7 @@
         if (selection.has(pt.a)) {
           g.beginPath();
           g.arc(pt.x, pt.y, 9, 0, Math.PI * 2);
-          g.strokeStyle = "#ffe174";
+          g.strokeStyle = "#65edff";
           g.lineWidth = 2;
           g.stroke();
         }

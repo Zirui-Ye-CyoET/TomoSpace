@@ -2306,6 +2306,7 @@ var Runtime = (function(exports) {
       for (const o of ctx.objects)
         if (o.shown)
           o.items.forEach((points, n) => {
+            if(!o.type&&globalThis.staStyle?.hide(o.records?.[n]))return;
             for (const point of points) {
               if (!ctx.inCrop(point)) continue;
               const [u, t, z] = ctx.modProject(v, point);
@@ -2964,10 +2965,12 @@ var Runtime = (function(exports) {
         if (o.shown)
           o.items.forEach((a, i) => {
             if (!ctx.visibleGeometry(a)) return;
+            const style=globalThis.staStyle, record=o.records?.[i];
+            if(!o.type&&style?.hide(record))return;
             const selected = ctx.modSelection.has(a), path = o.type === 1 && o.smooth ? tracePath(a, ctx.metric().map((x2) => x2 > 0 ? x2 : 1), true) : a, pts = path.map((p) => ctx.modProject(v, p)), highlight = ctx.highlightFor(o);
             const [x, y, z] = pts[0];
-            g.strokeStyle = o.color;
-            g.fillStyle = o.color;
+            g.strokeStyle = !o.type&&style ? style.color(o,record) : o.color;
+            g.fillStyle = !o.type&&style ? style.color(o,record) : o.color;
             g.lineWidth = o.width;
             g.beginPath();
             if (!o.type) {
@@ -2995,7 +2998,7 @@ var Runtime = (function(exports) {
                   v.c.width - w
                 );
                 g.fillRect(left, y - 10, w, 19);
-                g.fillStyle = o.color;
+                g.fillStyle = !o.type&&style ? style.color(o,record) : o.color;
                 g.fillText(ctx.modId(o, i), left + 4, y + 4, w - 8);
               }
             } else {

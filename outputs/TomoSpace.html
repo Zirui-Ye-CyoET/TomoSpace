@@ -104,6 +104,7 @@
 <div id="modInstanceRow"><label>Instance<input id="modInstance" maxlength="60"></label></div>
 <p id="modInfo"></p><button id="sendParticles">Send to Particles →</button></details>
 <div id="particleSection"><details id="annPanel" open><summary>PARTICLES</summary>
+<label>Color by<select id="staColor"><option>Single</option><option>Class</option><option>Score</option></select></label><div id="staLegend"></div>
 <div class="selRow" id="pickModes"><button>● Center</button><button>↑ Axis</button><button>⊥ Full</button></div>
 <button id="linkAxis">3D center + XY axis</button>
 <label>Diameter (nm · X)<input type="number" min="0" step="any" id="pickDiameter"></label>
@@ -540,6 +541,7 @@
 <script src="modules/10-variants.js"></script>
 <script src="modules/10-tasks.js"></script>
 <script src="modules/10-compare.js"></script>
+<script src="modules/10-particle-colors.js"></script>
 <script src="modules/10-particle-view.js"></script>
 <script src="modules/10-triage.js"></script>
 <script src="modules/10-frame-stream.js"></script>

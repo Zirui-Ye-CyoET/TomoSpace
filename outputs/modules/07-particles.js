@@ -112,11 +112,11 @@ function drawAnnotation(v, g) {
     for (const o of objects)
       if (!o.type && o.shown)
         o.records?.forEach((r, i) => {
-          if (r.tail && inCrop(o.items[i][0]))
+          if (!globalThis.staStyle?.hide(r) && r.tail && inCrop(o.items[i][0]))
             marker(
               r.tail,
               r.head,
-              modSelection.has(o.items[i]) ? "#ffcd67" : o.color,
+              modSelection.has(o.items[i]) ? "#65edff" : globalThis.staStyle?.color(o,r) || o.color,
               modSelection.has(o.items[i]),
             );
         });

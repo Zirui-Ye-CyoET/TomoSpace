@@ -2200,3 +2200,5 @@ body:not(.modDemo) #annPanel,#annPanel[hidden]{display:none!important}
 #annPanel small,#maskHint{display:block;white-space:pre-line;overflow-wrap:anywhere}
 #sendParticles,#maskLayer{width:100%;margin:6px 0}
 #annPanel button{white-space:normal}
+#staLegend{display:flex;gap:4px;flex-wrap:wrap;font-size:11px}
+#staLegend button{font-size:11px;padding:3px 6px}
