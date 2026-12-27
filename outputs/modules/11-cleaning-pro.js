@@ -162,7 +162,7 @@ const CleaningPro=(()=>{
       if(flip)flips.push(i);
       if(reasons.length)drop.push(i);
       for(const reason of reasons)counts[reason]=(counts[reason]||0)+1;
-      if(p.Orient||p.Meta||p.Dedup||p.Mask)tints.set(refs[i].r,reasons.length?'#ff555d':flip?'#ffb547':unknown?'#b68bff':'#57e699');
+      if(p.Orient||p.Meta||p.Dedup||p.Mask)tints.set(refs[i].r,ParticleInk.tones[reasons.length?'exclude':flip?'flip':unknown?'uncertain':'keep']);
       return {...m,...d,reasons,flip,unknown};
     });
     const keep=rows.length-drop.length;
@@ -215,6 +215,7 @@ const CleaningPro=(()=>{
   panel.addEventListener('input',schedule);
   panel.ontoggle=()=>{if(panel.open)refresh();else{reset();modPaint()}};
   globalThis.cleanRefresh=refresh;
+  globalThis.cleanPalette=()=>current()?tints:null;
   globalThis.cleanTint=r=>current()?tints.get(r):null;
   return {current,save,options,schedule,message,sets};
 })();

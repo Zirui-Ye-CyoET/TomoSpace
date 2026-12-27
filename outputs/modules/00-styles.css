@@ -2221,3 +2221,8 @@ article .bar>span,#sliceTitle,#galleryPlane{
  font:11px/1.25 Consolas,monospace;font-variant-numeric:tabular-nums;
  white-space:pre;text-align:right;min-width:13ch
 }
+#cpLegend{display:flex;flex-wrap:wrap;gap:4px 9px;font-size:10px;margin:7px 0}
+#cpLegend span{display:inline-flex;align-items:center;gap:4px}
+#cpLegend span::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink)}
+#cpLegend [data-state=exclude]::before{border-style:dashed}
+#cpLegend [data-state=uncertain]::before{border-style:dotted}

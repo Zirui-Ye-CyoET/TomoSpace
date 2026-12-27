@@ -74,52 +74,16 @@ function drawAnnotation(v, g) {
     )
       return;
     g.save();
-    g.strokeStyle = g.fillStyle = color;
-    g.lineWidth = 1.7;
-    g.shadowColor = "#071119";
-    g.shadowBlur = 3;
-    if (draft || Math.min(Math.abs(z), Math.abs(d)) > 0.55)
-      g.setLineDash([4, 3]);
-    g.beginPath();
-    g.moveTo(x, y);
-    g.lineTo(u, w);
-    g.stroke();
-    g.setLineDash([]);
-    g.beginPath();
-    g.arc(x, y, 4, 0, Math.PI * 2);
-    g.strokeStyle="#ffb762";
-    g.stroke();
-    if (head) {
-      g.fillRect((x + u) / 2 - 2, (y + w) / 2 - 2, 4, 4);
-      g.translate(u, w);
-      g.fillStyle=g.strokeStyle="#62ffe1";
-      if (Math.hypot(u - x, w - y) < 4) {
-        g.font = "bold 13px monospace";
-        g.fillText(d > z ? "+" : "−", 6, 4);
-      } else {
-        g.rotate(Math.atan2(w - y, u - x));
-        g.beginPath();
-        g.moveTo(0, 0);
-        g.lineTo(-10, 4);
-        g.lineTo(-10, -4);
-        g.closePath();
-        g.fill();
-      }
+    if(draft){
+      g.setLineDash([4,3]);
+      g.beginPath();g.moveTo(x,y);g.lineTo(u,w);
+      ParticleInk.stroke(g,color,1.2);
+      g.setLineDash([]);
+      g.beginPath();g.arc(x,y,3,0,Math.PI*2);ParticleInk.stroke(g,color,1.2);
     }
+    if(head)ParticleInk.chevron(g,draft?u:x,draft?w:y,draft?0:5,u-x,w-y,d-z,color);
     g.restore();
   }
-  if ($("#annAxis").checked)
-    for (const o of objects)
-      if (!o.type && o.shown)
-        o.records?.forEach((r, i) => {
-          if (!globalThis.staStyle?.hide(r) && r.tail && inCrop(o.items[i][0]))
-            marker(
-              r.tail,
-              r.head,
-              modSelection.has(o.items[i]) ? "#65edff" : globalThis.staStyle?.color(o,r) || o.color,
-              modSelection.has(o.items[i]),
-            );
-        });
   if (annSuggestion)
     marker(annSuggestion.tail, annSuggestion.head, "#ffb565", true, true);
   if (annDraft && annDraft.volume === volume) {
@@ -134,7 +98,7 @@ function drawAnnotation(v, g) {
       );
   }
   if (
-    $("#relPanel").open &&
+    $("#annAxis").checked && $("#relPanel").open && !globalThis.staStyle?.hide(obj?.records?.[instance]) &&
     obj &&
     !obj.type &&
     obj.records?.[instance]?.head
@@ -541,3 +505,26 @@ $("#annExport").onclick = async () => {
   }
 };
 
+
+// Hover compares identities from the existing hit test, never changes selection.
+for(const v of [...views.filter(v=>v.a),oblique]){
+  let raf=0;
+  const mark=a=>{
+    if(v.hoverPick===a)return;
+    v.hoverPick=a;
+    if(modOn){
+      if(v===oblique){if(oblique.on&&v.raw)paintSlicer(true)}
+      else if(!oblique.on)queueRender(1<<views.indexOf(v));
+    }
+  };
+  v.c.addEventListener('pointermove',e=>{
+    cancelAnimationFrame(raf);
+    if(!modOn||drag||annDraft||e.buttons||guidesHidden())return mark(null);
+    raf=requestAnimationFrame(()=>{
+      if(!modOn||drag||!(v===oblique?v.screen:v.transform))return;
+      const hit=modHit(v,e.offsetX,e.offsetY);
+      mark(hit&&!hit.o.type?hit.o.items[hit.n]:null);
+    });
+  });
+  v.c.addEventListener('pointerleave',()=>{cancelAnimationFrame(raf);mark(null)});
+}

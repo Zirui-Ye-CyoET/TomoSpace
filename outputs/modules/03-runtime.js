@@ -2958,51 +2958,53 @@ var Runtime = (function(exports) {
     }
     function modelOverlay(v) {
       if (!ctx.modOn || ctx.modSource !== ctx.volume) return;
-      const g = v.c.getContext("2d"), scale = v === ctx.oblique ? v.screen.s : v.transform.s;
+      const g=v.hud||v.c.getContext("2d"), scale=v===ctx.oblique?v.screen.s:v.transform.s;
+      const d=g.getTransform().a,style=globalThis.staStyle,selection=ctx.modSelection;
+      const radius=document.querySelector("#pickRadius").checked,ids=document.querySelector("#pickIDs").checked;
+      const pose=document.querySelector("#annAxis").checked,project=ctx.modProject;
+      const width=v.c.width,height=v.c.height;
+      const foreground=[],palette=globalThis.cleanPalette?.();
+      const layer=!ids&&ctx.objects.some(o=>o.shown&&!o.type&&o.items.length>=500&&(!radius||o.size*scale*d<=19))?ParticleInk.batch(g):null;
       g.save();
       g.lineJoin = "round";
+      g.font="11px Consolas, monospace";
       if (ctx.crop || ctx.zRange) ctx.clipCrop(g, v);
       for (const o of ctx.objects)
         if (o.shown)
           o.items.forEach((a, i) => {
             if (!ctx.visibleGeometry(a)) return;
-            const style=globalThis.staStyle, record=o.records?.[i];
-            if(!o.type&&style?.hide(record))return;
-            const selected = ctx.modSelection.has(a), path = o.type === 1 && o.smooth ? tracePath(a, ctx.metric().map((x2) => x2 > 0 ? x2 : 1), true) : a, pts = path.map((p) => ctx.modProject(v, p)), highlight = ctx.highlightFor(o);
-            const [x, y, z] = pts[0];
-            g.strokeStyle = !o.type&&style ? style.color(o,record) : o.color;
-            g.fillStyle = !o.type&&style ? style.color(o,record) : o.color;
-            g.lineWidth = o.width;
-            g.beginPath();
-            if (!o.type) {
-              if (Math.abs(z) > o.size) return;
-              const r = !document.querySelector("#pickRadius").checked ? 3 : Math.max(4, Math.sqrt(o.size ** 2 - z * z) * scale);
-              g.arc(x, y, r, 0, 7);
-              if (!selected && document.querySelector("#pickIDs").checked) g.fillText(ctx.modId(o, i), x + r + 5, y);
-              g.stroke();
-              if (selected) {
-                g.beginPath();
-                g.strokeStyle = highlight;
-                g.lineWidth = 1.5;
-                g.arc(x, y, r + 2.5 + o.width / 2, 0, 7);
-                g.stroke();
-                if (o !== ctx.obj || i !== ctx.instance) return;
-                g.font = "bold 12px Consolas";
-                g.fillStyle = "#101b24";
-                const w = Math.min(
-                  g.measureText(ctx.modId(o, i)).width + 9,
-                  v.c.width
-                );
-                const left = ctx.clamp(
-                  x + r + 6 + w > v.c.width ? x - r - w - 6 : x + r + 6,
-                  0,
-                  v.c.width - w
-                );
-                g.fillRect(left, y - 10, w, 19);
-                g.fillStyle = !o.type&&style ? style.color(o,record) : o.color;
-                g.fillText(ctx.modId(o, i), left + 4, y + 4, w - 8);
+            const selected=selection.has(a);
+            if(!o.type){
+              const record=o.records?.[i];
+              if(!a.length||style?.hide(record))return;
+              const [x,y,z]=project(v,a[0]);
+              if(Math.abs(z)>o.size)return;
+              const r=radius?Math.sqrt(Math.max(0,o.size*o.size-z*z))*scale:3;
+              if(r<=0||x < -r-12||x>width+r+12||y < -r-12||y>height+r+12)return;
+              const tint=palette?.get(record),color=tint||style?.base(o,record)||o.color;
+              if(layer&&(selected||a===v.hoverPick)){
+                foreground.push(()=>ParticleInk.halo(g,d,x,y,r,z,o.size,color,tint,selected,a===v.hoverPick));
               }
-            } else {
+
+              if(!layer||(!selected&&a!==v.hoverPick))ParticleInk.halo(g,d,x,y,r,z,o.size,color,tint,selected,a===v.hoverPick,layer);
+              if(pose&&record?.tail&&record.head){
+                const [tx,ty,tz]=project(v,record.tail),[hx,hy,hz]=project(v,record.head);
+                ParticleInk.chevron(g,x,y,r,hx-tx,hy-ty,hz-tz,color,d,layer,1-.8*(z*z/(o.size*o.size||1)));
+              }
+              if(ids||(selected&&o===ctx.obj&&i===ctx.instance)){
+                const name=ctx.modId(o,i),w=g.measureText(name).width+10;
+                const left=x+r+12+w>width?x-r-12-w:x+r+12;
+                g.fillStyle="rgba(8,15,24,.8)";g.fillRect(left,y-9,w,17);
+                g.fillStyle=color;g.fillText(name,left+5,y+4);
+              }
+              return;
+            }
+            const path=o.type===1&&o.smooth?tracePath(a,ctx.metric().map(x=>x>0?x:1),true):a;
+            const pts=path.map(p=>project(v,p)),highlight=ctx.highlightFor(o);
+            g.strokeStyle=g.fillStyle=o.color;
+            g.lineWidth=o.width;
+            g.beginPath();
+            {
               const visible = (p, j) => ctx.inCrop(path[j]) && Math.abs(p[2]) <= 0.55;
               pts.forEach((p, j) => {
                 if (visible(p, j) && j && visible(pts[j - 1], j - 1))
@@ -3027,6 +3029,8 @@ var Runtime = (function(exports) {
                 });
             }
           });
+      layer?.finish();
+      for(const draw of foreground)draw();
       ctx.drawAnnotation(v, g);
       g.restore();
     }

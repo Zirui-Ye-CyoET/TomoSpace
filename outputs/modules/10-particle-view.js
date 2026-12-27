@@ -45,20 +45,14 @@
       });
   }
   function arrow(g, x, y, dx, dy, color) {
-    g.strokeStyle = g.fillStyle = color;
-    const theta = Math.atan2(dy, dx),
-      u = x + dx,
-      v = y + dy;
+    const len=Math.sqrt(dx*dx+dy*dy);
+    if(len<5)return;
+    const a=dx/len,b=dy/len,u=x+dx,v=y+dy;
     g.beginPath();
-    g.moveTo(x, y);
-    g.lineTo(u, v);
-    g.stroke();
-    if (Math.hypot(dx, dy) < 2) return;
-    g.beginPath();
-    g.moveTo(u, v);
-    for (const t of [-0.52, 0.52])
-      g.lineTo(u - 4 * Math.cos(theta + t), v - 4 * Math.sin(theta + t));
-    g.fill();
+    g.moveTo(x+a*4,y+b*4);g.lineTo(u,v);
+    g.moveTo(u-4*a-2*b,v-4*b+2*a);g.lineTo(u,v);
+    g.lineTo(u-4*a+2*b,v-4*b-2*a);
+    ParticleInk.stroke(g,color,1.25);
   }
   function paint() {
     const data = rows(),
@@ -80,8 +74,12 @@
     }
     for (const panel of panels) {
       const { g, c, pan, factor } = panel,
-        w = (c.width = Math.max(10, c.clientWidth)),
-        h = (c.height = Math.max(10, c.clientHeight));
+        w = Math.max(10,c.clientWidth),h = Math.max(10,c.clientHeight);
+      const d=window.devicePixelRatio||1;
+      if(c.width!==Math.round(w*d))c.width=Math.round(w*d);
+      if(c.height!==Math.round(h*d))c.height=Math.round(h*d);
+      g.setTransform(d,0,0,d,0,0);
+      let px=1;
       g.fillStyle = "#070e17";
       g.fillRect(0, 0, w, h);
       const flat = !panel.i && plane;
@@ -95,6 +93,7 @@
           fy = m * units[j],
           x = w / 2 + pan[0] - (W * fx) / 2,
           y = h / 2 + pan[1] - (H * fy) / 2;
+        px=fx;
         project = (p) => [
           x + (p[i] + 0.5) * fx,
           y + (H - p[j] - 0.5) * fy,
@@ -185,21 +184,14 @@
             });
           } catch {}
         }
-        g.beginPath();
-        g.arc(x, y, active ? 6 : 3, 0, Math.PI * 2);
-        g.fillStyle = ParticleStyle.color(o,r) || "#d4edff";
-        g.fill();
-        g.strokeStyle = "#071624";
-        g.stroke();
-      }
-      for (const pt of panel.points)
-        if (selection.has(pt.a)) {
-          g.beginPath();
-          g.arc(pt.x, pt.y, 9, 0, Math.PI * 2);
-          g.strokeStyle = "#65edff";
-          g.lineWidth = 2;
-          g.stroke();
+        const tint=globalThis.cleanTint?.(r),color=tint||ParticleStyle.base(o,r);
+        const radius=flat?Math.sqrt(Math.max(0,o.size**2-z*z))*px:3.5;
+        if(radius>0||active)ParticleInk.halo(g,d,x,y,radius||3,flat?z:0,o.size,color,tint,active,panel.hover===a);
+        if(flat&&radius>0&&r?.head&&r.tail){
+          const [u,v,k]=project(r.head),[a,b,l]=project(r.tail);
+          ParticleInk.chevron(g,x,y,radius,u-a,v-b,k-l,color);
         }
+      }
       if (dragInfo?.panel === panel && dragInfo.button === 0) {
         const { x, y, u, v } = dragInfo;
         g.strokeStyle = "#64ffdf";
@@ -279,7 +271,17 @@
         add: e.ctrlKey || e.shiftKey || e.metaKey,
       };
     };
+    c.onpointerleave=()=>{if(panel.hover){panel.hover=null;update()}};
     c.onpointermove = (e) => {
+      if(!dragInfo){
+        let target=null,best=121;
+        for(const p of panel.points){
+          const d=(p.x-e.offsetX)**2+(p.y-e.offsetY)**2;
+          if(d<best){best=d;target=p.a}
+        }
+        if(target!==panel.hover){panel.hover=target;update()}
+        return;
+      }
       const d = dragInfo;
       if (!d || d.panel !== panel) return;
       const dx = e.offsetX - d.u,

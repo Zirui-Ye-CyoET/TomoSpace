@@ -421,3 +421,144 @@ const SliceHUD=(()=>{
   }
   return {begin,cross,axes};
 })();
+
+// Screen-space sprites only. Neither selection nor projection reads this cache.
+const ParticleInk=(()=>{
+  const tones={keep:'#4ADE80',exclude:'#F87171',flip:'#FBBF24',uncertain:'#C084FC'};
+  const sprites=new Map(),turn=2*Math.PI;
+  let pixels=0;
+  function stroke(g,color,width){
+    g.lineWidth=width+1.5;g.strokeStyle='rgba(0,0,0,.45)';g.stroke();
+    g.lineWidth=width;g.strokeStyle=color;g.stroke();
+  }
+  function ring(g,x,y,r,color,dash,dot){
+    g.beginPath();g.arc(x,y,r,0,turn);
+    if(dash)g.setLineDash(dash===2?[1,3]:[4,3]);
+    stroke(g,color,1.35);
+    if(dash)g.setLineDash([]);
+    if(dot){g.beginPath();g.arc(x,y,1.05,0,turn);g.fillStyle=color;g.fill()}
+  }
+  function reticle(g,x,y,r,color){
+    g.beginPath();
+    for(let i=0;i<4;i++){
+      const angle=turn*(i+.5)/4;
+      g.moveTo(x+r*Math.cos(angle-.34),y+r*Math.sin(angle-.34));
+      g.arc(x,y,r,angle-.34,angle+.34);
+    }
+    stroke(g,color,2.25);
+  }
+  // Fixed-size tips stay legible under zoom. Cache their ink independently of radius.
+  const tips=new Map();
+  const makeTile=half=>{
+    const c=document.createElement('canvas');c.width=c.height=2*half;
+    return c;
+  };
+  // Batch small, repeated glyphs in a reusable transparent raster. Single composite
+  // per pane avoids thousands of canvas source switches on software renderers.
+  const layers=new WeakMap(),masks=new WeakMap();
+  const lowByteFirst=new Uint8Array(new Uint32Array([1]).buffer)[0]===1;
+  function batch(g){
+    const {width:w,height:h}=g.canvas;
+    if(!lowByteFirst||!w||!h||w*h>5000000)return null;
+    let layer=layers.get(g);
+    if(!layer||layer.width!==w||layer.height!==h){
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      const ink=c.getContext('2d',{willReadFrequently:true}),image=ink.createImageData(w,h);
+      layer={width:w,height:h,data:new Uint32Array(image.data.buffer),finish(){
+        ink.putImageData(image,0,0);
+        g.save();g.resetTransform();g.drawImage(c,0,0);g.restore();
+      }};
+      layers.set(g,layer);
+    }else layer.data.fill(0);
+    return layer;
+  }
+  function stamp(layer,c,x,y,alpha){
+    const dst=layer.data,w=layer.width,h=layer.height,n=c.width;
+    let mask=masks.get(c);
+    if(!mask){
+      const rgba=c.getContext('2d').getImageData(0,0,n,n).data;
+      const data=new Uint32Array(rgba.buffer),spans=[];
+      for(let i=0;i<data.length;i++)if(data[i]>>>24)spans.push(i);
+      mask={data,offsets:new Uint32Array(spans),strides:new Map()};masks.set(c,mask);
+    }
+    const {data,offsets,strides}=mask;
+    let jumps=strides.get(w);
+    if(!jumps){
+      jumps=offsets.map(k=>Math.floor(k/n)*w+k%n);
+      if(strides.size>=4)strides.clear();
+      strides.set(w,jumps);
+    }
+    // Use the strongest coverage at crossings rather than stacking translucent
+    // glyphs into an opaque patch. The sprite already includes the dark stroke.
+    const base=y*w+x,edge=x<0||y<0||x+n>w||y+n>h;
+    for(let i=0;i<offsets.length;i++){
+      const k=offsets[i],j=base+jumps[i];
+      if(edge){
+        const u=x+k%n;
+        if(u<0||u>=w||j<0||j>=dst.length)continue;
+      }
+      const pixel=data[k],a=((pixel>>>24)*alpha+.5)|0;
+      if(a>=(dst[j]>>>24))dst[j]=(pixel&0xffffff)|(a<<24);
+    }
+  }
+  function chevron(g,x,y,r,dx,dy,dz,color,d=g.getTransform().a,layer=null,alpha=1){
+    const len=Math.sqrt(dx*dx+dy*dy),end=len<.001;
+    const a=end?1:dx/len,b=end?0:dy/len,half=Math.ceil(6*d);
+    // Tip orientation cache bins cover less than 0.1 physical pixel at the glyph edge.
+    const key=color+':'+d+':'+(end?'end'+(dz>0):Math.round(Math.atan2(b,a)*32*d));
+    let c=tips.get(key);
+    if(!c){
+      if(tips.size>=2048)tips.clear();
+      c=makeTile(half);
+      const ink=c.getContext('2d',{willReadFrequently:true});ink.setTransform(d,0,0,d,half,half);
+      ink.lineJoin='round';tip(ink,0,0,-4,end?0:a,b,dz,color);
+      tips.set(key,c);
+    }
+    const left=Math.round((x+a*(r+4))*d)-half,top=Math.round((y+b*(r+4))*d)-half;
+    if(layer)return stamp(layer,c,left,top,alpha);
+    g.globalAlpha=alpha;
+    g.drawImage(c,left/d,top/d,2*half/d,2*half/d);
+    g.globalAlpha=1;
+  }
+  function tip(g,x,y,r,dx,dy,dz,color){
+    const len=Math.sqrt(dx*dx+dy*dy);
+    g.beginPath();
+    if(len<.001){
+      // End-on axes use a small polarity mark outside the ring.
+      const u=x+r+5;
+      g.moveTo(u-2,y);g.lineTo(u+2,y);
+      if(dz>0){g.moveTo(u,y-2);g.lineTo(u,y+2)}
+    }else{
+      const a=dx/len,b=dy/len,u=x+a*(r+6),v=y+b*(r+6);
+      g.moveTo(u-4*a+2.6*b,v-4*b-2.6*a);g.lineTo(u,v);
+      g.lineTo(u-4*a-2.6*b,v-4*b+2.6*a);
+    }
+    stroke(g,color,color===tones.flip?1.8:1.3);
+  }
+  function halo(g,d,x,y,r,z,size,color,tint,selected,hover,layer=null){
+    const t=Math.min(1,Math.abs(z)/Math.max(.001,size));
+    const dot=Math.abs(z)<.5&&!selected&&!hover&&r>=3;
+    const dash=tint===tones.uncertain?2:tint===tones.exclude||t>.45?1:0;
+    const alpha=(tint===tones.exclude?.64:tint===tones.keep?.87:1)*(1-.9*t*t*(3-2*t));
+    const half=Math.ceil(r*d+2*d);
+    if(half<=80){
+      const key=color+':'+dash+':'+Number(dot)+':'+d+':'+Math.round(r*d*4);
+      let c=sprites.get(key);
+      if(!c){
+        c=makeTile(half);
+        const ink=c.getContext('2d',{willReadFrequently:true});ink.setTransform(d,0,0,d,half,half);
+        ring(ink,0,0,r,color,dash,dot);
+        if(pixels+c.width*c.height>2000000||sprites.size>=384){sprites.clear();pixels=0}
+        sprites.set(key,c);pixels+=c.width*c.height;
+      }
+      if(layer&&half<=24)return stamp(layer,c,Math.round(x*d)-c.width/2,Math.round(y*d)-c.height/2,alpha);
+      g.globalAlpha=alpha;
+      g.drawImage(c,(Math.round(x*d)-c.width/2)/d,(Math.round(y*d)-c.height/2)/d,c.width/d,c.height/d);
+    }else{g.globalAlpha=alpha;ring(g,x,y,r,color,dash,dot)}
+    g.globalAlpha=1;
+    if(selected||hover)reticle(g,x,y,r+4,selected?'#F5FAFF':'#9DD8ED');
+  }
+  for(const label of document.querySelectorAll('#cpLegend span'))
+    label.style.setProperty('--ink',tones[label.dataset.state]);
+  return {tones,halo,stroke,chevron,batch};
+})();

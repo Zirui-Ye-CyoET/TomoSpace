@@ -54,6 +54,7 @@ const ParticleStyle=(()=>{
   mode.onchange=()=>{refresh(true);modPaint()};
   globalThis.refreshSTA=()=>{refresh();globalThis.cleanRefresh?.()};
   return {sets,metadata,hide:r=>r?.excluded||colors.get(r)?.hide,
+    base:(o,r)=>colors.get(r)?.color||o.color,
     color:(o,r)=>globalThis.cleanTint?.(r)||colors.get(r)?.color||o.color};
 })();
 globalThis.staStyle=ParticleStyle;
