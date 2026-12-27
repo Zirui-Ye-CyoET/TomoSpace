@@ -441,6 +441,49 @@ $("#relApply").onclick = () =>
     relMsg("Adjusted " + edits.length + " frames");
   });
 for(const id of ['ioMode','ioOrigin','ioMissing','ioLayout','peetOffsets'])$('#'+id).onchange=()=>{relClear();$('#ioDiff').textContent='Preview again'};
+// A manifest indexes input rows in their original STAR order, never UI order.
+function patchManifest(doc,picks,bake){
+  const selected=new Map(picks.map(p=>[p.index,p.rec]));
+  return {version:1,source_rows:doc.rows.length,bake,
+    excluded:doc.rows.filter(r=>!selected.has(r.index)).map(r=>r.index),
+    flipped:doc.rows.filter(r=>selected.get(r.index)?.cleanFlipped).map(r=>r.index)};
+}
+function splitPicks(picks,bake){
+  const bySource=new Map(),fresh=[[],[]],files=[];
+  for(const x of picks){
+    if(x.doc&&x.rec.starId===x.doc.id&&Number.isInteger(x.index)){
+      if(!bySource.has(x.doc.id))bySource.set(x.doc.id,[]);
+      bySource.get(x.doc.id).push(x);
+    }else fresh[+!!x.frame].push({...x,pos:x.grid.encode(x.center,5)});
+  }
+  let n=0;
+  for(const batch of bySource.values()){
+    const doc=ScientificIO.relParse(batch[0].doc.text);
+    const stem='source_'+(++n);
+    const patch=ScientificIO.relWrite(doc,batch,{bake});
+    files.push([stem+'_patched.star',patch.text],[stem+'_manifest.json',JSON.stringify(patchManifest(doc,batch,bake),null,2)]);
+  }
+  fresh.forEach((rows,i)=>{
+    if(rows.length)files.push([i?'new_particles.star':'new_centers.star',ScientificIO.relWrite(rows,5)]);
+  });
+  return files;
+}
+async function mixedDecision(summary,splitError){
+  const dlg=deskDialog('splitChoice','Mixed particle export','<p></p><div class="selRow"></div>');
+  dlg.querySelector('p').textContent=summary+' Split keeps source columns and exports new picks separately. Reduced export discards source metadata.'+(splitError?' Split unavailable: '+splitError:'');
+  const result=await new Promise(resolve=>{
+    for(const [key,label] of [['cancel','Cancel'],['split','Split Export (Patched Source + New Picks)'],['reduced','Export Reduced STAR']]){
+      const b=deskButton(label,()=>dlg.close(key),'export_'+key);
+      b.disabled=key==='split'&&!!splitError;
+      dlg.lastElementChild.append(b);
+    }
+    dlg.onclose=()=>resolve(dlg.returnValue);
+    dlg.showModal();
+  });
+  dlg.remove();
+  return result;
+}
+
 function relBuild(review={}) {
   relClear();$("#ioDiff").textContent="";
   if (annDraft) throw Error("Finish or cancel the current pick");
@@ -461,7 +504,7 @@ function relBuild(review={}) {
           if(!frame&&$('#ioMissing').value==='omit')return;
           const oriented=frame?grid.transform(frame):$('#ioMissing').value==='zero'?Runtime.relMatrix([0,0,0]):null;
           groups[+!!oriented].push({
-            grid,center,rec:r,doc:o.starDoc,index:r.starIndex,
+            grid,center,rec:r,doc:r.starId&&r.starId===o.starDoc?.id?o.starDoc:null,index:r.starIndex,
             name,
             pos,
             cls: r.cls ?? o.starClass ?? j + 1,
@@ -482,6 +525,12 @@ function relBuild(review={}) {
   const compatible=all.length&&imported.length===all.length&&sources.size===1&&all.every(x=>x.rec.starVersion===version);
   if(!all.length)throw Error('No matching particles');
   const layout=$('#ioLayout').value;
+  const mixed=layout==='normal'&&imported.length&&(imported.length!==all.length||sources.size>1);
+  if(mixed){
+    const omitted=[...sources.values()].reduce((n,doc)=>n+Runtime.relParse(doc.text).rows.length,0)-imported.length;
+    review.mixed='Imported particles: '+imported.length+' | New picks: '+(all.length-imported.length)+' | Source files: '+sources.size+' | Omitted rows: '+omitted+'.';
+    review.split=()=>splitPicks(all,bake);
+  }
   const reduction=imported.length ? [
     'Export compatibility warning',
     'Imported particles: '+imported.length+' | New picks: '+(all.length-imported.length),
@@ -491,7 +540,7 @@ function relBuild(review={}) {
     'Continue with reduced metadata?'
   ].join('\n') : '';
   if(layout!=='normal'||(version===3&&!(mode!=='new'&&compatible&&$('#ioMissing').value!=='zero'))){
-    if(mode==='patch')throw Error('Use combined output to patch a source STAR.');
+    if(mode==='patch'&&!mixed)throw Error('Use combined output to patch a source STAR.');
     review.warning=reduction;
     const peet=layout==='peet';
     if(!peet&&version!==3)throw Error('Select RELION 3 for per-tomogram STAR output');
@@ -523,11 +572,12 @@ function relBuild(review={}) {
     relMsg(names.size+' tomograms · '+groups[1].length+' oriented · '+groups[0].length+' centers');
     return files;
   }
-  if(mode==='patch'&&$('#ioMissing').value==='zero')throw Error('Zero angles requires a new table. Choose Keep or Oriented only to patch.');
-  if(mode==='patch'&&!compatible)throw Error('Patch needs one imported STAR, matching format and no new picks.');
+  if(mode==='patch'&&!mixed&&$('#ioMissing').value==='zero')throw Error('Zero angles requires a new table. Choose Keep or Oriented only to patch.');
+  if(mode==='patch'&&!mixed&&!compatible)throw Error('Patch needs one imported STAR, matching format and no new picks.');
   if(mode!=='new'&&compatible&&$('#ioMissing').value!=='zero'){
     const doc=Runtime.relParse(imported[0].doc.text);
     const result=ScientificIO.relWrite(doc,all,{bake});
+    review.manifest=patchManifest(doc,all,bake);
     const diff='Patch · '+result.deleted+' excluded · '+result.coordinates+' coordinates · '+result.angles+' poses · '+(bake?'baked':'offsets preserved');
     if(result.deleted)review.warning=diff+'\nRows outside the selection will be omitted. Export this subset?';
     $('#ioDiff').textContent=diff;
@@ -536,7 +586,7 @@ function relBuild(review={}) {
     relMsg(names.size+' tomograms · '+groups[1].length+' oriented · '+groups[0].length+' centers');
     return [['patched.star',result.text]];
   }
-  if(mode==='patch')throw Error('Use a new table to add missing angle columns.');
+  if(mode==='patch'&&!mixed)throw Error('Use a new table to add missing angle columns.');
   review.warning=reduction;
   const originals=new Map();
   for(const x of imported){
@@ -571,10 +621,20 @@ function relBuild(review={}) {
 $("#relPreview").onclick = () => relGuard(relBuild);
 $("#relSave").onclick = () =>
   relGuard(async () => {
-    const review={}, files = relBuild(review),
+    const review={}, rev=modelRevision;
+    let files = relBuild(review),
       dir = directoryKey,
       src = volume,
       target = chosen;
+    if(review.mixed){
+      let split,problem;
+      try{split=review.split()}catch(e){problem=e.message}
+      const choice=await mixedDecision(review.mixed,problem);
+      if(choice==='split'&&split)files=split;
+      else if(choice!=='reduced'){relMsg('Export cancelled. No files written.');return}
+      if(rev!==modelRevision)throw Error('Picks changed. Preview again.');
+      review.warning='';
+    }
     if(review.warning&&!confirm(review.warning)){relMsg('Export cancelled. No files written.');return}
     let blob,
       name = "relion" + $("#relVersion").value + "_";
@@ -585,7 +645,7 @@ $("#relSave").onclick = () =>
       const zip = roiArchive($("#ioLayout").value==="normal"?"RELION/":"");
       for (const [key, text] of files) await zip.add(key, new Blob([text]));
       blob = await zip.finish();
-      name = $("#ioLayout").value==="peet"?"PEET.zip":name+"picks.zip";
+      name = files.some(([key])=>key.endsWith('_manifest.json'))?'split_picks.zip':$("#ioLayout").value==="peet"?"PEET.zip":name+"picks.zip";
     }
     if (dir !== directoryKey || src !== volume || target !== chosen)
       throw Error("Workspace changed");
@@ -613,4 +673,12 @@ $('#peetFiles').onchange=e=>relGuard(async()=>{
   o.paired=true;o.records=rows.map(x=>({...x.r,source_type:"peet",uid:Runtime.annotationId()}));
   modRemember();objects.push(o);modChoose(o,0);touchProject();
   relMsg('Imported '+rows.length+' PEET particles');
+});
+
+$('#exportManifest').onclick=()=>relGuard(async()=>{
+  const review={};
+  relBuild(review);
+  if(!review.manifest)throw Error('Select a single source Patch. Split ZIP includes a manifest per source.');
+  await CleaningPro.save('patch_manifest.json',JSON.stringify(review.manifest,null,2),'application/json');
+  relMsg('Patch manifest exported for the current selection.');
 });
