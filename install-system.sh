@@ -21,7 +21,7 @@ if [[ -e "$dest" || -L "$dest" ]];then echo "Version already installed: $dest" >
 mkdir -p "$prefix/bin" "$prefix/lib/tomospace"
 stage=$(mktemp -d "$prefix/lib/tomospace/.stage.XXXXXXXX")
 mkdir -p "$stage/outputs/modules"
-for file in tomospace cli_bridge.py TomoSpace.py remote.py browser_files.py library_store.py remote.html volume_source.py leveling.py cinema.py volume_ray.cpp build-ray.sh outputs/TomoSpace.html outputs/Manual.md; do
+for file in tomospace cli_bridge.py TomoSpace.py remote.py browser_files.py library_store.py remote.html volume_source.py mask_distance.py leveling.py cinema.py volume_ray.cpp build-ray.sh outputs/TomoSpace.html outputs/Manual.md; do
  install -m 644 "app/$file" "$stage/$file"
 done
 for mfile in app/outputs/modules/*; do

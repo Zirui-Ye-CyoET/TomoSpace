@@ -612,6 +612,9 @@ def post(handler,app):
             return handler.reply(json.dumps(rows),'application/json')
         if handler.path=='/prefs':
             return handler.reply(json.dumps(write_prefs(body)),'application/json')
+        if handler.path=='/stream/mask-distance':
+            import mask_distance
+            return handler.reply(json.dumps(mask_distance.query(server,body),allow_nan=False),'application/json')
         if handler.path=='/stream/points':
             data=server.stream.sample_points(server,body)
             handler.send_response(200)
