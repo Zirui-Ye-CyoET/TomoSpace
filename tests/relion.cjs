@@ -114,14 +114,22 @@ function file(name, nx = 64, mask = false, offset = 0) {
     assert.match(await p.textContent("#relText"), /_coords.csv/);
     assert.match(await p.textContent("#relText"), /_angles.csv/);
     await p.selectOption("#ioLayout","normal");
-    let message="";
-    p.once("dialog",async d=>{message=d.message();await d.dismiss()});
     await p.click("#relSave");
+    const message=await p.textContent("#splitChoice");
+    await p.click("#export_cancel");
     await p.waitForFunction(()=>document.querySelector("#relStatus").textContent.includes("cancelled"));
     assert.match(message,/Imported particles: 2 .*New picks: 1/);
-    p.once("dialog",d=>d.accept());
+    const splitDownload=p.waitForEvent("download");
+    await p.click("#relSave");
+    await p.click("#export_split");
+    const archive=await (await splitDownload).path();
+    const entry=name=>require("node:child_process").execFileSync("unzip",["-p",archive,"RELION/"+name]).toString();
+    assert.equal(entry('source_1_patched.star'),data);
+    assert.match(entry('new_particles.star'),/^# version 50001/);
+    assert.equal(JSON.parse(entry('source_1_manifest.json')).source_rows,2);
     const event = p.waitForEvent("download");
     await p.click("#relSave");
+    await p.click("#export_reduced");
     const download = await event;
     const body = require("fs").readFileSync(await download.path(), "utf8");
     assert.match(body,/^# version 50001/);
@@ -134,9 +142,9 @@ function file(name, nx = 64, mask = false, offset = 0) {
     await p.selectOption("#annMode", "center");
     await place(10, 10, 10);
     await p.selectOption("#relVersion", "5");
-    p.once("dialog",d=>d.accept());
     const zipped = p.waitForEvent("download");
     await p.click("#relSave");
+    await p.click("#export_reduced");
     const zip = await zipped;
     const contents = require("node:child_process")
       .execFileSync("unzip", ["-p", await zip.path(), "RELION/centers.star"])
