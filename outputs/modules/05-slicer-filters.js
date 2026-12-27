@@ -715,11 +715,11 @@ function paintSlicer(panning=false){
  syncZoom()
  const cx=x+(Math.floor(w/2)+.5)*s,cy=y+(h-Math.floor(h/2)-.5)*s
  v.screen={cx,cy,s,x,y}
+ const hud=SliceHUD.begin(v)
  if(!guidesHidden()){modelOverlay(v);sliceAnnotations(v,g);scaleBar(v,g,0,height,s)}
  if(!$('#sliceOverview').hidden)sliceOverview(v)
- g.fillStyle='#64dec8'
  const mx=cx+v.cursor[0]*s,my=cy-v.cursor[1]*s
- if(!guidesHidden())for(const d of [-15,5]){g.fillRect(mx+d,my,10,1);g.fillRect(mx,my+d,1,10)}
+ if(!guidesHidden())SliceHUD.cross(hud,mx,my,width,height,0,1,17)
  $('#sliceTitle').textContent=v.angles.map((a,i)=>axes[i]+' '+a.toFixed(2)+'°').join('   ')+'   ·   '+v.offset.toFixed(2)+' vox'
  $('#world').textContent='Cursor XYZ   '+cursorXYZ(v).map(n=>n.toFixed(2)).join('   ')
  $('#local').textContent=W+' × '+H+(v.interactive?' · Preview':'')+' · Img '+v.count

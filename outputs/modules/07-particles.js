@@ -148,7 +148,7 @@ function drawAnnotation(v, g) {
         marker(
           p,
           p.map((v, k) => v + a[k] * 8),
-          ["#ff8795", "#8ae590", "#70bcff"][i],
+          SliceHUD.axes[i],
           true,
           false,
         ),

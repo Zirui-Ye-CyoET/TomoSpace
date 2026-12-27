@@ -830,9 +830,11 @@ v.pos=(a,b)=>[draw?Math.round((a-x(0))/s):Math.floor((a-x(0))/s),draw?Math.round
 v.s.textContent=axes[k]+'  '+P[k]+' / '+(D[k]-1)
 g.save();g.beginPath();g.rect(x(l[i]),y(u[j]),dx*s,dy*s);g.clip()
 paintPlane(g,v,x(l[i]),y(u[j]),s)
-const cx=Math.floor(x(P[i]+.5))+.5,cy=Math.floor(y(P[j]+.5))+.5
-if(!guidesHidden()){g.strokeStyle='#71ffe7';g.lineWidth=1;g.beginPath()
-g.moveTo(cx,0);g.lineTo(cx,h);g.moveTo(0,cy);g.lineTo(w,cy);g.stroke()
+const hud=SliceHUD.begin(v)
+if(!guidesHidden()){
+ hud.save();hud.beginPath();hud.rect(x(l[i]),y(u[j]),dx*s,dy*s);hud.clip()
+ SliceHUD.cross(hud,x(P[i]+.5),y(P[j]+.5),w,h,i,j)
+ hud.restore()
 }
 v.rect=null
 if(guidesHidden()||crop||!visible()){g.restore();return}
@@ -2100,7 +2102,7 @@ g.beginPath();g.arc(cx,cy,3,0,2*Math.PI);g.fill();g.stroke()
 if(!guidesHidden()&&w>140&&h>108){
  for(const i of [0,1,2]){
   const x=34+right[i]*20,y=h-34+down[i]*20
-  g.strokeStyle=g.fillStyle=['#ff9393','#87e9bb','#94baff'][i]
+  g.strokeStyle=g.fillStyle=SliceHUD.axes[i]
   g.beginPath();g.moveTo(34,h-34);g.lineTo(x,y);g.stroke()
   g.font='bold 11px Consolas';g.fillText(axes[i],x+right[i]*8-3,y+down[i]*8+4)
  }

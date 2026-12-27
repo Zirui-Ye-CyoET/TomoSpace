@@ -52,9 +52,16 @@
       const y = bottom - pad;
       g.save();
       g.font = "600 " + Math.min(16, h * 0.22, w * 0.12) + "px Segoe UI, sans-serif";
+      if(screen)g.font="600 "+Math.min(13,h*.22,w*.12)+"px Consolas, monospace";
       g.textAlign = "right";
       g.textBaseline = "bottom";
       const thick = Math.min(4, h * 0.06);
+      if(screen){
+        const width=Math.max(length,showText?Math.min(w-2*pad,g.measureText(lbl).width):0);
+        const height=thick+(showText?Math.ceil(parseFloat(g.font.split(' ')[1]))+4:0);
+        g.beginPath();g.roundRect(right-width-6,y-height-4,width+12,height+8,7);
+        g.fillStyle="rgba(9,15,24,.72)";g.fill();
+      }
       g.strokeStyle = "#000";
       g.lineWidth = 3;
       g.lineJoin = "round";
@@ -368,4 +375,49 @@
 
   window.SharedScaleBar = SharedScaleBar;
   window.SharedImageUI = SharedImageUI;
+})();
+
+// Keep voxel transforms, hit testing and exports in the original CSS-pixel space.
+const SliceHUD=(()=>{
+  const axes=['#E06C75','#56B6C2','#61AFEF'];
+  function begin(v){
+    if(!v.hud){
+      const host=document.createElement('div'),layer=document.createElement('canvas');
+      host.className='sliceHUD';
+      host.setAttribute('aria-hidden','true');
+      host.attachShadow({mode:'closed'}).append(layer);
+      layer.style.cssText='display:block;width:100%;height:100%';
+      v.c.after(host);
+      v.hud=layer.getContext('2d');
+    }
+    const g=v.hud,c=g.canvas,d=window.devicePixelRatio||1;
+    const w=Math.round(v.c.width*d),h=Math.round(v.c.height*d);
+    if(c.width!==w)c.width=w;
+    if(c.height!==h)c.height=h;
+    g.setTransform(d,0,0,d,0,0);
+    g.clearRect(0,0,v.c.width+1,v.c.height+1);
+    return g;
+  }
+  function cross(g,x,y,w,h,i,j,span=Infinity){
+    const d=g.getTransform().a,offset=(Math.round(d)%2)*.5;
+    const snap=n=>(Math.round(n*d-offset)+offset)/d;
+    x=snap(x);y=snap(y);
+    g.save();
+    g.lineCap='butt';
+    for(const vertical of [false,true]){
+      const line=(a,b)=>{
+        if(a>=b)return;
+        if(vertical){g.moveTo(x,a);g.lineTo(x,b)}
+        else{g.moveTo(a,y);g.lineTo(b,y)}
+      };
+      const center=vertical?y:x;
+      g.beginPath();
+      line(Math.max(0,center-span),center-6);
+      line(center+6,Math.min(vertical?h:w,center+span));
+      g.lineWidth=2;g.strokeStyle='rgba(0,0,0,.35)';g.stroke();
+      g.lineWidth=1;g.strokeStyle=axes[vertical?j:i]+'6B';g.stroke();
+    }
+    g.restore();
+  }
+  return {begin,cross,axes};
 })();

@@ -2,7 +2,7 @@
   const dlg = deskDialog(
     "particles81",
     "View particles",
-    '<div class="deskPanes"><section><div class="line"></div><canvas></canvas></section><section><div class="line">3D overview · <b style="color:#ff696e">X</b><b style="color:#65e7ac">Y</b><b style="color:#65a4ff">Z</b> · Center-only picks have no arrows</div><canvas></canvas></section></div><output></output><p>Click to select · Ctrl / Shift adds · Drag to box-select · Right drag to rotate · Middle drag to pan · Wheel to zoom · Ctrl + ← / → switches view · Delete removes selected picks · Ctrl+Z undoes</p>',
+    '<div class="deskPanes"><section><div class="line"></div><canvas></canvas></section><section><div class="line">3D overview · <b style="color:#E06C75">X</b><b style="color:#56B6C2">Y</b><b style="color:#61AFEF">Z</b> · Center-only picks have no arrows</div><canvas></canvas></section></div><output></output><p>Click to select · Ctrl / Shift adds · Drag to box-select · Right drag to rotate · Middle drag to pan · Wheel to zoom · Ctrl + ← / → switches view · Delete removes selected picks · Ctrl+Z undoes</p>',
   );
   const tools = dlg.firstChild.children[1],
     note = dlg.querySelector("output");
@@ -180,7 +180,7 @@
                 y,
                 (u - x) * m,
                 (b - y) * m,
-                ["#ff606a", "#43dba0", "#639aff"][i],
+                SliceHUD.axes[i],
               );
             });
           } catch {}

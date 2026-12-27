@@ -1084,7 +1084,10 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 #summaryItems .summaryPick{width:100%;min-width:0;margin:0 0 8px;padding:5px;font-size:12px}
 #rvPin[aria-pressed=true]{color:#71ffe7;background:#16423e}
 #rvCursor{position:absolute;z-index:3;pointer-events:none;overflow:hidden}
-#rvCursor::before,#rvCursor::after{content:"";position:absolute;background:#71ffe7}
+#rvCursor::before,#rvCursor::after{content:"";position:absolute}
+.sliceHUD{position:absolute;inset:33px 0 0;pointer-events:none}
+#rvCursor::before{background:var(--vertical);box-shadow:0 0 0 1px #00000059;mask-image:linear-gradient(to bottom,black calc(var(--y) - 6px),transparent 0 calc(var(--y) + 6px),black 0)}
+#rvCursor::after{background:var(--horizontal);box-shadow:0 0 0 1px #00000059;mask-image:linear-gradient(to right,black calc(var(--x) - 6px),transparent 0 calc(var(--x) + 6px),black 0)}
 #rvCursor::before{left:var(--x);top:0;width:1px;height:100%}
 #rvCursor::after{top:var(--y);left:0;height:1px;width:100%}
 #batchNote{font:12px system-ui;color:#9cdcca;max-width:28vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2213,3 +2216,8 @@ body:not(.modDemo) #annPanel,#annPanel[hidden]{display:none!important}
 #cpClasses{display:flex;flex-wrap:wrap;gap:5px}
 #cleanPro .selRow button{min-width:0;flex:1}
 #cleanPro .selRow button:last-child{flex:2}
+article .bar>span,#sliceTitle,#galleryPlane{
+ background:rgba(7,13,21,.68);padding:3px 8px;border-radius:10px;
+ font:11px/1.25 Consolas,monospace;font-variant-numeric:tabular-nums;
+ white-space:pre;text-align:right;min-width:13ch
+}

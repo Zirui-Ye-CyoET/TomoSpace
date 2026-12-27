@@ -1699,8 +1699,11 @@ function reviewMarker(){
  if(x<0||x>1||y<0||y>1)return
  const box=$('#reviewStage').getBoundingClientRect(),area=viewXY.getBoundingClientRect()
  Object.assign(marker.style,{left:area.left-box.left+'px',top:area.top-box.top+'px',width:area.width+'px',height:area.height+'px'})
- marker.style.setProperty('--x',Math.floor(x*area.width)+'px')
- marker.style.setProperty('--y',Math.floor(y*area.height)+'px')
+ const d=window.devicePixelRatio||1,[i,j]=viewPlanes[viewMode]||[0,1]
+ marker.style.setProperty('--x',(Math.round(x*area.width*d)/d)+'px')
+ marker.style.setProperty('--y',(Math.round(y*area.height*d)/d)+'px')
+ marker.style.setProperty('--horizontal',SliceHUD.axes[i]+'6B')
+ marker.style.setProperty('--vertical',SliceHUD.axes[j]+'6B')
  marker.hidden=false
 }
 
