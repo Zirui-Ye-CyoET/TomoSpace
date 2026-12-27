@@ -1,5 +1,6 @@
 """Independent RELION 5 no-edit comparison. Run from the RELION project root."""
 import argparse
+import json
 import csv
 from pathlib import Path
 import subprocess
@@ -62,6 +63,73 @@ def verify(before, after, need_halves=False):
         raise ValueError('Requires existing rlnRandomSubset values 1 and 2. No artificial split.')
 
 
+def verify_changes(src, dest, manifest=None):
+    """Compare ordered retained rows. Manifest indices refer to the input, before sorting."""
+    import pandas as pd
+    def blocks(path):
+        return starfile.read(path, always_dict=True, parse_as_string=['rlnTomoName','rlnTomoParticleName'])
+    raw, patched = blocks(src), blocks(dest)
+    before, after = raw.pop('particles'), patched.pop('particles')
+    if raw.keys()!=patched.keys():
+        raise ValueError('Changed STAR blocks')
+    for k, val in raw.items():
+        if isinstance(val,pd.DataFrame):
+            pd.testing.assert_frame_equal(val,patched[k],check_dtype=False,check_exact=True)
+        elif val!=patched[k]:
+            raise ValueError('Changed block '+k)
+    if not before.columns.equals(after.columns) or after.empty:
+        raise ValueError('Missing particles or changed column order')
+    if manifest is None:
+        key=['rlnTomoName','rlnParticleID' if 'rlnParticleID' in before else 'rlnTomoParticleName']
+        original=before.set_index(key,verify_integrity=True).index
+        target=after.set_index(key,verify_integrity=True).index
+        keep=original.get_indexer(target)
+        if (keep<0).any() or (np.diff(keep)<=0).any():
+            raise ValueError('Missing identity or reordered subset')
+        flips=set()
+        bake=False
+    else:
+        if manifest.get('version')!=1 or manifest['source_rows']!=len(before) or type(manifest['bake']) is not bool:
+            raise ValueError('Wrong manifest or source size')
+        for key in ('excluded','flipped'):
+            ids=manifest[key]
+            if not isinstance(ids,list) or any(type(i) is not int or not 0<=i<len(before) for i in ids) or len(ids)!=len(set(ids)):
+                raise ValueError('Invalid manifest indices')
+        flips,excluded=set(manifest['flipped']),set(manifest['excluded'])
+        if flips & excluded:
+            raise ValueError('Cannot check a removed flip')
+        keep=np.array([i for i in range(len(before)) if i not in excluded],dtype=int)
+        bake=manifest['bake']
+    if len(keep)!=len(after):
+        raise ValueError('Unexpected removal')
+    left=before.iloc[keep].reset_index(drop=True)
+    right=after.reset_index(drop=True)
+    turned=np.isin(keep,list(flips))
+    angles='rlnAngle' if 'rlnAngleRot' in left else 'rlnTomoSubtomogram'
+    rotation={angles+k for k in ['Rot','Tilt','Psi']}
+    origin={'rlnOrigin'+k+'Angst' for k in 'XYZ'}
+    coords={'rlnCenteredCoordinate'+k+'Angst' for k in 'XYZ'}
+    for col in left:
+        if bake and col in coords|origin:
+            if col in origin and not (right[col]==0).all():
+                raise ValueError('Nonzero baked origin')
+            continue
+        allowed=col in rotation or (col in origin and angles=='rlnTomoSubtomogram')
+        mask=~turned if allowed else np.ones(len(left),dtype=bool)
+        pd.testing.assert_series_equal(left.loc[mask,col],right.loc[mask,col],check_dtype=False,check_exact=True)
+    if not flips and not bake:
+        print(f'Passed subset: {len(keep)} retained, all columns preserved')
+        return
+    a,x=physical(left)
+    b,y=physical(right)
+    expect=a*Rotation.from_euler('X',turned.astype(float)[:,None]*180,degrees=True)
+    angle=np.rad2deg((expect.inv()*b).magnitude()).max()
+    shift=np.abs(x-y).max()
+    if not np.isfinite([angle,shift]).all() or angle>1e-6 or shift>1e-6:
+        raise ValueError('Unexpected orientation or physical center')
+    print(f'Passed cleaning: {len(keep)} retained, {len(flips)} flips, residual {angle:.4g} deg / {shift:.4g} A')
+
+
 def correlation(x,y):
     a,b = (v.astype(float)-v.mean(dtype=float) for v in (x,y))
     divisor = np.linalg.norm(a)*np.linalg.norm(b)
@@ -121,6 +189,8 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('before',type=Path)
     ap.add_argument('after',type=Path)
+    ap.add_argument('--mode',choices=['strict','subset','cleaning'],default='strict')
+    ap.add_argument('--manifest',type=Path)
     mode=ap.add_mutually_exclusive_group()
     mode.add_argument('--tomograms',type=Path,help='Run two new RELION reconstructions')
     mode.add_argument('--maps',nargs=2,type=Path,help='Existing reference and candidate directories')
@@ -134,6 +204,13 @@ def main():
     args=ap.parse_args()
     if not (-1<=args.min_cc<=1 and 0<=args.max_fsc_delta<=2):
         ap.error('Invalid map tolerances')
+    if (args.mode=='cleaning')!=bool(args.manifest):
+        ap.error('Use --manifest only and always with --mode cleaning')
+    if args.mode!='strict':
+        if args.tomograms or args.maps:
+            ap.error('Paired reconstruction requires strict mode')
+        verify_changes(args.before,args.after,json.loads(args.manifest.read_text()) if args.manifest else None)
+        return
     verify(particles(args.before),particles(args.after),bool(args.tomograms or args.maps))
     if not (args.tomograms or args.maps):
         return
