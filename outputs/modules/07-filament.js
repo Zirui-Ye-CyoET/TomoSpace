@@ -92,7 +92,7 @@ annRun("annJoin", () => {
   removeEntries([a[1]]);
   modChoose(obj, a[0].i, false);
 });
-function _sampleFilamentsToParticles(indices) {
+function _sampleFilamentsToParticles(indices, draft=false) {
   const spacing = annSpacing();
   const stepNm = $("#annStep").valueAsNumber;
   if (!(Number.isFinite(stepNm) && stepNm > 0))
@@ -132,6 +132,7 @@ function _sampleFilamentsToParticles(indices) {
   );
   o.paired = true;
   o.records.forEach((r, i) => Object.assign(r, allMeta[i]));
+  if(draft)return o;
   $("#annAxis").checked = true;
   $("#relTangent").checked = true;
   modRemember();

@@ -133,6 +133,8 @@ function previewNames(){
 }
 function modProperties(){
  curvePanel()
+ $("#sendParticles").hidden=!obj||obj.type===2||!!obj.starDoc||!!obj.sentFrom||!!obj.locked
+ globalThis.refreshSTA?.()
  $('#modelRecover').hidden=!!(chosen||serverActive())
  $('#modManager .modHead strong').textContent=crop?'Model · '+roiName(current):'Model Manager'
  for(const id of ['modelSave','modelExport'])$('#'+id).title=crop?'Full model with ROI coordinates':''

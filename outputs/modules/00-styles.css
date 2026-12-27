@@ -2190,3 +2190,13 @@ html[data-theme=paper] #reviewDock #qcGradeRow #gradeBar button[data-grade][aria
 #filCleanStatus .fcOk{color:#41df98;font-weight:600}
 #filCleanStatus .fcFlip{color:#ffbf57;font-weight:600}
 #filCleanStatus .fcBad{color:#ff6b7a;font-weight:600}
+
+/* Dedicated particle section, independent of the geometry inspector. */
+body:not(.modDemo) #annPanel,#annPanel[hidden]{display:none!important}
+#annPanel label{display:flex;align-items:center;gap:5px;justify-content:space-between;flex-wrap:wrap;margin:5px 0}
+#annPanel label select,#annPanel label input:not([type=checkbox]){max-width:58%;min-width:0}
+#annPanel input[type=number]{width:74px}
+#annPanel #annMode,#annPanel #annRef{width:100%}
+#annPanel small,#maskHint{display:block;white-space:pre-line;overflow-wrap:anywhere}
+#sendParticles,#maskLayer{width:100%;margin:6px 0}
+#annPanel button{white-space:normal}

@@ -316,7 +316,7 @@ $("#relImport").onclick = () =>
       const o = classes.get(key),
         i = appendInstance(o, true);
       o.items[i].push(gridPoint(t.variant?.forward,center));
-      o.records.push({ starVersion:row.centered?5:3,starIndex:row.index,starId:row.doc.id, ...gridRecord(r,t.variant?.forward), uid: Runtime.annotationId() });
+      o.records.push({ source_type:"relion",starVersion:row.centered?5:3,starIndex:row.index,starId:row.doc.id, ...gridRecord(r,t.variant?.forward), uid: Runtime.annotationId() });
       if (row.id) o.names[i] = row.id;
       count++;
     }
@@ -451,7 +451,7 @@ function relBuild(review={}) {
   for (const [name, { t, grid }] of relGrids()) {
     const models = $("#relScope").value === "object" ? [obj] : relModels(t);
     models
-      .filter((o) => !o.type)
+      .filter((o) => !o.type&&!o.handoffSource)
       .forEach((o, j) => {
         Runtime.identify(o).records.forEach((r, i) => {
           if (qc && (r.qc || "Unreviewed") !== qc) return;
@@ -609,7 +609,7 @@ $('#peetFiles').onchange=e=>relGuard(async()=>{
   if(!source||target!==currentTomo||volume!==source||!modOn||annDraft||target?.variant||source.offsetXYZ?.some(Boolean))throw Error('Open the original grid and finish the current edit first');
   if(rows.some(({center})=>center.some((x,i)=>!Number.isFinite(x)||x<0||x>D[i]-1)))throw Error('Point outside volume. Check grid and offsets.');
   const o=demoObject('PEET',0,typeColors[0],10,rows.map(x=>[x.center]));
-  o.paired=true;o.records=rows.map(x=>({...x.r,uid:Runtime.annotationId()}));
+  o.paired=true;o.records=rows.map(x=>({...x.r,source_type:"peet",uid:Runtime.annotationId()}));
   modRemember();objects.push(o);modChoose(o,0);touchProject();
   relMsg('Imported '+rows.length+' PEET particles');
 });
