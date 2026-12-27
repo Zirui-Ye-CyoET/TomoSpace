@@ -107,6 +107,10 @@
 <label>Color by<select id="staColor"><option>Single</option><option>Class</option><option>Score</option></select></label><div id="staLegend"></div>
 <details id="cleanPro"><summary>CLEANING PRO</summary>
 <small>Current tomogram · all unlocked particle sets</small>
+<details id="cpPresets"><summary>RECIPE &amp; HISTORY</summary>
+<div class="selRow"><button id="savePreset">Save preset</button><button id="loadPreset">Load preset</button></div>
+<input type="file" accept=".json" hidden id="recipeFile"><small>Parameters only. Select a mask separately.</small>
+<button id="cpReport">Export Cleaning Report (.json)</button><small id="cleanLog"></small></details>
 <label><input id="cpDedup" type="checkbox"> Remove Duplicates</label>
 <div><label>Min distance (Å)<input id="cpDist" type="number" min="0" value="100"></label>
 <details><summary>Advanced</summary><select id="cpPriority"><option value="score">Higher score</option><option value="imported">Imported first</option><option value="stable">Stable ID</option></select></details></div>
@@ -584,5 +588,6 @@
 <script src="modules/11-compare-cinema.js"></script>
 <script src="modules/11-handoff.js"></script>
 <script src="modules/11-cleaning-pro.js"></script>
+<script src="modules/11-recipes.js"></script>
 <script src="modules/12-shell-router.js"></script>
 </body></html>

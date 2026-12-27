@@ -49,6 +49,7 @@ const CleaningPro=(()=>{
     el('Excluded').textContent='EXCLUDED · '+excluded.length;
     el('Reasons').textContent=excluded.slice(0,80).map(r=>r.uid+' · '+r.excluded.join(', ')).join(' | ');
     el('Restore').disabled=!excluded.length;
+    globalThis.refreshCleanLog?.();
     const prior=linkList[el('Map').value];
     linkList=links();
     el('Map').replaceChildren(...linkList.map((a,i)=>{
@@ -188,6 +189,7 @@ const CleaningPro=(()=>{
   el('Restore').onclick=()=>{
     if(!currentTomo||owner!==currentTomo||rev!==modelRevision)return;
     modRemember();
+    globalThis.recordCleaning?.(null,[],"restore");
     for(const o of sets())for(const r of o.records)delete r.excluded;
     modUpdate();touchProject();
   };
