@@ -99,6 +99,7 @@ function _sampleFilamentsToParticles(indices, draft=false) {
     throw Error("Set a positive resampling interval (nm).");
   const avgSp = (spacing[0] + spacing[1] + spacing[2]) / 3 || 1;
   const halfLenVox = Math.max(1.5, Math.min(8, (stepNm / avgSp) * 0.45));
+  const halfLengthNm = halfLenVox * avgSp; // Physical tangent, endpoints in voxel coordinates.
   const allPts = [], allMeta = [];
   let tubeNum = 0;
   for (const idx of indices) {
@@ -113,8 +114,8 @@ function _sampleFilamentsToParticles(indices, draft=false) {
       allMeta.push({
         parent: parentUid,
         tangent: u,
-        tail: s.point.map((c, k) => c - u[k] * halfLenVox),
-        head: s.point.map((c, k) => c + u[k] * halfLenVox),
+        tail: s.point.map((c, k) => c - u[k] * halfLengthNm / spacing[k]),
+        head: s.point.map((c, k) => c + u[k] * halfLengthNm / spacing[k]),
         tubeId: tubeNum,
         trackLength: +(Number(s.dist || 0) * 10).toFixed(2),
       });

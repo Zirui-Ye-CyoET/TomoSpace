@@ -2,8 +2,8 @@
   const focus=()=>{
     modelMode(true);
     if(!modOn)return;
-    if(!obj||obj.type||obj.handoffSource){
-      let target=objects.find(o=>!o.type&&!o.handoffSource);
+    if(!obj||obj.type||obj.locked||obj.handoffSource){
+      let target=objects.find(o=>!o.type&&!o.locked&&!o.handoffSource);
       if(!target){
         modRemember();
         target=Runtime.identify(demoObject('Picks',0,typeColors[0],6,[]));
@@ -19,7 +19,7 @@
   $('#sendParticles').onclick=async()=>{
     const source=obj,rev=modelRevision,owner=currentTomo;
     try{
-      if(!source||source.type===2||source.locked||!source.items.length)throw Error('Select a sampled trace or points.');
+      if(!source||source.sentFrom||source.starDoc||source.type===2||source.locked||!source.items.length)throw Error('Select a sampled trace or points.');
       Runtime.identify(source);
       const previous=objects.filter(o=>o.sentFrom===source.uid).at(-1);
       let replace=false;

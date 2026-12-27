@@ -48,7 +48,7 @@ function placeParticle(p) {
   const limit = $("#annDistance").valueAsNumber;
   if (
     limit > 0 &&
-    o.items.some(([q]) => Math.hypot(...q.map((x, i) => x - center[i])) < limit)
+    o.items.some(([q],i) => !o.records[i]?.excluded && Math.hypot(...q.map((x, i) => x - center[i])) < limit)
   )
     annWarning = "Nearby particle · check overlap";
   modRemember();
@@ -99,7 +99,7 @@ function drawAnnotation(v, g) {
   }
   if (
     $("#annAxis").checked && $("#relPanel").open && !globalThis.staStyle?.hide(obj?.records?.[instance]) &&
-    obj &&
+    obj?.shown &&
     !obj.type &&
     obj.records?.[instance]?.head
   ) {

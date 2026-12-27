@@ -1,8 +1,6 @@
-# TomoSpace v0.9.7b
+# TomoSpace v0.9.7c
 
-## Visual revision
-
-This branch pairs the v0.9.7b browser UI with the unchanged v0.9.7 server and launcher. The release links below still point to the base release. To test this revision from the checkout, run `sh build-server.sh` and use the resulting TomoSpace-Server.tar.gz in a separate installation prefix. The system installer protects an existing v0.9.7 directory. The CLI continues to report the server version.
+[Interaction fixes and upgrade guide](guides/TomoSpace-v0.9.7c-zh.md). The browser title shows v0.9.7c. The unchanged server reports 0.9.7. Use release installers for separate version directories.
 
 Hold **H** in Navigate or Slicer for the current slice without overlays. Release to restore the previous display. **Ctrl+T** remains independent. [Chinese overlay guide](guides/TomoSpace-v0.9.7b-zh.md).
 
@@ -10,15 +8,15 @@ TomoSpace is a cryo-electron tomography workstation viewer for project managemen
 
 ## Install
 
-- [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.7/TomoSpace-v0.9.7-Workstation.zip) includes the Windows Bridge, server archive, quick start and Chinese upgrade guide.
-- [Linux server only](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.7/TomoSpace-v0.9.7-Server.tar.gz) and [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.7/SHA256SUMS-v0.9.7.txt)
-- [Installation steps](QUICKSTART.txt) · [Chinese guide](guides/TomoSpace-v0.9.7-zh.md) · [Field guide](outputs/Manual.md)
+- [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.7c/TomoSpace-v0.9.7c-Workstation.zip) includes the Windows Bridge, server archive, quick start and Chinese upgrade guide.
+- [Linux server only](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.7c/TomoSpace-v0.9.7c-Server.tar.gz) and [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.7c/SHA256SUMS-v0.9.7c.txt)
+- [Installation steps](QUICKSTART.txt) · [Chinese guide](guides/TomoSpace-v0.9.7c-zh.md) · [Field guide](outputs/Manual.md)
 
 Use a fresh directory on Ubuntu. Stop the old Windows Bridge after saving your project.
 
 ```sh
 sudo apt-get install python3-numpy python3-scipy g++ ffmpeg
-tar -xzf TomoSpace-v0.9.7-Server.tar.gz
+tar -xzf TomoSpace-v0.9.7c-Server.tar.gz
 sudo bash install-system.sh
 /usr/local/bin/tomospace --check
 ```

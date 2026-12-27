@@ -20,7 +20,12 @@ const ParticleStyle=(()=>{
       source:r.source_type??(imported?'relion':r.peet?'peet':r.parent?'model':'manual'),tomo:meta?.tomo};
   }
   const hue=c=>'hsl('+((Number(c)*137.508)%360)+' 76% 66%)';
+  // Re-shown sources are visual references, never additional cleaning targets.
+  let visibleSources=[];
   function refresh(force=false){
+    const sources=objects.filter(o=>!o.type&&o.handoffSource&&o.shown);
+    if(sources.length!==visibleSources.length||sources.some((o,i)=>o!==visibleSources[i]))force=true;
+    visibleSources=sources;
     if(!force&&owner===currentTomo&&revision===modelRevision)return;
     if(owner!==currentTomo||mode.value!=='Class')hidden.clear();
     owner=currentTomo;revision=modelRevision;
@@ -28,7 +33,7 @@ const ParticleStyle=(()=>{
     const data=[],classes=new Set();
     let lo=Infinity,hi=-Infinity;
     if(mode.value==='Single')return;
-    for(const o of sets())for(const r of Runtime.identify(o).records){
+    for(const o of [...sets(),...sources])for(const r of Runtime.identify(o).records){
       const {cls,score}=metadata(o,r);
       data.push({r,cls,score});classes.add(cls);
       if(Number.isFinite(score)){lo=Math.min(lo,score);hi=Math.max(hi,score)}

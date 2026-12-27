@@ -1,3 +1,7 @@
+## v0.9.7c
+
+Fix cropped HiDPI picking, curve hits and label bounds. Isolate modal camera and selection, draw visible contours, prioritize foreground hits and skip locked deletions. Respect hidden and excluded particles, guard handoff and scale filament offsets per axis. See tests/modal-link.cjs and guides/TomoSpace-v0.9.7c-zh.md. Server stays at 0.9.7. Physical Windows display validation remains pending.
+
 # Changelog
 
 ## v0.9.7b · visual branch
