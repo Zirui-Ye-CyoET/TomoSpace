@@ -523,7 +523,7 @@ for(const v of [...views.filter(v=>v.a),oblique]){
     raf=requestAnimationFrame(()=>{
       if(!modOn||drag||!(v===oblique?v.screen:v.transform))return;
       const hit=modHit(v,e.offsetX,e.offsetY);
-      mark(hit&&!hit.o.type?hit.o.items[hit.n]:null);
+      mark(hit?hit.o.items[hit.n]:null);
     });
   });
   v.c.addEventListener('pointerleave',()=>{cancelAnimationFrame(raf);mark(null)});

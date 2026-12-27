@@ -2295,34 +2295,51 @@ var Runtime = (function(exports) {
       );
     }
     function modHit(v, x, y) {
-      let hit = null, best = Infinity;
       if (ctx.crop || ctx.zRange) {
-        const g = v.c.getContext("2d");
+        const g=v.c.getContext("2d");
+        const d=v.c.width/Math.max(1,v.c.clientWidth);
+        const dy=v.c.height/Math.max(1,v.c.clientHeight);
         g.save();
-        ctx.clipCrop(g, v);
-        const inside = g.isPointInPath(x, y);
+        g.setTransform(d,0,0,dy,0,0);
+        ctx.clipCrop(g,v);
+        const inside=g.isPointInPath(x*d,y*dy);
         g.restore();
-        if (!inside) return null;
+        if(!inside)return null;
       }
-      for (const o of ctx.objects)
-        if (o.shown)
-          o.items.forEach((points, n) => {
-            if(!o.type&&globalThis.staStyle?.hide(o.records?.[n]))return;
-            for (const point of points) {
-              if (!ctx.inCrop(point)) continue;
-              const [u, t, z] = ctx.modProject(v, point);
-              if (Math.abs(z) > (o.type ? 0.55 : o.size)) continue;
-              const r = o.type ? 0 : Math.max(
-                4,
-                Math.sqrt(o.size ** 2 - z * z) * ctx.currentScale(v)
-              );
-              const dist = Math.hypot(u - x, t - y);
-              if (dist <= Math.max(8, r + o.width / 2 + 3) && dist < best) {
-                best = dist;
-                hit = { o, n, point };
-              }
-            }
-          });
+      const radius=document.querySelector("#pickRadius").checked;
+      const scale=ctx.currentScale(v);
+      let hit=null,best=Infinity;
+      for(const o of ctx.objects)if(o.shown)o.items.forEach((points,n)=>{
+        if(!o.type&&globalThis.staStyle?.hide(o.records?.[n]))return;
+        let vertex=false;
+        for(const point of points){
+          if(!ctx.inCrop(point))continue;
+          const [u,t,z]=ctx.modProject(v,point);
+          if(o.type?Math.abs(z)>.55:Math.abs(z)>=o.size)continue;
+          const tolerance=o.type?8:radius?Math.max(7,Math.sqrt(o.size**2-z*z)*scale+3):7;
+          const dist=Math.hypot(u-x,t-y);
+          if(dist<=tolerance){
+            vertex=true;
+            if(dist<best){hit={o,n,point};best=dist}
+          }
+        }
+        // Only actual control points may be moved. A segment selects its parent.
+        if(!o.type||vertex||points.length<2)return;
+        const path=o.type===1&&o.smooth?tracePath(points,ctx.metric().map(n=>n>0?n:1),true):points;
+        const close=o.type===2&&!o.open&&!(ctx.modSelection.has(points)&&ctx.drawingModel);
+        let last=null,allVisible=true;
+        for(let j=0;j<path.length+Number(close&&allVisible);j++){
+          const point=path[j%path.length],p=ctx.modProject(v,point);
+          if(Math.abs(p[2])>.55||!ctx.inCrop(point)){last=null;allVisible=false;continue}
+          if(last){
+            const dx=p[0]-last[0],dy=p[1]-last[1];
+            const t=Math.max(0,Math.min(1,((x-last[0])*dx+(y-last[1])*dy)/(dx*dx+dy*dy||1)));
+            const dist=Math.hypot(x-last[0]-t*dx,y-last[1]-t*dy);
+            if(dist<=8&&dist<best){hit={o,n,point:null};best=dist}
+          }
+          last=p;
+        }
+      });
       return hit;
     }
     return {
@@ -2962,7 +2979,8 @@ var Runtime = (function(exports) {
       const d=g.getTransform().a,style=globalThis.staStyle,selection=ctx.modSelection;
       const radius=document.querySelector("#pickRadius").checked,ids=document.querySelector("#pickIDs").checked;
       const pose=document.querySelector("#annAxis").checked,project=ctx.modProject;
-      const width=v.c.width,height=v.c.height;
+      // The HUD and image can have different backing resolutions.
+      const width=v.c.clientWidth||g.canvas.width/d,height=v.c.clientHeight||g.canvas.height/d;
       const foreground=[],palette=globalThis.cleanPalette?.();
       const layer=!ids&&ctx.objects.some(o=>o.shown&&!o.type&&o.items.length>=500&&(!radius||o.size*scale*d<=19))?ParticleInk.batch(g):null;
       g.save();
@@ -2992,10 +3010,10 @@ var Runtime = (function(exports) {
                 ParticleInk.chevron(g,x,y,r,hx-tx,hy-ty,hz-tz,color,d,layer,1-.8*(z*z/(o.size*o.size||1)));
               }
               if(ids||(selected&&o===ctx.obj&&i===ctx.instance)){
-                const name=ctx.modId(o,i),w=g.measureText(name).width+10;
-                const left=x+r+12+w>width?x-r-12-w:x+r+12;
+                const name=ctx.modId(o,i),w=Math.min(width,g.measureText(name).width+10);
+                const left=Math.max(0,Math.min(width-w,x+r+12+w>width?x-r-12-w:x+r+12));
                 g.fillStyle="rgba(8,15,24,.8)";g.fillRect(left,y-9,w,17);
-                g.fillStyle=color;g.fillText(name,left+5,y+4);
+                g.fillStyle=color;g.fillText(name,left+5,Math.max(12,Math.min(height-4,y+4)),Math.max(1,w-10));
               }
               return;
             }
