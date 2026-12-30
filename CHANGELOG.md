@@ -1,3 +1,13 @@
+## TomoSpace v0.9.8b
+
+[Chinese upgrade and operation guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.9.8b/guides/TomoSpace-v0.9.8b-zh.md)
+
+- Orbit with the left button in View particles. Click to select, Shift-drag to extend a selection or choose Box select.
+- Stream native-grid R8 or Float16 bricks after the preview. Full grids support local orbit, refinement and display reslicing in WebGL2. Load a cropped area for oversized volumes. Use Studio to control resident texture memory and next-volume prefetch.
+- Optional WebGPU with pixel validation, dual-texture mask clipping, an orbit recommendation and clean HD path recording. WebGPU is experimental and requires extra memory. WebGL2 remains the default.
+- Full indicates spatial sampling. Motion uses fewer depth samples. Normalized display values and 8-bit slice previews are for inspection. Keep Original or server rendering for precision. No hardware frame-rate guarantee.
+- Save all sessions before updating. The offline installer targets CPython 3.12 on Linux x86-64. Run `bash TomoSpace-v0.9.8b-Offline.run --upgrade` to reuse managed settings without a Slurm GPU. CUDA remains opt-in with `--gpu --upgrade`.
+
 ## 0.9.8
 
 [Chinese guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.9.8/guides/TomoSpace-v0.9.8-zh.md)

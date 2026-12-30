@@ -1,8 +1,8 @@
-# TomoSpace 0.9.8 field guide
+# TomoSpace 0.9.8b field guide
 
 ## Studio
 
-Open **Studio** in Navigate or View 3D. Enable local refinement to bridge the wait for the native frame. Start with Eco, then try Balanced or High on hardware WebGL2. Ultra can consume 512 MiB per display texture. Check thin structures on original slices. Use Surface for shaded inspection and Clip & focus to isolate a region. Save named cameras with the project. Add two keyframes in the same view to play or record a path. WebM captures the displayed canvas in real time for up to two minutes, including annotations. Recording requires browser MediaRecorder support.
+Open **Studio** in Navigate or View 3D. Full R8 streams native-grid display bricks into WebGL2, with a default 768 MiB resident cache target. Once Full appears, orbit and settle locally. Try 1.5 GiB for Float16, separate mask sampling or optional WebGPU with a second copy. Large volumes can load the current crop. During motion the renderer limits depth samples. Adaptive and Server only remain available. Use Original or server frames for raw precision. The HD path option renders a clean video without overlays. In View particles use left drag for orbit, Shift drag to extend a box selection or choose Box select. Check thin structures on original slices. Use Surface for shaded inspection and Clip & focus to isolate a region. Save named cameras with the project. Add two keyframes in the same view to play or record a path. WebM captures the displayed canvas in real time for up to two minutes, including annotations. Recording requires browser MediaRecorder support.
 
 Use Performance to compare orbit responsiveness. Run `tomospace benchmark --size 256 --frames 5` in an allocation to profile synthetic backend frames separately from network and browser time. Reports go under Benchmark. Only add `--gpu` inside a GPU allocation.
 

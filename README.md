@@ -1,25 +1,25 @@
-# TomoSpace v0.9.8
+# TomoSpace v0.9.8b
 
-[Offline Linux installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.8/TomoSpace-v0.9.8-Offline.run) · [Online installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.8/TomoSpace-v0.9.8-Online.run) · [Lab setup](guides/TomoSpace-v0.9.8-zh.md)
+[Offline Linux installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.8b/TomoSpace-v0.9.8b-Offline.run) · [Online installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.8b/TomoSpace-v0.9.8b-Online.run) · [Lab setup](guides/TomoSpace-v0.9.8b-zh.md)
 
 Use a trusted, read-only TomoSpace.site beside the installer for password-only personal Slurm setup. Each owner needs a dedicated endpoint and a separate browser hostname. The offline bundle targets Linux x86-64 and CPython 3.12.
 
-[Offline tar wrapper](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.8/TomoSpace-v0.9.8-Offline-run.tar.gz) contains the same .run file. Verify SHA-256 before installation. Save work before using `bash TomoSpace-v0.9.8-Offline.run --upgrade` to replace a managed job. Supply an OpenMP C++ compiler for the native Slicer and CPU ray backend.
+[Offline tar wrapper](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.8b/TomoSpace-v0.9.8b-Offline-run.tar.gz) contains the same .run file. Verify SHA-256 before installation. Save work before using `bash TomoSpace-v0.9.8b-Offline.run --upgrade` to replace a managed job. Supply an OpenMP C++ compiler for the native Slicer and CPU ray backend.
 
 ## Interactive 3D
 
-Open **Studio** in Navigate or View 3D. Enable local refinement to bridge the wait for the native frame. Start with Eco, then try Balanced or High on hardware WebGL2. Ultra can consume 512 MiB per display texture. Check thin structures on original slices. Use Surface for shaded inspection and Clip & focus to isolate a region. Save named cameras with the project. Add two keyframes in the same view to play or record a path. WebM captures the displayed canvas in real time for up to two minutes, including annotations. Recording requires browser MediaRecorder support.
+Open **Studio** in Navigate or View 3D. Full R8 streams native-grid display bricks into WebGL2, with a default 768 MiB resident cache target. Once Full appears, orbit and settle locally. Try 1.5 GiB for Float16, separate mask sampling or optional WebGPU with a second copy. Large volumes can load the current crop. During motion the renderer limits depth samples. Adaptive and Server only remain available. Use Original or server frames for raw precision. The HD path option renders a clean video without overlays. In View particles use left drag for orbit, Shift drag to extend a box selection or choose Box select. Check thin structures on original slices. Use Surface for shaded inspection and Clip & focus to isolate a region. Save named cameras with the project. Add two keyframes in the same view to play or record a path. WebM captures the displayed canvas in real time for up to two minutes, including annotations. Recording requires browser MediaRecorder support.
 
 Use Performance to compare orbit responsiveness. Run `tomospace benchmark --size 256 --frames 5` in an allocation to profile synthetic backend frames separately from network and browser time. Reports go under Benchmark. Only add `--gpu` inside a GPU allocation.
 
 
-The default personal Slurm job requests **no GPU**. View and Navigate can cache up to two display-only WebGL2 textures (24 MiB each by default), then refine on the server from the native grid. Software browsers use server previews. Motion is approximate. Check fine detail on the settled image or orthoslices.
+The default personal Slurm job requests **no GPU**. View and Navigate cache up to two display grids when memory permits. Software browsers use server previews. Motion is approximate. Check fine detail on the settled image or orthoslices.
 
 For a GPU job, load the site CUDA toolkit first. Use `tomospace start --gpu` for a stopped service or save work and use `tomospace restart --gpu` for a running job. One GPU stays allocated for the job lifetime. Check View for CUDA, CPU or NumPy. Use `tomospace restart` to return to the default. The managed installer supports `--gpu --upgrade` in one step. Use `TS_MOTION=1 node -r ./scripts/browser.cjs tests/server-frames.cjs` to test delayed refinement and local orbit on synthetic data.
 
 ## Native HTTPS for Linux
 
-[Chinese deployment guide](guides/TomoSpace-v0.9.8-zh.md) · [Release downloads](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/tag/v0.9.8)
+[Chinese deployment guide](guides/TomoSpace-v0.9.8b-zh.md) · [Release downloads](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/tag/v0.9.8b)
 
 For a personal Linux job behind an authorized private TCP proxy, extract the server archive and run `bash install-web.sh` as yourself. Use Python 3.10+ with NumPy, SciPy and current aiohttp. Set TOMOSPACE_PYTHON to the interpreter path before installation. Configure with `~/.local/bin/tomospace configure --help`, then run `~/.local/bin/tomospace serve` on your allocated node or submit tomospace-web.sbatch. Use a trusted certificate for the browser host. Self-signed certificates are for verified testing only. Use a dedicated hostname, a restricted network and one owner per service. Save before job expiry. Web mode disables source header writes. Use `tomospace send *.mrc` to queue files for acceptance in the current browser project.
 
@@ -29,15 +29,15 @@ TomoSpace is a cryo-electron tomography workstation viewer for project managemen
 
 ## Workstation installation with SSH Bridge
 
-- [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.8/TomoSpace-v0.9.8-Workstation.zip) includes the Windows Bridge, server archive, quick start and Chinese upgrade guide.
-- [Linux server only](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.8/TomoSpace-v0.9.8-Server.tar.gz) and [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.8/SHA256SUMS-v0.9.8.txt)
-- [Installation steps](QUICKSTART.txt) · [Chinese guide](guides/TomoSpace-v0.9.8-zh.md) · [Field guide](outputs/Manual.md)
+- [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.8b/TomoSpace-v0.9.8b-Workstation.zip) includes the Windows Bridge, server archive, quick start and Chinese upgrade guide.
+- [Linux server only](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.8b/TomoSpace-v0.9.8b-Server.tar.gz) and [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.8b/SHA256SUMS-v0.9.8b.txt)
+- [Installation steps](QUICKSTART.txt) · [Chinese guide](guides/TomoSpace-v0.9.8b-zh.md) · [Field guide](outputs/Manual.md)
 
 Use a fresh directory on Ubuntu. Stop the old Windows Bridge after saving your project.
 
 ```sh
 sudo apt-get install python3-numpy python3-scipy g++ ffmpeg
-tar -xzf TomoSpace-v0.9.8-Server.tar.gz
+tar -xzf TomoSpace-v0.9.8b-Server.tar.gz
 sudo bash install-system.sh
 /usr/local/bin/tomospace --check
 ```
@@ -100,8 +100,8 @@ npm run e2e
 sh build-server.sh && bash tests/web-smoke.sh
 TS_DENSE=1 TS_WIFI=1 node -r ./scripts/browser.cjs tests/cinema.cjs
 python3 scripts/package.py
-TS_SYSTEM=1 TS_TAR="$PWD/packages/TomoSpace-v0.9.8-Server.tar.gz" node -r ./scripts/browser.cjs tests/cli.cjs
-(cd packages && sha256sum -c SHA256SUMS-v0.9.8.txt)
+TS_SYSTEM=1 TS_TAR="$PWD/packages/TomoSpace-v0.9.8b-Server.tar.gz" node -r ./scripts/browser.cjs tests/cli.cjs
+(cd packages && sha256sum -c SHA256SUMS-v0.9.8b.txt)
 ```
 
 The demo generator creates synthetic local phantoms. The dense benchmark writes a temporary 2 GiB volume. Set TOMO_CHROMIUM to the installed browser path or install Playwright Chromium. See [handoff notes](HANDOFF.md) for the validation scope and open risks.
