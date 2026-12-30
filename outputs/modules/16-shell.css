@@ -16,7 +16,6 @@
 #tsShellMid #viewTools{flex-shrink:0}
 body:has(#gallery[open] #startPage:not([hidden])) #tsBtnAddTomo,
 body:has(#gallery[open] #galleryGrid:not([hidden])) #tsBtnAddTomo,
-#maskAlphaRow,#maskAlpha{display:none!important}
 .libMenu99:popover-open{display:grid;gap:8px;position:fixed;inset:auto;margin:0;width:260px;padding:10px;border:1px solid var(--ui-line);border-radius:9px;background:var(--ui-panel);color:var(--ui-text);box-shadow:0 8px 30px #0005}
 @media(max-width:1450px){
  #tsShellTop{gap:4px;padding:0 7px}
@@ -37,3 +36,15 @@ body:has(#gallery[open] #galleryGrid:not([hidden])) #tsBtnAddTomo,
 #relPanel:not(:has(#ioLayout option[value="peet"]:checked)) label:has(#peetOffsets),
 #relPanel:has(#ioOrigin option[value="bake"]:checked) label:has(#peetOffsets),
 #circleTools label:has(#ballCut:disabled){display:none!important}
+
+/* Contextual controls and compact filter summaries */
+#activeScope{display:flex;gap:4px;overflow:auto;max-width:42%;min-width:0}
+#activeScope:empty{display:none}
+#library #activeScope button{border-radius:12px;padding:3px 8px;white-space:nowrap;color:var(--accent)}
+#startTools .startLine{flex-wrap:wrap;gap:6px}
+#startTools input#resampleGrid{width:auto}
+#startBody:has(#startTools.noSelection){grid-template-columns:minmax(0,1fr)}
+#startTools.noSelection{display:none}
+#filterUnit,#vifilterUnit{width:100%;margin-top:5px}
+#filterState,#vifilterState{font-size:11px;overflow-wrap:anywhere;white-space:normal;color:var(--accent)}
+#reviewStatus{max-width:135px}

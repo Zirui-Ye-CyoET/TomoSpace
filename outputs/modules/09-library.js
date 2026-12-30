@@ -244,8 +244,8 @@ function drawGroups() {
         if (libSelectedDates.size === 1) {
           const [p1, d1] = [...libSelectedDates][0].split("::");
           libProject = p1; libDate = d1;
-        } else if (libSelectedDates.size > 1) {
-          libDate = "";
+        } else {
+          libProject = libDate = "";
         }
         drawLibrary();
       };
@@ -356,6 +356,24 @@ function drawLibrary() {
   query.minDepth=+($("#libMinDepth")?.value||0)
   query.maxDepth=+$("#libDepth").value
   query.order=$("#libExtraSort").selectedIndex
+  const scope=$("#activeScope")
+  scope.replaceChildren()
+  function chip(text,clear){
+    const b=libNode("button",text+" ×","")
+    b.type="button"
+    b.onclick=()=>{clear();drawLibrary()}
+    scope.append(b)
+  }
+  for(const key of libSelectedDates)chip(key.replace("::"," / "),()=>{
+    libSelectedDates.delete(key)
+    libProject=libDate=""
+  })
+  if(!libSelectedDates.size&&libProject)chip([libProject,libDate].filter(Boolean).join(" / "),()=>{libProject=libDate=""})
+  for(const id of ["libSearch","libFilter","libNot","libStatus","smartScope","libMinDepth","libDepth"]){
+    const el=$("#"+id)
+    if(el?.value)chip((el.getAttribute("aria-label")||el.placeholder||id)+" · "+(el.selectedOptions?.[0]?.text||el.value),()=>el.value="")
+  }
+  for(const el of $("#libQC").children)if(el.value)chip(el.selectedOptions[0].text,()=>el.value="")
   smartPredicate = query;
   libShown = filteredLibrary(smartRows(query),query);
   thumbEpoch++;thumbObserver.disconnect();thumbQueue=[];
@@ -644,6 +662,8 @@ $("#libAll").onchange = (e) => {
 for (const id of ["libFilter", "libSearch", "libLogic", "libStatus"])
   $("#" + id).oninput = drawLibrary;
 function clearLibrary() {
+  libSelectedDates.clear()
+  $("#libLogic").value="every"
   $("#libNot").value=$("#libDepth").value="";if($("#libMinDepth"))$("#libMinDepth").value=""
   $("#libExtraSort").selectedIndex=0
   $("#smartScope").value=$("#smartName").value="";
@@ -881,6 +901,10 @@ async function commitHeader(restore) {
     note.classList.add("bad");
     return;
   }
+  const edits=selected.slice(0,5).map(t=>t.name+" · current "+(startSpacing(t)?.join(" × ")||"unknown")+" Å/px")
+  if(!confirm([restore?"Restore original MRC headers?":"Write original MRC headers?",
+    selected.length+" selected · "+(restore?"restore saved spacing":"new spacing "+spacing.join(" × ")+" Å/px"),
+    ...edits,selected.length>5?"… and "+(selected.length-5)+" more":""].join("\n")))return
   applyingStart = true;
   // Keep the status and list scrollable. No global wait for unrelated volumes.
   $("#galleryTop").inert = $("#startTools").inert = $("#startFooter").inert = true;
@@ -1267,7 +1291,9 @@ function initReviewImage(){
  const t=reviewTone()
  if(t.filter){
   const fields=Object.hasOwn(filterFields,t.filter.mode)?filterFields[t.filter.mode]:null
-  if(!fields||fields.some(([,value,min,max],i)=>{
+  if(t.filter.angstrom&&['low','high','band'].includes(t.filter.mode)){
+   if(!(t.filter.a>0)||(t.filter.mode==='band'&&!(t.filter.a>t.filter.b)))t.filter=null
+  }else if(!fields||fields.some(([,value,min,max],i)=>{
    const n=t.filter[i?'b':'a']
    return !Number.isFinite(n)||n<min||n>max
   }))t.filter=null
@@ -1275,8 +1301,9 @@ function initReviewImage(){
  }
  viewHistDrag=null
  imageCtl('filterMode').value=t.filter?.mode||'low'
+ imageCtl('filterUnit').value=t.filter&&['low','high','band'].includes(t.filter.mode)&&!t.filter.angstrom?'px':'A'
  reviewFilterFields(t.filter)
- imageCtl('filterState').textContent=t.filter?imageCtl('filterMode').selectedOptions[0].text:''
+ imageCtl('filterState').textContent=filterCaption(t.filter)
  imageCtl('pngNote').textContent=''
  syncReviewInputs(0,255)
 }
@@ -1345,8 +1372,14 @@ function reviewPixels(raw,im){
  densityHistogram(raw)
  let values=raw
  if(t.filter){
-  values=filterPlane(raw,w,h,t.filter)
+  const f=t.filter
+  const steps=f.angstrom?reviewSteps(w,h):null
+  if(f.angstrom&&!steps)imageCtl('filterState').textContent='Paused · requires calibrated XY/XZ/YZ'
+  else{
+   if(f.angstrom&&imageCtl('filterState').textContent.startsWith('Paused'))imageCtl('filterState').textContent=filterCaption(f)
+   values=filterPlane(raw,w,h,steps?{mode:f.mode,a:steps.map(s=>s/f.a),b:f.mode==='band'?steps.map(s=>s/f.b):undefined}:f)
   if(['high','band'].includes(t.filter.mode))for(let i=0;i<values.length;i++)values[i]+=127.5
+  }
  }
  let min=Infinity,max=-Infinity,count=0
  for(let i=0;i<values.length;i++){
@@ -1377,26 +1410,31 @@ function reviewPixels(raw,im){
  imageCtl('autoLevels').disabled=!count||max===min
  viewHist.title='View display intensity · '+count+' pixels · drag black / white'
 }
-function reviewFilterFields(config){
- const mode=imageCtl('filterMode').value
- imageCtl('filterError').textContent=''
- imageCtl('filterParams').replaceChildren(...filterFields[mode].map(([caption,value,min,max,step],i)=>{
-  const label=document.createElement('label'),input=document.createElement('input')
-  label.textContent=caption
-  Object.assign(input,{type:'number',min,max,step,value:config?.[i?'b':'a']??value})
-  label.append(input);return label
- }))
+function reviewSteps(w,h){
+ const t=tomos[browsing]
+ if(!t?.stack||viewMode>2)return null
+ const sp=startSpacing(t)
+ if(!sp?.every(Science.validSpacing))return null
+ return viewPlanes[viewMode].slice(0,2).map((axis,i)=>sp[axis]*(w?t.stack.shape[axis]/(i?h:w):1))
 }
-imageCtl('filterMode').onchange=()=>reviewFilterFields()
+function reviewFilterFields(config){
+ filterEditor(imageCtl,reviewSteps(),config)
+}
+imageCtl('filterMode').onchange=imageCtl('filterUnit').onchange=()=>{
+ reviewFilterFields()
+ filterPending(imageCtl,reviewTone().filter)
+}
+imageCtl('filterParams').oninput=()=>filterPending(imageCtl,reviewTone().filter)
 imageCtl('clearFilter').onclick=()=>{imageCtl('filterState').textContent='';setReviewTone({filter:null})}
 imageCtl('runFilter').onclick=()=>{
  const mode=imageCtl('filterMode'),inputs=[...imageCtl('filterParams').querySelectorAll('input')]
  if(inputs.some(el=>!Number.isFinite(el.valueAsNumber)||!el.validity.valid))return imageCtl('filterError').textContent='Check filter range and step.'
  const [a,b]=inputs.map(el=>el.valueAsNumber)
- if(mode.value==='band'&&a>=b)return imageCtl('filterError').textContent='Low must be below high.'
- imageCtl('filterState').textContent=mode.selectedOptions[0].text
+ const angstrom=!imageCtl('filterUnit').hidden&&imageCtl('filterUnit').value==='A'&&!!reviewSteps()
+ if(mode.value==='band'&&(angstrom?a<=b:a>=b))return imageCtl('filterError').textContent=angstrom?'High-pass Å > Low-pass Å':'Low must be below high.'
+ imageCtl('filterState').textContent=filterCaption({mode:mode.value,a,b,angstrom})
  imageCtl('filterError').textContent=''
- setReviewTone({filter:{mode:mode.value,a,b}})
+ setReviewTone({filter:{mode:mode.value,a,b,angstrom}})
 }
 imageCtl('autoFilter').onclick=()=>{
  const span=reviewQuantile(.95)-reviewQuantile(.05)||1,diffs=[]
@@ -1407,8 +1445,8 @@ imageCtl('autoFilter').onclick=()=>{
  const noise=clamp((diffs[diffs.length>>1]||0)*3.5/span,0,1)
  const low=.34-.2*noise,high=.025+.035*noise
  const values={low:[low],high:[high],band:[high,low],gaussian:[.4+.9*noise],wiener:[3+2*Math.round(3*noise),25+5*Math.round(13*noise)]}[imageCtl('filterMode').value]
- imageCtl('filterParams').querySelectorAll('input').forEach((el,i)=>el.value=+(Math.round(values[i]/el.step)*el.step).toFixed(4))
- imageCtl('runFilter').click()
+ const unit=imageCtl('filterUnit')
+ fillEstimate(imageCtl,values,!unit.hidden&&unit.value==='A'?reviewSteps(viewXY.width,viewXY.height):null)
 }
 if(imageCtl('snapRow')){
  const bmLab=document.createElement('label')
@@ -1449,6 +1487,9 @@ function drawViewScaleBar(g,w,h,t,screen=true){
 }
 function refreshViewScaleUI(){
  if(!imageCtl('barOn'))return
+ imageCtl('scalePanel').hidden=viewMode===3
+ imageCtl('pseudoHR').hidden=viewMode===3
+ imageCtl('filters').hidden=viewMode===3&&!!tomos[browsing]?.stack?.remote
  const t=browsing>=0?tomos[browsing]:null
  const spec=t?viewBarSpec(t):{}
  SharedScaleBar.syncPanelControls(imageCtl,spec.error||'')
@@ -1477,7 +1518,7 @@ imageCtl('png').onclick=async()=>{
   if(!blob||blob.type!=='image/'+fmt.toLowerCase())throw Error('Format unavailable')
   await saveSnapshot(blob,note,fmt)
   const fname=note.textContent.split('/').at(-1).replace('Downloaded · ','')
-  r.shots.push({meta,name:fname,include:true,png:new Uint8Array(await blob.arrayBuffer())})
+  r.shots.push({meta,name:fname,include:true,png:new Uint8Array(await (fmt==="PNG"?blob:await pngBlob(c)).arrayBuffer())})
   if(!$('#viAutoBm')||$('#viAutoBm').checked)r.marks.push({name:'Snap '+(r.marks.length+1),meta:structuredClone(meta)})
   if(t===tomos[browsing]){rvList();$('#rvStatus').textContent=note.textContent}
   touchProject()
@@ -1537,6 +1578,8 @@ $('#smartList').onchange=e=>{
  const item=savedFilters.find(x=>x.name===e.target.value)
  if(!item)return
  const q=item.query
+ libSelectedDates.clear()
+ if(Array.isArray(q.multiDates))for(const dk of q.multiDates)if(typeof dk==='string')libSelectedDates.add(dk)
  $('#smartName').value=item.name
  libProject=q.project||'';libDate=q.date||''
  $('#libFolderName').value=libProject
@@ -1556,7 +1599,7 @@ $('#smartScope').onchange=drawLibrary
 $('#smartSave').onclick=libRun(async()=>{
  const name=$('#smartName').value.trim()
  if(savedFilters.some(x=>x.name===name)&&!confirm('Replace filter “'+name+'”?'))return
- setFilters(await catalogCall('saveFilter',{name,query:smartPredicate}))
+ setFilters(await catalogCall('saveFilter',{name,query:{...smartPredicate,multiDates:[...libSelectedDates]}}))
  libraryNotice('Saved dynamic filter · '+name)
 })
 $('#smartDelete').onclick=libRun(async()=>{
@@ -1604,7 +1647,7 @@ async function loadSmart(){
  const roots=$('#relinkRoot')
  roots.replaceChildren(new Option('Choose local files…',''))
  try{
-  const paths=JSON.parse(await postLocal('/stream/roots','{}'))
+  const paths=local?.streaming?JSON.parse(await postLocal('/stream/roots','{}')):[]
   paths.forEach((p,i)=>roots.add(new Option(p,String(i))))
   if(paths.length&&window.parent!==window&&!local.desktop)roots.selectedIndex=1
  }catch{/* Classic desktop uses the native picker. */}
@@ -1663,15 +1706,15 @@ $('#thumbSwitch').onchange=drawLibrary
 libraryDialog.addEventListener('close',()=>{thumbObserver.disconnect();thumbEpoch++;thumbQueue=[]})
 
 // Optional TSP2 fields. Only known, passive form controls can be restored.
-const projectFields='skipRated requireRatings autoNext coverMode gridSort paintMode qualityMode qualityAhead qualityLimit originalBudget sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
+const projectFields='reviewStatus overlayOpacity maskTint maskStyle maskXY maskXZ maskYZ mask3D skipRated requireRatings autoNext coverMode gridSort paintMode qualityMode qualityAhead qualityLimit originalBudget sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
 function projectUI(){
  const panel=$('#galleryView')
  const fast=$('#fastNav[open]')?.session?.()
  const page=fast?'stream':!gallery.open?'navigate':!$('#startPage').hidden?'start':!$('#summaryWorkspace').hidden?'summary':browsing>=0?'view':'gallery'
- return {page,fast,rapid:rapidMode.classList.contains("on"),painting,summaryPage:sumPageIndex,scroll:gridXY.scrollTop,startScroll:$('#startTable').scrollTop,hideLeft:document.body.classList.contains('hideLeft'),hideRight:document.body.classList.contains('hideRight'),labels:!panel.classList.contains('hideReviewLabels'),mode:viewMode,focus:panel.classList.contains('viewFocus'),dock:!panel.classList.contains('hideDock'),
+ return {page,fast,quickDecision,rapid:rapidMode.classList.contains("on"),painting,summaryPage:sumPageIndex,scroll:gridXY.scrollTop,startScroll:$('#startTable').scrollTop,hideLeft:document.body.classList.contains('hideLeft'),hideRight:document.body.classList.contains('hideRight'),labels:!panel.classList.contains('hideReviewLabels'),mode:viewMode,focus:panel.classList.contains('viewFocus'),dock:!panel.classList.contains('hideDock'),
   tools:!panel.classList.contains('hideTools'),guides:!guidesHidden(),rotate:rvRotateOn,
   selected:tomos.map(t=>startSelection.has(t)),drafts:tomos.map(t=>changes.get(t)||null),
-  importTarget,mdocPath,mdocs,fields:Object.fromEntries(projectFields.map(id=>{
+  importTarget,mdocPath,mdocs,sectionVersion:2,fields:Object.fromEntries(projectFields.map(id=>{
    const el=$('#'+id);return [id,el.type==='checkbox'?el.checked:el.value]
   })),sections:[...document.querySelectorAll('#startTools details,#summaryTools details,#reviewDock details,#reviewPanel details')].map(d=>d.open)}
 }
@@ -1693,19 +1736,21 @@ function restoreProjectUI(ui,entries){
  })
  rapidMode.classList.toggle("on",!!ui?.rapid)
  if(!ui)return
+ quickDecision=['All','Unreviewed','Keep','Revisit','Exclude'].includes(ui.quickDecision)?ui.quickDecision:'All'
  for(const key of ['hideLeft','hideRight'])if(typeof ui[key]==='boolean')document.body.classList.toggle(key,ui[key])
  for(const id of projectFields){
 
   const el=$('#'+id),value=ui.fields?.[id]??({barOn:ui.fields?.rvScale,barSize:ui.fields?.rvLength})[id]
   if(typeof value==='boolean'&&el.type==='checkbox')el.checked=value
+  else if(id==='coverMode'&&['Auto best slice','XZ Ice Thickness'].includes(value))el.selectedIndex=value==='Auto best slice'?2:8
   else if(typeof value==='string'&&(!el.options||[...el.options].some(o=>o.value===value)))el.value=value
  }
  trimPlanes()
- $('#sumLength').disabled=['auto','off'].includes($('#sumUnits').value)
+ syncSummaryOptions()
  document.querySelectorAll('#startTools details,#summaryTools details,#reviewDock details,#reviewPanel details').forEach((d,i)=>{
   const extras=ui.fields?.coverMode?[]:[$('#rapidPrefs'),$('#toneTools')]
   if(extras.includes(d))return
-  const slot=i-(ui.fields?.originalBudget===undefined?1:0)-extras.filter(el=>el.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING).length
+  const slot=i+(!ui.sectionVersion&&i>=3?1:0)-(ui.fields?.originalBudget===undefined?1:0)-extras.filter(el=>el.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING).length
   if(typeof ui.sections?.[slot]==='boolean')d.open=ui.sections[slot]
  })
  $('#galleryView').classList.toggle('viewFocus',!!ui.focus)

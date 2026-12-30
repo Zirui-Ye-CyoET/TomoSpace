@@ -238,6 +238,7 @@ function auxLink(files) {
         " linked · "+pending.filter(x=>x.entry.override).length+" calibrated · "+pending.filter(x=>x.entry.relative).length+" compare only" +
         (pending.some((x) => !x.entry.ref) ? " · session only" : "");
       if (gridXY) for (const tile of gridXY.children) if (tile.entry) versionPicker(tile, tile.entry);
+      if(gallery.open&&!gridXY.hidden&&$("#coverMode").selectedIndex>=7)redrawCovers()
       if (compareDialog.open) openCompare();
     } catch (e) {
       task.finish(e.message, true);

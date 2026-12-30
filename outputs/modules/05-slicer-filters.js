@@ -152,24 +152,55 @@ function filterSteps(v){
  if(v!==oblique)return v.a.slice(0,2).map(i=>s[i])
  return [v.right,v.up].map((basis,i)=>Math.hypot(...basis.map((x,k)=>x*s[k]))*(i?v.h/v.H:v.w/v.W))
 }
-function filterControls(){
- $('#filterError').textContent=''
- $('#filterParams').replaceChildren(...filterFields[filterMode.value].map(([caption,value,min,max,step])=>{
+function filterCaption(config){
+ if(!config)return 'Original'
+ const mode=Array.from(filterMode.options).find(o=>o.value===config.mode)?.text
+ const args=[config.a,config.b].filter(Number.isFinite).map(n=>+n.toPrecision(5))
+ const units=config.angstrom?'Å':config.mode==='gaussian'?'px':config.mode==='wiener'?'px / %':'cyc/px'
+ return mode+' · '+args.join(' / ')+' '+units
+}
+const navCtl=id=>$('#'+id)
+function filterEditor(ctl,steps,config){
+ const mode=ctl('filterMode').value,unit=ctl('filterUnit')
+ const frequency=['low','high','band'].includes(mode)
+ unit.hidden=!frequency
+ unit.disabled=!steps
+ if(!steps)unit.value='px'
+ const physical=steps&&frequency&&unit.value==='A'
+ ctl('filterError').textContent=''
+ ctl('filterParams').replaceChildren(...filterFields[mode].map(([caption,value,min,max,step],i)=>{
   const label=document.createElement('label'),input=document.createElement('input')
-  if(frequencyMode()&&calibrated()){
-   const pixel=Math.min(...metric())
-   caption=(filterMode.value==='band'?(caption.startsWith('Low')?'High-pass':'Low-pass'):'Resolution')+' (Å)'
+  if(physical){
+   const pixel=Math.min(...steps)
+   caption=(mode==='band'?(i?'Low-pass':'High-pass'):'Resolution')+' (Å)'
    value=Number((pixel/value).toPrecision(5));min=2*pixel;max=1e9;step='any'
   }
   label.textContent=caption
-  Object.assign(input,{type:'number',min,max,step,value})
+  Object.assign(input,{type:'number',min,max,step,value:config?.[i?'b':'a']??value})
   label.append(input);return label
  }))
 }
-filterMode.onchange=filterControls;filterControls()
+function filterPending(ctl,active){
+ ctl('filterState').textContent='Pending · Active: '+filterCaption(active)
+}
+function filterControls(){
+ filterEditor(navCtl,calibrated()?metric():null)
+}
+filterMode.onchange=$('#filterUnit').onchange=()=>{filterControls();filterPending(navCtl,activeFilter)}
+$('#filterParams').oninput=()=>filterPending(navCtl,activeFilter)
+filterControls()
+function fillEstimate(ctl,values,steps){
+ ctl('filterParams').querySelectorAll('input').forEach((el,i)=>{
+  const n=steps?Math.min(...steps)/values[i]:values[i]
+  const step=Number(el.step),min=+el.min
+  const aligned=step?min+Math.round((n-min)/step)*step:n
+  el.value=+clamp(aligned,min,+el.max).toPrecision(7)
+ })
+ ctl('runFilter').click()
+}
 function setFilter(config){
  activeFilter=config?{...config,bounds:copy(viewBox())}:null
- $('#filterState').textContent=config?filterMode.selectedOptions[0].text:''
+ $('#filterState').textContent=filterCaption(config)
  $('#filterError').textContent=''
  for(const v of [...views,oblique]){v.processed=null;v.realKey=null}
  render()
@@ -181,7 +212,7 @@ $('#runFilter').onclick=()=>{
   $('#filterError').textContent='Range '+input.min+'–'+input.max+' · Step '+input.step;input.focus();return
  }
  const [a,b]=inputs.map(i=>i.valueAsNumber),mode=filterMode.value
- const angstrom=frequencyMode()&&calibrated()
+ const angstrom=frequencyMode()&&calibrated()&&$('#filterUnit').value==='A'
  if(mode==='band'&&(angstrom?a<=b:a>=b)){
   $('#filterError').textContent=angstrom?'High-pass Å > Low-pass Å':'Low must be below High';return
  }
@@ -214,11 +245,7 @@ $('#autoFilter').onclick=()=>{
  const noise=clamp((diff[diff.length>>1]||0)*3.5/span,0,1)
  const low=.34-.2*noise,high=.025+.035*noise
  const values={low:[low],high:[high],band:[high,low],gaussian:[.4+.9*noise],wiener:[3+2*Math.round(3*noise),25+5*Math.round(13*noise)]}[filterMode.value]
- document.querySelectorAll('#filterParams input').forEach((el,k)=>{
-  el.value=frequencyMode()&&calibrated()?Number((Math.min(...filterSteps(v))/values[k]).toPrecision(5)):Number(values[k].toFixed(filterMode.value==='gaussian'?1:2))
- })
- $('#runFilter').click()
-
+ fillEstimate(navCtl,values,frequencyMode()&&calibrated()&&$('#filterUnit').value==='A'?filterSteps(v):null)
 }
 // Normalized separable Gaussian or Hann-windowed sinc, with reflected boundaries.
 function lowPlane(src,w,h,params,gaussian=false){
@@ -1536,7 +1563,7 @@ const fields=['#vx','#vy','#vz'].map($),editor=$('#editor')
 const fmt=x=>Number.isFinite(x)&&x>0?String(+x.toPrecision(7)):'?'
 const triple=a=>a.map(fmt).join(' / ')+' Å'
 function showVoxel(){
- activeFilter=null;$('#filterState').textContent='';filterControls()
+ activeFilter=null;$('#filterUnit').value='A';$('#filterState').textContent='';filterControls()
  for(const v of [...views,oblique]){v.processed=null;v.realKey=null}
  if(modOn&&obj)syncRadius()
  $('#voxel').hidden=false
@@ -1616,7 +1643,7 @@ function rememberTomo(){
   primary,selected,P,R,historyROI,crop,angle,elevation,roiFolders,roiFolder,items,current,enabled,picked,removed,
   folders,folder,measures,measureUndo,managerUndo,black,white,gamma,brightness,inverted,activeFilter,
   spacing:volume.spacing.slice(),depth:$('#depth').value,mode:$('#mode').value,
-  star:$('#starTomo').value,filter:filterMode.value,params:Array.from(document.querySelectorAll('#filterParams input'),el=>el.value),
+  star:$('#starTomo').value,filter:filterMode.value,filterUnit:$('#filterUnit').value,params:Array.from(document.querySelectorAll('#filterParams input'),el=>el.value),
   filterText:$('#filterState').textContent,
   planes:views.map(({pan,zoom,linkRatio,manualAboveLimit,manualDetail,detail,followParticle})=>
    ({pan:pan.slice(),zoom,linkRatio,manualAboveLimit,manualDetail,detail,followParticle})),
@@ -1632,7 +1659,7 @@ function restoreTomo(state){
  $('#depth').value=state.depth;$('#mode').value=state.mode
  $('#invert').checked=inverted;syncSliders()
  $('#starTomo').value=state.star
- filterMode.value=state.filter;filterControls()
+ filterMode.value=state.filter;$('#filterUnit').value=state.filterUnit||(calibrated()?'A':'px');filterControls()
  document.querySelectorAll('#filterParams input').forEach((el,i)=>el.value=state.params[i])
  $('#filterState').textContent=state.filterText
  if(state.model){

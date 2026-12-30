@@ -905,8 +905,6 @@ function resetMask(){
  $('#applyMask').checked=false
  $('#applyMask').disabled=$('#clearMask').disabled=true
  if($('#maskOverlay2D')){$('#maskOverlay2D').checked=false;$('#maskOverlay2D').disabled=true}
- if($('#maskAlphaRow'))$('#maskAlphaRow').hidden=true
- if($('#maskAlpha'))$('#maskAlpha').hidden=true
  $('#maskInfo').textContent=''
  $('#maskError').textContent=''
 }
@@ -978,7 +976,7 @@ $('#resetBand').onclick=()=>{setBand(...initialBand());render()}
 $('#renderStyle').onchange=e=>{e.target.blur();render()}
 $('#previewBand').onchange=$('#rayOpacity').oninput=$('#rayPolarity').onchange=render
 $('#scenePanel').ontoggle=()=>{
- if($('#scenePanel').open&&volume&&!densityActive()){$('#renderStyle').value='volume';render()}
+ densityControls()
  if(!oblique.on)refreshImagePanel()
 }
 if($('#sceneModeBtn'))$('#sceneModeBtn').onclick=()=>{
@@ -1017,8 +1015,6 @@ function activateServerMask(entry,displayName,overlay=false){
  $('#applyMask').disabled=!!currentTomo?.variant||!volume.streaming
  if($('#applyMask').disabled)$('#applyMask').checked=false
  if($('#maskOverlay2D')){$('#maskOverlay2D').disabled=false;$('#maskOverlay2D').checked=true}
- if($('#maskAlphaRow'))$('#maskAlphaRow').hidden=false
- if($('#maskAlpha'))$('#maskAlpha').hidden=false
  $('#maskInfo').textContent=(displayName||entry.name)+' · Server native'
  $('#maskError').textContent=''
  if(navServerRay){navServerRay.lastPose=null;navServerRay.lastId=null}
@@ -1044,12 +1040,6 @@ async function loadLinkedMask(aux){
 }
 if($('#maskOverlay2D'))$('#maskOverlay2D').onchange=()=>{
  const on=$('#maskOverlay2D').checked
- if($('#maskAlphaRow'))$('#maskAlphaRow').hidden=!on
- if($('#maskAlpha'))$('#maskAlpha').hidden=!on
- render()
-}
-if($('#maskAlpha'))$('#maskAlpha').oninput=()=>{
- if($('#maskAlphaRead'))$('#maskAlphaRead').textContent=$('#maskAlpha').value+'%'
  render()
 }
 async function overlaySelectedMask(){
@@ -1059,12 +1049,7 @@ async function overlaySelectedMask(){
  $('#overlayStatus').textContent=$('#maskError').textContent||'Overlay · '+a.name
 }
 $('#showLinkedMask').onclick=overlaySelectedMask
-$('#overlayControls').oninput=()=>{
- $('#maskAlpha').value=$('#overlayOpacity').value
- $('#maskAlpha').oninput()
-}
-$('#maskTint').oninput=()=>render()
-$('#maskAlpha').addEventListener('input',()=>$('#overlayOpacity').value=$('#maskAlpha').value)
+$('#overlayControls').oninput=()=>render()
 
 $('#loadMask').onclick=()=>{
  const auxList=(typeof sourceGrid==='function'&&currentTomo?sourceGrid(currentTomo)?.auxiliary:null)||[]
@@ -1194,7 +1179,7 @@ function paintMaskSurface(g,proj,m,lo,hi,w,h){
  }
  const points=sm.surface
  const style=currentTomo?.studio98,clip=style?.clip
- const color=$('#maskTint').value,opacity=+$('#maskAlpha').value/100
+ const color=$('#maskTint').value,opacity=+$('#overlayOpacity').value/100
  const key=JSON.stringify([w,h,lo,hi,clip,style?.near,style?.far,color,proj([0,0,0]),proj([1,0,0]),proj([0,1,0]),proj([0,0,1])])
  if(sm.surfaceKey!==key){
   const layer=sm.layer||document.createElement('canvas')
@@ -1223,7 +1208,7 @@ function paintServerMask2D(g,v,l,u){
  if(!$('#mask'+['YZ','XZ','XY'][v.a[2]]).checked)return
  const hit=fetchServerMaskSlice(v)
  if(hit?.canvas){
-  const alpha=clamp((+$('#maskAlpha')?.value||35)/100,0.05,0.9)
+  const alpha=clamp((+$('#overlayOpacity')?.value||35)/100,0.05,0.9)
   g.save();g.globalAlpha=alpha;g.imageSmoothingEnabled=false
   g.drawImage(hit.canvas,l[i],D[j]-u[j],u[i]-l[i],u[j]-l[j],0,0,u[i]-l[i],u[j]-l[j])
   g.restore()
@@ -2859,10 +2844,10 @@ function useImage(row,restoreRegion=true){
    $('#'+id).classList.toggle('on',state.high);$('#'+id).setAttribute('aria-pressed',state.high)
   }
   activeFilter=state.filter
-  if(activeFilter){filterMode.value=activeFilter.mode;filterControls()
+  if(activeFilter){filterMode.value=activeFilter.mode;$('#filterUnit').value=activeFilter.angstrom?'A':'px';filterControls()
    document.querySelectorAll('#filterParams input').forEach((el,i)=>el.value=[activeFilter.a,activeFilter.b][i])
   }
-  $('#filterState').textContent=activeFilter?filterMode.selectedOptions[0].text:''
+  $('#filterState').textContent=filterCaption(activeFilter)
   for(const v of [...views,oblique]){v.realKey=null;v.processed=null}
   setBand(...state.band);resetMask()
   if(state.mask){

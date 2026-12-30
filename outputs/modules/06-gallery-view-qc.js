@@ -80,10 +80,10 @@ function chooseView(mode){
  if(mode!==3){serverRay?.controller.abort();serverRay=null}
  if(mode!==3)endFaceXZ()
  pointFit=rvDrag=null;alignHint()
- const _was3d=viewMode===3;
+
  viewXY.style.cursor='';viewMode=mode;viewCinema.sync();guideDrag=orbit=null
  document.querySelectorAll('#viewTools button').forEach((b,i)=>b.classList.toggle('on',i===mode))
- if(_was3d!==(mode===3)&&typeof initReviewImage==='function'&&browsing>=0)initReviewImage()
+ if(typeof initReviewImage==='function'&&browsing>=0)initReviewImage()
  viewXY.style.width=viewXY.style.height=''
  queueView()
 }
@@ -227,6 +227,11 @@ function drawStartRow(t,i){
  row.setAttribute('aria-selected',String(startSelection.has(t)))
 }
 let binEdited=false
+$('#resampleGrid').onchange=()=>{
+ if(!$('#resampleGrid').checked)binOut.value=''
+ binEdited=true
+ updateStartTools()
+}
 function syncStart(){
  binIn.disabled=binOut.disabled=!startSelection.size
  if(!startSelection.size)binIn.value=binOut.value=''
@@ -241,17 +246,30 @@ function syncStart(){
   $('#setupLink').checked=!sp||sp.every(n=>n===sp[0])
   const factors=new Set([...startSelection].map(t=>startDraft(t).input||binInfo(t)))
   binIn.value=factors.size===1?[...factors][0]||'':''
-  const targets=new Set([...startSelection].map(t=>startDraft(t).target||t.binRecipe?.target||''))
+  const targets=new Set([...startSelection].map(t=>startDraft(t).target||''))
   binOut.value=targets.size===1?[...targets][0]:''
  }
+ $('#resampleGrid').checked=!!binOut.value
  updateStartTools()
 }
 function updateStartTools(){
+ const resample=$('#resampleGrid')
+ resample.disabled=!startSelection.size
+ if(binOut.value)resample.checked=true
+ $('#targetRow').hidden=!resample.checked
+ binOut.disabled=resample.disabled||!resample.checked
+ $('#setupLink').disabled=!startSelection.size
+ $('#startTools').classList.toggle('noSelection',!startSelection.size)
+ $('#startTools').querySelectorAll(':scope > details:not(:first-child)').forEach(el=>el.hidden=!startSelection.size)
  if($('#setupLink').checked)for(const el of setupAxes.slice(1))el.value=setupAxes[0].value
  for(const el of setupAxes.slice(1))el.disabled=$('#setupLink').checked
+ if(local?.desktop===false||!libraryDesktop){
+  $('#setVoxel').parentElement.hidden=true
+  $('#diskNote').textContent='Session only · source headers are read-only here.'
+ }
  $('#setupPreview').textContent=$('#setupBase').value.trim()?$('#setupBase').value.trim().replace(/_+$/,'')+'_'+String($('#setupFrom').valueAsNumber).padStart(3,'0'):''
  const recipe=startSelection.size===1&&[...startSelection][0].binRecipe
- $('#binPreview').textContent=recipe&&!binEdited&&!changes.has([...startSelection][0])?binDescription(recipe):binOut.value?((binIn.value||'?')+'× → '+binOut.value+'×'):''
+ $('#binPreview').textContent=recipe&&!binEdited&&!changes.has([...startSelection][0])?binDescription(recipe):binOut.value?((binIn.value||'?')+'× → '+binOut.value+'×'):resample.checked?'Enter target':'No resampling'
 }
 function pickStart(i,e){
  if(!flushBin())return
@@ -410,6 +428,7 @@ $('#startAll').onclick=()=>{if(!flushBin())return;const active=tomos.filter(t=>t
 $('#startNone').onclick=()=>{if(!flushBin())return;startSelection.clear();startAnchor=null;refreshStart()}
 $('#startReset').onclick=()=>{changes.clear();openStart();if(mdocs.length)applyMdocs()}
 $('#startTools').oninput=e=>{
+ if(e.target.id==='resampleGrid')return
  if(e.target===binIn||e.target===binOut)binEdited=true
  updateStartTools()
 }
@@ -491,14 +510,16 @@ function flushBin(){
 $('#setBin').onclick=()=>{binEdited=true;flushBin()}
 function binDraft(t){
  if(t.variant)throw Error("Select Original in Gallery before changing binning.")
+ if($('#resampleGrid').checked&&!binOut.value)throw Error('Enter target binning or turn off Resample')
  if(binIn.validity.badInput||binOut.validity.badInput)throw Error('Invalid binning factor')
  if(!t.cover)throw Error('Slice unavailable · '+t.name)
  const input=binIn.value?binIn.valueAsNumber:startDraft(t).input||binInfo(t),target=binOut.value?binOut.valueAsNumber:input
  if(!Number.isSafeInteger(input)||input<1)throw Error('Set Input × for '+t.name)
+ if($('#resampleGrid').checked&&target===input)throw Error('Use a larger target or turn off Resample')
  if(!Number.isSafeInteger(target)||target<input||target%input||target/input>Math.min(...t.cover.shape))throw Error('Target must be a whole multiple of Input within XYZ bounds')
  return {input,target:target>input?target:null}
 }
-for(const [input,button] of [[binOut,'setBin'],[$('#setupBase'),'setNames'],...setupAxes.map(el=>[el,'setVoxel'])]){
+for(const [input,button] of [[binOut,'setBin'],[$('#setupBase'),'setNames'],...setupAxes.map(el=>[el,'stageVoxel'])]){
  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#'+button).click()}}
 }
 async function applyDirectory(){
@@ -652,7 +673,7 @@ async function confirmStart(){
 function tileStatus(...args){return features.gallery.tileStatus(...args)}
 function warmGallery(...args){return features.gallery.warmGallery(...args)}
 function chosenViews(){
- return tomos.flatMap((t,i)=>tomoLane(t)==='active'&&t.selected&&t.stack?[i]:[])
+ return galleryOrder().filter(i=>{const t=tomos[i];return tomoLane(t)==='active'&&t.selected&&t.stack})
 }
 function syncGallerySelection(){
  let count=0
@@ -1488,9 +1509,40 @@ let sumPageIndex=0,sumRevision=0,savingSummary=false
 const summaryTools=$('#summaryTools')
 const today=new Date()
 $('#sumDate').value=new Date(+today-today.getTimezoneOffset()*60000).toISOString().slice(0,10)
+// Older projects can contain TomoSpace's uncompressed RGB TIFF inside shot.png.
+async function snapshotPreview(shot){
+ const bytes=shot.png
+ if(bytes[0]===73&&bytes[1]===73&&bytes[2]===42){
+  const header=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+  const w=header.getUint32(18,true),h=header.getUint32(30,true)
+  if(!w||!h||w*h>32000000||bytes.length!==152+3*w*h)throw Error('Invalid TIFF capture')
+  const c=document.createElement('canvas')
+  c.width=w;c.height=h
+  const g=c.getContext('2d'),im=g.createImageData(w,h)
+  for(let p=0,i=152;i<bytes.length;p+=4,i+=3){
+   im.data[p]=bytes[i];im.data[p+1]=bytes[i+1];im.data[p+2]=bytes[i+2];im.data[p+3]=255
+  }
+  g.putImageData(im,0,0)
+  return pngBlob(c)
+ }
+ return new Blob([bytes],{type:bytes[0]===255?'image/jpeg':bytes[0]===82?'image/webp':'image/png'})
+}
+function syncSummaryOptions(){
+ const off=$('#sumUnits').value==='off'
+ $('#sumLength').disabled=off||$('#sumUnits').value==='auto'
+ for(const id of ['sumPos','sumStyle','sumLabel']){
+  const el=$('#'+id)
+  el.disabled=off
+  el.parentElement.hidden=off
+ }
+}
 function summaryRows(){
  const rows=$('#sumSource').value==='custom'?tomos.flatMap((t,i)=>(t.review?.shots||[]).map(shot=>({t,i,shot}))):tomos.map((t,i)=>({t,i,shot:t.review?.shots?.find(s=>s.summaryPick)})).filter(row=>row.t.cover||row.shot)
  const direction=[0,1,-1][$('#sumOrder').selectedIndex]
+ if($('#sumOrder').selectedIndex===3){
+  const rank=new Map(galleryOrder().map((idx,n)=>[idx,n]))
+  rows.sort((a,b)=>rank.get(a.i)-rank.get(b.i))
+ }
  if(direction)rows.sort((a,b)=>direction*a.t.name.localeCompare(b.t.name,undefined,{numeric:true}))
  return rows
 }
@@ -1498,18 +1550,24 @@ function sumList(){
  const root=$('#summaryItems'),q=$('#sumFind').value.trim().toLowerCase()
  root.replaceChildren()
  const custom=$('#sumSource').value==='custom'
- $('#sumUnits').closest('details').hidden=custom
- $('#sumTip').textContent=custom?'PNG captures include their own scale bars.':'Choose a snapshot under any tomogram to replace its center slice.'
+ syncSummaryOptions()
+ const allShots=summaryRows().every(r=>r.shot)
+ $('#sumUnits').closest('details').hidden=custom||allShots
+ $('#sumTip').textContent=custom||allShots?'Snapshots retain captured scale bars.':'Scale settings apply only to center slices. Snapshots keep their own annotations.'
  for(const {i,t,shot} of summaryRows()){
   if(![t.name,shot?.name,t.review?.note].join(' ').toLowerCase().includes(q))continue
   const item=custom?shot:t
   const label=document.createElement('label'),check=document.createElement('input')
   check.type='checkbox';check.checked=item.include!==false
-  check.onchange=()=>{item.include=check.checked;sumPageIndex=0;previewSummary()}
+  check.onchange=()=>{item.include=check.checked;touchProject();sumPageIndex=0;previewSummary()}
   label.append(check)
   if(shot){
-   const img=document.createElement('img'),url=URL.createObjectURL(new Blob([shot.png],{type:'image/png'}))
-   img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url;label.append(img)
+   const img=document.createElement('img')
+   snapshotPreview(shot).then(blob=>{
+    const url=URL.createObjectURL(blob)
+    img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url
+   }).catch(()=>img.alt='Preview unavailable')
+   label.append(img)
   }
   label.append((i+1)+' · '+t.name+(shot?' · '+shot.name:''));label.title=shot?rvTitle(shot.meta):t.label||t.name;root.append(label)
   check.entry=item
@@ -1520,7 +1578,7 @@ function sumList(){
    t.review.shots.forEach((s,n)=>select.add(new Option((n+1)+' · '+s.name,String(n))))
    select.value=shot?String(t.review.shots.indexOf(shot)):''
    select.onchange=()=>{
-    t.review.shots.forEach((s,n)=>s.summaryPick=select.value===String(n))
+    t.review.shots.forEach((s,n)=>s.summaryPick=select.value===String(n));touchProject()
     const index=sumConfig().rows.findIndex(row=>row.t===t)
     if(index>=0)sumPageIndex=Math.floor(index/Number($('#sumLayout').value))
     touchProject();const y=root.scrollTop;sumList();root.scrollTop=y;previewSummary()
@@ -1538,7 +1596,7 @@ function sumConfig(){
 }
 function summaryInfo({t,i,shot},cfg){
  const qc=cfg.qc?qcText(t):''
- if(shot)return {shot,title:(i+1)+' · '+t.name+' · '+shot.name,caption:[rvTitle(shot.meta),rvAngles(shot.meta),qc].filter(Boolean).join(' · ')}
+ if(shot)return {shot,title:(i+1)+' · '+t.name+' · '+shot.name,caption:[rvTitle(shot.meta),rvAngles(shot.meta),cfg.meta&&t.stack?('Source '+t.stack.shape.join(' × ')+' vox · '+(startSpacing(t)||[0,0,0]).map(n=>n>0?+n.toPrecision(5):'?').join(' × ')+' Å/vox'):'',qc].filter(Boolean).join(' · ')}
  const {shape,z}=t.cover
  const spacing=startSpacing(t)
  const x=spacing[0],known=Number.isFinite(x)&&x>0
@@ -1563,7 +1621,7 @@ function summaryInfo({t,i,shot},cfg){
  return {title,caption:meta.join('   ·   '),fraction,label:n+' '+unit}
 }
 async function summaryCanvas(t,info,cfg){
- const bitmap=await createImageBitmap(info.shot?new Blob([info.shot.png],{type:'image/png'}):t.cover.blob)
+ const bitmap=await createImageBitmap(info.shot?await snapshotPreview(info.shot):t.cover.blob)
  const canvas=document.createElement('canvas'),scale=Math.max(1,Math.min(900/bitmap.width,1800/Math.max(bitmap.width,bitmap.height)))
  const w=canvas.width=Math.round(bitmap.width*scale),h=canvas.height=Math.round(bitmap.height*scale)
  const g=canvas.getContext('2d')
@@ -1597,7 +1655,7 @@ async function previewSummary(){
  $('#sumPrev').disabled=sumPageIndex===0;$('#sumNext').disabled=sumPageIndex>=pages-1
  $('#sumExport').disabled=true
  const omitted=tomos.filter(t=>!t.cover).length
- $('#sumStatus').textContent=cfg.custom&&!count?'Select PNGs captured in View':omitted?omitted+' unavailable':''
+ $('#sumStatus').textContent=cfg.custom&&!count?'Select snapshots captured in View':omitted?omitted+' unavailable':''
  grid.style.gridTemplateColumns=cfg.per===4?'1fr 1fr':'1fr'
  grid.style.setProperty('--cap',cfg.per===1?'640px':'306px')
  grid.replaceChildren()
@@ -1625,13 +1683,13 @@ $('#sumPrev').onclick=()=>{sumPageIndex--;previewSummary()}
 $('#sumNext').onclick=()=>{sumPageIndex++;previewSummary()}
 $('#sumAll').onclick=$('#sumNone').onclick=e=>{
  for(const box of document.querySelectorAll('#summaryItems input'))box.entry.include=box.checked=e.target.id==='sumAll'
- sumPageIndex=0;previewSummary()
+ touchProject();sumPageIndex=0;previewSummary()
 }
 summaryTools.oninput=e=>{
  if(e.target.id==='sumFind'){sumList();return}
  if(e.target.closest('#summaryItems'))return
  if(['sumSource','sumOrder'].includes(e.target.id))sumList()
- $('#sumLength').disabled=['auto','off'].includes($('#sumUnits').value)
+ syncSummaryOptions()
  sumPageIndex=0;previewSummary()
 }
 
@@ -1660,7 +1718,7 @@ async function summaryWord(cfg){
    const ratio=Math.min((cell-200)/canvas.width,(cfg.per===1?11600:4900)/canvas.height)
    const size='cx="'+Math.round(canvas.width*ratio*635)+'" cy="'+Math.round(canvas.height*ratio*635)+'"'
    const file='media/xy'+id+'.png'
-   await zip.add('word/'+file,info.shot?new Blob([info.shot.png]):await pngBlob(canvas))
+   await zip.add('word/'+file,info.shot?.png?.[0]===137?await snapshotPreview(info.shot):await pngBlob(canvas))
    canvas.width=1
    links.push('<Relationship Id="rId'+id+'" Type="'+office+'/image" Target="'+file+'"/>')
    if(i%cols===0)body.push('<w:tr><w:trPr><w:cantSplit/></w:trPr>')

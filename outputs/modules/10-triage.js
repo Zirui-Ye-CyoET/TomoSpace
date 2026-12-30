@@ -206,21 +206,34 @@ galleryTools.innerHTML =
   '</div>' +
   '<div class="triageControls">' +
   '<input placeholder="Filter name or tag" id="gallerySearch">' +
-  '<select id="coverMode" aria-label="Thumbnail"><option>Project cover</option><option>Central slice</option><option>Auto best slice</option><option>Slab mean</option><option>Slab maximum</option><option>Latest snapshot</option><option>Last viewed Z</option><option>Linked Mask</option><option>XZ Ice Thickness</option></select>' +
+  '<select id="coverMode" aria-label="Thumbnail"><option>Project cover</option><option>Central slice</option><option>Auto · Highest contrast</option><option>Slab mean</option><option>Slab maximum</option><option>Latest snapshot</option><option>Last viewed Z</option><option>Linked Mask</option><option>XZ cross-section</option><option>Score map</option><option>Tomogram + Mask</option></select>' +
   '<select id="gridSort"><option>Import order</option><option>Name</option><option>Project / date</option><option>Decision</option></select>' +
-  '<select id="quickFilter" hidden><option>All</option><option>Unreviewed</option><option>Keep</option><option>Revisit</option><option>Exclude</option></select>' +
+  '<select id="reviewStatus" aria-label="Review progress"><option>All progress</option><option>Not started</option><option>In progress</option><option>Completed</option></select>' +
   '<button type="button" id="triageSummary" class="triageAct accent" disabled>Send to Summary</button>' +
   '</div>';
 $("#gallerySelect").append(galleryTools);
+let quickDecision='All'
+function progressOf(t){
+ const r=t.review
+ return r?.done?'Completed':r&&(r.decision||r.grade||r.quality||r.ice||r.thicknessRating||r.note||r.shots?.length||r.marks?.length)?'In progress':'Not started'
+}
+function galleryOrder(){
+ const sort=$("#gridSort").selectedIndex
+ const value=t=>['',t.name,[t.library?.project,t.library?.date].join('/'),t.review?.decision||''][sort]
+ const indices=tomos.map((_,i)=>i)
+ if(sort)indices.sort((a,b)=>value(tomos[a]).localeCompare(value(tomos[b]),undefined,{numeric:true}))
+ return indices
+}
 function syncTriagePills() {
 
-  const qf = $("#quickFilter").value;
+  const qf = quickDecision;
   const counts = { All: 0, Unreviewed: 0, Keep: 0, Revisit: 0, Exclude: 0 };
   for (const t of tomos) {
     if (typeof tomoLane === "function" && tomoLane(t) === "standby") continue;
     counts.All++;
     const d = t.review?.decision;
-    if (d && counts[d] !== undefined) counts[d]++;else counts.Unreviewed++;
+    if (d && counts[d] !== undefined) counts[d]++;
+    if(!t.review?.done)counts.Unreviewed++;
   }
   galleryTools.querySelectorAll(".triageFilters .triagePill").forEach((b) => {
     const f = b.dataset.filter;
@@ -231,7 +244,9 @@ function syncTriagePills() {
 }
 galleryTools.querySelectorAll(".triageFilters .triagePill").forEach((btn) => {
   btn.onclick = () => {
-    $("#quickFilter").value = btn.dataset.filter;
+    quickDecision = btn.dataset.filter;
+    touchProject()
+    if(quickDecision==="Unreviewed")$("#reviewStatus").selectedIndex=0;
     filterCards();
   };
 });
@@ -240,6 +255,8 @@ $("#triageSummary").onclick = () => {
   if (!picked.length) return;
   for (const t of tomos) t.include = !!t.selected;
   touchProject();
+  $("#sumOrder").selectedIndex=3;
+  $("#sumSource").value="center";
   $("#summaryTab")?.click();
 };
 function ensureGalleryFinBar() {
@@ -260,8 +277,7 @@ function ensureGalleryFinBar() {
 }
 function filterCards() {
   const q = $("#gallerySearch").value.trim().toLowerCase(),
-    k = $("#quickFilter").value,
-    sort = $("#gridSort").selectedIndex;
+    k = quickDecision;
   const tiles = [...gridXY.children].filter((el) => el.entry);
   const finBar = ensureGalleryFinBar();
   const collapsed = !!window._galleryFinCollapsed;
@@ -277,6 +293,7 @@ function filterCards() {
     const alt = t.auxVariant?.name || t.variant?.name || "";
     const match =
       [t.name, alt, ...(t.tags || [])].join(" ").toLowerCase().includes(q) &&
+      (!$("#reviewStatus").selectedIndex||progressOf(t)===$("#reviewStatus").value) &&
       (k === "Unreviewed"
         ? !t.review?.done
         : k === "All" || t.review?.decision === k);
@@ -291,17 +308,8 @@ function filterCards() {
       tile.hidden = !match;
     }
   }
-  const get = (t) =>
-    [
-      null,
-      t.name,
-      [t.library?.project, t.library?.date].join("/"),
-      t.review?.decision || "",
-    ][sort];
-  if (sort)
-    tiles.sort((a, b) =>
-      get(a.entry).localeCompare(get(b.entry), undefined, { numeric: true }),
-    );
+  const rank=new Map(galleryOrder().map((idx,n)=>[tomos[idx],n]))
+  tiles.sort((a,b)=>rank.get(a.entry)-rank.get(b.entry))
   tiles.forEach((el, i) => {
     const ln = typeof tomoLane === "function" ? tomoLane(el.entry) : "active";
     el.style.order = ln === "finished" ? 100001 + i : i;
@@ -315,8 +323,12 @@ function filterCards() {
   if (cnt) cnt.textContent = String(finCount);
   syncTriagePills();
 }
-for (const id of ["gallerySearch", "gridSort", "quickFilter"])
-  $("#" + id).oninput = filterCards;
+for (const id of ["gallerySearch", "gridSort", "reviewStatus"])
+  $("#" + id).oninput = ()=>{
+    if(id==="reviewStatus"&&quickDecision==="Unreviewed")quickDecision="All"
+    filterCards()
+    if(id!=="gallerySearch")touchProject()
+  }
 // Smooth 60fps Gallery Hover Filmstrip Auto-Play & Instant Z-Scrub
 let activeHoverTile = null, hoverPlayTimer = 0, hoverScrubbing = false;
 function stopHoverPlay(restoreTile = null) {
@@ -402,6 +414,7 @@ function startFilmstripPrefetch(tile) {
   });
 }
 gridXY.addEventListener("pointerover", (e) => {
+  if($("#coverMode").selectedIndex>=7)return;
   const plate = e.target.closest(".plate");
   const tile = plate?.closest("button");
   if (!plate || !tile?.entry?.stack || gridXY.hidden || !gallery.open) return;
@@ -473,7 +486,9 @@ async function galleryCover(tile, z = null) {
   const t = tile.entry,
     canvas = tile.querySelector(".plate canvas");
   if (!t || !canvas || !t.stack) return;
-  const auxWant = tile.auxMode || ($("#coverMode").selectedIndex === 7 ? "Mask" : "");
+  const choice=$("#coverMode").selectedIndex
+  const auxWant=choice===9?"Score":[7,10].includes(choice)?"Mask":""
+  if(choice>=7)z=null
   const mode = z !== null ? 6 : $("#coverMode").selectedIndex;
     r = t.review || {},
     depth = t.stack.shape[2];
@@ -487,6 +502,7 @@ async function galleryCover(tile, z = null) {
         : mode === 0
           ? r.shots?.find((x) => x.cover)
           : null;
+    if(mode===5&&!shot)throw Error("No snapshot")
     let range = r.slab?.cuts ||
       t.qProfile?.cuts ||
       t.stack.rawProfile?.cuts || [0, depth];
@@ -506,42 +522,54 @@ async function galleryCover(tile, z = null) {
         pos = range[0] + arr.indexOf(Math.max(...arr));
       } else pos = Math.floor((range[0] + range[1]) / 2);
     }
-    const auxEntry = auxWant ? (sourceGrid(t).auxiliary || []).find((a) => a.kind === auxWant) || (sourceGrid(t).auxiliary || [])[0] : null;
-    if (auxEntry) {
-      const auxFile = auxSessions.get(auxEntry);
-      let renderedAux = false;
-      if (auxFile && typeof auxFile.arrayBuffer === "function") {
-        const buf = await auxFile.arrayBuffer();
-        const vol = parseMrc(buf, auxEntry.name);
-        if (vol && vol.shape) {
-          const midZ = Math.floor(vol.shape[2] / 2);
-          const [aw, ah] = vol.shape;
-          tmp.width = aw; tmp.height = ah;
-          const g = tmp.getContext("2d", { willReadFrequently: true });
-          const im = g.createImageData(aw, ah);
-          const sl = rawSection(vol, 0, midZ);
-          let lo = Infinity, hi = -Infinity;
-          for (let i = 0; i < sl.length; i++) { const v = sl[i]; if (Number.isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } }
-          const span = hi - lo || 1;
-          for (let i = 0, p = 0; i < sl.length; i++, p += 4) {
-            const c = Math.max(0, Math.min(255, Math.round(((sl[i] - lo) / span) * 255)));
-            im.data[p] = c; im.data[p+1] = c; im.data[p+2] = Math.min(255, Math.round(c * 1.15)); im.data[p+3] = 255;
-          }
-          g.putImageData(im, 0, 0);
-          renderedAux = true;
-        }
+    if(auxWant){
+      const a=sourceGrid(t).auxiliary?.find(item=>item.kind===auxWant)
+      if(!a)throw Error("No linked "+auxWant.toLowerCase())
+      if(choice===10&&(a.relative||t.variant||t.auxVariant))throw Error("Select calibrated original grid")
+      const src=await openAuxiliary(a)
+      const h=await compareHeader(src)
+      const mid=Math.floor(h.shape[2]/2)
+      if(choice===10){
+        const root=await compareHeader(sourceGrid(t))
+        if(String(h.order)!==String(root.order)||h.shape.some((n,i)=>n!==t.stack.shape[i]||
+          !(h.spacing[i]>0)||Math.abs(h.spacing[i]-root.spacing[i])>.001||
+          Math.abs((h.origin?.[i]||0)-(root.origin?.[i]||0))>.0001))throw Error("Mask grid mismatch")
       }
-      if (!renderedAux && t.cover?.blob) {
-        const img = await createImageBitmap(t.cover.blob);
-        tmp.width = img.width; tmp.height = img.height;
-        tmp.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0);
-        img.close();
+      if(auxWant==='Score')await deskPlane(tmp,src,0,mid,signal,512)
+      else{
+        const [w,height]=h.shape
+        const scale=Math.min(1,512/Math.max(w,height))
+        const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(height*scale))
+        let sample
+        if(local?.streaming&&src.index!=null){
+          const plane=await getPlane(src,0,mid,signal,"float")
+          if(plane.w!==w||plane.h!==height)throw Error("Mask grid mismatch")
+          sample=(x,y)=>plane.data[y*w+x]
+        }else{
+          const v=localDensity(src)||await readMRC(await entryFile(src,signal))
+          sample=(x,y)=>voxel(v,x*v.stride[0]+y*v.stride[1]+mid*v.stride[2])
+        }
+        signal.throwIfAborted()
+        grayCanvas(tmp,W,H,(x,y)=>sample(Math.floor((x+.5)*w/W),Math.floor((y+.5)*height/H))>0?255:0)
+      }
+      if(choice===10){
+        const base=document.createElement("canvas")
+        await deskPlane(base,t,0,mid,signal,512)
+        const g=tmp.getContext("2d"),mask=g.getImageData(0,0,tmp.width,tmp.height)
+        g.drawImage(base,0,0,tmp.width,tmp.height)
+        const im=g.getImageData(0,0,tmp.width,tmp.height)
+        for(let p=0;p<im.data.length;p+=4)if(mask.data[p]>0){
+          im.data[p]*=.55
+          im.data[p+1]=im.data[p+1]*.55+106
+          im.data[p+2]=im.data[p+2]*.55+88
+        }
+        g.putImageData(im,0,0)
       }
     } else if (mode === 8) {
       await deskPlane(tmp, t, 1, Math.floor(t.stack.shape[1] / 2), signal, 384);
     } else if (shot || (pos === null && ![3, 4].includes(mode))) {
       const img = await createImageBitmap(
-        shot ? new Blob([shot.png], { type: "image/png" }) : t.cover.blob,
+        shot ? await snapshotPreview(shot) : t.cover.blob,
       );
       const f = Math.min(1, 640 / Math.max(img.width, img.height));
       tmp.width = img.width * f;
@@ -584,18 +612,33 @@ async function galleryCover(tile, z = null) {
         ? "Z " + pos + " · Alt + wheel to browse"
         : "Alt + wheel to browse Z";
   } catch (e) {
-    if (!signal.aborted) tile.title = e.message;
+    if (!signal.aborted){
+      tile.title=e.message
+      tile.customCover=true
+      canvas.width=320;canvas.height=132
+      const g=canvas.getContext("2d")
+      g.fillStyle="#bacbd8";g.font="15px sans-serif";g.textAlign="center"
+      g.fillText(e.message,160,68,310)
+    }
   }
 }
 let coverEpoch = 0;
 async function redrawCovers() {
+  stopHoverPlay(activeHoverTile)
   const epoch = ++coverEpoch;
   filterCards();
+  for(const tile of gridXY.children){
+    tile.coverJob?.abort()
+    clearTimeout(tile.coverTimer)
+    if($("#coverMode").selectedIndex>=7&&tile.entry){
+      const c=tile.querySelector(".plate canvas")
+      if(c)c.width=c.width
+    }
+  }
   for (const tile of gridXY.children) {
     if (epoch !== coverEpoch || !gallery.open || gridXY.hidden) return;
     if (!tile.entry) continue;
     if (
-      !tile.hidden &&
       ($("#coverMode").selectedIndex ||
         tile.previewZ != null ||
         tile.customCover ||
