@@ -6,7 +6,7 @@ import argparse, datetime as dt, glob, gzip, hashlib, shutil
 import tempfile, json, gzip, secrets, webbrowser, os, threading, re
 ROOT=Path(__file__).resolve().parent
 TOKEN=secrets.token_urlsafe(32)
-FEATURES={'Project','Image','Measure','ROI','Volume','Movie','Model','Summary','Selection'}
+FEATURES={'Export','Project','Image','Measure','ROI','Volume','Movie','Model','Summary','Selection'}
 folders={}
 
 def _prefs_path():
@@ -334,7 +334,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             with os.scandir(base) as it:
                 for item in it:
-                    if item.name.startswith('.') or item.name in ('Project','Library','Volume','Image','Measure','ROI','Model','Selection','Summary'):
+                    if item.name.startswith('.') or item.name in ('Export','Project','Library','Volume','Image','Measure','ROI','Model','Selection','Summary'):
                         continue
                     if item.is_dir(follow_symlinks=False):
                         sessions.append(item.name)
@@ -630,6 +630,18 @@ class Handler(BaseHTTPRequestHandler):
                     source=self.server.saved_volumes[spec['key'],spec['saved']]
                 if self.server.guard and not self.server.guard(source):raise ValueError('Permission denied')
                 return self.reply(link_volume(root,source,spec['stem'],spec['factor']))
+            match=re.fullmatch(r'/particle-export/(relion3|relion5|peet|split)',self.path)
+            if match:
+                parent=feature_folder('Export',root)
+                for n in range(1,1000000):
+                    folder=parent/f'job{n:03}_{match[1]}'
+                    try:
+                        folder.mkdir(mode=0o700)
+                    except FileExistsError:
+                        continue
+                    folders[root,folder.name]=folder
+                    return self.reply(folder.name)
+                raise ValueError('Too many export jobs')
             if self.path=='/batch':
                 i=1
                 while True:
@@ -647,7 +659,7 @@ class Handler(BaseHTTPRequestHandler):
             size=int(self.headers['Content-Length'])
             if (action not in ('save','autosave') or Path(name).name!=name or (os.path.isreserved(name) if hasattr(os.path,'isreserved') else
                    (Path(name).is_reserved() or ':' in name or name.endswith((' ','.'))))
-                or (not (directory=='Movie' and name.lower().endswith('.webm')) and Path(name).suffix.lower() not in {'.mrc','.map','.rec','.st','.json','.zip','.png','.jpeg','.tiff','.webp','.mod','.star','.docx'})
+                or (not (directory.startswith('job') and Path(name).suffix.lower() in {'.csv','.xyz'}) and not (directory=='Movie' and name.lower().endswith('.webm')) and Path(name).suffix.lower() not in {'.mrc','.map','.rec','.st','.json','.zip','.png','.jpeg','.tiff','.webp','.mod','.star','.docx'})
                 or base.resolve()!=base or not 0<size<2**34):
                 return self.send_error(400)
             if directory=='Image':
