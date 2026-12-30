@@ -1,12 +1,12 @@
-# TomoSpace 0.11.0 field guide
+# TomoSpace 0.11.1 field guide
 
-## TomoSpace v0.11.0 · Particle exchange
+## TomoSpace v0.11.1 · Unified particle exchange
 
-- Use Particles → Export for positions and orientations. Relion5 star and Relion3 star are named in full. Model Manager quick STAR buttons remain coordinates-only.
-- Native imports retain physical reference centers, orientation validity and column-basis rotations alongside editable controls. Source STAR patching retains untouched metadata. New tables and PEET bundles can omit source-specific fields or renumber identities.
-- Fix combined rotations and pixel shifts when changing grids. Review conflicting display sampling and out-of-grid particles before import. Confirm crop mappings explicitly.
-- PEET accepts MOD or three-column XYZ, .point and .pts files with optional MOTL. Choose PEET bin separately. Unknown poses export as separate points. Default bundle positions include offsets.
-- Existing TSP2 projects remain supported. No renderer changes. No private validation files attached.
+- Model Manager and Particles share a verified STAR writer. Relion5 star and Relion3 star retain available orientations. New tables separate unposed centers. Axes need an explicit roll convention.
+- Use + Import for STAR or PEET, review grid matches and handle duplicates. Particle sets and Inspector support editing, comparison and geometry restoration.
+- Review read-back errors before writing. Managed exports use Export/jobNNN_format and export.json. Save reusable browser presets without carrying a reference grid into another project.
+- Open Particle Converter without a volume, or run tomospace convert. Standalone conversions create new tables with refined centers. Use source patching in a project to preserve source-specific metadata.
+- TSP2 compatibility and rendering are unchanged. No private validation data included.
 
 ### Session reliability
 
@@ -91,7 +91,7 @@ The following notes describe earlier versions.
 ## v0.8.0
 
 - **Gallery** groups registered leveled and binned files with Original. Choose a version on the thumbnail, then double-click for View or click Navigate. Save the project to remember the version. Keep the MRC and its transform together.
-- **Original coordinates** are used for derived particle exports through RELION · STA. QC, bookmarks and Model follow the volume. Returning to Original adds projected copies of derived regions, measurements and active segmentation layers. Rotated boxes use enclosing bounds, rectangle measurements use the diagonal and masks use nearest-neighbor sampling. Keep the source version for exact edits and history.
+- **Original coordinates** are used for derived particle exports through Particle exchange. QC, bookmarks and Model follow the volume. Returning to Original adds projected copies of derived regions, measurements and active segmentation layers. Rotated boxes use enclosing bounds, rectangle measurements use the diagonal and masks use nearest-neighbor sampling. Keep the source version for exact edits and history.
 - **Linux** creates TomoSpace/ in the calling directory on launch. Use a writable personal directory. An explicit workspace overrides this default. Installation and connecting the Bridge do not create a visible project folder.
 - **Start** supports Delete on selected rows and immediate Undo. Files stay on disk. Save important unsaved work before removing rows.
 
@@ -179,9 +179,9 @@ Filament tools edit traces, smooth, sample by arc length and form tube masks. Me
 
 ## RELION STA
 
-Navigate > M > Particle Picking > RELION · STA exchanges positions and poses. Choose Full for tail, head and an off-axis +X point. Inspect the local planes. Use Project folder for a local optimisation set or Load STAR files for the tomograms and particles tables. Check the exact names, original pixel size, picking bin and XYZ grid. Offset is the low crop edge in bin-1 pixels. Axis signs reverse around the local voxel grid. Use parallel isotropic volumes. Save a project copy before appending matched particles. Export scope defaults to one object and all reviews.
+Navigate > M > Particle Picking > Particle exchange exchanges positions and poses. Choose Full for tail, head and an off-axis +X point. Inspect the local planes. Use Project folder for a local optimisation set or Load STAR files for the tomograms and particles tables. Check the exact names, original pixel size, picking bin and XYZ grid. Offset is the low crop edge in bin-1 pixels. Axis signs reverse around the local voxel grid. Use parallel isotropic volumes. Save a project copy before appending matched particles. Export scope defaults to one object and all reviews.
 
-RELION 5 uses centered Angstroms and local-to-tomogram rotations. Inspection shows refined positions. Patch source STAR preserves the coordinate and origin split by default. Bake origins moves the correction into coordinates and zeroes the offsets. RELION 3 uses zero-based coordinates at the specified STAR bin and a single combined rotation. Preview before exporting. Unknown orientations are written separately without angle columns. Verify landmarks and handedness with your own tools. Auto can create a reduced table when mixing sources or new picks. Select Patch source STAR for metadata retention. Preview the excluded count before export. For PEET choose a per-tomogram bundle. When importing raw-minus-refined offsets, enable Subtract stored Origin offsets. The older coordinates-only commands omit angles.
+RELION 5 uses centered Angstroms and local-to-tomogram rotations. Inspection shows refined positions. Patch source STAR preserves the coordinate and origin split by default. Bake origins moves the correction into coordinates and zeroes the offsets. RELION 3 uses zero-based coordinates at the specified STAR bin and a single combined rotation. Preview before exporting. Unknown orientations are written separately without angle columns. Verify landmarks and handedness with your own tools. Auto can create a reduced table when mixing sources or new picks. Select Patch source STAR for metadata retention. Preview the excluded count before export. For PEET choose a per-tomogram bundle. When importing raw-minus-refined offsets, enable Subtract stored Origin offsets. Model Manager uses the same verified STAR writer.
 
 ## Workstation CLI
 
@@ -209,4 +209,12 @@ For a Particle object choose Center, Axis or Full. The linked 3D center + XY axi
 
 ## 0.9.7 sampling and validation
 
-New RELION 5 tables from RELION · STA include version 50001, file-local IDs and bin-1 tilt-series sampling. Confirm crop mapping only accepts a dimension mismatch. Voxel spacing must match bin-1 pixel size times picking bin within 0.5% on every axis. Confirm subset and reduced exports separately. Keep the source STAR and prefer Patch for refinement metadata. The optional verify_sta.py tool compares unedited matched particles with SciPy and checks paired reconstructions only when both original random subsets exist.
+New RELION 5 tables from Particle exchange include version 50001, file-local IDs and bin-1 tilt-series sampling. Confirm crop mapping only accepts a dimension mismatch. Voxel spacing must match bin-1 pixel size times picking bin within 0.5% on every axis. Confirm subset and reduced exports separately. Keep the source STAR and prefer Patch for refinement metadata. The optional verify_sta.py tool compares unedited matched particles with SciPy and checks paired reconstructions only when both original random subsets exist.
+
+### Standalone conversion
+
+Managed offline installs include Node.js. For manual installs use Node.js 22+ for the optional CLI. Verify input binning and reference names, then remove --dry-run to write a new job.
+
+```sh
+tomospace convert particles.star --tomograms tomograms.star --bin 4 --to peet --output ./PEET --dry-run
+```

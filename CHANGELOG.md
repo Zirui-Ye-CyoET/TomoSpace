@@ -1,3 +1,13 @@
+## TomoSpace v0.11.1 · Unified particle exchange
+
+- Model Manager and Particles share a verified STAR writer. Relion5 star and Relion3 star retain available orientations. New tables separate unposed centers. Axes need an explicit roll convention.
+- Use + Import for STAR or PEET, review grid matches and handle duplicates. Particle sets and Inspector support editing, comparison and geometry restoration.
+- Review read-back errors before writing. Managed exports use Export/jobNNN_format and export.json. Save reusable browser presets without carrying a reference grid into another project.
+- Open Particle Converter without a volume, or run tomospace convert. Standalone conversions create new tables with refined centers. Use source patching in a project to preserve source-specific metadata.
+- TSP2 compatibility and rendering are unchanged. No private validation data included.
+
+Save your session before upgrading. Verify the installer against SHA256SUMS-v0.11.1.txt and run `bash TomoSpace-v0.11.1-Offline.run --upgrade` for a managed Linux installation. No GPU requested by default. See the attached Chinese guide for grid, origin and pose conventions.
+
 ## TomoSpace v0.11.0 · Particle exchange
 
 - Use Particles → Export for positions and orientations. Relion5 star and Relion3 star are named in full. Model Manager quick STAR buttons remain coordinates-only.

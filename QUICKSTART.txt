@@ -1,6 +1,6 @@
-For native HTTPS on Linux, see the v0.11.0 guide. Use install-web.sh instead of the shared Bridge installation below.
+For native HTTPS on Linux, see the v0.11.1 guide. Use install-web.sh instead of the shared Bridge installation below.
 
-TomoSpace 0.11.0 | Ubuntu workstation and Windows browser
+TomoSpace 0.11.1 | Ubuntu workstation and Windows browser
 
 1. Save your projects. Exit the old Windows Bridge from its tray icon.
    Extract the Workstation ZIP. Copy the Server.tar.gz file to a new,
@@ -10,7 +10,7 @@ TomoSpace 0.11.0 | Ubuntu workstation and Windows browser
    The shared installer uses system Python 3.9+ and NumPy.
 
    sudo apt-get install python3-numpy python3-scipy g++ ffmpeg
-   tar -xzf TomoSpace-v0.11.0-Server.tar.gz
+   tar -xzf TomoSpace-v0.11.1-Server.tar.gz
    sudo bash install-system.sh
 
    As a regular user, verify the command and version.

@@ -1,12 +1,12 @@
-# TomoSpace v0.11.0
+# TomoSpace v0.11.1
 
-## TomoSpace v0.11.0 · Particle exchange
+## TomoSpace v0.11.1 · Unified particle exchange
 
-- Use Particles → Export for positions and orientations. Relion5 star and Relion3 star are named in full. Model Manager quick STAR buttons remain coordinates-only.
-- Native imports retain physical reference centers, orientation validity and column-basis rotations alongside editable controls. Source STAR patching retains untouched metadata. New tables and PEET bundles can omit source-specific fields or renumber identities.
-- Fix combined rotations and pixel shifts when changing grids. Review conflicting display sampling and out-of-grid particles before import. Confirm crop mappings explicitly.
-- PEET accepts MOD or three-column XYZ, .point and .pts files with optional MOTL. Choose PEET bin separately. Unknown poses export as separate points. Default bundle positions include offsets.
-- Existing TSP2 projects remain supported. No renderer changes. No private validation files attached.
+- Model Manager and Particles share a verified STAR writer. Relion5 star and Relion3 star retain available orientations. New tables separate unposed centers. Axes need an explicit roll convention.
+- Use + Import for STAR or PEET, review grid matches and handle duplicates. Particle sets and Inspector support editing, comparison and geometry restoration.
+- Review read-back errors before writing. Managed exports use Export/jobNNN_format and export.json. Save reusable browser presets without carrying a reference grid into another project.
+- Open Particle Converter without a volume, or run tomospace convert. Standalone conversions create new tables with refined centers. Use source patching in a project to preserve source-specific metadata.
+- TSP2 compatibility and rendering are unchanged. No private validation data included.
 
 ### Session reliability
 
@@ -36,11 +36,11 @@
 - Browser recovery upgrades either legacy single-store database. Save a separate .tsp before upgrading. Recovery is browser-local and cannot restore records that were never saved.
 
 
-[Offline Linux installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.11.0/TomoSpace-v0.11.0-Offline.run) · [Online installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.11.0/TomoSpace-v0.11.0-Online.run) · [Lab setup](guides/TomoSpace-v0.11.0-zh.md)
+[Offline Linux installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.11.1/TomoSpace-v0.11.1-Offline.run) · [Online installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.11.1/TomoSpace-v0.11.1-Online.run) · [Lab setup](guides/TomoSpace-v0.11.1-zh.md)
 
 Use a trusted, read-only TomoSpace.site beside the installer for password-only personal Slurm setup. Each owner needs a dedicated endpoint and a separate browser hostname. The offline bundle targets Linux x86-64 and CPython 3.12.
 
-[Offline tar wrapper](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.11.0/TomoSpace-v0.11.0-Offline-run.tar.gz) contains the same .run file. Verify SHA-256 before installation. Save work before using `bash TomoSpace-v0.11.0-Offline.run --upgrade` to replace a managed job. Supply an OpenMP C++ compiler for the native Slicer and CPU ray backend.
+[Offline tar wrapper](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.11.1/TomoSpace-v0.11.1-Offline-run.tar.gz) contains the same .run file. Verify SHA-256 before installation. Save work before using `bash TomoSpace-v0.11.1-Offline.run --upgrade` to replace a managed job. Supply an OpenMP C++ compiler for the native Slicer and CPU ray backend.
 
 [Annotation control audit (Chinese)](guides/controls-v0.9.9d-zh.md)
 
@@ -72,7 +72,7 @@ For a GPU job, load the site CUDA toolkit first. Use `tomospace start --gpu` for
 
 ## Native HTTPS for Linux
 
-[Chinese deployment guide](guides/TomoSpace-v0.11.0-zh.md) · [Release downloads](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/tag/v0.11.0)
+[Chinese deployment guide](guides/TomoSpace-v0.11.1-zh.md) · [Release downloads](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/tag/v0.11.1)
 
 For a personal Linux job behind an authorized private TCP proxy, extract the server archive and run `bash install-web.sh` as yourself. Use Python 3.10+ with NumPy, SciPy and current aiohttp. Set TOMOSPACE_PYTHON to the interpreter path before installation. Configure with `~/.local/bin/tomospace configure --help`, then run `~/.local/bin/tomospace serve` on your allocated node or submit tomospace-web.sbatch. Use a trusted certificate for the browser host. Self-signed certificates are for verified testing only. Use a dedicated hostname, a restricted network and one owner per service. Save before job expiry. Web mode disables source header writes. Use `tomospace send *.mrc` to queue files for acceptance in the current browser project.
 
@@ -82,15 +82,15 @@ TomoSpace is a cryo-electron tomography workstation viewer for project managemen
 
 ## Workstation installation with SSH Bridge
 
-- [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.11.0/TomoSpace-v0.11.0-Workstation.zip) includes the Windows Bridge, server archive, quick start and Chinese upgrade guide.
-- [Linux server only](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.11.0/TomoSpace-v0.11.0-Server.tar.gz) and [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.11.0/SHA256SUMS-v0.11.0.txt)
-- [Installation steps](QUICKSTART.txt) · [Chinese guide](guides/TomoSpace-v0.11.0-zh.md) · [Field guide](outputs/Manual.md)
+- [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.11.1/TomoSpace-v0.11.1-Workstation.zip) includes the Windows Bridge, server archive, quick start and Chinese upgrade guide.
+- [Linux server only](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.11.1/TomoSpace-v0.11.1-Server.tar.gz) and [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.11.1/SHA256SUMS-v0.11.1.txt)
+- [Installation steps](QUICKSTART.txt) · [Chinese guide](guides/TomoSpace-v0.11.1-zh.md) · [Field guide](outputs/Manual.md)
 
 Use a fresh directory on Ubuntu. Stop the old Windows Bridge after saving your project.
 
 ```sh
 sudo apt-get install python3-numpy python3-scipy g++ ffmpeg
-tar -xzf TomoSpace-v0.11.0-Server.tar.gz
+tar -xzf TomoSpace-v0.11.1-Server.tar.gz
 sudo bash install-system.sh
 /usr/local/bin/tomospace --check
 ```
@@ -121,7 +121,7 @@ New RELION 5 tables carry file-local IDs and bin-1 sampling. Confirming a crop c
 
 ## Particle exchange in 0.9.7
 
-In Navigate → Particles → RELION · STA, import a STAR, verify grid mapping and append matched rows. Use **Patch source STAR** and preview the excluded row count before writing. Keep the input file. Unselected rows are excluded. A new table has fewer columns.
+In Navigate → Particles → Particle exchange, import a STAR, verify grid mapping and append matched rows. Use **Patch source STAR** and preview the excluded row count before writing. Keep the input file. Unselected rows are excluded. A new table has fewer columns.
 
 - Display uses refined centers. Preserve keeps raw extraction coordinates. Bake combines the Origin correction into coordinates.
 - Export RELION 3 by tomogram or a PEET +Z bundle. IMOD points now match XYZ by default. Select legacy XY +0.5 for older shifted inputs.
@@ -153,8 +153,16 @@ npm run e2e
 sh build-server.sh && bash tests/web-smoke.sh
 TS_DENSE=1 TS_WIFI=1 node -r ./scripts/browser.cjs tests/cinema.cjs
 python3 scripts/package.py
-TS_SYSTEM=1 TS_TAR="$PWD/packages/TomoSpace-v0.11.0-Server.tar.gz" node -r ./scripts/browser.cjs tests/cli.cjs
-(cd packages && sha256sum -c SHA256SUMS-v0.11.0.txt)
+TS_SYSTEM=1 TS_TAR="$PWD/packages/TomoSpace-v0.11.1-Server.tar.gz" node -r ./scripts/browser.cjs tests/cli.cjs
+(cd packages && sha256sum -c SHA256SUMS-v0.11.1.txt)
 ```
 
 The demo generator creates synthetic local phantoms. The dense benchmark writes a temporary 2 GiB volume. Set TOMO_CHROMIUM to the installed browser path or install Playwright Chromium. See [handoff notes](HANDOFF.md) for the validation scope and open risks.
+
+### Standalone conversion
+
+Managed offline installs include Node.js. For manual installs use Node.js 22+ for the optional CLI. Verify input binning and reference names, then remove --dry-run to write a new job.
+
+```sh
+tomospace convert particles.star --tomograms tomograms.star --bin 4 --to peet --output ./PEET --dry-run
+```

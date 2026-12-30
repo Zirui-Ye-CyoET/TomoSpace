@@ -1,3 +1,9 @@
+## TomoSpace v0.11.1 · Unified particle exchange
+
+Start with 02d-exchange.js for planning and verification, 02e-convert.js for the worker and CLI, 07-relion.js for source projection, 16-exchange.js for export jobs and 16-particle-sets.js for set operations and inspection. Model and Particles use the same writer. Keep automatic source patching separate from standalone conversion, which bakes shifts and writes reduced tables. Read-back verification runs before filesystem writes. Check export.json after a transfer. Set operations stay within one active tomogram.
+
+Validated 92 Node and 48 Python tests, plus browser cases model_io, relion, converter0111, annotation99b, linked, session99 and recovery010. Tested the previous release project and a managed offline upgrade with simulated scheduler commands. Private round trips included byte-preserved full-source STAR patching after native session reopen and independent SciPy comparisons, with no private fixtures committed. No live scheduler, Windows hardware or external reconstruction was tested. Recheck site permissions and real client downloads on deployment. Keep validation inputs outside this repository.
+
 ## TomoSpace v0.11.0 · Particle exchange
 
 Start with outputs/modules/02-scientific-io.js and 07-relion.js. Imported records keep sourcePose in centered Angstroms with a column-basis rotation or null. Current voxel controls are authoritative after edits. relGrid carries reviewed reference settings. Source and destination sampling are distinct. TSP2 schema 1 and Model v1/v2 readers remain. Do not change the rendering pipeline for file transport.
