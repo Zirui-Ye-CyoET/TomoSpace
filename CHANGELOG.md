@@ -1,3 +1,14 @@
+## 0.9.7h
+
+**[Chinese installation guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.9.7h/guides/TomoSpace-v0.9.7h-zh.md)** · Save all sessions before upgrading. This release keeps the personal Slurm workflow and previous project formats.
+
+- Default jobs request no GPU. View and Navigate can rotate locally with a bounded, sampled WebGL2 display texture. Native server rendering refines the final pose. Check thin features against the native grid.
+- Motion and refinement requests use separate lanes with stale-frame protection. Software-only browsers fall back to server previews.
+- Opt in to one Slurm GPU with `tomospace start --gpu` or `tomospace restart --gpu`. Load the site's CUDA Toolkit before installation. Confirm CUDA in View after the first frame. A CPU fallback does not release the Slurm GPU allocation.
+- The offline installer targets Linux x86-64 and CPython 3.12. Download **Offline.run** directly or extract **Offline-run.tar.gz**, and verify the installer against SHA256SUMS. For a managed site use `bash TomoSpace-v0.9.7h-Offline.run --upgrade`. Insert `--gpu` before `--upgrade` for a GPU job.
+
+Tested with synthetic data, Chromium and simulated scheduling. Actual cluster GPU performance and browser frame rate require on-site verification.
+
 ## v0.9.7g
 
 - Separate session removal and Library deletion, add cross-page undo/redo and preserve staging. Fix tag suggestions.

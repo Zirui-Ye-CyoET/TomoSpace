@@ -1,3 +1,9 @@
+## v0.9.7h
+
+Personal Slurm defaults to no GPUs. Opt in with start --gpu, restart --gpu or installer --gpu --upgrade. Keep the legacy settings directory for existing site data. The CUDA build targets Ada and forward-compatible PTX. Motion3D caches two sampled, display-only textures and shares projection scheduling across streamed View and Navigate. CUDA uses native rendering after initial backend detection. Do not use motion samples for measurements.
+
+Verified 73 Node and 39 Python tests with optional STA dependencies. Chromium testing included TS_MOTION=1 tests/server-frames.cjs, navigation, density, workspace-g, advanced, modal-link, visual-overlay and HTTPS smoke. The offline installer passed simulated Slurm submission, CPU/GPU flags and rollback. The synthetic 2 GiB motion check forces software GL to validate camera updates while a refinement is delayed. Do not infer production FPS from it. Validate actual L40, browser hardware acceleration, proxy latency and thin mask boundaries on site. Future work includes multi-user isolation and shared GPU scheduling.
+
 ## v0.9.7g
 
 Imported the supplied 0.9.7f client. Session and Gallery removals share history, Library remains project scoped. Mask overrides are project-only for Apply all. The server shader and oblique ABI require a fresh build. Use bash build-ray.sh before testing the checkout. Run tests/workspace-g.cjs, tests/server-frames.cjs with TS_BENCH=1 and tests/install-lab.py with the offline installer in addition to the standard suite. Offline upgrades reuse the existing personal site path for compatibility. Live Slurm, TLS, GPU and dense laboratory volumes still need site validation.
