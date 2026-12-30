@@ -178,6 +178,26 @@ function file(name, nx = 64, mask = false, offset = 0) {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+    for(const v of [3,5])assert.ok((await p.textContent('#exportR'+v)).startsWith('Relion'+v+' star'));
+    const csv=await p.evaluate(()=>[ScientificIO.motlHeader,ScientificIO.motlRow(1,[15,35,80],[1,0,-1],2)].join('\n'));
+    const upload=(name,body)=>({name,mimeType:'text/plain',buffer:Buffer.from(body)});
+    await p.setInputFiles('#peetFiles',[upload('sim.point','10 11 12'),upload('sim.csv',csv)]);
+    await p.waitForFunction(()=>obj?.records?.[0]?.source_type==='peet');
+    assert.deepEqual(await p.evaluate(()=>obj.items[0][0]),[11,11,11]);
+    await p.selectOption('#relScope','object');
+    for(const v of [3,5]){
+      await p.selectOption('#relVersion',String(v));
+      const result=await p.evaluate(()=>{
+        const row=Runtime.relParse(relBuild()[0][1]).rows[0];
+        const {center,r}=relGet(currentTomo).decode(row);
+        return {center,valid:!!r.tail,cls:row.cls};
+      });
+      assert.deepEqual(result,{center:[11,11,11],valid:true,cls:2});
+    }
+    await p.setInputFiles('#peetFiles',upload('sim.xyz','5 6 7'));
+    await p.waitForFunction(()=>obj?.records?.[0]?.sourcePose?.orientationValid===false);
+    await p.selectOption('#ioLayout','peet');
+    assert.deepEqual(await p.evaluate(()=>relBuild().map(([name])=>name.split('.').pop())),['xyz','mod']);
     assert.deepEqual(errors, []);
     console.log(
       "PASS full picking, orientation, roll, multi-tomo STAR append, download and R3 conversion",
