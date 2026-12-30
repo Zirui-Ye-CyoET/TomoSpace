@@ -620,7 +620,7 @@ const ScientificIO=(()=>{
   }
   function importStar(grid,row){
     const {center,r}=grid.decode(row);
-    const id=row.rawRow?._rlnTomoParticleName||row.name+'/'+(row.rawRow?._rlnParticleID??(row.index+1));
+    const id=row.tomoParticleName||row.rawRow?._rlnTomoParticleName||row.name+'/'+(row.particleID??row.rawRow?._rlnParticleID??(row.index+1));
     r.sourcePose=nativePose(grid,center,relFrame(r,[1,1,1]),id);
     if(!row.centered)r.sourceBin=grid.out;
     return {center,r};
