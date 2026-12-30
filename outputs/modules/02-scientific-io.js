@@ -72,7 +72,7 @@ const ScientificIO=(()=>{
       words.push({v:quoted?raw.slice(1,-1):raw,key:quoted?'':raw,raw,start,end});
       if(!quoted&&/^data_/i.test(raw))blocks.push({name:raw,start});
     }
-    const meta = [], rows = [], refs = [];
+    const meta = [], rows = [], refs = [], optics = new Map();
     const control = (i) => i >= words.length || /^(?:_|data_|loop_|stop_)/i.test(words[i].key);
     for (let i = 0; i < words.length; ) {
       const token = words[i++].key;
@@ -112,7 +112,11 @@ const ScientificIO=(()=>{
             ).map((k) => o[k])
           });
         }
-        if (!particle) continue;
+        if (!particle) {
+          if(!global && o.OpticsGroup && (o.TomoTiltSeriesPixelSize || o.ImagePixelSize))
+            optics.set(o.OpticsGroup, o);
+          continue;
+        }
         const centered = "CenteredCoordinateXAngst" in o;
         const name = o.TomoName || o.MicrographName;
         if (!name || ["?", "."].includes(name))
@@ -133,11 +137,13 @@ const ScientificIO=(()=>{
         const origin = xyz.map((x) => num(o["Origin" + x + "Angst"] ?? 0)), px = xyz.map((x) => num(o["Origin" + x] ?? 0));
         if (centered && px.some(Boolean))
           throw Error("Use Angstrom origins for RELION 5");
+        if(px.some(Boolean)&&origin.some(Boolean))throw Error('Ambiguous STAR origins in both pixels and Angstroms');
         const cells=words.slice(start,i);
         rows.push({
           index:rows.length,columns,cells,
           rawRow:Object.fromEntries(columns.map((k,j)=>[k,cells[j].raw])),
-          pixel:pixelField(centered?o.TomoTiltSeriesPixelSize:o.DetectorPixelSize),
+          group:o.OpticsGroup,
+          pixel:pixelField(centered?o.TomoTiltSeriesPixelSize:o.ImagePixelSize??(o.DetectorPixelSize && o.Magnification ? num(o.DetectorPixelSize)*10000/num(o.Magnification):o.DetectorPixelSize)),
           tiltPrior:o.AngleTiltPrior,psiPrior:o.AnglePsiPrior,
           name,
           pos,
@@ -152,6 +158,11 @@ const ScientificIO=(()=>{
           trackLength: o.HelicalTrackLengthAngst != null ? num(o.HelicalTrackLengthAngst) : null
         });
       }
+    }
+    for(const row of rows){
+      const g=optics.get(row.group);
+      row.opticsPixel=pixelField(row.centered?g?.TomoTiltSeriesPixelSize:g?.ImagePixelSize);
+      row.pixel??=row.opticsPixel;
     }
     return { meta, rows, refs, text, blocks, loops };
   }
@@ -179,6 +190,7 @@ const ScientificIO=(()=>{
     if(!Number.isFinite(expected)||expected<=0||!Number.isFinite(actual)||Math.abs(actual/expected-1)>0.005)
       throw Error(name+': sampling mismatch. Expected '+expected+' Å/px, found '+actual+' Å/px. Check binning and pixel size.');
   }
+  const binnedDims=(size,bin)=>size.map((n,i)=>i===2?Math.floor(n/bin):Math.round(n/bin));
   function relGrid({
     dims,
     spacing,
@@ -189,7 +201,7 @@ const ScientificIO=(()=>{
     offset = [0, 0, 0],
     sign = [1, 1, 1],
     out = 1,
-    confirmed = false
+    allowOutside = false, displayPixel = false, confirmed = false
   }) {
     const steps = [bin, pixel, out, ...size, ...dims];
     if (!name.trim() || [size, dims, spacing, offset, sign].some((v) => v.length !== 3) || !size.every(Number.isInteger) || steps.some((x) => !Number.isFinite(x) || x <= 0) || !offset.every(Number.isFinite) || !sign.every((x) => Math.abs(x) === 1))
@@ -207,30 +219,32 @@ const ScientificIO=(()=>{
       )
     );
     return {
-      name,
+      name, bin,
       step: pixel * bin, outStep:pixel*out, pixel, out, size, dims,
       transform,
       encode: (p, v) => {
         const q = point(p, false);
-        if (q.some(
+        if (!q.every(Number.isFinite)||!allowOutside&&q.some(
           (x, i) => !Number.isFinite(x) || x < -0.500001 || x > size[i] - 0.499999
         ))
           throw Error(name + ": outside bin-1 grid. Check crop and offset.");
         return q.map((x, i) => v === 5 ? (x - size[i] / 2) * pixel : x / out);
       },
       decode: (row) => {
-        if(row.pixel!=null)checkSampling(name,row.pixel,row.centered?pixel:pixel*out);
+        if(row.opticsPixel!=null&&row.centered)checkSampling(name,row.opticsPixel,pixel);
+        if(row.pixel!=null)checkSampling(name,row.pixel,row.centered?pixel*(displayPixel?bin:1):pixel*out);
         const A = relMatrix(row.a || [0, 0, 0]);
         const shift = relApply(A, row.origin);
         const q = row.pos.map(
           (x, i) => row.centered ? (x - shift[i]) / pixel + size[i] / 2 : (x - row.px[i]) * out - shift[i] / pixel
         );
         const center = point(q, true);
-        if (center.some((x, i) => x < -0.500001 || x > dims[i] - 0.499999))
+        const outside=center.some((x,i)=>x<-.500001||x>dims[i]-.499999)||q.some((x,i)=>x<-.500001||x>size[i]-.499999);
+        if(!center.every(Number.isFinite)||outside&&!allowOutside)
           throw Error(
             name + ": particle outside grid. Check origin and binning."
           );
-        const r = {};
+        const r = outside?{outsideGrid:true}:{};
         if (row.a || row.b) {
           const M = product(A, relMatrix(row.b || [0, 0, 0])), [x, , z] = transform(M);
           Object.assign(r, {
@@ -282,7 +296,7 @@ const ScientificIO=(()=>{
       "loop_",
       ...keys.map((k, i) => "_rln" + k + " #" + (i + 1))
     ];
-    for (const { name, pos, frame, cls, rel, tubeId, trackLength, grid, pixel, optics:group } of rows) {
+    for (const { name, pos, frame, cls, rel, particleName, tubeId, trackLength, grid, pixel, optics:group } of rows) {
       if (!!frame !== directed)
         throw Error("Separate undirected particles before writing STAR");
       const values = [...pos, cls];
@@ -290,7 +304,7 @@ const ScientificIO=(()=>{
       if (frame) {
         const zero = [0, 0, 0], a = rel?.a || zero, b = rel?.b || zero;
         const keep = rel && product(relMatrix(a), relMatrix(b)).flat().every((x, i) => Math.abs(x - frame.flat()[i]) < 1e-8);
-        ang = keep ? b : relAngles(frame);
+        ang = keep && (v===5||!rel.a) ? b : relAngles(frame);
         values.push(
           ...v === 5 ? keep ? [...a, ...b] : [...ang, ...zero] : ang
         );
@@ -309,7 +323,7 @@ const ScientificIO=(()=>{
         if(sampling.has(name))checkSampling(name,step,sampling.get(name));
         sampling.set(name,step);
         serial++;
-        fields.push(serial,quote(name+'/'+serial),step);
+        fields.push(serial,quote(particleName||name+'/'+serial),step);
         if(optics)fields.push(group);
       }
       lines.push(fields.join(' '));
@@ -588,6 +602,40 @@ const ScientificIO=(()=>{
     if(vals.length!==20||!vals.every(Number.isFinite))throw Error('Invalid MOTL values');
     return vals.join(',');
   }
+  // Persist physical source geometry separately from editable display handles.
+  // Matrices are column bases. Never reapply an import offset to an edited center.
+  function nativePose(grid,center,frame,id){
+    return {id,tomogram:grid.name,centerA:grid.encode(center,5),
+      rotation:frame?grid.transform(frame):null,orientationValid:!!frame};
+  }
+  function fromNative(grid,pose){
+    if(pose.tomogram!==grid.name||pose.orientationValid!==!!pose.rotation)
+      throw Error('Inconsistent native particle reference');
+    const {center,r}=grid.decode({centered:true,pos:pose.centerA,origin:zero});
+    if(pose.rotation){
+      const [x,,z]=grid.transform(pose.rotation);
+      Object.assign(r,{tail:sub(center,mul(z,4)),head:add(center,mul(z,4)),side:add(center,mul(x,4))});
+    }
+    return {center,r};
+  }
+  function importStar(grid,row){
+    const {center,r}=grid.decode(row);
+    const id=row.rawRow?._rlnTomoParticleName||row.name+'/'+(row.rawRow?._rlnParticleID??(row.index+1));
+    r.sourcePose=nativePose(grid,center,relFrame(r,[1,1,1]),id);
+    if(!row.centered)r.sourceBin=grid.out;
+    return {center,r};
+  }
+  function importPeet(grid,points,csv,options={}){
+    const rows=csv==null?points.map(center=>({center,r:{}})):readMotl(csv,points,options);
+    return rows.map(({center,r},i)=>{
+      const b=r.rel?.b??null;
+      const pick=grid.decode({centered:false,pos:center,px:zero,origin:zero,b});
+      const id=grid.name+'/'+(r.peet?.[3]??i+1);
+      pick.r.sourcePose=nativePose(grid,pick.center,relFrame(pick.r,[1,1,1]),id);
+      if(r.peet)Object.assign(pick.r,{peet:r.peet,cls:r.cls});
+      return pick;
+    });
+  }
   function readXYZ(text){
     return text.trim().split(/\r?\n/).map(line=>{
       const p=line.trim().split(/[\s,]+/).map(num);
@@ -615,32 +663,35 @@ const ScientificIO=(()=>{
     return encodeMod({D:dims,metric:()=>spacing,source:()=>'TomoSpace',clamp},[obj],half);
   }
   const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
-  function readPoints(buffer,half=false){
+  function readPoints(buffer,half=false,expected=null){
     if(ArrayBuffer.isView(buffer))buffer=buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.byteLength);
     const model=decodeMod({clamp,demoObject:(name,type)=>({name,type,items:[],names:[]}),appendInstance:o=>o.items.push([])-1},buffer,half);
+    if(expected&&expected.some((n,i)=>model.dimensions[i]!==n))
+      throw Error('MOD dimensions differ. Check the PEET grid and binning.');
     return model.objects.flatMap(o=>o.items.flat());
   }
   // Convert through the physical center. A raw extraction position and a
   // refined position are intentionally different products.
-  function convertPick({grid,row,center,frame,cls},bake=false){
+  function convertPick({grid,row,center,frame,cls,sourceGrid=grid,rec},bake=false){
     const physical=grid.encode(center,3);
     let pos=physical;
     if(row&&!bake){
-      const initial=grid.encode(grid.decode(row).center,3);
+      const initial=grid.encode(sourceGrid.decode(row).center,3);
       const shift=relApply(relMatrix(row.a||zero),row.origin);
-      pos=add(initial,add(mul(shift,1/grid.outStep),row.px));
+      pos=add(initial,add(mul(shift,1/grid.outStep),mul(row.px,sourceGrid.outStep/grid.outStep)));
     }
     const angles=!frame?null:row?.b&&!row.a&&equalFrame(frame,relMatrix(row.b))?row.b:relAngles(frame);
-    return {pos,angles,offset:sub(pos,physical),pixel:grid.outStep,name:grid.name,cls:cls??row?.cls??1};
+    return {pos,angles,peet:rec?.peet,offset:sub(pos,physical),pixel:grid.outStep,name:grid.name,cls:cls??row?.cls??1};
   }
   const fmt=x=>String(+num(x).toFixed(10));
-  function relion3(rows,quote){
+  function relion3(rows,quote=starValue){
     if(!rows.length)throw Error('No matching particles');
     const oriented=!!rows[0].angles;
-    const columns=['CoordinateX','CoordinateY','CoordinateZ',...oriented?['AngleRot','AngleTilt','AnglePsi']:[],'DetectorPixelSize','MicrographName'];
+    const shifts=rows.some(r=>r.offset?.some(v=>Math.abs(v)>1e-10));
+    const columns=['CoordinateX','CoordinateY','CoordinateZ',...oriented?['AngleRot','AngleTilt','AnglePsi']:[],'DetectorPixelSize','MicrographName','ClassNumber',...shifts?['OriginX','OriginY','OriginZ']:[]];
     return ['data_particles','','loop_',...columns.map((s,i)=>'_rln'+s+' #'+(i+1)),...rows.map(r=>{
       if(!!r.angles!==oriented)throw Error('Choose oriented only or zero angles');
-      return [...[...r.pos,...r.angles||[],r.pixel].map(fmt),quote(r.name)].join(' ');
+      return [...[...r.pos,...r.angles||[],r.pixel].map(fmt),quote(r.name),fmt(r.cls??1),...shifts?(r.offset||zero).map(fmt):[]].join(' ');
     })].join('\n')+'\n';
   }
   function safeName(name){
@@ -648,15 +699,21 @@ const ScientificIO=(()=>{
     if(!s)throw Error('Set a safe tomogram name');
     return s;
   }
-  function peetBundle(rows,grid,{half=false,offsets=false}={}){
+  function peetBundle(rows,grid,{half=false,offsets=false,refined=false}={}){
     if(!rows.length||rows.some(x=>!x.angles))throw Error('PEET requires orientations. Select oriented only or zero angles.');
     const name=safeName(grid.name),prefix=name+'/'+name;
     const text=(f,sep=',')=>rows.map(r=>f(r).map(fmt).join(sep)).join('\n')+'\n';
+    if(refined&&!offsets)rows=rows.map(r=>({...r,pos:sub(r.pos,r.offset||zero)}));
     const points=rows.map(r=>r.pos);
+    const motive=(r,i)=>{
+      const values=motlRow(i+1,r.angles,offsets?r.offset:zero,r.cls).split(',');
+      if(r.peet?.length===20)for(const k of [0,1,2,4,5,6,7,8,9,13,14,15])values[k]=fmt(r.peet[k]);
+      return values.join(',');
+    };
     return [
       [prefix+'.xyz',text(r=>r.pos,' ')],
-      [prefix+'.mod',pointModel(points,grid.size.map(n=>Math.round(n/grid.out)),Array(3).fill(grid.outStep),half)],
-      [prefix+'.csv',[motlHeader,...rows.map((r,i)=>motlRow(i+1,r.angles,offsets?r.offset:zero,r.cls))].join('\n')+'\n'],
+      [prefix+'.mod',pointModel(points,binnedDims(grid.size,grid.out),Array(3).fill(grid.outStep),half)],
+      [prefix+'.csv',[motlHeader,...rows.map(motive)].join('\n')+'\n'],
       [prefix+'_angles.csv',text(r=>r.angles)],
       [prefix+'_coords.csv',text(r=>r.pos)]
     ];
@@ -737,6 +794,6 @@ const ScientificIO=(()=>{
       }
       throw Error("No RELION XYZ particle loop");
     }
-  return {checkSampling,starValue,encodeStar,readStar,convertPick,relion3,peetBundle,safeName,encodeMod,decodeMod,pointModel,readPoints,readXYZ,readMotl,peetAngles,fromPeet,motlRow,motlHeader,motiveAngles,combined,flipRecord,patchParticles,relFrame,relWrite,relParse,relStem,relMatch,relMatrix,relAngles,relApply,relGrid,patchStar};
+  return {binnedDims,nativePose,fromNative,importStar,importPeet,checkSampling,starValue,encodeStar,readStar,convertPick,relion3,peetBundle,safeName,encodeMod,decodeMod,pointModel,readPoints,readXYZ,readMotl,peetAngles,fromPeet,motlRow,motlHeader,motiveAngles,combined,flipRecord,patchParticles,relFrame,relWrite,relParse,relStem,relMatch,relMatrix,relAngles,relApply,relGrid,patchStar};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=ScientificIO;
