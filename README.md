@@ -1,10 +1,17 @@
-# TomoSpace v0.9.9
+# TomoSpace v0.9.9b
 
-[Offline Linux installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.9/TomoSpace-v0.9.9-Offline.run) · [Online installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.9/TomoSpace-v0.9.9-Online.run) · [Lab setup](guides/TomoSpace-v0.9.9-zh.md)
+[Offline Linux installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.9b/TomoSpace-v0.9.9b-Offline.run) · [Online installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.9b/TomoSpace-v0.9.9b-Online.run) · [Lab setup](guides/TomoSpace-v0.9.9b-zh.md)
 
 Use a trusted, read-only TomoSpace.site beside the installer for password-only personal Slurm setup. Each owner needs a dedicated endpoint and a separate browser hostname. The offline bundle targets Linux x86-64 and CPython 3.12.
 
-[Offline tar wrapper](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.9/TomoSpace-v0.9.9-Offline-run.tar.gz) contains the same .run file. Verify SHA-256 before installation. Save work before using `bash TomoSpace-v0.9.9-Offline.run --upgrade` to replace a managed job. Supply an OpenMP C++ compiler for the native Slicer and CPU ray backend.
+[Offline tar wrapper](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.9b/TomoSpace-v0.9.9b-Offline-run.tar.gz) contains the same .run file. Verify SHA-256 before installation. Save work before using `bash TomoSpace-v0.9.9b-Offline.run --upgrade` to replace a managed job. Supply an OpenMP C++ compiler for the native Slicer and CPU ray backend.
+
+## Guided annotation
+
+- Navigate now groups Segment, Model and Particles around a shared Objects tree and task panel. Use Tasks to choose a goal, Focus for fewer controls and Advanced for the existing tools.
+- Pick centers or tail/head pairs, preview filament samples in XY and generate a versioned particle set. Check the source before updating a derived set.
+- Extract label centers, choose connected components, pick near a surface, orient eligible centers or sample face centroids. Check winding, offsets and ambiguous normals. Surface candidates require review.
+- Review one set in Particle Gallery. Expand filters when needed. Cleaning Pro still covers all active unlocked sets in the current tomogram. The quick export panel targets the current set.
 
 ## Model, Particles and Segment
 
@@ -27,7 +34,7 @@ For a GPU job, load the site CUDA toolkit first. Use `tomospace start --gpu` for
 
 ## Native HTTPS for Linux
 
-[Chinese deployment guide](guides/TomoSpace-v0.9.9-zh.md) · [Release downloads](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/tag/v0.9.9)
+[Chinese deployment guide](guides/TomoSpace-v0.9.9b-zh.md) · [Release downloads](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/tag/v0.9.9b)
 
 For a personal Linux job behind an authorized private TCP proxy, extract the server archive and run `bash install-web.sh` as yourself. Use Python 3.10+ with NumPy, SciPy and current aiohttp. Set TOMOSPACE_PYTHON to the interpreter path before installation. Configure with `~/.local/bin/tomospace configure --help`, then run `~/.local/bin/tomospace serve` on your allocated node or submit tomospace-web.sbatch. Use a trusted certificate for the browser host. Self-signed certificates are for verified testing only. Use a dedicated hostname, a restricted network and one owner per service. Save before job expiry. Web mode disables source header writes. Use `tomospace send *.mrc` to queue files for acceptance in the current browser project.
 
@@ -37,15 +44,15 @@ TomoSpace is a cryo-electron tomography workstation viewer for project managemen
 
 ## Workstation installation with SSH Bridge
 
-- [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.9/TomoSpace-v0.9.9-Workstation.zip) includes the Windows Bridge, server archive, quick start and Chinese upgrade guide.
-- [Linux server only](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.9/TomoSpace-v0.9.9-Server.tar.gz) and [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.9/SHA256SUMS-v0.9.9.txt)
-- [Installation steps](QUICKSTART.txt) · [Chinese guide](guides/TomoSpace-v0.9.9-zh.md) · [Field guide](outputs/Manual.md)
+- [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.9b/TomoSpace-v0.9.9b-Workstation.zip) includes the Windows Bridge, server archive, quick start and Chinese upgrade guide.
+- [Linux server only](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.9b/TomoSpace-v0.9.9b-Server.tar.gz) and [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.9b/SHA256SUMS-v0.9.9b.txt)
+- [Installation steps](QUICKSTART.txt) · [Chinese guide](guides/TomoSpace-v0.9.9b-zh.md) · [Field guide](outputs/Manual.md)
 
 Use a fresh directory on Ubuntu. Stop the old Windows Bridge after saving your project.
 
 ```sh
 sudo apt-get install python3-numpy python3-scipy g++ ffmpeg
-tar -xzf TomoSpace-v0.9.9-Server.tar.gz
+tar -xzf TomoSpace-v0.9.9b-Server.tar.gz
 sudo bash install-system.sh
 /usr/local/bin/tomospace --check
 ```
@@ -54,7 +61,7 @@ Run TomoSpace-Bridge.cmd on Windows. In a regular SSH terminal, run `tomospace &
 
 ## Cleaning Pro
 
-In Navigate, calibrate masks in Segment, sample in Model and use **Send to Particles →**. In Particles, inspect class and score overlays, preview spatial duplicates, orientation consensus, mask distances and score filters. Apply exclusions and flips separately. Save the project to retain exclusions. Recipes store settings only. Re-select a mask after loading a recipe.
+In Navigate, calibrate masks in Segment, sample in Model and use **Generate Particles →**. In Particles, inspect class and score overlays, preview spatial duplicates, orientation consensus, mask distances and score filters. Apply exclusions and flips separately. Save the project to retain exclusions. Recipes store settings only. Re-select a mask after loading a recipe.
 
 Server mask distance requires SciPy. The signed EDT uses opposite-class voxel centers (negative inside) and can require tens of GiB of temporary RAM. Preview on the current tomogram only. Split Export keeps each patched source and its manifest separate from new picks.
 
@@ -108,8 +115,8 @@ npm run e2e
 sh build-server.sh && bash tests/web-smoke.sh
 TS_DENSE=1 TS_WIFI=1 node -r ./scripts/browser.cjs tests/cinema.cjs
 python3 scripts/package.py
-TS_SYSTEM=1 TS_TAR="$PWD/packages/TomoSpace-v0.9.9-Server.tar.gz" node -r ./scripts/browser.cjs tests/cli.cjs
-(cd packages && sha256sum -c SHA256SUMS-v0.9.9.txt)
+TS_SYSTEM=1 TS_TAR="$PWD/packages/TomoSpace-v0.9.9b-Server.tar.gz" node -r ./scripts/browser.cjs tests/cli.cjs
+(cd packages && sha256sum -c SHA256SUMS-v0.9.9b.txt)
 ```
 
 The demo generator creates synthetic local phantoms. The dense benchmark writes a temporary 2 GiB volume. Set TOMO_CHROMIUM to the installed browser path or install Playwright Chromium. See [handoff notes](HANDOFF.md) for the validation scope and open risks.

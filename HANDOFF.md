@@ -1,3 +1,14 @@
+## TomoSpace v0.9.9b
+
+[Chinese deployment and workflow guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.9.9b/guides/TomoSpace-v0.9.9b-zh.md)
+
+- Navigate now groups Segment, Model and Particles around a shared Objects tree and task panel. Use Tasks to choose a goal, Focus for fewer controls and Advanced for the existing tools.
+- Pick centers or tail/head pairs, preview filament samples in XY and generate a versioned particle set. Check the source before updating a derived set.
+- Extract label centers, choose connected components, pick near a surface, orient eligible centers or sample face centroids. Check winding, offsets and ambiguous normals. Surface candidates require review.
+- Review one set in Particle Gallery. Expand filters when needed. Cleaning Pro still covers all active unlocked sets in the current tomogram. The quick export panel targets the current set.
+- Save all sessions first. Use the offline Linux x86-64 CPython 3.12 bundle and run **bash TomoSpace-v0.9.9b-Offline.run --upgrade**. A managed upgrade replaces the registered Slurm job. CPU remains the default. Rendering and coordinate conversions are unchanged.
+- Tested with synthetic data and a local deployment harness. No live HPC or independent reconstruction validation is claimed.
+
 ## TomoSpace v0.9.9
 
 [Chinese upgrade and operation guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.9.9/guides/TomoSpace-v0.9.9-zh.md)

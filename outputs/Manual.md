@@ -1,4 +1,11 @@
-# TomoSpace 0.9.9 field guide
+# TomoSpace 0.9.9b field guide
+
+## Guided annotation
+
+- Navigate now groups Segment, Model and Particles around a shared Objects tree and task panel. Use Tasks to choose a goal, Focus for fewer controls and Advanced for the existing tools.
+- Pick centers or tail/head pairs, preview filament samples in XY and generate a versioned particle set. Check the source before updating a derived set.
+- Extract label centers, choose connected components, pick near a surface, orient eligible centers or sample face centroids. Check winding, offsets and ambiguous normals. Surface candidates require review.
+- Review one set in Particle Gallery. Expand filters when needed. Cleaning Pro still covers all active unlocked sets in the current tomogram. The quick export panel targets the current set.
 
 ## Model, Particles and Segment
 
@@ -19,7 +26,7 @@ Use Performance to compare orbit responsiveness. Run `tomospace benchmark --size
 
 Use the Bridge and a regular SSH shell. With no files choose a project, with one file enter View, with several enter Gallery. Movie > Buffer sets the playback lead within the cache budget. Quick, Steady and Long target 8, 32 and 64 frames. Adaptive displays source-sized 8-bit orthogonal slices. Original in View requests float slices.
 
-In Navigate, calibrate linked masks in Segment. Sample geometry in Model and choose Send to Particles. In Particles, use Class or Score coloring and preview Cleaning Pro on unlocked sets in the current tomogram. Green keeps, red excludes, orange suggests a flip and purple indicates insufficient evidence. Apply exclusions and suggested flips separately. Export metrics before applying. Undo recent changes or restore exclusions. Save the project. Recipes carry settings only. Select a calibrated server mask separately. Signed distances use opposite-class voxel centers and are negative inside. Split Export separates each source patch and manifest from new picks.
+In Navigate, calibrate linked masks in Segment. Sample geometry in Model and choose Generate Particles. In Particles, use Class or Score coloring and preview Cleaning Pro on unlocked sets in the current tomogram. Green keeps, red excludes, orange suggests a flip and purple indicates insufficient evidence. Apply exclusions and suggested flips separately. Export metrics before applying. Undo recent changes or restore exclusions. Save the project. Recipes carry settings only. Select a calibrated server mask separately. Signed distances use opposite-class voxel centers and are negative inside. Split Export separates each source patch and manifest from new picks.
 
 Trace Inspection flags sharp turns and gaps. Membrane Loft measures uncapped area and interpolates closed XY contours with corresponding vertices into a label. Segment supports six-connected island cleanup within a crop of at most 16,777,216 voxels. Inspect the preview before applying.
 
