@@ -15,6 +15,8 @@ const ParticleConvert=((io,ex)=>{
    for(const r of doc.rows){
      r.particleID=r.rawRow._rlnParticleID;
      r.tomoParticleName=r.rawRow._rlnTomoParticleName;
+     const field=k=>{const n=Number(r.rawRow['_rln'+k]);return Number.isFinite(n)?n:null};
+     r.importMeta={id:r.particleID??r.id,score:field('MaxValueProbDistribution'),logLike:field('LogLikeliContribution'),cls:r.cls,tomo:r.name};
      delete r.cells;delete r.columns;delete r.rawRow;
    }
    return {rows:doc.rows,text:doc.text,refs:doc.refs,meta:doc.meta};
@@ -91,6 +93,7 @@ if(typeof importScripts==='function')self.onmessage=async({data:{op,data}})=>{
  try{
    let result;
    if(op==='parse')result=await ParticleConvert.parse(data,progress);
+   else if(op==='row'){const row=ScientificIO.relParse(data.text).rows[data.index];result=data.text.slice(row.cells[0].start,row.cells.at(-1).end)}
    else if(op==='convert')result=await ParticleConvert.convert(data,progress);
    else if(op==='verify')result=await Exchange.run(data);
    else if(op==='peet'){

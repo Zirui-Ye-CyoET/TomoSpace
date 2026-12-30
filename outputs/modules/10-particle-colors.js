@@ -3,9 +3,9 @@ const ParticleStyle=(()=>{
   let hidden=new Set(),owner,revision,colors=new WeakMap();
   const sets=()=>objects.filter(o=>!o.type&&Workspace99.live(o));
   function metadata(o,r){
-    const doc=o.starDoc;
+    const doc=particleDocument(o,r);
     const imported=!!doc&&doc.id===r.starId&&Number.isInteger(r.starIndex);
-    if(imported&&!cache.has(doc)){
+    if(imported&&!r.importMeta&&!cache.has(doc)){
       const values=ScientificIO.relParse(doc.text).rows.map(row=>{
         const fields=row.rawRow;
         const field=k=>{const v=Number(fields['_rln'+k]);return Number.isFinite(v)?v:null};
@@ -14,7 +14,7 @@ const ParticleStyle=(()=>{
       });
       cache.set(doc,values);
     }
-    const meta=imported?cache.get(doc)[r.starIndex]:null;
+    const meta=imported?(r.importMeta??cache.get(doc)[r.starIndex]):null;
     return {id:meta?.id??r.uid,imported,cls:r.cls??o.starClass??meta?.cls??1,
       score:r.score??meta?.score??null,logLike:meta?.logLike??null,
       source:r.source_type??(imported?'relion':r.peet?'peet':r.parent?'model':'manual'),tomo:meta?.tomo};

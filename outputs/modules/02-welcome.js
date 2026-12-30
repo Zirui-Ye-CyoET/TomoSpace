@@ -127,7 +127,7 @@ window.welcomeProject = function (cfg, enter) {
         <small>CRYO-ET  /  VOLUME EXPLORER</small>
         <div class="actions"><button class="primary" id="newProject">+ New Session</button><button id="importProject">↗ Open Session</button></div>
         <div id="recentSessions" class="chipRow"></div>
-        <button class="link" id="resume"></button>
+        <button class="link" id="welcomeConvert">Particle Converter</button><button class="link" id="resume"></button>
       </div>
       <form hidden>
         <button type="button" class="link" id="welcomeBack">← Back</button>
@@ -199,6 +199,10 @@ window.welcomeProject = function (cfg, enter) {
     upload.type='button';upload.className='link';upload.textContent='Import from this computer…'
     upload.onclick=()=>file.click();q('#sources').append(upload)
   }
+  q('#welcomeConvert').onclick=()=>{
+    if(document.getElementById('particleConverter'))document.getElementById('particleConverter').showModal()
+    else{const u=new URL(location.href);u.searchParams.set('full','1');u.hash='converter';window.open(u,'_blank','noopener')}
+  };
   const resume=q('#resume');
   resume.textContent=cfg?'Continue in '+cfg.path+' →':'Continue with browser downloads →';
   resume.title=cfg?.path||'';

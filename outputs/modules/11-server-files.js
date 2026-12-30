@@ -80,7 +80,7 @@
    dialog.close()
   }catch(e){note.textContent=e.message}finally{q('#open').disabled=false}
  }
- for(const [button,field] of Object.entries({modelOpen:'modelFile',relFiles:'relInput',relFolder:'relDir',peetOpen:'peetFiles'})){
+ for(const [button,field] of Object.entries({convertBrowse:'convertFiles',modelOpen:'modelFile',relFiles:'relInput',relFolder:'relDir',peetOpen:'peetFiles'})){
   const btn=document.getElementById(button)
   btn.title='Browse Server · Upload local files from the dialog'
   btn.onclick=async()=>{

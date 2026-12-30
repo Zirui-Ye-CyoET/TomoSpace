@@ -218,7 +218,7 @@ function paintDesk() {
     line(deskSourceRow(t), "Input · " + t.name, state);
   }
   if (importPending) line(desk, "Import batches", String(importPending));
-  for (const j of deskTasks) line(j, j.name, j.state);
+  for (const j of deskTasks) line(j, j.name, j.state, !j.done&&j.cancel, "Cancel");
   for (const j of [
     runningOriginal,
     ...pendingOriginals,

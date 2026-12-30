@@ -32,12 +32,12 @@
 <div id="exportFormats" hidden>
 <button id="exportMod">IMOD .mod</button>
 <label>Tomo name<input id="starTomo" maxlength="160"></label>
-<small>Coordinates only · use Particles → Export for orientations</small>
+<small>Current tomogram · includes available orientations</small>
 <button id="exportR3">Relion3 star</button>
 <button id="exportR5">Relion5 star</button>
 </div>
 <div id="starPick" hidden><select id="starNames" aria-label="Tomogram"></select><button id="starLoad">Open</button><button id="starCancel">Cancel</button></div>
-<input type="file" hidden id="modelFile" accept=".mod,.json,.star"><div id="modelStatus" role="status"></div>
+<input type="file" hidden id="modelFile" multiple accept=".mod,.json,.star,.xyz,.pts,.point,.csv"><div id="modelStatus" role="status"></div>
 <input id="modSearch" type="search" placeholder="Search objects or instances" aria-label="Search model">
 <div class="selRow"><button data-lab99="f">Filament</button><button data-lab99="m">Surfaces</button><button data-lab99="v">Versions</button></div>
 <details id="annLayers"><summary>SEGMENTS</summary><div id="annList"></div></details>
@@ -195,7 +195,9 @@
 <label>Distance (nm)<input id="annRange" type="number" value="10" min="0"></label>
 <button id="annMatch">Select matching</button><button id="annGroup">Copy to group</button>
 <div id="annNormalTools" hidden><label>Axis length (nm)<input type="number" step="any" min="0.01" value="2" id="annSpan"></label><button id="annNormal">Preview normal</button><button id="annUseNormal" hidden>Accept axis</button><button id="annDropNormal" hidden>Cancel</button><small id="annNormalInfo"></small></div></details>
-<details id="relPanel"><summary>RELION · STA</summary>
+<details id="relPanel"><summary>Particle exchange</summary>
+<div id="exchangeShortcuts"><button id="openConverter">Converter</button><button id="setManager">Particle sets</button><button id="inspectPick">Inspector</button><button id="unifiedImport">+ Import</button></div>
+<details><summary>Presets</summary><select id="exchangePreset"></select><input id="exchangeName" placeholder="New preset name" maxlength="60"><button id="saveExchangePreset">Save preset</button><button id="removeExchangePreset">Remove</button></details>
 <select id="relVersion"><option value="5">Relion5 star · centered Å</option><option value="3">Relion3 star · pixels</option></select>
 <select id="relScope"><option value="object">Current object</option><option value="one">Current tomogram</option><option value="selected">Selected tomograms</option><option value="all">All tomograms</option></select>
 <div class="selRow"><button id="relFiles">Load STAR files</button><button id="relFolder">Project folder</button></div>
@@ -215,15 +217,15 @@
 <label><input id="peetOffsets" type="checkbox"> MOTL offsets = raw minus refined (vox)</label>
 <label>Output<select id="ioMode"><option value="auto">Auto · patch imported STAR</option><option value="patch">Patch source STAR</option><option value="new">New STAR · reduced columns</option></select></label>
 <label>Origin<select id="ioOrigin"><option value="preserve">Preserve source offsets</option><option value="bake">Bake origins · re-extract</option></select></label>
-<label>Undirected<select id="ioMissing"><option value="split">Keep / separate in new table</option><option value="omit">Oriented only</option><option value="zero">Zero angles · new table</option></select></label>
+<label>Undirected<select id="ioMissing"><option value="split">Keep / separate in new table</option><option value="omit">Oriented only</option></select></label>
 <small id="ioDiff" role="status"></small>
 <output id="labAudit"></output><select id="relQC"><option value="">All reviews</option><option>Accepted</option><option>Uncertain</option><option>Rejected</option><option>Unreviewed</option></select>
 <details id="relOrientation" open><summary>ORIENTATION</summary>
-<label><input type="checkbox" id="relTangent"> Use filament tangent as +Z</label>
+<label><input type="checkbox" id="relTangent" checked> Use filament tangent as +Z</label>
 <label>Center % from tail<input type="number" min="0" max="100" value="50" id="relCenter"></label>
 <label><input type="checkbox" id="relFlip"> Reverse Z on export</label>
 <select id="relRoll"><option value="keep">Keep frame · zero for axis</option><option value="manual">Rotate by angle</option><option value="random">Randomize axis-only roll</option></select>
-<label>Roll °<input type="number" step="any" value="0" id="relAngle"></label>
+<label>Random seed<input id="rollSeed" value="1" maxlength="48"></label><label>Roll °<input type="number" step="any" value="0" id="relAngle"></label>
 <button id="relApply">Apply roll to selection</button>
 <div id="relViews"></div><small id="relAngles"></small>
 </details>
@@ -235,7 +237,7 @@
 <div class="selRow"><button id="filCleanReject" title="Mark misaligned/isolated as Rejected and valid as Accepted">Mark QC</button><button id="filCleanDelete" title="Delete misaligned and isolated particles (Ctrl+Z undo)">Delete bad</button></div>
 <div class="selRow"><select id="filFilter" aria-label="Analysis status"><option>flipped</option><option>misaligned</option><option>isolated</option><option>unknown</option><option>valid</option></select><button id="filSelect">Select</button></div>
 <small id="filCleanStatus" role="status"></small></details>
-<div class="selRow"><button id="relPreview">Preview STAR</button><button id="relSave" class="on">Export STAR</button></div>
+<div class="selRow"><button id="relPreview">Preview &amp; verify</button><button id="relSave" class="on">Export</button></div>
 <button id="exportManifest">Export patch manifest</button>
 <small id="relStatus" role="status"></small><pre id="relText" hidden></pre></details>
 <details id="annOutputs"><summary>Particle bundle · ZIP</summary>
@@ -582,6 +584,7 @@
 <script src="modules/02-scientific-io.js"></script>
 <script src="modules/02b-geometry.js"></script>
 <script src="modules/02c-workspace.js"></script>
+<script src="modules/02d-exchange.js"></script><script src="modules/02e-convert.js"></script>
 <script src="modules/03-runtime.js"></script>
 <script src="modules/03-bindings.js"></script>
 <script src="modules/03b-shared-ui.js"></script>
@@ -617,6 +620,8 @@
 <script src="modules/11-handoff.js"></script>
 <script src="modules/11-cleaning-pro.js"></script>
 <script src="modules/11-recipes.js"></script>
+<link rel="stylesheet" href="modules/16-exchange.css"><script src="modules/16-exchange.js"></script>
+<script src="modules/16-particle-sets.js"></script>
 <script src="modules/11-server-files.js"></script>
 <script src="modules/12-shell-router.js"></script>
 <link rel="stylesheet" href="modules/13-studio.css"><script src="modules/13-studio.js"></script>

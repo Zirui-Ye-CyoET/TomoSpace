@@ -433,6 +433,8 @@ globalThis.AnnotationUI=(()=>{
   const a=W.audit([o])
   hint(p,a.total+' particles · '+a.exported+' included · '+a.excluded+' excluded')
   const r=list(p)
+  button(r,'Inspector',()=>ParticleSets.inspect(o))
+  button(r,'Particle sets',()=>click('setManager'))
   button(r,'Particle Gallery',()=>Lab99.review(o),true)
   button(r,'3D Overview',()=>click('modelParticles'))
   select(p,'Color by',['Single','Class','Score'].map(x=>[x,x]),$('#staColor').value,v=>{
@@ -463,6 +465,9 @@ globalThis.AnnotationUI=(()=>{
   const r=ids.map(i=>o.records[i]),bad=r.filter(x=>x.qc==='Rejected').length
   hint(p,ids.length+' included · '+r.filter(x=>!x.tail).length+' centers only · '+bad+' rejected')
   const direct=['mod','csv'].includes(format)
+  const kinds=new Map()
+  for(const rec of r){const k=Exchange.kind(rec);kinds.set(k,(kinds.get(k)||0)+1)}
+  hint(p,[...kinds].map(([k,n])=>n+' '+k).join(' · '))
   hint(p,direct?'Current grid · voxel centers · no source metadata':format==='peet'?'Original grid · PEET bundle':o.starDoc?'Auto patch if source and format match. Review export summary.':'New table · check original grid and binning')
   button(p,'Export',async()=>{
    guard()
@@ -616,9 +621,8 @@ globalThis.AnnotationUI=(()=>{
    button(p,'Particle Gallery',()=>Lab99.open('p'))
   }else if(stage==='import'){
    h(p,'Import particles')
-   button(p,'RELION · STAR',()=>click('relFiles'),true)
-   button(p,'IMOD · MOD',()=>{native('modelOpen');click('modelOpen')})
-   button(p,'PEET · MOD / points + optional MOTL',()=>{native('peetOpen');click('peetOpen')})
+   button(p,'+ Import',()=>{native('modelOpen');click('modelOpen')},true)
+   hint(p,'Choose STAR, native model, IMOD or PEET points with matching MOTL files.')
    hint(p,$('#relSummary').textContent)
    if(relRows.length&&relOwner?.includes(currentTomo)&&!$('#relImport').disabled){
     const matched=relRows.filter(r=>relTargets().some(t=>relInfo(t).name===r.name))

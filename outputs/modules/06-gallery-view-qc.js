@@ -2422,14 +2422,14 @@ $('#starLoad').onclick=()=>{
  if(request&&request.volume===volume)openModel(request.file,request.star,$('#starNames').value)
 }
 async function saveModel(format){
- if(currentTomo?.variant&&['r3','r5'].includes(format)){modelStatus.textContent="Use RELION · STA for original-grid coordinates.";return}
+ if(!['mod','native'].includes(format))throw Error('Use Particle exchange');
  if(format!=='native'){
   const a=Workspace99.audit(objects)
   if(a.rejected&&!confirm(a.exported+' included particles, including '+a.rejected+' rejected reviews. Continue?'))return
  }
- const name=modelStem()+({mod:'.mod',r3:'.relion3.star',r5:'.relion5.star',native:'.model.json'})[format],rev=modelRevision
+ const name=modelStem()+({mod:'.mod',native:'.model.json'})[format],rev=modelRevision
  try{
-  const blob=format==='mod'?encodeMod(Workspace99.exportModels(objects),$('#modHalf').checked):format==='native'?new Blob([nativeModel()],{type:'application/json'}):encodeStar(format==='r5'?5:3)
+  const blob=format==='mod'?encodeMod(Workspace99.exportModels(objects),$('#modHalf').checked):new Blob([nativeModel()],{type:'application/json'})
   const coords=format!=='native'&&items.length?particleCoordinates():null
   const companion=file=>new Blob([JSON.stringify({...coords,modelFile:file})],{type:'application/json'})
   if(!chosen&&!serverActive()){
@@ -2495,16 +2495,28 @@ async function openModel(file,star=null,tomo=null){
  }catch(err){modelStatus.textContent=file?'Open failed · '+err.message:'No browser copy'}
 }
 $('#modelOpen').onclick=()=>$('#modelFile').click()
-$('#modelFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openModel(f)}
+$('#modelFile').onchange=e=>{
+ const files=[...e.target.files];e.target.value='';
+ if(!volume&&files.length===1)return openModel(files[0]);
+ importExchange(files).catch(e=>{modelStatus.textContent=e.message;relMsg(e.message)})
+}
 $('#modelSave').onclick=()=>saveModel('native')
 function exportMenu(open){
  $('#exportFormats').hidden=!open
  $('#modelExport').setAttribute('aria-expanded',String(open))
+ $('#starTomo').parentElement.hidden=!!volume;
  if(open&&!$('#starTomo').value)$('#starTomo').value=modelStem()
 }
 $('#modelExport').onclick=()=>exportMenu($('#exportFormats').hidden)
 for(const [id,format] of [['exportMod','mod'],['exportR3','r3'],['exportR5','r5']]){
- $('#'+id).onclick=()=>{exportMenu(false);saveModel(format)}
+ $('#'+id).onclick=async()=>{
+   exportMenu(false);
+   if(format==='mod')return saveModel(format);
+   for(const [key,v] of Object.entries({relScope:'one',relVersion:format==='r3'?'3':'5',ioLayout:'normal',ioMode:'auto',ioMissing:'split',relQC:''}))$('#'+key).value=v;
+   revealExchange();
+   await saveRelionSelection(null);
+   modelStatus.textContent=$('#relStatus').textContent;
+ }
 }
 $('#modelRecover').onclick=()=>openModel(null)
 

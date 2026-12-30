@@ -1715,7 +1715,7 @@ $('#thumbSwitch').onchange=drawLibrary
 libraryDialog.addEventListener('close',()=>{thumbObserver.disconnect();thumbEpoch++;thumbQueue=[]})
 
 // Optional TSP2 fields. Only known, passive form controls can be restored.
-const projectFields='relVersion relOut peetBin motlSubtract modHalf peetOffsets reviewStatus overlayOpacity maskTint maskStyle maskXY maskXZ maskYZ mask3D skipRated requireRatings autoNext coverMode gridSort paintMode qualityMode qualityAhead qualityLimit originalBudget sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
+const projectFields='rollSeed relVersion relOut peetBin motlSubtract modHalf peetOffsets reviewStatus overlayOpacity maskTint maskStyle maskXY maskXZ maskYZ mask3D skipRated requireRatings autoNext coverMode gridSort paintMode qualityMode qualityAhead qualityLimit originalBudget sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
 function projectUI(){
  const panel=$('#galleryView')
  const fast=$('#fastNav[open]')?.session?.()

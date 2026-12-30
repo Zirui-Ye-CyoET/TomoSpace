@@ -1,0 +1,6 @@
+#particleConverter,#particleInspection,#particleSets,#matchParticles,#repeatParticles{width:min(560px,95vw);max-height:88vh;overflow:auto}
+:is(#particleConverter,#particleInspection,#particleSets,#matchParticles,#repeatParticles) section{padding:12px;display:grid;gap:8px}
+:is(#particleConverter,#particleInspection,#particleSets,#matchParticles,#repeatParticles) label{display:flex;justify-content:space-between;align-items:center;gap:10px}
+:is(#particleConverter,#particleInspection,#particleSets,#matchParticles,#repeatParticles) :is(input:not([type=checkbox]),select){width:55%;min-width:0}
+:is(#particleConverter,#particleInspection,#particleSets,#matchParticles,#repeatParticles) pre,#relSummary,#relStatus{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace;max-height:22vh;overflow:auto}
+#exchangeShortcuts{display:grid;gap:4px;grid-template-columns:1fr 1fr;margin-block:5px}
