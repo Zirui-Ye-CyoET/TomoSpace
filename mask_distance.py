@@ -81,7 +81,8 @@ def query(server, body):
                 or not np.allclose(_header(f,step),_header(src,step),atol=.0001,rtol=0)):
             raise ValueError(_MISMATCH)
         dims = [shape[j] for j in reversed(perm)]
-        if (pts<-.5).any() or (pts>=np.array(dims)-.5).any():
+        valid=((pts>=-.5)&(pts<np.array(dims)-.5)).all(axis=1)
+        if not valid.all() and body.get('allowUnknown') is not True:
             raise ValueError('Point outside mask')
         key=(str(f.name),mi.st_mtime_ns,mi.st_ctime_ns,mv,tuple(step),tuple(perm))
         field=_CACHE.get(key)
@@ -102,5 +103,50 @@ def query(server, body):
             raise ValueError('Files changed during mask query')
         _CACHE[key]=field
         _CACHE.move_to_end(key)
-        idx=np.floor(pts+.5).astype(np.intp)
-        return [dict(dist_to_mask_A=float(d),inside_mask=bool(d<0)) for d in field[tuple(idx[:,::-1].T)]]
+        idx=np.floor(np.where(valid[:,None],pts,0)+.5).astype(np.intp)
+        return [dict(dist_to_mask_A=float(d),inside_mask=bool(d<0)) if ok else dict(dist_to_mask_A=None,inside_mask=None) for ok,d in zip(valid,field[tuple(idx[:,::-1].T)])]
+
+def overlay(server, body):
+    """Binary slice in displayed voxel order or a bounded surface preview in source XYZ."""
+    from remote import layout
+    from scipy import ndimage
+    with open_volume(server,body['index']) as (f,mi,mv):
+        if body.get('stamp') and body['stamp']!=lib.stamp(mi):
+            raise ValueError('Mask changed. Reopen the mask.')
+        shape,dtype,start,perm=layout(f)
+        raw=np.memmap(f,dtype=dtype,mode='r',offset=start,shape=shape).transpose(perm)
+        if body.get('mode')=='surface':
+            step=max(1,(max(raw.shape)+143)//144)
+            # Occupancy pooling preserves thin membranes in the preview.
+            mini=np.zeros(tuple((n+step-1)//step for n in raw.shape),bool)
+            if np.prod(raw.shape,dtype=np.int64)>8*1024**3 or np.prod(raw.shape[1:])>16*1024**2:
+                raise ValueError('Mask too large for a surface preview')
+            for z in range(len(mini)):
+                slab=np.zeros(raw.shape[1:],bool)
+                for part in raw[z*step:(z+1)*step]:
+                    np.logical_or(slab,part,out=slab)
+                mini[z]=np.logical_or.reduceat(np.logical_or.reduceat(slab,np.arange(0,len(slab),step),axis=0),
+                                                np.arange(0,slab.shape[1],step),axis=1)
+            points=np.argwhere(mini & ~ndimage.binary_erosion(mini))
+            xyz=points[::max(1,(len(points)+129999)//130000),::-1]*step+(step-1)*.5
+            xyz=np.minimum(xyz,np.array(raw.shape[::-1])-1)
+            return np.asarray(xyz,dtype='<f4').tobytes(),step
+        i,j,k=body['axes']
+        dims=body['dims']
+        if sorted([i,j,k])!=[0,1,2] or len(dims)!=3 or not all(type(n)==int and 0<n<=65536 for n in dims):
+            raise ValueError('Invalid display grid')
+        w,h=dims[i],dims[j]
+        if w*h>16*1024**2:raise ValueError('Mask plane too large')
+        inverse=np.asarray(body['inverse'],dtype=float)
+        if inverse.shape!=(3,4) or not np.isfinite(inverse).all():raise ValueError('Bad grid transform')
+        p=int(body['pos'])
+        if not 0<=p<dims[k]:raise ValueError('Invalid section')
+        if list(dims)==list(raw.shape[::-1]) and np.array_equal(inverse,np.eye(3,4)):
+            return (raw.transpose(2-k,2-j,2-i)[p]!=0).tobytes(),1
+        result=np.empty((h,w),np.uint8)
+        x=np.arange(w)
+        for row in range(0,h,64):
+            y=np.arange(row,min(row+64,h))[:,None]
+            coords=[a[i]*x+a[j]*y+a[k]*p+a[3] for a in inverse[::-1]]
+            result[row:row+64]=ndimage.map_coordinates(raw,coords,order=0,mode='grid-constant',cval=0)!=0
+        return result.tobytes(),1

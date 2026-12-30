@@ -13,6 +13,7 @@ history:Runtime.createHistory(bindings)
 const local=window.localOutput
 const defaultRoot=local?.defaultPath||local?.path
 let directoryKey=local?.directory||''
+appState.tools.shortcut('boundary-review',e=>globalThis.boundaryReviewKey?.(e),true)
 appState.tools.shortcut('startup',e=>{
  if(e.key==='Escape'&&cine){e.preventDefault();e.stopImmediatePropagation();cineStop();return}
  if(e.target.closest?.('.cineBar'))return
@@ -998,11 +999,13 @@ async function loadMaskFile(file,displayName){
   render()
  }catch(err){if(id===maskRequest)$('#maskError').textContent=err.message}
 }
-function activateServerMask(entry,displayName){
+function activateServerMask(entry,displayName,overlay=false){
  serverMask={index:entry.index,stamp:entry.stamp||'',name:displayName||entry.name,label:entry.label||'',_cache:new Map(),_inflight:[null,null,null],_pending:[null,null,null]}
  maskData=null;textureRevision++
  $('#applyMask').disabled=$('#clearMask').disabled=false
- $('#applyMask').checked=true
+ $('#applyMask').checked=!overlay
+ $('#applyMask').disabled=!!currentTomo?.variant||!volume.streaming
+ if($('#applyMask').disabled)$('#applyMask').checked=false
  if($('#maskOverlay2D')){$('#maskOverlay2D').disabled=false;$('#maskOverlay2D').checked=true}
  if($('#maskAlphaRow'))$('#maskAlphaRow').hidden=false
  if($('#maskAlpha'))$('#maskAlpha').hidden=false
@@ -1015,10 +1018,11 @@ async function loadLinkedMask(aux){
  const id=++maskRequest,source=volume
  $('#maskError').textContent='Connecting mask: '+(aux.name||'mask')+'…'
  try{
+  if(aux.relative)throw Error('Calibrate the mask in Segment first.')
   const resolved=await openAuxiliary(aux)
   if(id!==maskRequest||volume!==source)return
-  if(volume?.streaming&&local?.key&&resolved?.index!=null){
-   activateServerMask(resolved,aux.name||resolved.name)
+  if(local?.key&&resolved?.index!=null){
+   activateServerMask(resolved,aux.name||resolved.name,true)
    return
   }
   const file=await entryFile(resolved,null,f=>{
@@ -1038,6 +1042,20 @@ if($('#maskAlpha'))$('#maskAlpha').oninput=()=>{
  if($('#maskAlphaRead'))$('#maskAlphaRead').textContent=$('#maskAlpha').value+'%'
  render()
 }
+async function overlaySelectedMask(){
+ const a=(sourceGrid(currentTomo)?.auxiliary||[]).filter(x=>x.kind==='Mask')[+$('#maskLayer').value]
+ if(!a||a.relative){$('#overlayStatus').textContent='Select a calibrated mask first.';return}
+ await loadLinkedMask(a)
+ $('#overlayStatus').textContent=$('#maskError').textContent||'Overlay · '+a.name
+}
+$('#showLinkedMask').onclick=overlaySelectedMask
+$('#overlayControls').oninput=()=>{
+ $('#maskAlpha').value=$('#overlayOpacity').value
+ $('#maskAlpha').oninput()
+}
+$('#maskTint').oninput=()=>render()
+$('#maskAlpha').addEventListener('input',()=>$('#overlayOpacity').value=$('#maskAlpha').value)
+
 $('#loadMask').onclick=()=>{
  const auxList=(typeof sourceGrid==='function'&&currentTomo?sourceGrid(currentTomo)?.auxiliary:null)||[]
  const linkedMasks=auxList.filter(a=>a&&(a.kind==='mask'||/mask/i.test(a.name||'')))
@@ -1049,7 +1067,9 @@ $('#loadMask').onclick=()=>{
   window.pickServerMask(local,linkedMasks,async pick=>{
    if(pick?.linked){await loadLinkedMask(pick.linked);return}
    if(pick?.serverEntry){
-    if(volume?.streaming&&pick.serverEntry.index!=null){
+    if(pick.serverEntry.index!=null){
+     const h=await compareHeader(pick.serverEntry),original=await compareHeader(sourceGrid(currentTomo))
+     if(h.shape.some((n,i)=>n!==original.shape[i])||h.spacing.some((n,i)=>Math.abs(n-original.spacing[i])>.001)||h.origin?.some((n,i)=>Math.abs(n-original.origin[i])>.0001))throw Error('Grid mismatch. Link and calibrate in Segment first.')
      activateServerMask(pick.serverEntry,pick.serverEntry.name)
      return
     }
@@ -1078,42 +1098,93 @@ function maskAt(x,y,z){
  const s=maskData.stride,n=x*s[0]+y*s[1]+z*s[2]
  return maskData.bits[n>>>3]&(1<<(n&7))
 }
+function displayMaskMatrix(){
+ const mat=currentTomo?.variant?.inverse||[[1,0,0,0],[0,1,0,0],[0,0,1,0]]
+ return mat.slice(0,3).map(row=>row.slice(0,4))
+}
+function overlayRequest(sm,params,signal){
+ return new VolumeAPI(local.key,directoryKey).request('/stream/mask-overlay',
+  {index:sm.index,stamp:sm.stamp,...params},signal)
+}
 function fetchServerMaskSlice(v){
  if(!serverMask||!local?.key)return null
- const [i,j,k]=v.a,axisName=k===2?'XY':k===1?'XZ':'YZ',pos=clamp(Math.round(P[k]),0,D[k]-1)
- const key=axisName+'/'+pos
- if(!serverMask._rawCache)serverMask._rawCache=new Map()
- const hit=serverMask._cache.get(key)
- if(hit)return {canvas:hit,raw:serverMask._rawCache.get(key)||null,w:hit.width,h:hit.height,key}
- if(serverMask._pending[k]===key)return null
- serverMask._inflight[k]?.abort()
- const ctrl=new AbortController(),sm=serverMask
+ const [i,j,k]=v.a,pos=clamp(Math.round(P[k]),0,D[k]-1)
+ const style=$('#maskStyle').value,tint=$('#maskTint').value
+ const inverse=displayMaskMatrix()
+ const key=JSON.stringify([v.a,pos,D,inverse,style,tint])
+ const sm=serverMask,hit=sm._cache.get(key)
+ if(hit)return hit
+ if(sm._pending[k]===key)return null
+ sm._inflight[k]?.abort()
+ const ctrl=new AbortController()
  sm._inflight[k]=ctrl;sm._pending[k]=key
- streamRead(sm,axisName,pos,'mask',ctrl.signal,0,'Mean').then(res=>{
-  if(serverMask!==sm||ctrl.signal.aborted||!res?.data)return
-  const w=res.w||D[i],h=res.h||D[j]
-  if(res.data.length!==w*h)return
-  const c=document.createElement('canvas');c.width=w;c.height=h
-  const ctx=c.getContext('2d'),im=ctx.createImageData(w,h),px=im.data
-  for(let y=0;y<h;y++){
-   const src=(h-1-y)*w,dst=y*w
-   for(let x=0;x<w;x++){
-    if(res.data[src+x]){const p=(dst+x)*4;px[p]=46;px[p+1]=232;px[p+2]=198;px[p+3]=255}
-   }
+ const w=D[i],h=D[j]
+ overlayRequest(sm,{axes:v.a.slice(0,3),pos,dims:D.slice(),inverse},ctrl.signal).then(r=>r.arrayBuffer()).then(buf=>{
+  if(serverMask!==sm||ctrl.signal.aborted)return
+  const raw=new Uint8Array(buf)
+  if(raw.length!==w*h)throw Error('Unexpected mask dimensions')
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h
+  const ctx=canvas.getContext('2d'),im=ctx.createImageData(w,h),px=new Uint32Array(im.data.buffer)
+  const color=parseInt(tint.slice(1),16),rgb=(color>>16)|(color&65280)|((color&255)<<16)
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const n=y*w+x
+   if(!raw[n])continue
+   const edge=!x||!y||x===w-1||y===h-1||!raw[n-1]||!raw[n+1]||!raw[n-w]||!raw[n+w]
+   if(edge||style!=='outline')px[(h-1-y)*w+x]=rgb|((edge||style==='solid'?255:104)<<24)
   }
   ctx.putImageData(im,0,0)
-  sm._cache.set(key,c)
-  if(!sm._rawCache)sm._rawCache=new Map()
-  sm._rawCache.set(key,res.data)
-  if(sm._cache.size>96){const oldK=sm._cache.keys().next().value;sm._cache.delete(oldK);sm._rawCache.delete(oldK)}
-  if(sm._pending[k]===key){sm._pending[k]=null;sm._inflight[k]=null}
-  if(P[k]===pos)render()
- }).catch(err=>{if(err?.name!=='AbortError'&&sm._pending[k]===key){sm._pending[k]=null;sm._inflight[k]=null}})
+  sm._cache.set(key,{canvas,raw,w,h,key})
+  while(sm._cache.size>Math.max(1,Math.min(48,Math.floor(96*1024**2/(w*h*5)))))sm._cache.delete(sm._cache.keys().next().value)
+  if(Math.round(P[k])===pos)render()
+ }).catch(e=>{if(!ctrl.signal.aborted&&sm===serverMask)$('#overlayStatus').textContent=e.message})
+ .finally(()=>{if(sm._pending[k]===key)sm._pending[k]=null})
  return null
+}
+function paintMaskSurface(g,proj,m,lo,hi,w,h){
+ const sm=serverMask
+ if(!sm||!$('#maskOverlay2D').checked||!$('#mask3D').checked||document.documentElement.classList.contains('peekHeld'))return
+ if(!sm.surface){
+  if(sm.loading)return
+  sm.loading=true
+  $('#overlayStatus').textContent='Building surface…'
+  overlayRequest(sm,{mode:'surface'}).then(async res=>{
+   const points=new Float32Array(await res.arrayBuffer())
+   if(serverMask!==sm)return
+   sm.step=Number(res.headers.get('X-Mask-Step'))||1
+   const matrix=currentTomo?.variant?.forward
+   if(matrix)for(let i=0;i<points.length;i+=3)points.set(gridPoint(matrix,Array.from(points.subarray(i,i+3))),i)
+   sm.surface=points
+   $('#overlayStatus').textContent='Sampled surface · '+points.length/3+' points · stride '+sm.step+' vox'
+   render()
+  }).catch(e=>{if(sm===serverMask)$('#overlayStatus').textContent=e.message})
+  return
+ }
+ const points=sm.surface
+ const color=$('#maskTint').value,opacity=+$('#maskAlpha').value/100
+ const key=JSON.stringify([w,h,lo,hi,color,proj([0,0,0]),proj([1,0,0]),proj([0,1,0]),proj([0,0,1])])
+ if(sm.surfaceKey!==key){
+  const layer=sm.layer||document.createElement('canvas')
+  layer.width=w;layer.height=h
+  const ctx=layer.getContext('2d'),size=clamp(Math.ceil(m*sm.step*1.35),1,32)
+  const buckets=Array.from({length:12},()=>[])
+  for(let n=0;n<points.length;n+=3){
+   const x=points[n],y=points[n+1],z=points[n+2]
+   if(x<lo[0]||x>=hi[0]||y<lo[1]||y>=hi[1]||z<lo[2]||z>=hi[2])continue
+   const [a,b,d]=proj([x+.5,y+.5,z+.5])
+   if(a>=-size&&a<w+size&&b>=-size&&b<h+size)buckets[clamp(Math.floor((d+.5)*12),0,11)].push(a,b)
+  }
+  buckets.forEach((bucket,j)=>{
+   ctx.fillStyle='rgb('+[1,3,5].map(i=>Math.round(parseInt(color.slice(i,i+2),16)*(.35+j*.059))).join(',')+')'
+   for(let i=0;i<bucket.length;i+=2)ctx.fillRect(Math.round(bucket[i]-size/2),Math.round(bucket[i+1]-size/2),size,size)
+  })
+  sm.layer=layer;sm.surfaceKey=key
+ }
+ g.save();g.globalAlpha=opacity;g.drawImage(sm.layer,0,0);g.restore()
 }
 function paintServerMask2D(g,v,l,u){
  if(!serverMask||!$('#maskOverlay2D')?.checked||!local?.key)return
  const [i,j]=v.a
+ if(!$('#mask'+['YZ','XZ','XY'][v.a[2]]).checked)return
  const hit=fetchServerMaskSlice(v)
  if(hit?.canvas){
   const alpha=clamp((+$('#maskAlpha')?.value||35)/100,0.05,0.9)
@@ -2101,6 +2172,7 @@ g.lineWidth=1.4;g.strokeStyle='#101820';g.fillStyle='#ffffff'
 g.beginPath();g.arc(cx,cy,3,0,2*Math.PI);g.fill();g.stroke()
 }
 }
+paintMaskSurface(g,proj,m,lo,hi,w,h)
 if(!guidesHidden()&&w>140&&h>108){
  for(const i of [0,1,2]){
   const x=34+right[i]*20,y=h-34+down[i]*20

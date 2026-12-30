@@ -467,7 +467,7 @@ class Handler(BaseHTTPRequestHandler):
                             created.append(target_dir)
                 if self.server.guard and not self.server.guard(target_dir,True):raise ValueError('Invalid project path')
                 path=target_dir
-                subdirs=sorted(FEATURES) if (name and date_str) else sorted(FEATURES|{'Library'})
+                subdirs=sorted(FEATURES) if ((name and date_str) or (path/'.tomospace-session.json').is_file()) else sorted(FEATURES|{'Library'})
                 for sub in subdirs:
                     folder=path/sub
                     if folder.is_symlink() or folder.resolve()!=folder:
@@ -516,6 +516,13 @@ class Handler(BaseHTTPRequestHandler):
                 root=self.server.destinations[self.headers.get("X-Directory","")]
                 result=leveling.handle(self.server,root,json.loads(self.rfile.read(length)))
                 return self.reply(json.dumps(result),"application/json")
+            if self.path=='/workspace/sessions':
+                import session_store
+                n=int(self.headers['Content-Length'])
+                if not 0<n<32768:raise ValueError('Invalid session request')
+                body=json.loads(self.rfile.read(n))
+                with self.server.project_lock:
+                    return self.reply(json.dumps(session_store.operate(self.server,body)),'application/json')
             if self.path=='/workspace/projects':return self.browse_projects()
             if self.path=='/workspace/session-dates':return self.session_dates()
             if self.path=='/workspace/prepare':
@@ -553,7 +560,7 @@ class Handler(BaseHTTPRequestHandler):
                 if index>=len(self.server.inputs):
                     return self.send_error(404)
                 path=library_store.read_path(self.server,index)
-                if self.server.guard and not self.server.guard(path):raise ValueError('Outside data roots')
+                if self.server.guard and not self.server.guard(path):raise ValueError('Permission denied')
                 with volume_source.open_volume(self.server,index) as (stream,stat,version):
                     if not match[2] and stat.st_size>9*2**30:
                         return self.send_error(413)
@@ -616,7 +623,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError('Invalid request')
                 body=self.rfile.read(size).decode('utf8')
                 if self.path=='/mdocs':
-                    if self.server.guard and not self.server.guard(Path(body).expanduser()):raise ValueError('Outside data roots')
+                    if self.server.guard and not self.server.guard(Path(body).expanduser()):raise ValueError('Permission denied')
                     return self.reply(json.dumps(read_mdocs(Path(body).expanduser(),self.server.guard)),'application/json')
                 spec=json.loads(body)
                 if not isinstance(spec,dict):
@@ -628,7 +635,7 @@ class Handler(BaseHTTPRequestHandler):
                     source=self.server.inputs[index]
                 else:
                     source=self.server.saved_volumes[spec['key'],spec['saved']]
-                if self.server.guard and not self.server.guard(source):raise ValueError('Outside data roots')
+                if self.server.guard and not self.server.guard(source):raise ValueError('Permission denied')
                 return self.reply(link_volume(root,source,spec['stem'],spec['factor']))
             if self.path=='/batch':
                 i=1

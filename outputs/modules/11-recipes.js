@@ -16,7 +16,7 @@
       if(owner!==currentTomo||data.type!=='TomoSpace.Recipe'||data.version!==1)throw Error('Invalid or outdated recipe');
       const p=data.parameters,edits=[];
       for(const k of Object.keys(options())){
-        if(k==='classes')continue;
+        if(k==='classes'||(!(k in p)&&['Margin','Boundary'].includes(k)))continue;
         const field=$('#cp'+k),copy=field.cloneNode(true),v=p[k];
         if(field.type==='checkbox'){
           if(typeof v!=='boolean')throw Error('Expected toggle: '+k);

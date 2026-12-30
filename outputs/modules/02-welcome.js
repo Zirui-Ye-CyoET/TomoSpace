@@ -116,15 +116,17 @@ window.welcomeProject = function (cfg, enter) {
   .chipBtn.active{background:var(--ui-active);border-color:var(--ui-accent);color:var(--ui-accent);font-weight:600}
   .chipBtn.newDate{border-style:dashed;color:var(--ui-accent)}
   #dateHint{font-size:11.5px;color:var(--ui-soft);min-height:1.3em}
+  #managedRows,#recentSessions{max-height:130px;overflow:auto}#manageScope select{color:inherit;background:var(--ui-surface);padding:9px;border:1px solid var(--ui-line);border-radius:6px;width:100%} #manageScope .line{margin:4px 0} form{max-height:74vh;overflow:auto;padding-right:6px}
   .stepRow{display:grid;grid-template-columns:1fr 165px;gap:10px;align-items:end}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.9.7d${uiRevision}</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.9.7e${uiRevision}</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
         <small>CRYO-ET  /  VOLUME EXPLORER</small>
         <div class="actions"><button class="primary" id="newProject">+ New Session</button><button id="importProject">↗ Open Session</button></div>
+        <div id="recentSessions" class="chipRow"></div>
         <button class="link" id="resume"></button>
       </div>
       <form hidden>
@@ -132,11 +134,17 @@ window.welcomeProject = function (cfg, enter) {
         <h2></h2>
         <label><span id="pathLabel"></span><span class="line"><input id="path" spellcheck="false"><button id="pick" type="button">Browse…</button></span></label>
         <div class="stepRow" id="sessionStepRow">
-          <label id="nlabel"><span><b class="stepTag">Step 1</b>Session name</span><input id="name" maxlength="64" autocomplete="off"></label>
+          <label id="nlabel"><span><b class="stepTag">Step 1</b>Project</span><input id="name" maxlength="64" autocomplete="off"></label>
           <label id="dlabel"><span><b class="stepTag">Step 2</b>Date</span><input id="sessionDate" type="date"></label>
         </div>
         <div id="sessionChips" class="chipRow" hidden></div>
         <div id="dateChips" class="chipRow" hidden></div>
+        <div id="manageScope">
+          <div class="stepRow"><label>Session name<input id="sessionLabel" maxlength="64" placeholder="New label for Rename / Duplicate"></label>
+          <label>Scope<select id="sessionScope"><option value="date">One date</option><option value="project">All dates</option></select></label></div>
+          <label id="sourceSelect">Data source<select id="sessionSource"><option value="empty">Import new tomograms</option><option value="reuse">Use existing tomograms</option><option value="library">Select from Library</option></select></label>
+          <div id="managedRows"></div>
+        </div>
         <div id="dateHint"></div>
         <div id="preview"></div>
         <div id="sources">
@@ -205,13 +213,64 @@ window.welcomeProject = function (cfg, enter) {
   };
   const todayIso=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
   let knownDates=[],dateFetchTicket=0;
+  const scope=q('#sessionScope'),titleField=q('#sessionLabel'),managed=q('#managedRows')
+  const recentKey='TS.recent.'+(cfg?.path||'')
+  const recent=()=>{try{return JSON.parse(localStorage.getItem(recentKey))||[]}catch{return []}}
+  const remember=rec=>{
+    try{localStorage.setItem(recentKey,JSON.stringify([rec,...recent().filter(x=>x.path!==rec.path)].slice(0,5)))}catch{}
+  }
+  const sessionCall=async(action,extra={})=>(await api.request('/workspace/sessions',{
+    action,path:path.value,project:name.value.trim(),date:scope.value==='project'?'':dateEl.value,...extra
+  })).json()
+  let serial=0
+  async function showSessions(){
+    const id=++serial
+    managed.replaceChildren()
+    if(!cfg||!mode||!name.value.trim()||mode!=='import')return
+    try{
+      const rows=await sessionCall('list')
+      if(serial!==id)return
+      for(const row of rows){
+        const line=document.createElement('div');line.className='line'
+        const option=(text,fn)=>{
+          const b=dirButton(text,fn);b.type='button';b.className='chipBtn';line.append(b);return b
+        }
+        const choose=option(row.label,()=>{
+          serverFile=row;file.value='';q('#fileName').textContent=row.label;syncGoState()
+        })
+        choose.disabled=row.archived;choose.title=row.path
+        for(const action of row.archived?['restore']:['duplicate','rename','archive']){
+          option(action[0].toUpperCase()+action.slice(1),()=>run(async()=>{
+            if(action==='archive'&&!confirm('Archive this session? It can be restored later.'))return
+            const label=titleField.value.trim()
+            if(['duplicate','rename'].includes(action)&&!label)throw Error('Enter the new label in Session name first.')
+            await sessionCall(action,{id:row.id,label})
+            serverFile=null;q('#fileName').textContent='Choose a session';await showSessions()
+          }))
+        }
+        managed.append(line)
+      }
+    }catch(e){if(id===serial)q('#error').textContent=e.message}
+  }
+  q('#manageScope').hidden=!cfg
+  titleField.oninput=()=>preview()
+  scope.onchange=()=>{dateEl.disabled=scope.value==='project';serverFile=null;preview();showSessions()}
+  if(cfg)for(const row of recent()){
+    const b=dirButton(row.project+' · '+row.label,()=>run(async()=>{
+      const ws=await window.openServerProject(cfg,row)
+      await enter({...ws,title:'',importing:true});dialog.close();host.remove()
+    }))
+    b.className='chipBtn';q('#recentSessions').append(b)
+  }
+
   const syncGoState=()=>{
     if(mode==='new'){
       q('#go').textContent='Create session →';
-      q('#go').disabled=!name.value.trim()||!dateEl.value;
+      q('#go').disabled=!name.value.trim()||!dateEl.value||!!(cfg&&!titleField.value.trim());
       return;
     }
     if(mode==='import'){
+      if(cfg&&managed.children.length&&!file.files.length&&!serverFile){q('#go').textContent='Choose a session';q('#go').disabled=true;return}
       if(file.files.length){q('#go').textContent='Open local .tsp →';q('#go').disabled=false;return;}
       if(serverFile){q('#go').textContent='Open session →';q('#go').disabled=false;return;}
       const nm=name.value.trim(),dt=dateEl.value.trim();
@@ -231,7 +290,7 @@ window.welcomeProject = function (cfg, enter) {
       }else{
         q('#go').textContent='Open session →';
         q('#go').disabled=true;
-        if(!dateHint.textContent)dateHint.textContent='Step 1: pick or enter a session name · Step 2: choose an existing date or a new date.';
+        if(!dateHint.textContent)dateHint.textContent='Step 1: pick or enter a project · Step 2: choose an existing date or a new date.';
       }
     }
   };
@@ -240,18 +299,19 @@ window.welcomeProject = function (cfg, enter) {
     const nm=name.value.trim()||'Session',dt=dateEl.value.trim()||todayIso();
     q('#preview').textContent=mode?
       (base+(base.endsWith(sep)?'':sep)+nm+sep+dt+' · Shared Library across dates under '+nm+'/Library.'):'';
+    if(cfg&&mode==='new')q('#preview').textContent=[base,nm,scope.value==='date'?dt:'','Sessions',titleField.value].filter(Boolean).join(sep);
     syncGoState();
   };
   async function refreshSessionDates(){
     if(!cfg||!mode)return;
-    const myTicket=++dateFetchTicket;
+    showSessions();const myTicket=++dateFetchTicket;
     const basePath=path.value.trim()||cfg.path||'';
     const nm=name.value.trim();
     try{
       const info=await (await api.request('/workspace/session-dates',{path:basePath,name:nm})).json();
       if(myTicket!==dateFetchTicket)return;
       knownDates=info.dates||[];
-      if(mode==='import'){
+      if(mode){
         sessionChips.replaceChildren();
         const sessList=info.sessions||[];
         sessionChips.hidden=!sessList.length;
@@ -269,7 +329,7 @@ window.welcomeProject = function (cfg, enter) {
             const b=document.createElement('button');
             b.type='button';b.className='chipBtn'+(d.date===dateEl.value?' active':'');
             b.textContent=d.date+(d.hasTsp?' · saved':'');
-            b.onclick=()=>{dateEl.value=d.date;serverFile=null;preview();refreshDateChipActive();};
+            b.onclick=()=>{dateEl.value=d.date;serverFile=null;preview();refreshDateChipActive();showSessions();};
             dateChips.append(b);
           }
           const td=todayIso();
@@ -277,7 +337,7 @@ window.welcomeProject = function (cfg, enter) {
             const nb=document.createElement('button');
             nb.type='button';nb.className='chipBtn newDate'+(dateEl.value===td?' active':'');
             nb.textContent='+ New empty ('+td+')';
-            nb.onclick=()=>{dateEl.value=td;serverFile=null;preview();refreshDateChipActive();};
+            nb.onclick=()=>{dateEl.value=td;serverFile=null;preview();refreshDateChipActive();showSessions();};
             dateChips.append(nb);
           }
         }
@@ -304,7 +364,9 @@ window.welcomeProject = function (cfg, enter) {
     q('#pathLabel').textContent=create?'Workspace root · Choose parent folder':'Workspace root · Sessions parent folder';
     q('#fileName').textContent='No session selected';
     path.value=cfg?.path||'';path.readOnly=!cfg;handle=null;file.value='';serverFile=null;
-    name.value='';dateEl.value=todayIso();knownDates=[];
+    const last=recent()[0]
+    name.value=last?.project||'';dateEl.value=last?.date||todayIso();knownDates=[]
+    titleField.value=create?'Main':'';scope.value='date';dateEl.disabled=false;q('#sourceSelect').hidden=!create;managed.replaceChildren()
     sessionChips.hidden=true;dateChips.hidden=true;
     preview();refreshSessionDates();name.focus();
   }
@@ -313,7 +375,7 @@ window.welcomeProject = function (cfg, enter) {
   q('#welcomeBack').onclick=()=>screen('');
   path.oninput=()=>{if(serverFile){serverFile=null;q('#fileName').textContent='No session selected';}preview();refreshSessionDates()};
   name.oninput=()=>{if(serverFile){serverFile=null;q('#fileName').textContent='No session selected';}preview();refreshSessionDates()};
-  dateEl.oninput=()=>{serverFile=null;refreshDateChipActive();preview()};
+  dateEl.oninput=()=>{serverFile=null;refreshDateChipActive();preview();showSessions()};
   name.onkeydown=e=>{if(e.key==='Enter'&&name.value.trim()&&dateEl.value){e.preventDefault();q('#go').click()}};
   dialog.oncancel=e=>{e.preventDefault();if(!busy)screen('')};
   dialog.onkeydown=e=>e.stopPropagation();
@@ -449,10 +511,32 @@ window.welcomeProject = function (cfg, enter) {
   async function start(browse=false){
     if(mode==='import'&&!browse&&serverFile){
       const ws=await window.openServerProject(cfg,serverFile)
+      if(serverFile.label)remember({...serverFile,project:name.value.trim(),date:dateEl.value})
       if(!/^TSP2[a-f0-9]{32}\n$/.test(await ws.source.slice(0,37).text()))throw Error('Invalid server session header.')
       await enter({...ws,title:'',importing:true});dialog.close();host.remove();return
     }
     const nm=name.value.trim(),dt=dateEl.value.trim();
+    if(cfg&&mode==='new'){
+      const label=titleField.value.trim(),d=scope.value==='project'?'':dt
+      const data=await sessionCall('create',{label})
+      const dest=await (await api.request('/workspace/prepare',{path:data.path,remember:false})).json()
+      remember({...data,project:nm,date:d})
+      await enter({...dest,title:label,sessionName:nm,sessionDate:d,source:null,importing:false})
+      dialog.close();host.remove()
+      const sourceMode=q('#sessionSource').value
+      if(sourceMode!=='empty'){
+        const inner=document.querySelector('iframe[src*="full=1"]')?.contentDocument
+        if(sourceMode==='library')inner?.querySelector('#openLibrary')?.click()
+        else if(inner){
+          const app=inner.defaultView
+          const a=new VolumeAPI(cfg.key,dest.key)
+          const records=await(await a.request('/library/list',{lazy:true})).json()
+          const selected=records.filter(x=>!d||x.date===d.replaceAll('-',''))
+          await app.analysisSession.addRecords(async()=>Promise.all(selected.map(async r=>({...r,...await(await a.request('/library/open',{id:r.id})).json()}))))
+        }
+      }
+      return
+    }
     const source=mode==='import'&&!browse?file.files[0]:null;
     if(mode==='import'&&!browse&&!source){
       if(!nm)throw Error('Enter or select a session name (Step 1), or choose a .tsp file.');

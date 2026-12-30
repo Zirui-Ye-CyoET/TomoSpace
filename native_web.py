@@ -74,8 +74,8 @@ def configure(args):
     subprocess.run(['openssl','x509','-in',str(cert),'-noout','-fingerprint','-sha256',
                     '-enddate','-ext','subjectAltName'],check=True)
     pw = getpass.getpass('New TomoSpace password (not your SSH password): ')
-    if not 14 <= len(pw) <= 256 or pw != getpass.getpass('Confirm password: '):
-        raise ValueError('Passwords must match and contain 14 to 256 characters')
+    if not 8 <= len(pw) <= 256 or pw != getpass.getpass('Confirm password: '):
+        raise ValueError('Passwords must match and contain 8 to 256 characters')
     salt = secrets.token_hex(16)
     cfg = dict(host=host, bind=str(bind), port=args.port, user=args.user, work=str(work),
                data=data, cert=str(cert), key=str(key), salt=salt, verifier=derive(pw,salt))
@@ -96,7 +96,8 @@ def tls(cert, key):
 def validate_roots(work, data):
     for root in [work, *map(Path,data)]:
         if (not root.is_dir() or root.resolve()!=root or root.parent==root or
-                STATE.is_relative_to(root) or root.is_relative_to(STATE) or root==Path.home()):
+                root.is_relative_to(STATE) or (root!=Path.home() and STATE.is_relative_to(root))
+                or (root==work and root==Path.home())):
             raise ValueError('Use dedicated project/data directories, outside the configuration directory')
     if any(Path(root).is_relative_to(work) for root in data):
         raise ValueError('Keep original data outside the writable project tree')
@@ -111,8 +112,14 @@ class Roots:
 
     def __call__(self, path, write=False):
         p = Path(path)
-        return p.is_absolute() and p.resolve()==p and any(
-            p.is_relative_to(root) for root in ([self.work] if write else self.all))
+        if not p.is_absolute() or p.resolve()!=p:
+            return False
+        if write:
+            return p.is_relative_to(self.work)
+        if p.is_relative_to(STATE) or p.is_relative_to(Path.home()/'.local'):
+            return False
+        return any(p.is_relative_to(root) and not any(c.startswith('.') for c in
+                   p.relative_to(root).parts) for root in self.all)
 
 
 
@@ -154,6 +161,7 @@ class Gateway:
         self.cfg = cfg
         self.host = f"{cfg['host']}:{cfg['port']}"
         self.origin = 'https://' + self.host
+        self.cookie = COOKIE+'-'+str(cfg['port'])
         self.sessions = {}
         self.attempts = deque()
         self.lock = asyncio.Lock()
@@ -178,13 +186,13 @@ class Gateway:
             value = await asyncio.to_thread(derive,pw,self.cfg['salt'])
             if not hmac.compare_digest(value,self.cfg['verifier']) or name!=self.cfg['user']:
                 return self.form('Sign-in failed. Check your username and password.',401)
-        self.sessions.pop(request.cookies.get(COOKIE),None)
+        self.sessions.pop(request.cookies.get(self.cookie),None)
         if len(self.sessions)>=8:
             del self.sessions[next(iter(self.sessions))]
         token = secrets.token_urlsafe(32)
         self.sessions[token] = time.monotonic()+12*3600
         response = web.HTTPSeeOther('/?web=1')
-        response.set_cookie(COOKIE,token,secure=True,httponly=True,samesite='Strict',path='/')
+        response.set_cookie(self.cookie,token,secure=True,httponly=True,samesite='Strict',path='/')
         return response
 
     def form(self,message='',status=200):
@@ -200,11 +208,11 @@ class Gateway:
             return web.Response(status=403)
         if request.path=='/login' and request.method=='POST':
             return await self.login(request)
-        token = request.cookies.get(COOKIE)
+        token = request.cookies.get(self.cookie)
         if request.path=='/logout' and request.method=='POST':
             self.sessions.pop(token,None)
             response = web.HTTPSeeOther('/')
-            response.set_cookie(COOKIE,'',max_age=0,secure=True,httponly=True,samesite='Strict')
+            response.set_cookie(self.cookie,'',max_age=0,secure=True,httponly=True,samesite='Strict')
             return response
         if self.sessions.get(token,0)<=time.monotonic():
             self.sessions.pop(token,None)
@@ -319,6 +327,7 @@ def main(handler, app):
     setup.add_argument('--data',type=Path,action='append',default=[])
     setup.add_argument('--cert',type=Path)
     setup.add_argument('--key',type=Path)
+    sub.add_parser('passwd')
     sub.add_parser('send').add_argument('files',nargs='+')
     serve=sub.add_parser('serve')
     serve.add_argument('--cache-mb',type=int,default=1024,choices=range(0,4097),metavar='0..4096')
@@ -331,6 +340,17 @@ def main(handler, app):
         private(STATE)
         private(CONFIG)
         cfg=json.loads(CONFIG.read_text())
+        if args.command=='passwd':
+            pw=getpass.getpass('New TomoSpace password: ')
+            if not 8<=len(pw)<=256 or pw!=getpass.getpass('Confirm password: '):
+                raise ValueError('Passwords must match and contain 8 to 256 characters')
+            cfg['salt']=secrets.token_hex(16)
+            cfg['verifier']=derive(pw,cfg['salt'])
+            with tempfile.NamedTemporaryFile('w',dir=STATE,delete=False) as out:
+                json.dump(cfg,out)
+            os.replace(out.name,CONFIG)
+            print('Password changed. Restart the service to revoke sessions and use the new password.')
+            return
         if args.command=='send':
             return queue_files(cfg,app.input_files(args.files))
         run(cfg,handler,app,args.cache_mb)

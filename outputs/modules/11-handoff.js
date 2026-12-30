@@ -66,7 +66,7 @@
     if(list[selected])menu.value=selected;
     const a=list[menu.value];
     note.textContent=!a?'Link a mask to this tomogram.':a.relative?'Grid mismatch. Relink and calibrate.':a.override?'Project calibration':'Original calibration';
-    if(!a||!$('#maskVisible').checked||!$('#maskManager').open)return;
+    if(a?.relative||!a||!$('#maskVisible').checked||!$('#maskManager').open)return;
     try{
       const file=await openAuxiliary(a),tmp=document.createElement('canvas');
       const z=Math.round(gridPoint(t.variant?.inverse,P)[2]);
@@ -77,7 +77,7 @@
       g.drawImage(tmp,0,0);
       g.globalCompositeOperation='multiply';
       g.fillStyle=$('#maskTint').value;g.fillRect(0,0,c.width,c.height);
-      c.style.opacity=$('#maskAlpha').value/100;c.hidden=false;
+      c.style.opacity=$('#previewAlpha').value/100;c.hidden=false;
       note.textContent+=' · XY Z '+z;
     }catch(e){if(!signal.aborted)note.textContent=e.message}
   }

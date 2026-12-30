@@ -19,6 +19,13 @@ def _is_date_dir(work):
     return bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}', work.name))
 
 def _library_parent(work):
+    if work.parent.name=='Sessions' and (work/'.tomospace-session.json').is_file():
+        import session_store
+        meta=session_store.metadata(work)
+        root=work.parents[2] if meta.get('date') else work.parents[1]
+        if root.name!=meta['project'] or (meta.get('date') and work.parents[1].name!=meta['date']):
+            raise ValueError('Invalid session layout')
+        return root
     return work.parent if _is_date_dir(work) else work
 
 def safe_dir(parent, name):
@@ -56,7 +63,7 @@ def input_path(server, index):
     if type(index) is not int or not 0 <= index < len(server.inputs):
         raise ValueError('Invalid input')
     path = server.inputs[index]
-    if getattr(server,'web_owner',False) and not server.guard(path):raise ValueError('Outside data roots')
+    if getattr(server,'web_owner',False) and not server.guard(path):raise ValueError('Permission denied')
     if path.suffix.lower() not in FORMATS or path.resolve() != path or not path.is_file():
         raise ValueError('Source unavailable or replaced')
     return path

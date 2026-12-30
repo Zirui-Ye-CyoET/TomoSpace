@@ -59,7 +59,87 @@ const CleaningPro=(()=>{
     el('Map').selectedIndex=linkList.includes(prior)&&!prior.relative?linkList.indexOf(prior):linkList.findIndex(a=>!a.relative);
     el('Calibration').textContent=el('Map').selectedIndex<0?'Load and calibrate a mask in Segment.':'Signed voxel-center distance · inside negative';
   }
+  const review=$('#boundaryReview'),list=$('#boundaryList')
+  let reviewing=false,decisions=new Map(),undo=[],cursor=0
+  function updateBoundary(s){
+    const outside=s.outside.length,unknown=s.results.filter(r=>r.inside_mask===null).length
+    const rest=s.boundary.filter(i=>!decisions.has(i)).length
+    $('#boundaryCounts').textContent='Inside '+(s.rows.length-outside-s.boundary.length-unknown)+' · Review '+rest+'/'+s.boundary.length+' · Outside '+outside+' · Unknown '+unknown
+    $('#outsideBlock').disabled=$('#outsideSelect').disabled=!outside
+    $('#boundaryStart').disabled=!s.boundary.length
+    if(!reviewing)return
+    list.replaceChildren(...s.boundary.map(i=>new Option((decisions.get(i)||'Review')+' · '+s.rows[i].id+' · '+s.results[i].dist_to_mask_A.toFixed(1)+' Å')))
+    list.selectedIndex=cursor
+    const i=s.boundary[cursor],r=s.refs[i]
+    $('#boundaryInfo').textContent=(cursor+1)+' / '+s.boundary.length+' · '+r.o.name+' · Score '+(s.rows[i].score??'—')
+    modChoose(r.o,r.i,true)
+  }
+  function decide(choice){
+    const s=current()
+    if(!s||!reviewing)return
+    const i=s.boundary[cursor]
+    if(choice==='undo'){
+      const last=undo.pop()
+      if(!last)return
+      cursor=last.cursor
+      if(last.prior)decisions.set(last.i,last.prior);else decisions.delete(last.i)
+    }else{
+      if(typeof choice==='string'){
+        undo.push({i,cursor,prior:decisions.get(i)})
+        if(choice==='Skip')decisions.delete(i);else decisions.set(i,choice)
+      }
+      cursor=(cursor+(choice===-1?-1:1)+s.boundary.length)%s.boundary.length
+    }
+    for(const j of s.boundary){
+      const m=s.results[j],d=decisions.get(j)
+      m.reasons=m.reasons.filter(x=>x!=='boundary')
+      if(d==='Block')m.reasons.push('boundary')
+      m.decision=d||'Review'
+      tints.set(s.refs[j].r,m.reasons.length?ParticleInk.tones.exclude:d==='Keep'?ParticleInk.tones.keep:'#FBBF24')
+    }
+    s.drop=s.results.flatMap((m,j)=>m.reasons.length?[j]:[])
+    s.counts.boundary=s.results.filter(x=>x.reasons.includes('boundary')).length
+    el('Apply').disabled=!s.drop.length
+    message('Keep '+(s.rows.length-s.drop.length)+' / '+s.rows.length+' · Apply to commit')
+    updateBoundary(s)
+  }
+  $('#boundaryStart').onclick=()=>{
+    const s=current();if(!s?.boundary.length)return
+    reviewing=true;review.hidden=false;cursor=0;updateBoundary(s)
+  }
+  list.oninput=e=>{e.stopPropagation();cursor=list.selectedIndex;if(current())updateBoundary(current())}
+  $('#edgeClose').onclick=()=>{reviewing=false;review.hidden=true}
+  for(const [key,action] of Object.entries({Back:-1,Next:1,Block:'Block',Skip:'Skip',Keep:'Keep'}))
+    $('#edge'+key).onclick=()=>decide(action)
+  globalThis.boundaryReviewKey=e=>{
+    if(!reviewing||!current()||e.isComposing||e.altKey||e.metaKey||e.target.matches?.('input,textarea,[contenteditable=true]'))return
+    const key=e.key.toLowerCase(),action=(e.ctrlKey&&!e.shiftKey)?(key==='z'?'undo':null):({'1':-1,'2':1,z:'Block',x:'Skip',c:'Keep',escape:'close'})[key]
+    if(!action)return
+    e.preventDefault();e.stopImmediatePropagation()
+    if(action==='close')$('#edgeClose').click();else decide(action)
+  }
+  $('#outsideSelect').onclick=()=>{
+    const s=current();if(!s?.outside.length)return
+    const rows=s.outside.map(i=>s.refs[i]).filter(r=>r.o.shown)
+    if(!rows.length){message('Show the particle set first.');return}
+    modSelection=new Set(rows.map(r=>r.o.items[r.i]))
+    modChoose(rows[0].o,rows[0].i,false,null,true)
+    message('Selected '+rows.length+' visible outside particles · Delete to remove')
+  }
+  $('#outsideBlock').onclick=()=>{
+    const s=current()
+    if(!s?.outside.length||calibration!==gridKey())return
+    modRemember()
+    for(const j of s.outside)s.refs[j].r.excluded=['mask-outside']
+    globalThis.recordCleaning?.(s,s.outside,'exclude')
+    modSelection.clear();instance=-1;modUpdate();touchProject()
+  }
+
   function reset(){
+    reviewing=false;review.hidden=true;decisions.clear();undo=[]
+    $('#outsideBlock').disabled=$('#outsideSelect').disabled=$('#boundaryStart').disabled=true
+    $('#boundaryCounts').textContent='Waiting for preview…'
+
     clearTimeout(timer);serial++;request?.abort();
     if(!panel.open||!modOn){work?.terminate();work=null}
     session=null;tints=new WeakMap();
@@ -97,11 +177,13 @@ const CleaningPro=(()=>{
     try{
       const input=await openAuxiliary(a),source=sourceGrid(currentTomo);
       if(input.index==null||source.index==null)throw Error('Open both volumes through the Linux server browser.');
-      const api=new VolumeAPI(local.key,directoryKey),values=[];
+      const api=new VolumeAPI(local?.key,directoryKey),values=[];
+      const sourceStamp=source.stamp||(await api.meta(source.index)).stamp;
+      const stamp=input.stamp||(await api.meta(input.index)).stamp;
       for(let i=0;i<rows.length;i+=4096){
         signal.throwIfAborted();
-        const res=await api.request('/stream/mask-distance',{source:source.index,sourceStamp:source.stamp,
-          index:input.index,stamp:input.stamp,override:a.override,spacing,xyz:rows.slice(i,i+4096).map(x=>x.xyz)},signal);
+        const res=await api.request('/stream/mask-distance',{source:source.index,sourceStamp,
+          index:input.index,stamp,override:a.override,spacing,allowUnknown:true,xyz:rows.slice(i,i+4096).map(x=>x.xyz)},signal);
         values.push(...await res.json());
       }
       signal.throwIfAborted();
@@ -141,11 +223,14 @@ const CleaningPro=(()=>{
     const classes=new Set(p.classes);
     const results=rows.map((row,i)=>{
       const m=metrics[i],d=mask[i],reasons=[];
-      let unknown=false;
+      let unknown=false,boundary=false;
       if(m.duplicate)reasons.push('duplicate');
       if(p.Mask){
         const abs=Math.abs(d.dist_to_mask_A);
-        if(p.Kind==='inside'?!d.inside_mask:p.Kind==='outside'?d.inside_mask:
+        const margin=(p.Margin??0)+(p.Boundary==='radius'?refs[i].o.size*metric()[0]:0)
+        if(d.inside_mask===null||!Number.isFinite(margin))unknown=true
+        else if(abs<=margin)boundary=true
+        else if(p.Kind==='inside'?!d.inside_mask:p.Kind==='outside'?d.inside_mask:
           (p.Side!=='both'&&d.inside_mask!==(p.Side==='inside'))||
           (p.Kind==='near'?abs>180:abs<p.Low||abs>p.High))reasons.push('mask');
       }
@@ -158,15 +243,20 @@ const CleaningPro=(()=>{
       }
       if(p.Orient&&m.uncertain)unknown=true;
       if(p.Orient&&!m.uncertain&&!m.suggestFlip&&m.angleDevDeg>p.Angle)reasons.push('angle');
-      const flip=p.Orient&&m.suggestFlip&&!reasons.length;
+      if(p.Mask&&(boundary||d.inside_mask===null))reasons.length=0;
+      const flip=!boundary&&!unknown&&p.Orient&&m.suggestFlip&&!reasons.length;
       if(flip)flips.push(i);
       if(reasons.length)drop.push(i);
       for(const reason of reasons)counts[reason]=(counts[reason]||0)+1;
       if(p.Orient||p.Meta||p.Dedup||p.Mask)tints.set(refs[i].r,ParticleInk.tones[reasons.length?'exclude':flip?'flip':unknown?'uncertain':'keep']);
-      return {...m,...d,reasons,flip,unknown};
+      if(boundary&&!reasons.length)tints.set(refs[i].r,'#FBBF24')
+      return {...m,...d,reasons,flip,unknown,boundary,decision:boundary?'Review':''};
     });
     const keep=rows.length-drop.length;
     session={...data,results,flips,drop,counts,params,id,mask:p.Mask?linkList[el('Map').value]?.name:null};
+    session.boundary=results.flatMap((m,j)=>m.boundary?[j]:[])
+    session.outside=results.flatMap((m,j)=>m.inside_mask===false&&!m.boundary?[j]:[])
+    if(p.Mask)updateBoundary(session)
     message('Keep '+keep+' / '+rows.length+' ('+(100*keep/rows.length).toFixed(1)+'%) · Flip '+flips.length+
       '\n'+Object.entries(counts).map(([k,v])=>k+' '+v).join(' · '));
     el('Apply').disabled=!drop.length;el('Flip').disabled=!flips.length;el('CSV').disabled=false;
@@ -200,11 +290,11 @@ const CleaningPro=(()=>{
   }
   el('CSV').onclick=async()=>{
     const s=current();if(!s)return;
-    const lines=['tomo_name,particle_id,class_number,score,source_type,x_A,y_A,z_A,nn_dist_A,local_density,angle_dev_deg,dist_to_mask_A,inside_mask,neighbor_count,status,reasons'];
+    const lines=['tomo_name,particle_id,class_number,score,source_type,x_A,y_A,z_A,nn_dist_A,local_density,angle_dev_deg,dist_to_mask_A,inside_mask,neighbor_count,status,reasons,boundary_decision'];
     s.rows.forEach((r,i)=>{
       const m=s.results[i];
       lines.push([r.tomo,r.id,r.cls,r.score,r.source,...r.point,m.nnDistAngst,m.localDensity,m.angleDevDeg,m.dist_to_mask_A,m.inside_mask,m.neighborCount,
-        m.reasons.length?'exclude':m.flip?'flip':m.unknown?'uncertain':'keep',m.reasons.join('|')]
+        m.reasons.length?'exclude':m.flip?'flip':m.unknown?'uncertain':'keep',m.reasons.join('|'),m.decision]
         .map(x=>typeof x==='string'?'"'+x.replaceAll('"','""')+'"':x??'').join(','));
     });
     await save('particle_metrics.csv',lines.join('\r\n')+'\r\n','text/csv').catch(e=>message(e.message));

@@ -545,6 +545,9 @@ def post(handler,app):
         count=int(handler.headers['Content-Length'])
         if not 0<count<=524288:raise ValueError("Bad request")
         body=json.loads(handler.rfile.read(count))
+        if handler.path in ('/stream/files','/stream/annotation'):
+            import scientific_files
+            return scientific_files.handle(handler,body)
         if handler.path=='/stream/frames':return cinema.send_frames(handler,body)
         if handler.path=='/stream/movie':
             root=server.destinations[handler.headers.get('X-Directory',server.pinned)]
@@ -593,7 +596,7 @@ def post(handler,app):
             with server.stream.pool.acquire(server,index) as (f,info,version,lay,_):
                 shape,dtype,start,perm=lay
                 voxels=int(np.prod(shape,dtype=np.int64))
-                meta=dict(index=index,size=info.st_size,version=version,shape=[shape[j] for j in reversed(perm)],
+                meta=dict(index=index,stamp=lib.stamp(info),size=info.st_size,version=version,shape=[shape[j] for j in reversed(perm)],
                           canAnalyze=max(shape)<=16384 and voxels<=2**32 and voxels*dtype.itemsize<=8*2**30 and voxels//min(shape)<=16777216)
             return handler.reply(json.dumps(meta),'application/json')
         if handler.path=='/stream/stats':
@@ -612,6 +615,17 @@ def post(handler,app):
             return handler.reply(json.dumps(rows),'application/json')
         if handler.path=='/prefs':
             return handler.reply(json.dumps(write_prefs(body)),'application/json')
+        if handler.path=='/stream/mask-overlay':
+            import mask_distance
+            data,step=mask_distance.overlay(server,body)
+            handler.send_response(200)
+            handler.send_header('Content-Length',str(len(data)))
+            handler.send_header('X-Mask-Step',str(step))
+            handler.send_header('Content-Type','application/octet-stream')
+            handler.send_header('Cache-Control','no-store')
+            handler.end_headers()
+            handler.wfile.write(data)
+            return
         if handler.path=='/stream/mask-distance':
             import mask_distance
             return handler.reply(json.dumps(mask_distance.query(server,body),allow_nan=False),'application/json')

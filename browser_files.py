@@ -6,12 +6,12 @@ import library_store as lib
 def resolve(server,body,relative):
     if body.get('directPath') and (not getattr(server,'guard',False) or getattr(server,'web_owner',False)):
         root=Path(body['directPath']).expanduser().resolve(strict=True)
-        if getattr(server,'guard',None) and not server.guard(root):raise ValueError('Outside data roots')
+        if getattr(server,'guard',None) and not server.guard(root):raise ValueError('Permission denied')
         if not root.is_dir():raise ValueError('Not a directory: '+str(root))
         if not relative:return root
         p=Path(relative)
         path=(p if p.is_absolute() else root/p).resolve(strict=True)
-        if getattr(server,'guard',None) and not server.guard(path):raise ValueError('Outside data roots')
+        if getattr(server,'guard',None) and not server.guard(path):raise ValueError('Permission denied')
         return path
     i=body['root']
     if type(i)!=int or not 0<=i<len(server.roots):raise ValueError('Invalid root')
@@ -21,6 +21,7 @@ def resolve(server,body,relative):
     path=root/relative
     if not path.is_relative_to(root) or path.resolve(strict=True)!=path:
         raise ValueError('Choose a real path inside the data directory')
+    if getattr(server,'guard',None) and not server.guard(path):raise ValueError('Permission denied')
     return path
 
 def handle(server,base,action,body,directory=None):
@@ -28,7 +29,7 @@ def handle(server,base,action,body,directory=None):
     if action=='browse':
         if body.get('directPath'):
             dp = Path(body['directPath']).expanduser().resolve(strict=True)
-            if getattr(server,'guard',None) and not server.guard(dp):raise ValueError('Outside data roots')
+            if getattr(server,'guard',None) and not server.guard(dp):raise ValueError('Permission denied')
             if not dp.is_dir():
                 raise ValueError('Not a directory: ' + str(dp))
             folder = dp
@@ -37,7 +38,16 @@ def handle(server,base,action,body,directory=None):
         entries=[]
         with os.scandir(folder) as files:
             for f in files:
-                if f.name.startswith('.') or f.is_symlink():continue
+                if f.name.startswith('.'):continue
+                if f.is_symlink():
+                    if not getattr(server,'web_owner',False):continue
+                    try:
+                        actual=Path(f.path).resolve(strict=True)
+                        if not server.guard(actual) or not body.get('directPath'):continue
+                        if actual.is_dir() or (actual.is_file() and not body.get('foldersOnly') and actual.suffix.lower() in lib.FORMATS):
+                            entries.append(dict(name=f.name,dir=actual.is_dir(),link=str(actual)))
+                    except (OSError,RuntimeError):pass
+                    continue
                 directory=f.is_dir(follow_symlinks=False)
                 if directory or (not body.get('foldersOnly') and Path(f.name).suffix.lower() in lib.FORMATS and f.is_file(follow_symlinks=False)):
                     entries.append(dict(name=f.name,dir=directory))
@@ -68,7 +78,7 @@ def handle(server,base,action,body,directory=None):
     day=body.get('date','')
     if project or day:lib.group(project or 'Inbox',day or '20000101')
     for p in paths:
-        if getattr(server,'guard',None) and not server.guard(p):raise ValueError('Outside data roots')
+        if getattr(server,'guard',None) and not server.guard(p):raise ValueError('Permission denied')
         if p.suffix.lower() not in lib.FORMATS or not p.is_file() or not os.access(p,os.R_OK):
             raise ValueError('Unreadable volume: '+p.name)
     if action=='relink':
