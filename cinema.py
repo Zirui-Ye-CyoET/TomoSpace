@@ -487,3 +487,72 @@ class Movies:
             status.update(state='Cancelled')
         except Exception as exc:
             status.update(state='Failed', error=str(exc))
+
+def benchmark(argv):
+    """Reproducible local timing. No project data or network access."""
+    import argparse, csv, html
+    import remote
+    from types import SimpleNamespace
+    parser = argparse.ArgumentParser(prog='tomospace benchmark')
+    parser.add_argument('--size', type=int, choices=[64,256,512,1024], default=256)
+    parser.add_argument('--frames', type=int, choices=range(3,61), default=8)
+    parser.add_argument('--output', type=Path, default=Path.cwd())
+    parser.add_argument('--gpu', action='store_true')
+    args=parser.parse_args(argv)
+    if not args.gpu:
+        os.environ['TOMOSPACE_GPU']='off'
+    n=args.size
+    path=args.output/'Benchmark'/time.strftime('%Y%m%d-%H%M%S')
+    path.mkdir(parents=True,exist_ok=False)
+    results=[]
+    def measure(label,call):
+        times=[]
+        for i in range(args.frames+1):
+            begin=time.perf_counter()
+            info,data=call(i)
+            ms=(time.perf_counter()-begin)*1000
+            if i:times.append(ms)
+        item=dict(test=label,backend=info.get('renderer','CPU'),median_ms=round(float(np.median(times)),3),
+                  p95_ms=round(float(np.percentile(times,95)),3),bytes=len(data))
+        results.append(item)
+        print(label,item['backend'],item['median_ms'],'ms median',item['p95_ms'],'ms P95')
+    with tempfile.TemporaryDirectory(dir=path) as tmp:
+        source=Path(tmp)/'synthetic.mrc'
+        header=bytearray(1024)
+        struct.pack_into('<4i',header,0,n,n,n//2,2)
+        struct.pack_into('<3i',header,64,1,2,3)
+        rng=np.random.default_rng(98)
+        with source.open('wb') as f:
+            f.write(header)
+            for _ in range(n//2):
+                f.write(rng.standard_normal((n,n),dtype=np.float32).tobytes())
+        stream=remote.Stream(32)
+        server=SimpleNamespace(inputs=[source],library_links={})
+        def request(axis,i,**kw):
+            spec=dict(index=0,axis=axis,quality='display',pos=n//4+i%(n//4),radius=0,**kw)
+            if axis in ['oblique','projection']:spec['pos']=None
+            return stream.read(server,spec)[0]
+        for axis in ['XY','XZ','YZ']:
+            measure(axis,lambda i:request(axis,i))
+        measure('XY cache',lambda i:request('XY',0))
+        measure('Slicer',lambda i:request('oblique',i,w=n,h=n,count=1,
+                basis=[[1,0,0,0],[0,1,0,0],[0,.003*i,1,n//4]]))
+        for preview in [True,False]:
+            width=min(320,n) if preview else n
+            measure('Motion' if preview else 'Volume',lambda i:request('projection',i,
+                    preview=preview,w=width,h=width,camera=[[1.2,0,.005*i],[0,1.2,0],[0,0,3]],
+                    window=[0,185,30,0]))
+        stream.rays.release()
+        stream.motion.release()
+    report=dict(grid=[n,n,n//2],frames=args.frames,results=results)
+    (path/'benchmark.json').write_text(json.dumps(report,indent=2))
+    with (path/'benchmark.csv').open('w',newline='') as f:
+        writer=csv.DictWriter(f,fieldnames=results[0])
+        writer.writeheader()
+        writer.writerows(results)
+    (path/'benchmark.html').write_text('<!doctype html><meta charset="utf-8"><title>TomoSpace benchmark</title>'
+        '<style>body{font:16px system-ui;max-width:800px;margin:6% auto}td,th{padding:10px;border-bottom:1px solid #abc}</style>'
+        '<h1>TomoSpace benchmark</h1><p>Synthetic '+str(report['grid'])+' · warm server calls only · excludes browser and network</p><table><tr>'+
+        ''.join('<th>'+key+'</th>' for key in results[0])+'</tr>'+
+        ''.join('<tr>'+''.join('<td>'+html.escape(str(v))+'</td>' for v in row.values())+'</tr>' for row in results)+'</table>',encoding='utf8')
+    print('Reports:',path)

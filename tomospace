@@ -76,6 +76,10 @@ class PersonalHandler(app.Handler):
         super().end_headers()
 
 def main():
+    args=[a for a in sys.argv[1:] if a not in ('--cli','--system')]
+    if args[:1]==['benchmark']:
+        import cinema
+        return cinema.benchmark(args[1:])
     if sys.argv[1:2] in (['serve'],['configure'],['passwd'],['send']):
         import native_web
         return native_web.main(PersonalHandler,app)

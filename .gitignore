@@ -63,3 +63,4 @@ Thumbs.db
 
 # New release assets live only on GitHub Releases.
 /packages/*
+/Benchmark/

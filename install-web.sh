@@ -40,7 +40,7 @@ if [ "$1" = serve ] && [ "$TOMOSPACE_BUILD_GPU" = 1 ]; then
     sh "$TOMOSPACE_APP/build-ray.sh" "$TOMOSPACE_APP" --cuda-only
 fi
 case "$1" in
-  serve|configure|passwd|send|--check) exec {base} "$@" ;;
+  serve|configure|passwd|send|benchmark|--check) exec {base} "$@" ;;
   start|stop|status|restart|update) exec "$HOME/.local/share/tomospace-097e/manage" "$@" ;;
   *) exec {fallback} "$@" ;;
 esac
