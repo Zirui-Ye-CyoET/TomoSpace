@@ -303,6 +303,7 @@
   );
   for (const panel of panels) {
     const { c } = panel;
+    c.tabIndex=-1;
     c.style.touchAction='none';
     c.style.overscrollBehavior='contain';
     c.onauxclick=e=>e.preventDefault();
@@ -319,6 +320,7 @@
     c.onpointerdown = (e) => {
       e.preventDefault();
       if(dragInfo||e.button>2)return;
+      c.focus({preventScroll:true});
       c.setPointerCapture(e.pointerId);
       dragInfo = {
         panel,
