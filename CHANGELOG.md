@@ -1,3 +1,15 @@
+## TomoSpace v0.9.9c · Simplified workspace
+
+[Chinese deployment and workflow guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.9.9c/guides/TomoSpace-v0.9.9c-zh.md)
+
+- Use Settings for recovery, layout, theme, cache, shortcuts and Web sign-out. The idle Web Online badge is gone. Pending terminal imports, offline warnings and expired sessions still surface.
+- Use Tasks to monitor background work. Library groups tags, maintenance and import/export. View uses the same capture settings for S and Rapid QC Space.
+- Use one Particle Gallery for review and one instance analysis tool for extracting centers. Full orientation is available in guided picking. Cleaning Pro groups score, mask and filament controls. Selection highlight color editing was removed. Class, Score and review colors remain.
+- Local linked masks feed the existing overlay path. The 3D surface remains sampled. No changes to volume rendering kernels, scientific conversions or the project schema.
+- Browser recovery upgrades either legacy single-store database. Save a separate .tsp before upgrading. Recovery is browser-local and cannot restore records that were never saved.
+
+For managed Linux x86-64 / Python 3.12 installations, verify the offline bundle and run `bash TomoSpace-v0.9.9c-Offline.run --upgrade`. Save work first. The installer replaces the registered job and keeps the previous installation for rollback. Server GPU allocation remains opt-in. Validate on your cluster before lab-wide deployment.
+
 ## TomoSpace v0.9.9b
 
 [Chinese deployment and workflow guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.9.9b/guides/TomoSpace-v0.9.9b-zh.md)
