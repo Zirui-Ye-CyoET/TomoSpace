@@ -1,5 +1,5 @@
 const deskTasks = [],
-  desk = document.createElement("section");
+  desk = document.createElement("div");
 let lastStream = null;
 function deskButton(label, fn, id) {
   const b = document.createElement("button");
@@ -36,7 +36,7 @@ async function monitorRun(name, fn) {
 }
 desk.id = "taskDesk";
 desk.innerHTML =
-  '<span></span><div><button id="taskToggle" aria-expanded="false"></button><section id="jobPopover"><div class="line"><strong>Background tasks</strong><button id="pauseJobs">Pause queue</button><button id="clearJobs">Clear finished</button></div><small></small><div id="taskRows"></div></section></div>';
+  '<span></span><div><button id="taskToggle" aria-expanded="false"></button><div id="jobPopover" role="region" aria-label="Background tasks"><div class="line"><strong>Background tasks</strong><button id="pauseJobs">Pause queue</button><button id="clearJobs">Clear finished</button></div><small></small><div id="taskRows"></div></div></div>';
 $("#tsShellRight").append(desk);
 $("#pauseJobs").onclick = (e) => {
   queuePaused = !queuePaused;

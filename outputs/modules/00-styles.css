@@ -1222,7 +1222,7 @@ dialog.deskDialog::backdrop{background:#040810df}
 .deskDialog input[type=checkbox]{width:auto}
 .deskTitle select,.deskDialog button{width:auto}
 .deskDialog .line input[type=range]{width:0}
-#taskDesk section{grid-template:none}
+#taskDesk #jobPopover{grid-template:none}
 #taskDesk[hidden]{display:none}
 #startRows{display:flex;flex-direction:column}#startRows>button{flex:none}#startHead span{cursor:pointer}
 #startRows span[data-check]:not([data-check=""]):after{content:"⚠ " attr(data-check) " · ";color:#ffbe79}
