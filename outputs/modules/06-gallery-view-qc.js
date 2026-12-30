@@ -2482,6 +2482,7 @@ async function openModel(file,star=null,tomo=null){
    if(dirtyModel||sourceVolume!==volume||!modOn)return
    modRemember();resetAutosave()
    if(star)$('#starTomo').value=tomo
+   if(data.relGrid&&currentTomo&&!mismatch)currentTomo.relGrid=data.relGrid
    objects=data.objects;folded.clear();$('#modSearch').value=''
    const o=objects[data.active]||objects[0]||null
    modChoose(o,o?.items[data.instance]?data.instance:-1,false)

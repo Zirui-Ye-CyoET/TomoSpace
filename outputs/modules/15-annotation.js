@@ -457,7 +457,7 @@ globalThis.AnnotationUI=(()=>{
  }
  function exportPanel(p,o){
   if(!o||o.type||!W.live(o))return hint(p,'Select an active particle set.')
-  select(p,'Destination',[['5','RELION 5'],['3','RELION 3'],['peet','PEET'],['mod','IMOD'],['csv','CSV']],format,v=>{format=v;refresh()})
+  select(p,'Destination',[['5','Relion5 star'],['3','Relion3 star'],['peet','PEET'],['mod','IMOD'],['csv','CSV']],format,v=>{format=v;refresh()})
   select(p,'Current set',[['all','All included'],['accepted','Accepted only'],['selection','Selected only']],scope,v=>{scope=v;refresh()})
   const ids=o.items.map((a,i)=>i).filter(i=>W.included(o,o.records[i],scope==='accepted'?'Accepted':'')&&(scope!=='selection'||modSelection.has(o.items[i])))
   const r=ids.map(i=>o.records[i]),bad=r.filter(x=>x.qc==='Rejected').length

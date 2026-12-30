@@ -31,8 +31,12 @@ function relInfo(t) {
     ...t.relGrid,
   };
 }
+function peetGrid(t){
+  const info=relInfo(t);
+  return Runtime.relGrid({...info,out:$('#peetBin').value===''?info.bin:$('#peetBin').valueAsNumber,allowOutside:true});
+}
 function relGet(t) {
-  return Runtime.relGrid({ ...relInfo(t), out: $("#relOut").valueAsNumber });
+  return Runtime.relGrid({ ...relInfo(t), allowOutside:true, out: $("#relOut").valueAsNumber });
 }
 function relMaps() {
   const list = $("#relMaps");
@@ -169,20 +173,33 @@ async function relRead(files) {
   );
   const matches = [];
   let r3bin=null;
+  const conflicts=[];
   for (const t of tomos) {
     const m = Runtime.relMatch(t.name, candidates);
     if (!m) continue;
     const patch = { name: m.name };
+    if(rows.length)patch.displayPixel=false;
     const pixels=[...new Set(rows.filter(r=>r.name===m.name&&r.pixel>0).map(r=>r.pixel))];
     if(pixels.length>1)throw Error(m.name+': conflicting STAR pixel sizes');
-    if(m.size&&pixels.length&&rows[0].centered)ScientificIO.checkSampling(m.name,pixels[0],m.pixel);
+    if(rows[0]?.centered&&pixels.length){
+      const first=rows.find(r=>r.name===m.name);
+      const base=m.pixel??first.opticsPixel??t.relGrid?.pixel;
+      if(base&&Math.abs(pixels[0]/base-1)>.005){
+        const info=relInfo(t),bin=m.bin||info.bin;
+        ScientificIO.checkSampling(m.name,pixels[0],base*bin);
+        ScientificIO.checkSampling(m.name,pixels[0],info.spacing[0]);
+        patch.displayPixel=true;
+        patch.pixel=base;
+        conflicts.push(m.name+' · '+base+' vs '+pixels[0]+' Å/px');
+      }
+    }
     if(pixels.length&&!rows[0].centered){
       const base=m.pixel??relInfo(t).pixel;
       const ratio=pixels[0]/base;
       if(r3bin!==null)ScientificIO.checkSampling(m.name,pixels[0],base*r3bin);
       else r3bin=ratio;
     }else if(!m.size&&pixels.length){
-      patch.pixel=pixels[0];
+      patch.pixel??=pixels[0];
       patch.confirmed=false;
     }
     if (m.size)
@@ -192,8 +209,15 @@ async function relRead(files) {
         bin: m.bin || +binInfo(t) || startSpacing(t)[0] / m.pixel,
         confirmed: false,
       });
+    if(m.size){
+      const info=relInfo(t);
+      const rounded=ScientificIO.binnedDims(m.size,patch.bin);
+      if(rounded.every((n,i)=>n===info.dims[i])&&!info.offset.some(Boolean))patch.confirmed=true;
+    }
     matches.push([t, patch]);
   }
+  if(conflicts.length&&!confirm('Different bin-1 and particle pixel sizes. Use tomogram/optics bin-1 sampling and preserve particle values as display metadata?\n'+conflicts.join('\n')))
+    throw Error('Import cancelled. Check the reference grid.');
   if(r3bin!==null)$("#relOut").value=r3bin;
   for (const [t, patch] of matches) t.relGrid = { ...t.relGrid, ...patch };
   if (matches.length) touchProject();
@@ -293,7 +317,7 @@ $("#relImport").onclick = () =>
       throw Error("Reload STAR files for this project");
     const map = relGrids(),
       groups = new Map();
-    let count = 0;
+    let count = 0, outside=0;
     for (const row of relRows) {
       const match = map.get(row.name);
       if (!match) {
@@ -302,7 +326,8 @@ $("#relImport").onclick = () =>
         continue;
       }
       const { grid, t } = match,
-        { center, r } = grid.decode(row);
+        { center, r } = ScientificIO.importStar(grid,row);
+      if(r.outsideGrid)outside++;
       if (!groups.has(t)) groups.set(t, new Map());
       const classes = groups.get(t);
       const key=row.doc.id+"/"+row.cls;
@@ -322,6 +347,7 @@ $("#relImport").onclick = () =>
     }
     if (!count)
       throw Error("No matching particles. Check STAR names and scope.");
+    if(outside&&!confirm(outside+' centers outside the reference or display grid. Keep all coordinates unchanged? Cancel to review the mapping.'))throw Error('Import cancelled.');
     for (const [t, classes] of groups) {
       const added = Array.from(classes.values(), (o) => Runtime.identify(o));
       if (t === currentTomo) {
@@ -342,7 +368,7 @@ $("#relImport").onclick = () =>
         groups.size +
         " tomograms · " +
         (relRows.length - count) +
-        " outside scope",
+        " outside scope · "+outside+" outside grid",
     );
   });
 function relRotation(r) {
@@ -414,7 +440,7 @@ for (const id of [
   "relFlip",
   "relQC",
   "relVersion",
-  "relOut",
+  "relOut","peetBin",
 ])
   $("#" + id).onchange = () => {
     relClear();
@@ -460,7 +486,7 @@ function splitPicks(picks,bake){
   for(const batch of bySource.values()){
     const doc=ScientificIO.relParse(batch[0].doc.text);
     const stem='source_'+(++n);
-    const patch=ScientificIO.relWrite(doc,batch,{bake});
+    const patch=ScientificIO.relWrite(doc,batch.map(x=>({...x,grid:x.sourceGrid||x.grid})),{bake});
     files.push([stem+'_patched.star',patch.text],[stem+'_manifest.json',JSON.stringify(patchManifest(doc,batch,bake),null,2)]);
   }
   fresh.forEach((rows,i)=>{
@@ -491,7 +517,9 @@ function relBuild(review={},ids=null) {
     qc = $("#relQC").value,
     groups = [[], []],
     names = new Set();
-  for (const [name, { t, grid }] of relGrids()) {
+  for (const [name, { t, grid:starGrid }] of relGrids()) {
+    const grid=$('#ioLayout').value==='peet'?peetGrid(t):starGrid;
+    const sourceGrids=new Map();
     const models = $("#relScope").value === "object" ? [obj] : relModels(t);
     models
       .filter((o) => !o.type&&Workspace99.live(o))
@@ -499,11 +527,15 @@ function relBuild(review={},ids=null) {
         Runtime.identify(o).records.forEach((r, i) => {
           if((ids&&!ids.has(r.uid))||!Workspace99.included(o,r,qc))return;
           const { center, frame } = relPose(...onSource(t,r,o.items[i][0]));
-          const pos = grid.encode(center, version);
+          const pose=ScientificIO.nativePose(grid,center,frame,r.uid);
+          const pos = version===5?pose.centerA:grid.encode(center,3);
+          const inputBin=r.sourceBin||grid.out;
+          if(!sourceGrids.has(inputBin))sourceGrids.set(inputBin,inputBin===grid.out?grid:Runtime.relGrid({...relInfo(t),out:inputBin,allowOutside:true}));
+          const sourceGrid=sourceGrids.get(inputBin);
           if(!frame&&$('#ioMissing').value==='omit')return;
-          const oriented=frame?grid.transform(frame):$('#ioMissing').value==='zero'?Runtime.relMatrix([0,0,0]):null;
+          const oriented=frame?pose.rotation:$('#ioMissing').value==='zero'?Runtime.relMatrix([0,0,0]):null;
           groups[+!!oriented].push({
-            grid,center,setId:o.uid,rec:r,doc:r.starId&&r.starId===o.starDoc?.id?o.starDoc:null,index:r.starIndex,
+            grid,sourceGrid,center,setId:o.uid,rec:r,doc:r.starId&&r.starId===o.starDoc?.id?o.starDoc:null,index:r.starIndex,
             name,
             pos,
             cls: r.cls ?? o.starClass ?? j + 1,
@@ -521,7 +553,7 @@ function relBuild(review={},ids=null) {
   const bake=$('#ioOrigin').value==='bake';
   const imported=all.filter(x=>x.doc&&x.rec.starId===x.doc.id);
   const sources=new Map(imported.map(x=>[x.doc.id,x.doc]));
-  const compatible=all.length&&imported.length===all.length&&sources.size===1&&all.every(x=>x.rec.starVersion===version);
+  const compatible=all.length&&imported.length===all.length&&sources.size===1&&all.every(x=>x.rec.starVersion===version&&(version!==3||x.sourceGrid.out===x.grid.out));
   if(!all.length)throw Error('No matching particles');
   const seen=new Set()
   for(const x of imported){
@@ -567,13 +599,21 @@ function relBuild(review={},ids=null) {
       if(paths.has(stem.toLowerCase()))throw Error('Conflicting output names');
       paths.add(stem.toLowerCase());
       if(peet){
-        files.push(...ScientificIO.peetBundle(set,all.find(x=>x.name===name).grid,{half:$('#modHalf').checked,offsets:!bake&&$('#peetOffsets').checked}));
+        const grid=all.find(x=>x.name===name).grid;
+        const centers=set.filter(p=>!p.angles),poses=set.filter(p=>p.angles);
+        if(centers.length){
+          const points=centers.map(p=>p.pos.map((v,i)=>v-p.offset[i]));
+          const base=ScientificIO.safeName(name)+'/undirected/centers';
+          files.push([base+'.xyz',points.map(p=>p.join(' ')).join('\n')+'\n'],
+            [base+'.mod',ScientificIO.pointModel(points,ScientificIO.binnedDims(grid.size,grid.out),Array(3).fill(grid.outStep),$('#modHalf').checked)]);
+        }
+        if(poses.length)files.push(...ScientificIO.peetBundle(poses,grid,{half:$('#modHalf').checked,refined:true,offsets:!bake&&$('#peetOffsets').checked}));
       }else for(const directed of [true,false]){
         const batch=set.filter(x=>!!x.angles===directed);
         if(batch.length)files.push([stem+(directed?'particles':'centers')+'.star',ScientificIO.relion3(batch,starValue)]);
       }
     }
-    $('#ioDiff').textContent='Conversion · '+picks.length+' rows · '+(bake?'origins baked':'raw positions')+' · reduced metadata';
+    $('#ioDiff').textContent='Conversion · '+picks.length+' rows · '+(bake||peet&&!$('#peetOffsets').checked?'origins baked':'raw positions + offsets')+' · reduced metadata';
     $('#relText').hidden=false;
     $('#relText').textContent=files.map(([file])=>file).join('\n')+'\n'+files.filter(([,s])=>typeof s==='string').slice(0,3).map(([,s])=>s.split('\n',14).join('\n')).join('\n');
     relMsg(names.size+' tomograms · '+groups[1].length+' oriented · '+groups[0].length+' centers');
@@ -669,14 +709,23 @@ $('#peetFiles').onchange=e=>relGuard(async()=>{
   const files=[...e.target.files],source=volume,target=currentTomo;
   e.target.value='';
   const csv=files.find(f=>/\.csv$/i.test(f.name));
-  const xyz=files.find(f=>/\.(xyz|mod)$/i.test(f.name));
-  if(files.length!==2||!csv||!xyz)throw Error('Select one MOTL CSV and one XYZ or MOD');
-  const points=/\.mod$/i.test(xyz.name)?ScientificIO.readPoints(await xyz.arrayBuffer(),$('#modHalf').checked):ScientificIO.readXYZ(await xyz.text());
-  const rows=ScientificIO.readMotl(await csv.text(),points,{offsetSign:$('#motlSubtract').checked?-1:1});
+  const xyz=files.find(f=>/\.(xyz|mod|point|pts)$/i.test(f.name));
+  if(!xyz||files.length!==(csv?2:1))throw Error('Select one point file and optionally one MOTL CSV');
+  const grid=peetGrid(target);
+  let points;
+  if(/\.mod$/i.test(xyz.name)){
+    const buffer=await xyz.arrayBuffer(),view=new DataView(buffer);
+    points=ScientificIO.readPoints(buffer,$('#modHalf').checked);
+    const expected=ScientificIO.binnedDims(grid.size,grid.out);
+    const header=expected.map((_,i)=>view.getInt32(136+4*i));
+    if(header.some((n,i)=>n!==expected[i])&&!confirm('MOD bounds '+header.join(' × ')+' differ from '+expected.join(' × ')+'. Point-only models may use smaller bounds. Keep coordinates at bin '+grid.out+' without rescaling?'))throw Error('Check PEET bin and model grid.');
+  }else points=ScientificIO.readXYZ(await xyz.text());
+  const rows=ScientificIO.importPeet(grid,points,csv?await csv.text():null,{offsetSign:$('#motlSubtract').checked?-1:1});
   if(!source||target!==currentTomo||volume!==source||!modOn||annDraft||target?.variant||source.offsetXYZ?.some(Boolean))throw Error('Open the original grid and finish the current edit first');
-  if(rows.some(({center})=>center.some((x,i)=>!Number.isFinite(x)||x<0||x>D[i]-1)))throw Error('Point outside volume. Check grid and offsets.');
+  const outside=rows.filter(x=>x.r.outsideGrid).length;
+  if(outside&&!confirm(outside+' points outside grid. Keep unchanged?'))throw Error('Import cancelled.');
   const o=demoObject('PEET',0,typeColors[0],10,rows.map(x=>[x.center]));
-  o.paired=true;o.records=rows.map(x=>({...x.r,source_type:"peet",uid:Runtime.annotationId()}));
+  o.paired=!!csv;o.records=rows.map(x=>({...x.r,source_type:"peet",uid:Runtime.annotationId()}));
   modRemember();objects.push(o);modChoose(o,0);touchProject();
   relMsg('Imported '+rows.length+' PEET particles');
 });

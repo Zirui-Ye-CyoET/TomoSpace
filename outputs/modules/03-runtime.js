@@ -2269,6 +2269,7 @@ var Runtime = (function(exports) {
         spacing: ctx.metric(),
         offset: ctx.volume?.offsetXYZ ?? null,
         coordinates: "XYZ voxel centers",
+        relGrid: ctx.currentTomo?.relGrid,
         active: ctx.objects.indexOf(ctx.obj),
         instance: ctx.instance,
         objects: ctx.objects.map(identify)

@@ -4,7 +4,7 @@ import os
 import stat
 import json
 
-TYPES={'.star','.mod','.xyz','.csv','.json'}
+TYPES={'.star','.mod','.xyz','.point','.pts','.csv','.json'}
 LIMIT=128*1024**2
 
 
