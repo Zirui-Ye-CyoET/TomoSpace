@@ -1,3 +1,7 @@
+## v0.9.7d · Native HTTPS
+
+Single-owner HTTPS mode for personal Linux jobs with an explicit bind IP, public host validation, password sign-in, a private Unix socket, per-session logout, restricted data roots and a writable project tree. Web mode disables original header writes. Use install-web.sh and the optional Slurm template, then tomospace configure / serve / send. Existing Bridge launchers remain available.
+
 ## v0.9.7c
 
 Fix cropped HiDPI picking, curve hits and label bounds. Isolate modal camera and selection, draw visible contours, prioritize foreground hits and skip locked deletions. Respect hidden and excluded particles, guard handoff and scale filament offsets per axis. See tests/modal-link.cjs and guides/TomoSpace-v0.9.7c-zh.md. Server stays at 0.9.7. Physical Windows display validation remains pending.

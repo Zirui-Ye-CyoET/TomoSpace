@@ -1,22 +1,26 @@
-# TomoSpace v0.9.7c
+# TomoSpace v0.9.7d
 
-[Interaction fixes and upgrade guide](guides/TomoSpace-v0.9.7c-zh.md). The browser title shows v0.9.7c. The unchanged server reports 0.9.7. Use release installers for separate version directories.
+## Native HTTPS for Linux
+
+[Chinese deployment guide](guides/TomoSpace-v0.9.7d-zh.md) · [Release downloads](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/tag/v0.9.7d)
+
+For a personal Linux job behind an authorized private TCP proxy, extract the server archive and run `bash install-web.sh` as yourself. Use Python 3.10+ with NumPy, SciPy and current aiohttp. Set TOMOSPACE_PYTHON to the interpreter path before installation. Configure with `~/.local/bin/tomospace configure --help`, then run `~/.local/bin/tomospace serve` on your allocated node or submit tomospace-web.sbatch. Use a trusted certificate for the browser host. Self-signed certificates are for verified testing only. Use a dedicated hostname, a restricted network and one owner per service. Save before job expiry. Web mode disables source header writes. Use `tomospace send *.mrc` to queue files for acceptance in the current browser project.
 
 Hold **H** in Navigate or Slicer for the current slice without overlays. Release to restore the previous display. **Ctrl+T** remains independent. [Chinese overlay guide](guides/TomoSpace-v0.9.7b-zh.md).
 
 TomoSpace is a cryo-electron tomography workstation viewer for project management, multi-volume QC and 3D annotation. A Linux process serves data over a private SSH Bridge to the local Windows browser. The same modular client also runs with the desktop launcher.
 
-## Install
+## Workstation installation with SSH Bridge
 
-- [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.7c/TomoSpace-v0.9.7c-Workstation.zip) includes the Windows Bridge, server archive, quick start and Chinese upgrade guide.
-- [Linux server only](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.7c/TomoSpace-v0.9.7c-Server.tar.gz) and [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.7c/SHA256SUMS-v0.9.7c.txt)
-- [Installation steps](QUICKSTART.txt) · [Chinese guide](guides/TomoSpace-v0.9.7c-zh.md) · [Field guide](outputs/Manual.md)
+- [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.7d/TomoSpace-v0.9.7d-Workstation.zip) includes the Windows Bridge, server archive, quick start and Chinese upgrade guide.
+- [Linux server only](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.7d/TomoSpace-v0.9.7d-Server.tar.gz) and [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.7d/SHA256SUMS-v0.9.7d.txt)
+- [Installation steps](QUICKSTART.txt) · [Chinese guide](guides/TomoSpace-v0.9.7d-zh.md) · [Field guide](outputs/Manual.md)
 
 Use a fresh directory on Ubuntu. Stop the old Windows Bridge after saving your project.
 
 ```sh
 sudo apt-get install python3-numpy python3-scipy g++ ffmpeg
-tar -xzf TomoSpace-v0.9.7c-Server.tar.gz
+tar -xzf TomoSpace-v0.9.7d-Server.tar.gz
 sudo bash install-system.sh
 /usr/local/bin/tomospace --check
 ```
@@ -76,10 +80,11 @@ npm test
 python3 -m unittest discover -s tests
 export TOMO_CHROMIUM=/usr/bin/chromium
 npm run e2e
+sh build-server.sh && bash tests/web-smoke.sh
 TS_DENSE=1 TS_WIFI=1 node -r ./scripts/browser.cjs tests/cinema.cjs
 python3 scripts/package.py
-TS_SYSTEM=1 TS_TAR="$PWD/packages/TomoSpace-v0.9.7-Server.tar.gz" node -r ./scripts/browser.cjs tests/cli.cjs
-(cd packages && sha256sum -c SHA256SUMS-v0.9.7.txt)
+TS_SYSTEM=1 TS_TAR="$PWD/packages/TomoSpace-v0.9.7d-Server.tar.gz" node -r ./scripts/browser.cjs tests/cli.cjs
+(cd packages && sha256sum -c SHA256SUMS-v0.9.7d.txt)
 ```
 
 The demo generator creates synthetic local phantoms. The dense benchmark writes a temporary 2 GiB volume. Set TOMO_CHROMIUM to the installed browser path or install Playwright Chromium. See [handoff notes](HANDOFF.md) for the validation scope and open risks.
