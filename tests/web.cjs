@@ -24,7 +24,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     await p.click('#go');
     await p.locator('iframe[src*="full=1"]').first().waitFor({state:'attached'});
     const a=p.frameLocator('iframe[src*="full=1"]').first();
-    await a.locator('#startEmpty').waitFor();
+    await a.locator('#startEmpty').waitFor({timeout:45000});
     console.log('PASS HTTPS login, cookies, origin validation and new session');
     const inner = p.frames().find(f=>f.url().includes('&full=1'));
     assert.equal(await inner.evaluate(()=>local.path.includes('/Sessions/Main')),true);

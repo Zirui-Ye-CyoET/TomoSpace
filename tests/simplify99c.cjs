@@ -28,11 +28,22 @@ const url=process.env.TOMO_PAGE||require('node:url').pathToFileURL(process.cwd()
     return [await recoveryTransaction(store,'old'),await recoveryDB('new'),await recoveryStore('new')]
    },legacy)
    assert.deepEqual(actual,['legacy','session','model'])
+   for(const screen of [true,false]){
+    assert.deepEqual(await p.evaluate(screen=>{
+     const c=document.createElement('canvas'),g=c.getContext('2d')
+     c.width=300;c.height=200
+     const style=document.querySelector('#barStyle').value
+     const bar=SharedScaleBar.renderOnCanvas(g,{pixels:80,label:'20 nm',bottom:200,w:300,h:200,screen,outline:style==='outline'})
+     const alpha=(x,y)=>g.getImageData(x,y,1,1).data[3]
+     return [style,bar.pixels,bar.label,alpha(230,186),alpha(230,189),alpha(204,185)]
+    },screen),['plain',80,'20 nm',255,0,0])
+   }
    await p.click('#tsBtnSettings')
    await p.click('#tsSettingsHost summary:text-is("Performance")')
    await p.selectOption('#qualityLimit','128')
    await p.keyboard.press('Escape')
    assert(await p.isHidden('#tsSettingsMenu'))
+   assert(await p.evaluate(()=>document.querySelector('section').matches('main section')))
    assert.equal(await p.locator('#modHighlight,#annDialog,#rvShot').count(),0)
    assert.deepEqual(errors,[])
    await p.close()
