@@ -18,3 +18,9 @@ Map review accepts aligned original grids only. Confirm geometry independently i
 ## Remaining work
 
 Classic scripts still share global state, particularly across Gallery, Library and Navigate. Isolate those dependencies incrementally with browser regression coverage. Measure sustained memory and latency on real SSH and CUDA hardware. Validate external coordinate and orientation conventions separately.
+
+## Session contract (0.10.0)
+
+Workspace.snapshot() reads the active dataset, review position, route and session status through one live adapter. Volumes and annotations stay with their owners. ProjectState serializes recovery and manual writes, coalesces recovery requests and publishes lifecycle changes. A workspace activation invalidates queued operations and deletion closures. Only the captured revision is acknowledged. The old projectBusy signal is a read-only adapter.
+
+08-project-io owns capture and restore. The TSP2 graph stays at schema 1. Application, annotation and coordinate versions are independent metadata. A server response binds the read revision to the directory and filename. session_store serializes checks and replacement under a filesystem lock. Native HTTPS forwards X-Revision. An unbound edit cannot replace an existing file. Conflicts return 409. Library renames take the same lock and update the active token. These guarantees do not apply to writes made by unrelated programs or to other stores.

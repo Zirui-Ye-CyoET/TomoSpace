@@ -1,3 +1,9 @@
+## TomoSpace v0.10.0 · Session reliability
+
+The session coordinator lives in Runtime.ProjectState. The read-only Workspace snapshot drives the project UI and task monitor. Volume caches, domain-specific undo histories and scientific calculations stay with their existing owners. Session saves use one queue. The managed server validates TSP2 graphs, compares revisions under a filesystem lock and retains separate automatic and previous snapshots. See docs/ARCHITECTURE.md for boundaries. Existing ordered scripts and the read-only projectBusy adapter remain for compatibility.
+
+Validation included 83 Node tests, 48 Python tests and Chromium workflows recovery010, session99, workflow99e, library, start-desktop and review. Use TOMO_BASELINE with the v0.9.9e HTML and its adjacent modules for cross-version tests. The managed offline upgrade was checked with simulated Slurm, including rollback on an installer mismatch before the launcher fix. Verify real filesystem locking, recovery on a large label set and scheduler behavior at the deployment site. Recovery is best effort, not a substitute for independent backups. No claims of multiuser merge or full historical browser coverage.
+
 ## TomoSpace v0.9.9e · Workflow controls
 
 The workflow changes are in 04/05 (filter controls and opacity binding), 06/09 (Start, View, Library, report previews), 10 (Gallery and Compare) and shell styling. No renderer kernels, scientific conversion modules or server algorithms changed. Old section indices and thumbnail aliases are migrated. A prior smart filter that omitted its date array must be saved again. Use the managed --upgrade path after saving a .tsp backup. The installer uses a new per-version runtime with the same wheel manifest and existing site configuration.

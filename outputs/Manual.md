@@ -1,4 +1,12 @@
-# TomoSpace 0.9.9e field guide
+# TomoSpace 0.10.0 field guide
+
+- Shared workspace status and serialized writes. Edits made during a save remain pending.
+- Managed sessions use revision checks, a writer lock, validation, backup and atomic replacement. Use Save As after a conflict.
+- Automatic recovery after 8 seconds of inactivity with a 30-second fallback when eligible. Reopening a managed session offers a newer checkpoint. Review before saving.
+- The server retains up to five new automatic points and five preceding versions per session name. Legacy backups stay available. Browser-only recovery stays in IndexedDB.
+- TSP2 schema 1 remains supported. Fixed empty session loading and duplicate session identity. Rendering and scientific algorithms are unchanged.
+
+### Workspace controls
 
 - Start applies voxel spacing to the session on Enter. Confirm disk writes and header restoration separately. Turn on Resample only for a new grid. Renaming changes project labels.
 - Library clears multi-date and tag logic together. Save and restore date sets in smart filters. Gallery uses one order for selection, View, Rapid QC and Send to Summary. Review progress is independent of decision.
@@ -129,7 +137,7 @@ Continue in the workspace to browse slices. Use left/right arrows to step and up
 
 Performance shows browser and server slice cache usage, transfers, cancellations, retries and timings. Reset timing before a comparison. Export metrics JSON downloads the latest 500 timing samples and counters. First slice is measured from selection to drawing. Scroll p95 includes drawn previews and excludes canceled requests that never drew. These are application times, not monitor frame rates. Cache limits exclude analysis, temporary arrays and OS file cache.
 
-Leave the browser open during a brief outage. Reads retry up to three times. The slice browser retries unsaved QC when the connection returns and can offer a draft after a same-tab reload if session storage is available. After a settled view remains still for about 650 ms, its position can be restored on unchanged data. A new SSH session opens a new tab. Only server-saved data is guaranteed to follow it. The Windows SSH launcher retries exit code 255 up to three times. Verify the latest saved QC. Project > Recent & recovery shows eligible recovery saves. Automatic project recovery runs every 60 seconds after edits when the tools are idle and a volume is active.
+Leave the browser open during a brief outage. Reads retry up to three times. The slice browser retries unsaved QC when the connection returns and can offer a draft after a same-tab reload if session storage is available. After a settled view remains still for about 650 ms, its position can be restored on unchanged data. A new SSH session opens a new tab. Only server-saved data is guaranteed to follow it. The Windows SSH launcher retries exit code 255 up to three times. Verify the latest saved QC. Project > Recent & recovery shows eligible recovery saves. Automatic recovery requires an idle tool and a loaded dataset. Save before closing. Incomplete writes cannot be recovered.
 
 ## Analysis reference
 

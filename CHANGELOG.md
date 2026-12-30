@@ -1,3 +1,15 @@
+## TomoSpace v0.10.0 · Session reliability
+
+- Shared workspace status and serialized writes. Edits made during a save remain pending.
+- Managed sessions use revision checks, a writer lock, validation, backup and atomic replacement. Use Save As after a conflict.
+- Automatic recovery after 8 seconds of inactivity with a 30-second fallback when eligible. Reopening a managed session offers a newer checkpoint. Review before saving.
+- The server retains up to five new automatic points and five preceding versions per session name. Legacy backups stay available. Browser-only recovery stays in IndexedDB.
+- TSP2 schema 1 remains supported. Fixed empty session loading and duplicate session identity. Rendering and scientific algorithms are unchanged.
+
+[Chinese guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.10.0/guides/TomoSpace-v0.10.0-zh.md)
+
+Save and back up your project before upgrading. Verify the installer against SHA256SUMS. For an existing managed installation run `bash TomoSpace-v0.10.0-Offline.run --upgrade`. Server GPU allocation remains opt-in. Multi-window protection is for managed project files, not collaborative merging. Do not edit one workspace concurrently with older clients.
+
 ## v0.9.9e · Workflow controls
 
 - Start applies voxel spacing to the session on Enter. Confirm disk writes and header restoration separately. Turn on Resample only for a new grid. Renaming changes project labels.
