@@ -12,6 +12,7 @@ python - <<'PY'
 import secrets,struct
 from pathlib import Path
 root=Path.home()
+for name in ("particles.star","tomo.mod","motl.csv"):(root/"data"/name).write_bytes(b"fixture")
 (root/"data/outside").symlink_to(root)
 pw=secrets.token_urlsafe()
 (root/"pw").write_text((pw+"\n")*2)

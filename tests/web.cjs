@@ -16,7 +16,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     await p.click('form button');
     await p.waitForSelector('#newProject');
     assert.equal(p.url(),url+'/?web=1');
-    const cookie=(await p.context().cookies()).find(c=>c.name==='__Host-TomoSpace');
+    const cookie=(await p.context().cookies()).find(c=>c.name==='__Host-TomoSpace-'+process.env.TEST_PORT);
     assert.ok(cookie.secure&&cookie.httpOnly&&cookie.sameSite==='Strict');
     assert.equal((await p.request.post(url+'/stream/roots',{headers:{Origin:'https://example.org'}})).status(),403);
     await p.click('#newProject');
@@ -26,6 +26,23 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     const a=p.frameLocator('iframe[src*="full=1"]').first();
     await a.locator('#startEmpty').waitFor();
     console.log('PASS HTTPS login, cookies, origin validation and new session');
+    const inner = p.frames().find(f=>f.url().includes('&full=1'));
+    assert.equal(await inner.evaluate(()=>local.path.includes('/Sessions/Main')),true);
+    for(const [button,field,file] of [['relFiles','relInput','particles.star'],['modelOpen','modelFile','tomo.mod'],['peetOpen','peetFiles','motl.csv']]){
+      await inner.evaluate(([button,field])=>{
+        document.getElementById(field).onchange=e=>window.testPicked=e.target.files[0].name;
+        document.getElementById(button).click()
+      },[button,field]);
+      await a.locator('#annotationBrowser #places button:text-is("data")').click();
+      await a.locator('#annotationBrowser option').filter({hasText:file}).first().waitFor({state:'attached'});
+      await inner.evaluate(file=>{
+        const list=document.querySelector('#annotationBrowser select')
+        list.selectedIndex=[...list.options].findIndex(x=>x.entry.name===file)
+      },file);
+      await a.locator('#annotationBrowser #open').click();
+      await inner.waitForFunction(file=>window.testPicked===file,file);
+    }
+    console.log('PASS named session, server STAR / MOD / MOTL selection');
     const result=await p.evaluate(async()=>{
       const roots=await (await api.request('/stream/roots',{})).json();
       async function status(path,body){

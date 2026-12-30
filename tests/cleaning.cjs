@@ -49,7 +49,7 @@ function file(name, nx = 64, mask = false, offset = 0) {
     page.on("console", (m) => {
       if (m.type() === "error") console.log(m.text().slice(0, 300));
     });
-    page.setDefaultTimeout(6000);
+    page.setDefaultTimeout(6000);page.setDefaultNavigationTimeout(30000);
     await page.goto(
       process.env.TOMO_PAGE ||
         require("url").pathToFileURL(process.cwd() + "/outputs/TomoSpace.html")
@@ -113,6 +113,36 @@ function file(name, nx = 64, mask = false, offset = 0) {
     await p.click('#cpExcluded');
     await p.click('#cpRestore');
     assert.equal(await p.evaluate(()=>obj.records.some(r=>!!r.excluded)),false);
+    await p.evaluate(()=>{
+      const t=currentTomo,source=sourceGrid(t);
+      const aux={name:'Synthetic mask',kind:'Mask',relative:false};
+      source.auxiliary=[aux];source.index=0;
+      auxSessions.set(aux,{index:1,name:aux.name});
+      window.oldRequest=VolumeAPI.prototype.request;
+      VolumeAPI.prototype.request=async (path,body)=>{
+        if(path==='/stream/meta')return {json:async()=>({stamp:'test'})};
+        if(path!=='/stream/mask-distance')throw Error('Unexpected request');
+        return {json:async()=>body.xyz.map(([x])=>({dist_to_mask_A:x-25,inside_mask:x<25}))}
+      };
+      window.oldLocal=window.localOutput;
+      document.querySelector('#cpDedup').checked=false;
+      document.querySelector('#cpOrient').checked=false;
+      document.querySelector('#cpMargin').value='6';
+      document.querySelector('#cpMask').checked=true;
+      cleanRefresh();
+    });
+    await p.waitForFunction(()=>CleaningPro.current()?.boundary.length===2);
+    await p.click('#boundaryStart');
+    await p.keyboard.press('z');
+    assert.equal(await p.evaluate(()=>CleaningPro.current().drop.length),3);
+    await p.keyboard.press('Control+z');
+    assert.equal(await p.evaluate(()=>CleaningPro.current().drop.length),2);
+    await p.keyboard.press('Escape');
+    await p.click('#outsideBlock');
+    assert.deepEqual(await p.evaluate(()=>obj.records.map(r=>!!r.excluded)),[false,false,false,false,true,true]);
+    await p.click('#cpUndo');
+    await p.evaluate(()=>{VolumeAPI.prototype.request=window.oldRequest;document.querySelector('#cpMask').checked=false});
+    console.log('PASS margin, boundary keyboard review, reversible outside block');
     await p.click('#sendParticles');
     assert(await p.evaluate(()=>obj.records.every(r=>r.source_type==='model')));
     await p.evaluate(()=>modChoose(objects.find(o=>o.handoffSource),-1,false));
