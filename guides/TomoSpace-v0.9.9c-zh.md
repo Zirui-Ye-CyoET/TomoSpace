@@ -16,6 +16,7 @@ bash TomoSpace-v0.9.9c-Offline.run --upgrade
 
 ## v0.9.9c 常用入口
 
+- 比例尺恢复早期样式，默认白线白字，取消黑色底框。亮背景可选细描边。已保存到截图中的像素保持不变。
 - 右上角齿轮打开 Settings。自动恢复、布局、主题、内存预算、切片预取和快捷键集中在这里。Web 连接正常时不显示常驻浮框。退出请用 Sign out。待接收文件、掉线和登录失效仍有提示。
 - 悬停 Tasks 查看队列，点击固定，再点解除固定。Library 的 Edit tags 管理标签，Import / export 导入 QC、导出 CSV，Source tools 负责修复链接和固定目录。
 - Start 用 Apply to session 只修改工程内的像素尺寸。Write original 会写入原始文件头。View 中在 Quality 导出 QC。快速打分时按空格截图，与 S 共用格式和自动书签选项。
