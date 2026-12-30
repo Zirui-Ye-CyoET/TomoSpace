@@ -1,0 +1,21 @@
+name: Attach the verified Chinese tutorial to v0.9.9b
+on:
+  push:
+    branches: [release-assets/tutorial-099b]
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify tutorial and append without replacing files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api repos/Zirui-Ye-CyoET/TomoSpace/releases/tags/v0.9.9b --jq .id)" = '503884643'
+          echo 'a1ee0e043cc2aad5ce81dbba6dd9b4dcfa270f505e16fdfcac63736e0c07d0b4  TomoSpace-v0.9.9b-Mask-to-RELION5-zh.mp4' | sha256sum -c -
+          echo 'e775238de48b3d2a7c5372720bb30e06046041285cf44551431038c7da8d8bdd  TomoSpace-v0.9.9b-Mask-to-RELION5-Practice.zip' | sha256sum -c -
+          gh release upload v0.9.9b TomoSpace-v0.9.9b-Mask-to-RELION5-zh.mp4 TomoSpace-v0.9.9b-Mask-to-RELION5-Practice.zip
