@@ -26,6 +26,27 @@ def layout(f):
     raise ValueError("Unsupported or incomplete MRC")
 
 
+def motion_texture(raw, lay, mask=None):
+    """Bounded, display-only R8 texture. Reserve zero for missing density."""
+    a=raw.transpose(lay[3])
+    if mask is not None and mask.shape!=a.shape:
+        raise ValueError('Mask must match the full XYZ dimensions.')
+    if max(a.shape)>16384 or a.size>2**31:
+        raise ValueError('Volume exceeds interactive limits')
+    low,high=cinema.limits(a)
+    scale=min(1.,384/max(a.shape),(24*1024**2/a.size)**(1/3))
+    dims=[max(1,int(n*scale)) for n in a.shape]
+    zs,ys,xs=[((np.arange(k)+.5)*n/k).astype(int) for k,n in zip(dims,a.shape)]
+    out=np.empty(dims,dtype='u1')
+    for i,z in enumerate(zs):
+        v=a[z,ys[:,None],xs].astype('f4')
+        valid=np.isfinite(v)
+        if mask is not None:
+            valid &= mask[z,ys[:,None],xs]>0
+        out[i]=np.where(valid,np.rint(np.clip((v-low)*(254/(high-low)),0,254))+1,0)
+    return dict(grid=dims[::-1],shape=list(a.shape[::-1]),range=[low,high]),out.tobytes()
+
+
 def review_proxy(f, mapped_raw=None, lay=None):
     """Bound XY cost, retain every Z plane. Only called for an opened view."""
     shape,dtype,start,perm=lay or layout(f)
@@ -410,6 +431,7 @@ class Stream:
         # Separate heavy operations from interactive XY/XZ/YZ slicing.
         self.background=threading.BoundedSemaphore(1)
         self.rays=cinema.Rays()
+        self.motion=cinema.Rays(idle_seconds=15)
         self.movies=cinema.Movies()
         self.pool=MemmapPool(int(os.getenv('TOMOSPACE_MMAP_POOL','8')))
         self.digests=OrderedDict()
@@ -419,17 +441,21 @@ class Stream:
 
     def read(self,server,body):
         i=body['index']
-        gate=self.background if body['axis'] in ('profile','proxy') else nullcontext()
+        gate=self.background if body['axis'] in ('profile','proxy','texture3d') else nullcontext()
         with gate, self.slots, self.pool.acquire(server,i) as (f,info,version,lay,raw):
             if body.get('stamp') and body['stamp']!=lib.stamp(info):raise ValueError('Source changed. Reload the volume.')
             quality=body['quality']
             if body['axis'] in ('XY','XZ','YZ') and quality=='display8':
                 quality='display'
             key=(i,version,body['axis'],body['pos'],body['radius'],quality,body.get('proj','Mean'))
-            if body['axis']=='projection':
+            if body['axis'] in ('projection','texture3d'):
+                key+=(body.get('maskIndex'),)
                 if body.get('maskIndex') is not None:
-                    with self.pool.acquire(server,int(body['maskIndex'])) as (_,_,mask_version,_,_):
+                    with self.pool.acquire(server,int(body['maskIndex'])) as (_,mask_info,mask_version,_,_):
+                        if body.get('maskStamp') and body['maskStamp']!=lib.stamp(mask_info):
+                            raise ValueError('Mask changed. Reload the mask.')
                         key+=(mask_version,)
+            if body['axis']=='projection':
                 key+=(body.get('preview') is True,body.get('method','volume'),body['w'],body['h'],json.dumps(body['camera']),json.dumps(body['window']),json.dumps(body.get('rawBand')),json.dumps(body.get('origin')),json.dumps(body.get('bounds')),body.get('maskIndex'),body.get('weight',-1))
             if body['axis']=='oblique':
                 key+=(body.get('rawOnly') is True,body['w'],body['h'],body['count'],json.dumps(body['basis']))
@@ -441,13 +467,26 @@ class Stream:
                 self.loads+=1
             if body['axis']=='proxy':result=review_proxy(f,raw,lay)
             elif body['axis']=='profile':result=section_profile(f,raw,lay)
+            elif body['axis']=='texture3d':
+                mi=body.get('maskIndex')
+                if mi is None:
+                    result=motion_texture(raw,lay)
+                else:
+                    with self.pool.acquire(server,int(mi)) as (_,_,mv,ml,mr):
+                        if mv!=mask_version:raise ValueError('Mask changed. Reload the mask.')
+                        result=motion_texture(raw,lay,mr.transpose(ml[3]))
             elif body['axis']=='projection':
                 mi=body.get('maskIndex')
+                # A small interactive request need not wait for a CPU refinement.
+                separate=(body.get('preview') is True and not self.rays.cuda and mi is None
+                          and max(int(body['w']),int(body['h']))<=320)
+                engine=self.motion if separate else self.rays
                 if mi is not None:
                     with self.pool.acquire(server,int(mi)) as (mf,minfo,mver,_,_):
+                        if mver!=mask_version:raise ValueError('Mask changed. Reload the mask.')
                         result=self.rays.frame(f,(i,version),body,mask_file=mf,mask_key=(int(mi),mver))
                 else:
-                    result=self.rays.frame(f,(i,version),body)
+                    result=engine.frame(f,(i,version),body)
             elif body['axis']=='oblique':result=oblique(f,body,raw,lay)
             else:
                 if self.backend.render is render:

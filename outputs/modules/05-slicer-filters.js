@@ -1761,8 +1761,8 @@ function reviewVolume(s,c,side=false){
  const units=spacing?.every(x=>x>0)?spacing:[1,1,1]
  const dims=s.shape.map((x,i)=>units[i]*x)
  const interactive3d=!side&&(!!orbit||(typeof orbitActive!=='undefined'&&orbitActive))
- const baseW=side?520:Math.min(768,Math.max(320,$('#reviewStage').clientWidth))
- const baseH=side?clamp(Math.round(baseW*dims[2]/dims[0]),65,300):Math.min(768,Math.max(200,$('#reviewStage').clientHeight))
+ const baseW=side?520:Math.min(s.remote?1024:768,Math.max(320,$('#reviewStage').clientWidth))
+ const baseH=side?clamp(Math.round(baseW*dims[2]/dims[0]),65,300):Math.min(s.remote?1024:768,Math.max(200,$('#reviewStage').clientHeight))
  const cpuShrink=!s.remote&&!reviewRay&&interactive3d?Math.min(1,240/Math.max(baseW,baseH)):1
  const W=Math.max(1,Math.round(baseW*cpuShrink))
  const H=Math.max(1,Math.round(baseH*cpuShrink))

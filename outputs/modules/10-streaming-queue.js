@@ -314,70 +314,48 @@ function prepareSide(t){
 let serverRay=null;
 function paintServerRay(s,c,u,down,n,W,H,m,scale,dims,settings,interactive=false){
   const t=tomos[browsing], extent=Math.hypot(...dims);
-  const sameTomo=serverRay?.tomo===t;
-  const hasFrame=sameTomo&&!!serverRay?.lastValue;
-  const fastMode=interactive||!hasFrame;
-  const cap=fastMode?320:768;
+  if(serverRay?.tomo!==t){
+    serverRay?.controller.abort()
+    const state=serverRay={tomo:t,cuda:false,inFlight:false}
+    state.queue=projectionQueue('',(job,meta,canvas,ms)=>{
+      if(serverRay!==state||t!==tomos[browsing]||viewMode!==3)return
+      const {grid,renderer,w,h}=meta
+      s.projection={w:grid[0],h:grid[1],d:grid[2]}
+      state.cuda=renderer.startsWith('CUDA')
+      if(!state.cuda)Motion3D.prepare(job.spec)
+      state.renderer=renderer+' · '+w+'×'+h+' · '+ms+' ms'+(job.spec.preview?' · preview':'')
+      state.value=state.lastValue=canvas
+      state.id=job.id;state.inFlight=false
+      queueView()
+    },e=>{state.inFlight=false;state.error=e.message;$('#galleryMessage').textContent=e.message})
+    state.controller=state.queue.controller
+  }
+  const state=serverRay
+  const fastMode=!state.cuda&&(interactive||!state.lastValue)
+  const cap=fastMode?320:1024
   const k=Math.min(1,cap/Math.max(1,W,H));
   const spec={index:t.index,stamp:t.stamp,axis:"projection",quality:"display",pos:null,radius:0,
     preview:fastMode,dims,method:$("#rayMethod").value,w:Math.max(1,Math.round(W*k)),h:Math.max(1,Math.round(H*k)),
     camera:u.map((a,i)=>[a*W/m,down[i]*H/m,n[i]*extent].map(x=>x/(scale[i]*s.shape[i]))),
     window:[settings.low,settings.high,settings.opacity,+settings.invert]};
-  const id=JSON.stringify(spec);
-  if(serverRay?.id===id&&serverRay.value){
-    c.getContext("2d").drawImage(serverRay.value,0,0,W,H);
-    return true;
+  const id=JSON.stringify(spec),ctx=c.getContext('2d')
+  state.local=false
+  if(state.id===id&&state.value){
+    state.inFlight=false
+    state.queue.local()
+    ctx.drawImage(state.value,0,0,W,H)
+    return true
   }
-  const prevCanvas=hasFrame?serverRay.lastValue:null;
-  if(prevCanvas){
-    const g=c.getContext("2d");
-    g.imageSmoothingEnabled=true;
-    g.drawImage(prevCanvas,0,0,W,H);
+  state.local=!state.cuda&&Motion3D.paint(spec,ctx,W,H)
+  if(!state.local&&state.lastValue)ctx.drawImage(state.lastValue,0,0,W,H)
+  if(state.local&&interactive){
+    state.queue.local()
+    state.inFlight=false
+  }else{
+    state.inFlight=true
+    state.queue.send(id,spec,interactive)
   }
-  if(serverRay?.inFlight&&sameTomo){
-    serverRay.pending={id,spec,fastMode,interactive};
-    return !!prevCanvas;
-  }
-  if(!sameTomo)serverRay?.controller?.abort();
-  const runRay=async(reqId,reqSpec,reqFast,reqInteractive)=>{
-    const started=performance.now(),ctrl=new AbortController();
-    const job=serverRay={id:reqId,spec:reqSpec,tomo:t,controller:ctrl,inFlight:true,value:null,lastValue:serverRay?.tomo===t?serverRay.lastValue:null,pending:null,renderer:serverRay?.renderer||""};
-    try{
-      const res=await new window.VolumeAPI(local.key).slice(reqSpec,ctrl.signal);
-      const {w,h,grid,renderer}=JSON.parse(res.headers.get("X-Plane"));
-      const pixels=new Uint8Array(await res.arrayBuffer());
-      if(job!==serverRay||t!==tomos[browsing]||viewMode!==3){job.inFlight=false;return;}
-      const canvas=document.createElement("canvas");
-      canvas.width=w;canvas.height=h;
-      const im=new ImageData(w,h);
-      for(let p=0;p<pixels.length;p++){
-        im.data[4*p]=im.data[4*p+1]=im.data[4*p+2]=pixels[p];
-        im.data[4*p+3]=255;
-      }
-      canvas.getContext("2d").putImageData(im,0,0);
-      s.projection={w:grid[0],h:grid[1],d:grid[2]};
-      job.renderer=renderer+" · "+w+"×"+h+" · "+Math.round(performance.now()-started)+" ms"+(reqFast?" · preview":"");job.value=canvas;job.lastValue=canvas;job.inFlight=false;
-      queueView();
-      if(job.pending){
-        const next=job.pending;job.pending=null;
-        if(next.id!==job.id&&tomos[browsing]===t&&viewMode===3)runRay(next.id,next.spec,next.fastMode,next.interactive);
-      }else if(reqFast&&!reqInteractive&&tomos[browsing]===t&&viewMode===3){
-        // Automatically refine the fast initial preview to full crisp resolution.
-        setTimeout(()=>{if(tomos[browsing]===t&&viewMode===3&&!orbit&&!(typeof orbitActive!=='undefined'&&orbitActive))queueView();},30);
-      }
-    }catch(e){
-      job.inFlight=false;
-      if(e?.name==="AbortError"||job!==serverRay)return;
-      if(job.pending){
-        const next=job.pending;job.pending=null;
-        runRay(next.id,next.spec,next.fastMode,next.interactive);
-        return;
-      }
-      serverRay=null;$("#galleryMessage").textContent=e.message;
-    }
-  };
-  runRay(id,spec,fastMode,interactive);
-  return !!prevCanvas;
+  return !!(state.local||state.lastValue)
 }
 
 // The project owns the queue. A view change never cancels a transfer.

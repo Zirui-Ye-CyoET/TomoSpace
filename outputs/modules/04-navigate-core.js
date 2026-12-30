@@ -2016,14 +2016,8 @@ for(const button of document.querySelectorAll('#planeToggles button'))button.onc
 $('#sceneShow').onclick=()=>{if(primary!==2)promote(2);else promote(0)}
 let navServerRay=null
 function rayCurrent(s){return s.panel?s.panel.ray===s:navServerRay===s}
-function runNavServerRay(state){
- if(state.inflight||!state.pending)return
- const req=state.pending;state.pending=null;state.inflight=true;const started=performance.now()
- const ctrl=state.controller=new AbortController()
- new window.VolumeAPI(local.key,directoryKey).slice(req.spec,ctrl.signal).then(async res=>{
-  const meta=JSON.parse(res.headers.get('X-Plane')||'{}')
-  const rw=meta.w||req.spec.w, rh=meta.h||req.spec.h
-  const pixels=new Uint8Array(await res.arrayBuffer())
+function navQueue(state){
+ return projectionQueue(directoryKey,(req,meta,canvas,ms)=>{
   if(!rayCurrent(state)||volume?.entry!==state.entry)return
   if(Array.isArray(meta.range)&&meta.range.length===2&&Number.isFinite(meta.range[0])&&Number.isFinite(meta.range[1])&&meta.range[1]>meta.range[0]){
    const hadRange=Number.isFinite(volume.sampleMin)&&Number.isFinite(volume.sampleMax)&&(volume.sampleMax>volume.sampleMin)
@@ -2033,27 +2027,14 @@ function runNavServerRay(state){
     setBand(...initialBand())
    }
   }
-  const canvas=document.createElement('canvas')
-  canvas.width=rw;canvas.height=rh
-  const im=new ImageData(rw,rh)
-  for(let p=0;p<pixels.length;p++){
-   im.data[4*p]=im.data[4*p+1]=im.data[4*p+2]=pixels[p];im.data[4*p+3]=255
-  }
-  canvas.getContext('2d').putImageData(im,0,0)
-  state.lastId=req.id;state.lastValue=canvas;state.lastHiRes=req.hiRes
+  state.cuda=meta.renderer.startsWith('CUDA')
+  if(!state.cuda)Motion3D.prepare(req.spec,directoryKey)
+  state.lastId=req.id;state.lastValue=canvas
   state.lastGrid=meta.grid||D.slice()
-  state.lastRenderer=(meta.renderer||'Server 3D')+' · '+rw+'×'+rh+' · '+Math.round(performance.now()-started)+' ms'+(req.hiRes?'':' · preview')
-  state.lastError=''
+  state.lastRenderer=meta.renderer+' · '+meta.w+'×'+meta.h+' · '+ms+' ms'+(req.spec.preview?' · preview':'')
   if(state.panel)state.panel.redraw();else render()
- }).catch(err=>{
-  if(err?.name!=='AbortError'){
-   console.warn('Nav server 3D:',err)
-   state.lastError=err?.message||'Server 3D error'
-   if($('#sceneEngine'))$('#sceneEngine').textContent='3D error · '+state.lastError
-  }
- }).finally(()=>{
-  state.inflight=false
-  if(rayCurrent(state)&&state.pending)runNavServerRay(state)
+ },err=>{
+  if(rayCurrent(state))$('#sceneEngine').textContent='3D error · '+err.message
  })
 }
 function paintNavServerRay(v,w,h,lo,hi,units,m,right,down,toward){
@@ -2063,7 +2044,9 @@ function paintNavServerRay(v,w,h,lo,hi,units,m,right,down,toward){
  if(state?.entry!==t){
   state?.controller?.abort()
   clearTimeout(state?.hqTimer)
-  state={entry:t,inflight:false,pending:null,lastId:null,lastValue:null,lastHiRes:false,lastGrid:null,lastRenderer:null,hqTimer:0,controller:null}
+  state={entry:t,panel:v.redraw?v:null}
+  state.queue=navQueue(state)
+  state.controller=state.queue.controller
   if(v.redraw){state.panel=v;v.ray=state}else navServerRay=state
  }
  const boxDims=[0,1,2].map(i=>Math.max(1,hi[i]-lo[i]))
@@ -2089,26 +2072,25 @@ function paintNavServerRay(v,w,h,lo,hi,units,m,right,down,toward){
    dims:boxDims,method:'volume',w:Math.max(1,Math.round(w*k)),h:Math.max(1,Math.round(h*k)),
    camera:cam,origin,bounds,window:[bLo,bHi,op,inv?1:0],rawBand:[band0,band1],weight,maskIndex}
  }
- const fastSpec={...makeSpec(320),preview:true}, hqSpec=makeSpec(1024)
- const poseId=JSON.stringify([cam,origin,bounds,band0,band1,op,inv,weight,maskIndex,boxDims,w,h])
- if(state.lastValue){
-  v.g.drawImage(state.lastValue,0,0,w,h)
-  v.backend=state.lastRenderer||'Server 3D'
- }
- if(state.lastPose!==poseId){
-  state.lastPose=poseId
-  // Immediately queue fast 360px preview frame (single-flight: never aborts in-flight frame!)
-  state.pending={id:poseId+':fast',spec:fastSpec,hiRes:false}
-  runNavServerRay(state)
-  // Schedule crisp 1024px settle frame 120ms after interaction pauses
+ const hq=makeSpec(1024)
+ hq.maskStamp=maskIndex!=null?serverMask.stamp:null
+ const pose=JSON.stringify(hq)
+ const moving=state.lastId!==pose
+ const localFrame=moving&&!state.cuda&&Motion3D.paint(hq,v.g,w,h)
+ if(!localFrame&&state.lastValue)v.g.drawImage(state.lastValue,0,0,w,h)
+ v.backend=localFrame?'WebGL2 · motion':state.lastRenderer||'Server 3D'
+ if(state.lastPose!==pose){
+  state.lastPose=pose
   clearTimeout(state.hqTimer)
-  state.hqTimer=setTimeout(()=>{
-   if(!rayCurrent(state)||volume?.entry!==t||!densityActive())return
-   if(state.lastPose===poseId&&!(state.lastId===poseId+':hq')){
-    state.pending={id:poseId+':hq',spec:hqSpec,hiRes:true}
-    runNavServerRay(state)
-   }
-  },120)
+  if(!moving||localFrame)state.queue.local()
+  else if(state.cuda)state.queue.send(pose,hq,true)
+  else state.queue.send(pose+':fast',{...makeSpec(320),maskStamp:hq.maskStamp,preview:true},true)
+  if(moving&&!state.cuda){
+   state.hqTimer=setTimeout(()=>{
+    if(rayCurrent(state)&&volume?.entry===t&&densityActive()&&state.lastPose===pose)
+     state.queue.send(pose,hq,false)
+   },220)
+  }
  }
  return state.lastGrid||D.slice()
 }
@@ -2144,8 +2126,8 @@ function wire(B,color){g.strokeStyle=color;for(let i=0;i<8;i++)for(let d=0;d<3;d
 if(!crop&&B===R)v.edges.push({p:proj(p),q:proj(q),faces:[0,1,2].filter(j=>j!==d).map(j=>[j,i>>j&1])})
 }}
 if(grid){
- v.backend=volume?.streaming?(navServerRay?.lastRenderer||'Server 3D'):'WebGL2'
- $('#sceneEngine').textContent=(grid.some((n,i)=>n!==hi[i]-lo[i])?'Sampled · ':'Volume · ')+grid.join('×')+(crop?' · ROI':'')+(usingMask()?' · Mask':'')
+ if(!volume?.streaming)v.backend='WebGL2'
+ $('#sceneEngine').textContent=v.backend+' · '+(grid.some((n,i)=>n!==hi[i]-lo[i])?'Sampled · ':'Volume · ')+grid.join('×')+(crop?' · ROI':'')+(usingMask()?' · Mask':'')
 }else{
 if(!guidesHidden())wire(viewBox(),'#536779')
 if(planeRenderer===undefined){
