@@ -12,6 +12,14 @@ user=$(id -un)
 active(){
     squeue -h -u "$user" -n tomospace -o '%i %T %N'
 }
+gpu=()
+if [[ ${1:-} == start || ${1:-} == restart ]]; then
+    case "${2:-}" in
+        --gpu) gpu=(--gres=gpu:1) ;;
+        "") ;;
+        *) echo 'Use start or restart with optional --gpu.' >&2; exit 2 ;;
+    esac
+fi
 case "${1:-status}" in
     status)
         echo "https://${cfg[1]}:${cfg[4]} | $base/tomospace-<job>.log"
@@ -31,7 +39,7 @@ case "${1:-status}" in
                 running=$(active)
                 if [[ -z $running ]]; then
                     flock -u 8
-                    exec "$base/manage" start
+                    exec "$base/manage" start "${2:-}"
                 fi
                 sleep 2
             done
@@ -43,7 +51,8 @@ case "${1:-status}" in
         running=$(active)
         if [[ -n $running ]]; then echo "Already scheduled: $running"
         else
-            job=$(sbatch --parsable -p "$partition" -w "$node" "$base/job.sbatch")
+            export TOMOSPACE_JOB_GPU=${#gpu[@]}
+            job=$(sbatch --parsable "${gpu[@]}" -p "$partition" -w "$node" "$base/job.sbatch")
             job=${job%%;*}
             [[ "$job" =~ ^[0-9]+$ ]] || { echo 'Check squeue for your job.'; exit 1; }
             echo "$job" >job.id

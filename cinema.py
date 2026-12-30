@@ -109,7 +109,7 @@ class Rays:
     def __init__(self, idle_seconds=None):
         self.lock = threading.Lock()
         self.cpu, self.cpu_release = backend('cpu')
-        self.cuda, self.cuda_release = backend('cuda')
+        self.cuda, self.cuda_release = backend('cuda') if os.getenv('TOMOSPACE_GPU','0').isdecimal() else (None, None)
         self.key = None
         self.data = None
         self.dtype_code = 0

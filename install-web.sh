@@ -35,6 +35,10 @@ if cmd.exists() and 'tomospace-web-' not in cmd.read_text():
 script=dest/'launcher'
 script.write_text(f'''#!/bin/sh
 # TomoSpace managed command
+export TOMOSPACE_APP={shlex.quote(str(dest/'app'))}
+if [ "$1" = serve ] && [ "$TOMOSPACE_BUILD_GPU" = 1 ]; then
+    sh "$TOMOSPACE_APP/build-ray.sh" "$TOMOSPACE_APP" --cuda-only
+fi
 case "$1" in
   serve|configure|passwd|send|--check) exec {base} "$@" ;;
   start|stop|status|restart|update) exec "$HOME/.local/share/tomospace-097e/manage" "$@" ;;
