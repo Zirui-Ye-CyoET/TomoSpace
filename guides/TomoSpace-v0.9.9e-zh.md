@@ -1,6 +1,6 @@
 # TomoSpace v0.9.9e 实验室部署与操作指南
 
-## 从 v0.9.7e 至 v0.9.9c 离线升级
+## 从 v0.9.7e 至 v0.9.9d 离线升级
 
 在有外网的电脑下载 Release 中的 TomoSpace-v0.9.9e-Offline-run.tar.gz 和 SHA256SUMS-v0.9.9e.txt。将两者上传到自己的 HOME。请先在所有浏览器保存工程，升级会停止本账号已登记的 Slurm 作业。
 
