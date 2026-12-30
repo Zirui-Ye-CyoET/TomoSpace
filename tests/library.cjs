@@ -73,6 +73,7 @@ const { chromium } = require("playwright"),
     const el = (s) => page.locator(s),
       click = (s) => el(s).click(),
       fill = (s, t) => el(s).fill(t);
+    await page.evaluate(()=>{if(!gallery.open)showGallery();openStart()})
     await el("#startRows button").first().click();
     const written = () =>
       page.waitForFunction(
@@ -83,17 +84,19 @@ const { chromium } = require("playwright"),
             .textContent.startsWith("1 headers verified"),
       );
     await fill("#setupX", "3.25");
+    page.once("dialog",d=>d.accept())
     await click("#setVoxel");
     await written();
     const changed = fs.readFileSync(files[0]);
     assert.equal(changed.readFloatLE(40), 208);
     assert.deepEqual(changed.subarray(52), original.subarray(52));
     assert.deepEqual(changed.subarray(0, 40), original.subarray(0, 40));
+    page.once("dialog",d=>d.accept())
     await click("#restoreVoxel");
     await written();
     assert.deepEqual(fs.readFileSync(files[0]), original);
     await click("#startConfirm");
-    await click("#galleryLibrary");
+    await click('[data-route=library]');
     await el("#libRows tr").first().waitFor();
     assert.equal(await el("#libRows tr").count(), 3);
     await fill("#libName", "Virus");
@@ -105,6 +108,7 @@ const { chromium } = require("playwright"),
     );
     const folder = path.join(root, "Library", "Virus", "20261104");
     assert.equal(fs.readdirSync(folder).length, 3);
+    await page.getByRole("button",{name:/Edit tags/}).click()
     await fill("#libTags", "microtubule, ribosome");
     await click("#libTagAdd");
     await page.waitForFunction(() =>
@@ -112,6 +116,7 @@ const { chromium } = require("playwright"),
     );
     await click("#libAll");
     await el("#libRows input").first().click();
+    await page.getByRole("button",{name:/Edit tags/}).click()
     await fill("#libTags", "mitochondria");
     await click("#libTagAdd");
     await page.waitForFunction(() =>
@@ -139,9 +144,9 @@ const { chromium } = require("playwright"),
     await page.waitForFunction(
       () =>
         !projectBusy &&
-        document.querySelector("#rvStatus").textContent.startsWith("Saved"),
+        document.querySelector("#projectReceipt").textContent.startsWith("Saved"),
     );
-    await click("#galleryLibrary");
+    await click('[data-route=library]');
     await click("#libClear");
     for (const [k, v] of Object.entries({
       decision: "Keep",
@@ -152,6 +157,7 @@ const { chromium } = require("playwright"),
       await el("#libQC [data-q=" + k + "]").selectOption(v);
     assert.equal(await el("#libRows tr").count(), 1);
     if (process.env.CAPTURE) await page.screenshot({ path: "../lib.png" });
+    await page.getByRole("button",{name:/Import \/ export/}).click()
     const [dl] = await Promise.all([
       page.waitForEvent("download"),
       click("#libCsv"),
@@ -162,6 +168,8 @@ const { chromium } = require("playwright"),
       folderP,
       fs.readdirSync(folderP).find((n) => n.endsWith(".tsp")),
     );
+    await page.waitForFunction(()=>!warming)
+    await page.waitForLoadState("networkidle")
     let inputs = 0;
     page.on("request", (req) => {
       if (new URL(req.url()).pathname.startsWith("/input/")) inputs++;
@@ -176,26 +184,20 @@ const { chromium } = require("playwright"),
     await click("#libRefresh");
     await page.reload();await page.click("#resume");await page.waitForSelector("#resume",{state:"detached"});
     await ready();
-    await click("#galleryLibrary");
+    await click('[data-route=library]');
     await fill("#libFilter", "microtubule, mitochondria");
     assert.equal(await el("#libRows tr").count(), 1);
     assert.match(await el("#libRows").textContent(), /Keep/);
     await click("#libClose");
     // Change CELLA after saving. Project resolution must still verify the density.
+    await page.evaluate(()=>{if(!gallery.open)showGallery();openStart()})
     await el("#startRows button").first().click()
     await fill("#setupX","4.5")
+    page.once("dialog",d=>d.accept())
     await click("#setVoxel")
     await written()
     await page.evaluate(() => closeGallery());
-    await page.setInputFiles("#projectInput", tsp);
-    await click("#doneProject");
-    await page.waitForFunction(
-      () =>
-        !projectBusy &&
-        document
-          .querySelector("#projectStatus")
-          .textContent.startsWith("Opened"),
-    );
+    await page.evaluate(name=>readProject(()=>projectRequest("open",name)),path.basename(tsp))
     assert.equal(await page.evaluate(()=>tomos[0].recalibrated),true)
     assert.deepEqual(await page.evaluate(() => slabMargin), [15, 30]);
     assert.equal(

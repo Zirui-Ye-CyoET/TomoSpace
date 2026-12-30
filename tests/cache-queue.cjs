@@ -74,7 +74,6 @@ const { chromium } = require("playwright"),
       if (requests.length === 1) await gate;
       await r.continue();
     });
-    await a.check("#startPreload");
     await a.click("#galleryAdd");
     await p.waitForSelector("#files label");
     await p.click("#allFiles");
@@ -100,6 +99,7 @@ const { chromium } = require("playwright"),
     });
     await a.click("#startAll");
     await a.fill("#setupX", "5.25");
+    a.once("dialog",d=>d.accept())
     await a.click("#setVoxel");
     await a.waitForFunction(() =>
       document

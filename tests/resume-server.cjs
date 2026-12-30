@@ -85,7 +85,6 @@ const { chromium } = require("playwright"),
       }
       await r.continue();
     });
-    await a.check("#startPreload");
     await a.click("#galleryAdd");
     await p.waitForSelector("#files label");
     await p.click("#allFiles");
@@ -95,7 +94,7 @@ const { chromium } = require("playwright"),
     await a.waitForFunction(() => !warming);
     await a.click("#startAll");
     await a.fill("#setupInput", "4");
-    await a.fill("#setupTarget", "");
+    await a.uncheck("#resampleGrid");
     await a.click("#setBin");
     await a.click("#startConfirm");
     await a.locator("#galleryGrid button").first().dblclick();

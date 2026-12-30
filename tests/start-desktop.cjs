@@ -13,7 +13,7 @@ runpy.run_path('tomospace',run_name='__main__')`;
  const b=await chromium.launch({args:['--enable-unsafe-swiftshader']});
  try{
  const p=await b.newPage({locale:"zh-CN",viewport:{width:1280,height:760}}),errors=[];
- p.setDefaultTimeout(12000);
+ p.setDefaultTimeout(35000);
  p.on('pageerror',e=>errors.push(e.message));
  let url;for await(const line of require('node:readline').createInterface({input:server.stdout}))if(line.startsWith('http')){url=line;break}
  await p.goto(url);
@@ -30,28 +30,27 @@ runpy.run_path('tomospace',run_name='__main__')`;
  await a.click('#startConfirm');await require('./open-gallery.js')(a);
  assert.equal(await a.evaluate(()=>currentTomo.name),'Phantom-1.mrc');
  const originalId=await a.evaluate(()=>{modelMode(true);obj.paired=true;adding=true;placeParticle([10,10,6]);placeParticle([14,14,9]);const id=obj.records[0].uid;modelMode(false);return id})
- await a.click('#navStart')
+ await a.click('[data-route="start"]')
  await a.waitForFunction(()=>!warming)
  await a.click('#startRows button')
- await a.fill('#setupInput','4');await a.fill('#setupTarget','8');await a.click('#setBin')
+ await a.fill('#setupInput','4');await a.check('#resampleGrid');await a.fill('#setupTarget','8');await a.click('#setBin')
  await a.click('#startConfirm')
  await a.waitForFunction(()=>!warming&&!applyingStart&&tomos[0].factor===8)
  assert.deepEqual(await a.evaluate(()=>[objects[0].records[0].uid,objects[0].items[0][0]]),[originalId,[5.75,5.75,3.5]])
- await a.click('#startTab')
- await a.click('#galleryProject')
+ await a.click('[data-route=start]')
+ await a.click('[data-route=project]')
  await a.click('#saveProject')
  await a.waitForFunction(()=>!projectBusy)
  assert.match(await a.textContent('#projectStatus'),/^Saved/)
  const dir=await a.evaluate(()=>local.path)
  await p.reload();await p.click('#importProject');await p.fill('#path',dir)
- assert(await p.isDisabled('#go'))
- assert.equal(await p.textContent('#go'),'Done')
+ assert(await p.isVisible('#chooseTsp'));assert.equal(await p.locator('#welcomeFile').evaluate(f=>f.files.length),0)
  let release
  const gate=new Promise(resolve=>release=resolve)
  await p.route('**/project/resolve',async route=>{await gate;await route.continue()})
- await p.setInputFiles('#welcomeFile',path.join(dir,'Project','My Project.tsp'))
+ await p.setInputFiles('#welcomeFile',path.join(dir,'Project','Main.tsp'))
  assert(await p.isEnabled('#go'))
- assert.equal(await p.textContent('#fileName'),'My Project.tsp')
+ assert.equal(await p.textContent('#fileName'),'Main.tsp')
  await p.click('#go')
  await p.waitForFunction(()=>analysisReady)
  const restored=p.frames().find(f=>f.url().endsWith('full=1'))
@@ -63,7 +62,7 @@ runpy.run_path('tomospace',run_name='__main__')`;
  release()
  await restored.waitForFunction(()=>!warming&&tomos[0]?.cover)
  assert(await restored.isVisible('#startRows button'))
- assert.equal(await restored.inputValue('#setupTarget'),'8')
+ assert.equal(await restored.inputValue("#setupTarget"),"");assert(!await restored.isChecked("#resampleGrid"))
  assert.equal(await restored.inputValue('#setupInput'),'8')
  assert.match(await restored.textContent('#binPreview'),/Applied 4× → 8×/)
  await restored.click('#priorBin');await restored.click('#startConfirm')

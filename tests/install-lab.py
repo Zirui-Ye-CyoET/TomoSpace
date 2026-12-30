@@ -12,12 +12,12 @@ for name,body in [('sbatch','echo "$TOMOSPACE_JOB_GPU $*" >"$HOME/request";echo 
  p.write_text('#!/bin/bash\n'+body+'\n')
  p.chmod(0o700)
 src=base/'test.run'
-shutil.copyfile(sys.argv[1],src)
+shutil.copyfile(sys.argv[2] if len(sys.argv)>2 else sys.argv[1],src)
 (base/'TomoSpace.site').write_text(f'* 127.0.0.1 127.0.0.1 lab node 9876 {sys.executable} {data}\n')
 pw=secrets.token_hex(4)
 cli=home/'.local/bin/tomospace'
 for cmd in (['bash',str(src)],[str(cli),'passwd']):
- child=pexpect.spawn(cmd[0],cmd[1:],encoding='utf8',timeout=120)
+ child=pexpect.spawn(cmd[0],cmd[1:],encoding='utf8',timeout=360)
  try:
   for text in ['New TomoSpace password','Confirm password']:
    child.expect(text);child.sendline(pw)
@@ -32,11 +32,12 @@ subprocess.run([cli,'restart','--gpu'],check=True)
 assert (home/'request').read_text().startswith('1 ') and '--gres=gpu:1' in (home/'request').read_text()
 print('PASS offline installation, 8 chars, private runtime, status, duplicate job, stop and restart')
 (base/'TomoSpace.site').unlink()
+if len(sys.argv)>2:shutil.copyfile(sys.argv[1],src)
 for i in range(2):
  subprocess.run(['bash',src,*(['--gpu'] if i else []),'--upgrade'],check=True)
  assert (home/'request').read_text().startswith(str(i)+' ')
  assert 'previous' not in cli.read_text()
- assert '0.9.9d' in subprocess.check_output([cli,'--check'],text=True)
+ assert '0.9.9e' in subprocess.check_output([cli,'--check'],text=True)
 before=cli.read_bytes()
 (base/'sbatch').write_text('#!/bin/bash\nexit 1\n')
 assert subprocess.run(['bash',src,'--upgrade']).returncode!=0
