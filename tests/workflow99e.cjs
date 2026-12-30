@@ -22,6 +22,11 @@ function phantom(name){
       const passed=[]
       function ok(condition,name){if(!condition)throw Error(name);passed.push(name)}
       const [a,b]=tomos
+      if(!gallery.open)gallery.show()
+      openStart()
+      ok(!$('#tsBtnAddTomo').getClientRects().length,'only one Start add button')
+      const settings=$('#tsBtnSettings'),box=settings.getBoundingClientRect()
+      ok(settings.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)),'settings unobstructed')
       libSelectedDates.add("Test::20261010")
       $("#libLogic").value="some"
       clearLibrary()
