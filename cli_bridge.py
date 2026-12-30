@@ -7,7 +7,7 @@ import secrets
 import socket
 import threading
 
-VERSION = "0.9.7g"
+VERSION = "0.9.7h"
 LIMIT = 4 * 1024 * 1024
 
 
