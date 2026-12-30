@@ -184,6 +184,8 @@ class Handler(BaseHTTPRequestHandler):
         setup='window.localOutput='+json.dumps(dict(key=TOKEN,streaming=hasattr(self.server,'stream'),desktop=getattr(self.server,'desktop',True),path=str(self.server.destinations[pinned]),defaultPath=str(ROOT),directory=pinned,inputCount=0 if hasattr(self.server,'stream') else self.server.initial_count)).replace('<',r'\u003c')+';'
         self.reply(html.replace('<script>','<script>'+setup,1),'text/html')
     def project_request(self):
+        from urllib.parse import quote
+        import session_store as sessions
         # Never resolve an arbitrary path supplied by a project document.
         root=self.server.destinations[self.headers.get('X-Directory','')]
         folder=feature_folder('Project',root)
@@ -256,7 +258,14 @@ class Handler(BaseHTTPRequestHandler):
                     name=name[8:]
                 if not valid(name):raise ValueError('Invalid project name')
                 with (folder/name).open('rb') as src:
+                    stat=os.fstat(src.fileno())
+                    newer=sessions.newer_copy(archive,folder/name,stat) if folder!=archive else ''
                     self.send_response(200)
+                    self.send_header('X-Revision',sessions.revision(stat))
+                    if folder!=archive and (root/sessions.MARK).is_file():
+                        self.send_header('X-Managed-Session','1')
+                    if newer:
+                        self.send_header('X-Recovery',quote(newer))
                     self.send_header('Content-Type','application/octet-stream')
                     self.send_header('Content-Length',str(os.fstat(src.fileno()).st_size))
                     self.send_header('Cache-Control','no-store')
@@ -266,44 +275,12 @@ class Handler(BaseHTTPRequestHandler):
             if action not in ('save','auto') or size<40:raise ValueError('Invalid project')
             name=unquote(self.headers.get('X-Project',''))
             if not valid(name):raise ValueError('Invalid project name')
-            if action=='auto':
-                folder=archive
-                if not valid(name):raise ValueError('Invalid recovery path')
-            target=folder/name
-            marker=self.rfile.read(37)
-            if not re.fullmatch(b'TSP2[0-9a-f]{32}\\n',marker):raise ValueError('Invalid project header')
-            tmp=archive/(secrets.token_hex(16)+'.tmp')
             try:
-                with tmp.open('xb') as out:
-                    out.write(marker)
-                    remaining=size-len(marker)
-                    while remaining:
-                        block=self.rfile.read(min(remaining,2**20))
-                        if not block:raise ValueError('Incomplete project')
-                        out.write(block)
-                        remaining-=len(block)
-                    out.flush()
-                    os.fsync(out.fileno())
-                if target.exists() and action=='save':
-                    # Keep timestamped backup copies in .recovery without .previous/.older suffixes or 400 marker blocks.
-                    stamp=dt.datetime.now().strftime('%Y%m%d-%H%M%S')
-                    bname=f'{target.stem}-{stamp}.tsp'
-                    bdest=archive/bname
-                    if bdest.resolve()==bdest:
-                        backup=tmp.with_suffix('.bak')
-                        try:
-                            shutil.copyfile(target,backup)
-                            backup.replace(bdest)
-                        finally:backup.unlink(missing_ok=True)
-                    # Prune older timestamped backups for this project stem (keep latest 5)
-                    old_baks=sorted(archive.glob(f'{target.stem}-????????-??????.tsp'),key=lambda f:f.stat().st_mtime_ns,reverse=True)
-                    for stale in old_baks[5:]:
-                        try:stale.unlink()
-                        except OSError:pass
-                tmp.replace(target)
-            finally:tmp.unlink(missing_ok=True)
-            return self.reply(name)
-
+                result=sessions.commit(folder, archive, name, self.rfile, size,
+                                       self.headers.get('X-Revision','new'), action=='auto')
+            except sessions.Conflict as exc:
+                return self.reply(str(exc),code=409)
+            return self.reply(json.dumps(result),'application/json')
 
     def browse_projects(self):
         # Read-only navigation. Never prepare or pin a folder while browsing.
@@ -532,8 +509,24 @@ class Handler(BaseHTTPRequestHandler):
                 if (self.server.guard and not getattr(self.server,'web_owner',False)) or not 0<length<=8*1024*1024:raise ValueError('Invalid library request')
                 data=json.loads(self.rfile.read(length))
                 root=self.server.destinations[self.headers.get('X-Directory','')]
-                with self.server.project_lock:
+                import session_store
+                from contextlib import nullcontext
+                rename=self.path.split('/')[-1] in ('renameFolder','renameDate')
+                with self.server.project_lock, (session_store.writer(feature_folder('Project',root)) if rename else nullcontext()):
+                    active=data.get('activeFile') if rename else None
+                    tracked=None
+                    if active and active.get('directory')==self.headers.get('X-Directory',''):
+                        filename=active['file']
+                        if re.fullmatch(r'[\w .()-]{1,144}\.tsp',filename):
+                            tracked=session_store.check(root/'Project',root/'Project'/filename)
+                            if not tracked.exists() or session_store.revision(tracked.stat())!=active['token']:
+                                raise session_store.Conflict('Session changed on disk. Reopen before renaming.')
                     value=library_store.catalog(self.server,ROOT,root,self.path.split('/')[-1],data)
+                    if tracked:
+                        if not tracked.exists() and 'name' in data:
+                            tracked=session_store.check(root/'Project',root/'Project'/(data['name']+'.tsp'))
+                        if tracked.exists():
+                            value.update(file=tracked.name,revision=session_store.revision(tracked.stat()))
                 return self.reply(json.dumps(value,allow_nan=False),'application/json')
             if self.path.startswith('/project/'):
                 return self.project_request()

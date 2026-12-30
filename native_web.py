@@ -246,7 +246,7 @@ class Gateway:
         if 'Transfer-Encoding' in request.headers or length>9*1024**3:
             return web.Response(status=413)
         headers = {k:v for k,v in request.headers.items() if k.lower() in
-                   ('x-tomospace','x-directory','x-project','content-type','accept-encoding')}
+                   ('x-tomospace','x-directory','x-project','x-revision','content-type','accept-encoding')}
         headers.update(Host='localhost',Origin='http://localhost')
         body = None
         if request.method=='POST':
