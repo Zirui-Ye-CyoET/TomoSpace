@@ -131,12 +131,56 @@ const { chromium } = require("playwright"),
     await a.waitForFunction(()=>detailJob?.value&&detailJob.id.includes('oblique')&&!rvWheelActive&&!viewFrame)
     await a.evaluate(()=>{for(let i=0;i<=12;i++)changeReviewAxis(0,13+i)})
     await a.waitForFunction(()=>!rvWheelActive&&!viewFrame&&detailJob?.value&&reviewNow().pose.angles[0]===25)
+    if(process.env.TS_MOTION)await a.evaluate(()=>window.TS_TEST_GL=true)
     await a.evaluate(()=>chooseView(3));
     await a.waitForFunction(()=>!!serverRay?.value&&!viewFrame);
     assert.equal(await a.evaluate(()=>tomos[0].stack.projection.d),512);
+    if(process.env.TS_MOTION){
+      await a.waitForFunction(()=>serverRay?.value&&!serverRay.inFlight&&!viewFrame)
+      // Deliberately hold the next refinement while the user orbits again.
+      await a.evaluate(()=>{
+        const fn=VolumeAPI.prototype.slice
+        window.motionRequests=0
+        VolumeAPI.prototype.slice=async function(s,signal){
+          if(s.axis==='projection'){
+            window.motionRequests++
+            if(!s.preview&&window.holdHQ)await new Promise(done=>window.releaseHQ=done)
+          }
+          return fn.call(this,s,signal)
+        }
+        window.holdHQ=true
+        tomos[0].stack.angles[1]+=10;queueView()
+      })
+      await a.waitForFunction(()=>!!window.releaseHQ)
+      await a.evaluate(()=>{orbitActive=true;tomos[0].stack.angles[1]+=5;queueView()})
+      await a.waitForFunction(()=>serverRay?.local&&!viewFrame)
+      const start=await a.evaluate(()=>motionRequests)
+      const samples=await a.evaluate(async()=>{
+        const times=[]
+        for(let i=0;i<8;i++){
+          tomos[0].stack.angles[1]+=4;queueView()
+          await new Promise(requestAnimationFrame)
+          if(!serverRay.local)throw Error('Lost motion frame')
+          times.push(performance.now())
+        }
+        return times.map(x=>Math.round(x-times[0]))
+      })
+      console.log('Local motion frame timestamps (ms)',samples)
+      assert.equal(await a.evaluate(()=>motionRequests),start)
+      await a.evaluate(()=>{holdHQ=false;releaseHQ();orbitActive=false;queueView()})
+      await a.waitForFunction(()=>!serverRay.inFlight&&!serverRay.local&&!viewFrame)
+      assert(await a.evaluate(()=>!JSON.parse(serverRay.id).preview))
+    }
     await a.evaluate(()=>chooseView(0));
     await a.evaluate(()=>navigateXY())
     await a.waitForFunction(()=>volume?.streaming&&!gallery.open&&volume._cache.size>=3)
+    if(process.env.TS_MOTION){
+      await a.evaluate(()=>{document.querySelector('#renderStyle').value='volume';render()})
+      await a.waitForFunction(()=>navServerRay?.lastValue)
+      await a.evaluate(()=>{angle+=.3;render()})
+      await a.waitForFunction(()=>views[2].backend?.includes('WebGL2'))
+      await a.waitForFunction(()=>navServerRay?.lastPose===navServerRay?.lastId)
+    }
     console.log("including profile, 3D and Navigate",bytes,"bytes",axes);
     assert.equal(full,0);
     assert(!axes.includes("proxy"));

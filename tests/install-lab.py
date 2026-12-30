@@ -7,7 +7,7 @@ home.mkdir()
 data.mkdir()
 os.environ['HOME']=str(home)
 os.environ['PATH']=str(base)+':'+os.environ['PATH']
-for name,body in [('sbatch','echo 123 >"$HOME/job";echo 123'),('squeue','if [[ -s "$HOME/job" ]];then echo "123 PENDING";fi'),('scancel',': >"$HOME/job"')]:
+for name,body in [('sbatch','echo "$TOMOSPACE_JOB_GPU $*" >"$HOME/request";echo 123 >"$HOME/job";echo 123'),('squeue','if [[ -s "$HOME/job" ]];then echo "123 PENDING";fi'),('scancel',': >"$HOME/job"')]:
  p=base/name
  p.write_text('#!/bin/bash\n'+body+'\n')
  p.chmod(0o700)
@@ -27,12 +27,16 @@ for cmd in (['bash',str(src)],[str(cli),'passwd']):
   print(child.before[-1000:].replace(pw,'REDACTED')); raise
 for cmd in ['status','start','restart','stop','start']:
  subprocess.run([cli,cmd],check=True)
+assert (home/'request').read_text().startswith('0 ') and '--gres' not in (home/'request').read_text()
+subprocess.run([cli,'restart','--gpu'],check=True)
+assert (home/'request').read_text().startswith('1 ') and '--gres=gpu:1' in (home/'request').read_text()
 print('PASS offline installation, 8 chars, private runtime, status, duplicate job, stop and restart')
 (base/'TomoSpace.site').unlink()
 for i in range(2):
- subprocess.run(['bash',src,'--upgrade'],check=True)
+ subprocess.run(['bash',src,*(['--gpu'] if i else []),'--upgrade'],check=True)
+ assert (home/'request').read_text().startswith(str(i)+' ')
  assert 'previous' not in cli.read_text()
- assert '0.9.7g' in subprocess.check_output([cli,'--check'],text=True)
+ assert '0.9.7h' in subprocess.check_output([cli,'--check'],text=True)
 before=cli.read_bytes()
 (base/'sbatch').write_text('#!/bin/bash\nexit 1\n')
 assert subprocess.run(['bash',src,'--upgrade']).returncode!=0
