@@ -1,3 +1,14 @@
+## TomoSpace v0.9.9d · Contextual properties
+
+[Chinese guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.9.9d/guides/TomoSpace-v0.9.9d-zh.md)
+
+- The selected object determines the inspector. Particle sets show diameter in nm and radius in voxels. X spacing is identified for anisotropic grids. A missing calibration leaves voxel editing available. Line width belongs to filaments and membranes. The 3D overview retains its existing 3 px limit.
+- Naming is under More. Use Generate Particles for a versioned handoff or Standalone samples for independent filament picks. Empty objects can change type. Existing geometry retains its type.
+- Spatial selection matches the reference kind. Cleaning Pro and crop review hide unrelated fields. Invalid filament thresholds stop the action. Segment follows brush shape, slab depth and refinement operation. Thumbnail opacity updates without rereading the mask.
+- The project format, model radius storage, renderer, coordinate conversions and server GPU defaults are unchanged. Back up your .tsp before upgrading. Verify the offline installer, then run `bash TomoSpace-v0.9.9d-Offline.run --upgrade` for a managed installation. Check the result on your own cluster.
+
+Checks for v0.9.9d covered the module build, 81 Node tests, 44 Python tests, Chromium with synthetic annotations and v0.9.9c project round trip. See docs/controls-v0.9.9d-zh.md for control coverage. Verify real cluster permissions and physical displays separately. The installer test uses simulated scheduling.
+
 ## TomoSpace v0.9.9c · Simplified workspace
 
 [Chinese deployment and workflow guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.9.9c/guides/TomoSpace-v0.9.9c-zh.md)

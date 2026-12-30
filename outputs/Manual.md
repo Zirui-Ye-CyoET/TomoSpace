@@ -1,4 +1,8 @@
-# TomoSpace 0.9.9c field guide
+# TomoSpace 0.9.9d field guide
+
+- The selected object determines the inspector. Particle sets show diameter in nm and radius in voxels. X spacing is identified for anisotropic grids. A missing calibration leaves voxel editing available. Line width belongs to filaments and membranes. The 3D overview retains its existing 3 px limit.
+- Naming is under More. Use Generate Particles for a versioned handoff or Standalone samples for independent filament picks. Empty objects can change type. Existing geometry retains its type.
+- Spatial selection matches the reference kind. Cleaning Pro and crop review hide unrelated fields. Invalid filament thresholds stop the action. Segment follows brush shape, slab depth and refinement operation. Thumbnail opacity updates without rereading the mask.
 
 - Scale bars use the early transparent style with white lettering and no background panel. Thin outlines remain optional.
 - Use Settings for recovery, layout, theme, cache, shortcuts and Web sign-out. The idle Web Online badge is gone. Pending terminal imports, offline warnings and expired sessions still surface.
@@ -141,11 +145,11 @@ Create a layer before experimenting. History retains up to 100 layer and selecti
 
 ## Annotation workspace in 0.8.0
 
-Press M in Navigate. In Object Properties choose Center only and Pick center, or Tail → Head. Middle-click adds directly. In Pick mode use left clicks. After the tail you can scroll to another depth. Click the head to commit one particle. Escape cancels a draft. Use Flip to swap endpoints. Select Move center, Move head or Move tail and right-click the new position. Review shows XY crops with batch ratings. Double-click to locate. Native Model JSON v2 keeps IDs, QC and named endpoints. Use new filenames when upgrading.
+Press M in Navigate. In Particles choose Center, Axis or Full. Middle-click adds directly. In Pick mode use left clicks. After the tail you can scroll to another depth. Click the head to commit one particle. Escape cancels a draft. Use Flip to swap endpoints. Select Move center, Move head or Move tail and right-click the new position. Review shows XY crops with batch ratings. Double-click to locate. Native Model JSON v2 keeps IDs, QC and named endpoints. Use new filenames when upgrading.
 
 Export particles writes a ZIP for the active object. Accepted only filters the output. Coordinates use loaded XYZ voxel centers. IMOD uses XYZ directly by default. Enable Legacy IMOD XY +0.5 only for previously shifted models. Pair centroid.mod with pairs_InitMOTL.csv. Only directed rows have PEET outputs. all_centers.mod includes center-only particles. The default PEET convention is +Z. Use the legacy +Y option only for stalk initialization. The optional random roll is an initialization and is recorded in radians. Verify polarity, anisotropy and row order with local PEET before research use. General STAR exports carry centers.
 
-Create mask makes approximate spheres. Label to particles previews six-connected centroids in a bounding box of up to 16 million voxels. Inspect before accepting. Refine label uses tiled previews in the crop. Start binning maps model coordinates to voxel centers. Masks stay on their source grid. Save each grid before switching.
+Create mask makes approximate spheres. Use Labels & instances to preview connected regions and extract centers. Inspect before accepting. Refine label uses tiled previews in the crop. Start binning maps model coordinates to voxel centers. Masks stay on their source grid. Save each grid before switching.
 
 Filament tools edit traces, smooth, sample by arc length and form tube masks. Membrane accepts planar XY sections. Loft export needs matching vertex order and counts, one contour per section. The OBJ has open ends. Spatial Selection supports label membership and proximity to curves and lofts. Preview normal suggests a derived axis for a center-only particle. Check the direction before accepting. Recheck derivatives after editing source geometry.
 
