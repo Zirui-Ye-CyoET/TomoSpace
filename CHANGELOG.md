@@ -1,3 +1,12 @@
+## 0.9.8
+
+[Chinese guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.9.8/guides/TomoSpace-v0.9.8-zh.md)
+
+- Progressive local refinement and interactive request priority reduce the visible pause before native rendering. Optional texture tiers and server-only mode support different clients.
+- Studio adds surface lighting, transfer curves, clipping, registered layers, tone sharing, camera bookmarks, keyframes, WebM recording and performance reports.
+- Save all sessions before upgrading. Use `bash TomoSpace-v0.9.8-Offline.run --upgrade` for CPU or `bash TomoSpace-v0.9.8-Offline.run --gpu --upgrade` with site CUDA tooling and permission to allocate a GPU. Offline installation requires Linux x86-64 and CPython 3.12.
+- Local textures are sampled display data. WebM is real-time capture. Verify on target hardware before relying on frame rates.
+
 ## 0.9.7h
 
 **[Chinese installation guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.9.7h/guides/TomoSpace-v0.9.7h-zh.md)** · Save all sessions before upgrading. This release keeps the personal Slurm workflow and previous project formats.
