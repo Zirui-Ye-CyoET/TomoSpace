@@ -41,7 +41,7 @@ async function persistSession(auto,copy){
  if(slice){slice.depth=$('#slImg').value;slice.mode=$('#slMode').value}
  const {active,review,session}=appState.snapshot()
  const rev=session.revision,data=packSession({entries,ui:projectUI(),slabMargin,active:active<0?Math.max(0,review):active,reviewOnly:active<0,reviewIndex:review,layerSerial,sequence,layout:layoutData(),model:modOn,slice,measuring,ruler})
- const raw=new Blob([JSON.stringify({format:'TomoSpace/2',schema:1,appVersion:'0.10.0',annotationSchemaVersion:1,coordinateSystemVersion:1,baseRevision:copy?'new':appState.project.expected(dest,name+'.tsp'),id,name,data})])
+ const raw=new Blob([JSON.stringify({format:'TomoSpace/2',schema:1,appVersion:'0.11.0',annotationSchemaVersion:1,coordinateSystemVersion:1,baseRevision:copy?'new':appState.project.expected(dest,name+'.tsp'),id,name,data})])
  if(raw.size>512*1024*1024)throw Error('Project exceeds 512 MiB. Reduce labels or history.')
  const zip=await new Response(raw.stream().pipeThrough(new CompressionStream('gzip'))).blob()
  const blob=new Blob(['TSP2'+id+'\n',zip],{type:'application/octet-stream'})
