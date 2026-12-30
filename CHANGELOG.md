@@ -1,3 +1,10 @@
+## v0.9.7g
+
+- Separate session removal and Library deletion, add cross-page undo/redo and preserve staging. Fix tag suggestions.
+- Manage volume links and batch-calibrate compatible masks using each original grid.
+- Stream oblique frames while dragging, cache repeated slices and distinguish motion previews from settled projections. Honor remote slab projection modes.
+- Stage independent installation directories, reuse managed settings and restore previous launcher on failed submission. Provide both .run and wrapped offline formats.
+
 ## v0.9.7f
 
 - Fix Gallery card vertical row overlap, switch card plates to 1:1 aspect ratio, and preserve distinguishing filename suffixes with middle-ellipsis formatting.

@@ -1,3 +1,7 @@
+## v0.9.7g
+
+Imported the supplied 0.9.7f client. Session and Gallery removals share history, Library remains project scoped. Mask overrides are project-only for Apply all. The server shader and oblique ABI require a fresh build. Use bash build-ray.sh before testing the checkout. Run tests/workspace-g.cjs, tests/server-frames.cjs with TS_BENCH=1 and tests/install-lab.py with the offline installer in addition to the standard suite. Offline upgrades reuse the existing personal site path for compatibility. Live Slurm, TLS, GPU and dense laboratory volumes still need site validation.
+
 ## v0.9.7e · Personal lab deployment
 
 Per-owner HTTPS installers, scoped home and share browsing, Linux annotation picker, project and date sessions, mask overlay and boundary review. Test locally with tests/web-smoke.sh, tests/cleaning.cjs, tests/cli.cjs and tests/test_workspace_e.py. Validated via synthetic inputs and simulated Slurm. Live scheduler, proxy routes, individual certificates and large real masks still need site checks. Keep each account on a separate trusted hostname.
