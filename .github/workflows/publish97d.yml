@@ -1,0 +1,28 @@
+name: Package TomoSpace v0.9.7d
+on:
+  push:
+    branches: [release-assets/v0.9.7d]
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: eb8986ddfeed2cb04c512433256682f2b82dfc7b
+          persist-credentials: false
+      - name: Build verified assets
+        run: |
+          python3 scripts/package.py
+          cd packages
+          echo '63e217bc3a0dab5efe1714c4f9baadf13d13bf1ec5d8cfc24a90b4a5e63ddec1  TomoSpace-v0.9.7d-Server.tar.gz
+          951e5918116e26a3dd31cc05d29f8037b4e4481d3554b249a23b99ec13fff879  TomoSpace-v0.9.7d-Workstation.zip' | sha256sum -c -
+      - name: Attach to the matching draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh release view v0.9.7d --json isDraft,targetCommitish --jq 'select(.isDraft).targetCommitish')" = "$(git rev-parse HEAD)"
+          git archive --format=tar.gz --prefix=TomoSpace-v0.9.7d/ -o TomoSpace-v0.9.7d-source.tar.gz HEAD -- . ':!packages'
+          gh release upload v0.9.7d packages/TomoSpace-v0.9.7d-Workstation.zip packages/TomoSpace-v0.9.7d-Server.tar.gz packages/SHA256SUMS-v0.9.7d.txt guides/TomoSpace-v0.9.7d-zh.md TomoSpace-v0.9.7d-source.tar.gz
