@@ -2,8 +2,8 @@
   const focus=()=>{
     modelMode(true);
     if(!modOn)return;
-    if(!obj||obj.type||obj.locked||obj.handoffSource){
-      let target=objects.find(o=>!o.type&&!o.locked&&!o.handoffSource);
+    if(!obj||obj.type||obj.locked||!Workspace99.live(obj)){
+      let target=objects.find(o=>!o.type&&!o.locked&&Workspace99.live(o));
       if(!target){
         modRemember();
         target=Runtime.identify(demoObject('Picks',0,typeColors[0],6,[]));
@@ -21,10 +21,10 @@
     try{
       if(!source||source.sentFrom||source.starDoc||source.type===2||source.locked||!source.items.length)throw Error('Select a sampled trace or points.');
       Runtime.identify(source);
-      const previous=objects.filter(o=>o.sentFrom===source.uid).at(-1);
+      const previous=objects.filter(o=>!o.archived&&o.sentFrom===source.uid).at(-1);
       let replace=false;
       if(previous){
-        const dialog=deskDialog('handoffChoice','Send to Particles','<p>Update replaces the last set, including reviews and manual edits. Append keeps both sets.</p><div></div>');
+        const dialog=deskDialog('handoffChoice','Send to Particles','<p>Update archives the current set. Only exact matches retain review decisions. Changed points need review. Append keeps both sets active.</p><div></div>');
         const choice=await new Promise(resolve=>{
           for(const [label,value] of [['Cancel',''],['Append as New Set','append'],['Update Existing','update']])
             dialog.lastElementChild.append(deskButton(label,()=>dialog.close(value)));
@@ -39,14 +39,18 @@
       if(obj!==source||owner!==currentTomo||rev!==modelRevision)throw Error('Selection changed. Retry.');
       const copy=source.type?_sampleFilamentsToParticles(source.items.map((_,i)=>i),true):structuredClone(source);
       delete copy.handoffSource;
-      const version=(previous?.sentRevision||0)+1;
-      Object.assign(copy,{uid:Runtime.annotationId(),sentFrom:source.uid,sentRevision:version,shown:true,name:source.name+' · Picks '+version});
+      const version=1+objects.reduce((n,o)=>o.sentFrom===source.uid?Math.max(n,o.sentRevision||0):n,0);
+      Object.assign(copy,{uid:Runtime.annotationId(),sourceGeometry:Workspace99.fingerprint(source),sampleStepNm:source.type?$("#annStep").valueAsNumber:null,sentFrom:source.uid,sentRevision:version,shown:true,name:source.name+' · Picks '+version});
       copy.records.forEach(r=>Object.assign(r,{source_type:'model',source_object_uid:source.uid,
         source_instance_uid:r.parent||r.uid,source_revision:version,uid:Runtime.annotationId()}));
+      if(replace){
+        const n=Workspace99.reconcile(previous,copy)
+        if(!confirm(n+' exact matches · '+(copy.items.length-n)+' to review · '+(previous.items.length-n)+' unmatched previous picks. Archive previous set and continue?'))return
+      }
       modRemember();
       if(!source.type){source.handoffSource=true;source.shown=false}
-      if(replace)objects.splice(objects.indexOf(previous),1,copy);
-      else objects.push(copy);
+      if(replace){previous.archived=true;previous.shown=false}
+      objects.push(copy);
       modChoose(copy,0,false);
       focus();
       modelStatus.textContent='Sent '+copy.items.length+' particles.';

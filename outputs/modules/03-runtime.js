@@ -2152,8 +2152,9 @@ var Runtime = (function(exports) {
       });
       let row = 0;
       ctx.objects.forEach((o, objectIndex) => {
-        if (o.type) return;
+        if (o.type||!Workspace99.live(o)) return;
         o.items.forEach(([xyz2], instanceIndex) => {
+          if(!Workspace99.included(o,o.records?.[instanceIndex]))return;
           row++;
           const parentXYZ = xyz2.map((n, i) => n + offset[i]);
           ctx.items.forEach(({ bounds }, j) => {
@@ -2228,7 +2229,7 @@ var Runtime = (function(exports) {
     }
     const {starValue}=ScientificIO;
     function encodeStar(version){
-      return ScientificIO.encodeStar(version,ctx.objects,ctx.D,ctx.$("#starTomo").value.trim() || modelStem(),version===5?starSpacing():null);
+      return ScientificIO.encodeStar(version,Workspace99.exportModels(ctx.objects),ctx.D,ctx.$("#starTomo").value.trim() || modelStem(),version===5?starSpacing():null);
     }
     const readStar=text=>ScientificIO.readStar(text,modelStem());
     function starModel(star, tomo) {

@@ -1,0 +1,24 @@
+#lab99{width:min(1120px,94vw);height:min(790px,91vh);padding:0;background:#111820;color:#d6e1ec;border:1px solid #344659;border-radius:10px;font:13px/1.45 system-ui;font-variant-numeric:tabular-nums}
+#lab99::backdrop{background:#040810ae}
+#lab99[open]{display:flex;flex-direction:column}
+#lab99 header,#lab99 footer,#lab99 .tools99{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:10px 14px;border-bottom:1px solid #283543}
+#lab99 header{background:#192431}#lab99 header b{font-size:15px;margin-right:auto}
+#lab99 footer{color:#7cd9c9;background:#15222c;margin-top:auto;overflow-wrap:anywhere}
+#lab99 .body99{overflow:auto;flex:1}
+#lab99 :is(button,select,input){font:inherit;border-radius:5px;width:auto;min-width:0;max-width:215px;height:30px;padding:3px 8px;color:#dce9f4;background:#212e3c;border:1px solid #394857}
+#lab99 input[type=number]{width:74px}
+#lab99 button{cursor:pointer}#lab99 button:hover,#lab99 button.on{background:#16413e;border-color:#59cbb6;color:#9efce9}
+#lab99 button:disabled{opacity:.4}
+#lab99 label{display:inline-flex;align-items:center;gap:5px;color:#acbac8}
+#lab99 .cards99{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;padding:12px}
+#lab99 .cards99 button{height:auto;max-width:none;text-align:left;white-space:normal;padding:9px;overflow-wrap:anywhere}
+#lab99 .cards99 canvas{width:100%;display:block;margin-bottom:6px}
+#lab99 table{width:100%;border-collapse:collapse;text-align:left}#lab99 :is(td,th){padding:7px 12px;border-bottom:1px solid #263341}
+#lab99 th{position:sticky;top:0;background:#192431}#lab99 tr.on{background:#194440}
+#lab99 .sheet99{margin:12px;padding:14px;background:#17222d;border-radius:7px;overflow-wrap:anywhere}
+#lab99 .sheet99 canvas{width:100%;display:block;background:#080f16;margin:9px 0}
+#lab99 small{color:#acc0d0}#lab99 [hidden]{display:none!important}
+#lab99 .notice99{padding:8px 14px;color:#efc574}
+#lab99 canvas,#lab99 header,#lab99 footer{position:static;inset:auto;height:auto;transform:none}
+#lab99 .cards99 canvas{min-width:0;aspect-ratio:1}
+#lab99 .sheet99 canvas{max-height:410px;object-fit:fill}

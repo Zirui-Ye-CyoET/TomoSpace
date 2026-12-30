@@ -293,9 +293,34 @@ $("#annRun").onclick = async () => {
       count = 0;
     const islands=["Keep largest","Remove islands"].includes(op);
     const minimum=$("#islandSize").valueAsNumber;
-    if(islands && lengths(box).reduce((x,y)=>x*y,1)>16777216)throw Error("Crop to 16 Mvox or less for connected components.");
     if(op==="Remove islands"&&(!Number.isSafeInteger(minimum)||minimum<1))throw Error("Enter a positive minimum size.");
-    for (const [a, b] of islands?[box]:Runtime.maskTiles(box)) {
+    if(islands){
+      const [w,h]=lengths(box),c=LabGeometry.components(box,metric())
+      for(const [lo,hi] of LabGeometry.slabs(box)){
+        segMsg("Analyzing components · plane "+lo[2])
+        await new Promise(resolve=>setTimeout(resolve,0))
+        if(!segActive||activeLayer!==m||version!==paintRevision||String(box)!==String(viewBox()))throw Error("Preview canceled.")
+        const v=selectionGrid(lo,hi,lengths([lo,hi]),m)
+        for(let z=lo[2],i=0;z<hi[2];z++,i+=w*h)c.add(v.subarray(i,i+w*h),z)
+      }
+      const {runs,items}=c.finish()
+      const keep=new Set((op==="Keep largest"?items.slice(0,1):items.filter(x=>x.n>=minimum)).map(x=>x.id))
+      const mask=new Uint8Array(w*h)
+      for(let i=0;i<runs.length;){
+        const z=runs[i].z
+        let changed=false
+        mask.fill(0)
+        while(i<runs.length&&runs[i].z===z){
+          const r=runs[i++],j=(r.y-box[0][1])*w-box[0][0]
+          if(!keep.has(r.id)){mask.fill(1,j+r.a,j+r.b);changed=true}
+        }
+        if(changed){
+          const s=planeStroke(mask,[0,1,2],z,box,op)
+          s.erase=true;out.push(s);bytes+=s.bits.length
+          if(bytes>96000000||out.length>30000)throw Error("Preview too large. Crop or isolate an instance.")
+        }
+      }
+    }else for (const [a,b] of Runtime.maskTiles(box)) {
       if (count++ % 4 === 0) {
         segMsg("Preview · block " + count);
         await new Promise((r) => setTimeout(r, 0));
@@ -309,12 +334,11 @@ $("#annRun").onclick = async () => {
           return;
         }
       }
-      const lo = islands?a:a.map((x, k) => Math.max(box[0][k], x - halo)),
-        hi = islands?b:b.map((x, k) => Math.min(box[1][k], x + halo)),
+      const lo = a.map((x, k) => Math.max(box[0][k], x - halo)),
+        hi = b.map((x, k) => Math.min(box[1][k], x + halo)),
         size = lengths([lo, hi]);
       const before = selectionGrid(lo, hi, size, m),
-        after = islands?ModelAnalysis.islands(before,size,minimum,op==="Keep largest"):
-          op === "Density range"
+        after = op === "Density range"
             ? null
             : Runtime.refineMask(
                 before,

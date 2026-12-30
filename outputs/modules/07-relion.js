@@ -464,7 +464,7 @@ function splitPicks(picks,bake){
     files.push([stem+'_patched.star',patch.text],[stem+'_manifest.json',JSON.stringify(patchManifest(doc,batch,bake),null,2)]);
   }
   fresh.forEach((rows,i)=>{
-    if(rows.length)files.push([i?'new_particles.star':'new_centers.star',ScientificIO.relWrite(rows,5)]);
+    for(const [prefix,batch] of Workspace99.batches(rows))files.push([prefix+(i?'new_particles.star':'new_centers.star'),ScientificIO.relWrite(batch,5)]);
   });
   return files;
 }
@@ -494,17 +494,16 @@ function relBuild(review={}) {
   for (const [name, { t, grid }] of relGrids()) {
     const models = $("#relScope").value === "object" ? [obj] : relModels(t);
     models
-      .filter((o) => !o.type&&!o.handoffSource)
+      .filter((o) => !o.type&&Workspace99.live(o))
       .forEach((o, j) => {
         Runtime.identify(o).records.forEach((r, i) => {
-          if(r.excluded)return;
-          if (qc && (r.qc || "Unreviewed") !== qc) return;
+          if(!Workspace99.included(o,r,qc))return;
           const { center, frame } = relPose(...onSource(t,r,o.items[i][0]));
           const pos = grid.encode(center, version);
           if(!frame&&$('#ioMissing').value==='omit')return;
           const oriented=frame?grid.transform(frame):$('#ioMissing').value==='zero'?Runtime.relMatrix([0,0,0]):null;
           groups[+!!oriented].push({
-            grid,center,rec:r,doc:r.starId&&r.starId===o.starDoc?.id?o.starDoc:null,index:r.starIndex,
+            grid,center,setId:o.uid,rec:r,doc:r.starId&&r.starId===o.starDoc?.id?o.starDoc:null,index:r.starIndex,
             name,
             pos,
             cls: r.cls ?? o.starClass ?? j + 1,
@@ -524,6 +523,14 @@ function relBuild(review={}) {
   const sources=new Map(imported.map(x=>[x.doc.id,x.doc]));
   const compatible=all.length&&imported.length===all.length&&sources.size===1&&all.every(x=>x.rec.starVersion===version);
   if(!all.length)throw Error('No matching particles');
+  const seen=new Set()
+  for(const x of imported){
+    const id=JSON.stringify([x.doc.id,x.index])
+    if(seen.has(id))throw Error('Duplicate source row. Select one revision or remove copied rows.')
+    seen.add(id)
+  }
+  review.rejected=all.filter(x=>x.rec.qc==='Rejected').length
+  $('#labAudit').textContent=all.length+' included · '+review.rejected+' rejected · '+groups[0].length+' centers only · '+all.filter(x=>x.tubeId!=null).length+' helical'
   const layout=$('#ioLayout').value;
   const mixed=layout==='normal'&&imported.length&&(imported.length!==all.length||sources.size>1);
   if(mixed){
@@ -597,11 +604,8 @@ function relBuild(review={}) {
   }
   $('#ioDiff').textContent='New table · '+all.length+' rows · source metadata omitted · display centers (offsets applied)';
   groups.forEach((rows, i) => {
-    if (rows.length)
-      files.push([
-        i ? "particles.star" : "centers.star",
-        Runtime.relWrite(rows, version, starValue),
-      ]);
+    for(const [prefix,batch] of Workspace99.batches(rows))
+      files.push([prefix+(i?'particles.star':'centers.star'),Runtime.relWrite(batch,version,starValue)]);
   });
   if (!files.length) throw Error("No matching particles");
   $("#relText").hidden = false;
@@ -626,6 +630,7 @@ $("#relSave").onclick = () =>
       dir = directoryKey,
       src = volume,
       target = chosen;
+    if(review.rejected&&!confirm(review.rejected+' rejected reviews are included. Export them?'))return
     if(review.mixed){
       let split,problem;
       try{split=review.split()}catch(e){problem=e.message}

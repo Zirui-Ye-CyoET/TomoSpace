@@ -1,7 +1,7 @@
 const ParticleStyle=(()=>{
   const cache=new WeakMap(),legend=$('#staLegend'),mode=$('#staColor');
   let hidden=new Set(),owner,revision,colors=new WeakMap();
-  const sets=()=>objects.filter(o=>!o.type&&!o.handoffSource);
+  const sets=()=>objects.filter(o=>!o.type&&Workspace99.live(o));
   function metadata(o,r){
     const doc=o.starDoc;
     const imported=!!doc&&doc.id===r.starId&&Number.isInteger(r.starIndex);

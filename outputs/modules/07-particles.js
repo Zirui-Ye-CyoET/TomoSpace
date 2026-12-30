@@ -140,11 +140,11 @@ for (const v of [...views.filter((v) => v.a), oblique])
         if (modOn && annDraft) modPaint();
       });
   });
-function annThumb(p, [i, j, k], title, frame = null) {
+function annThumb(p, [i, j, k], title, frame = null, scale = null) {
   const c = document.createElement("canvas"),
     n = (c.width = c.height = 80),
     g = c.getContext("2d");
-  const s = Math.max(16, 2 * obj.size) / 40;
+  const s = scale ?? Math.max(16, 2 * obj.size) / 40;
   function paintOverlay() {
     g.fillStyle = "#8af8dc";
     g.font = "bold 11px monospace";
@@ -183,12 +183,12 @@ function annThumb(p, [i, j, k], title, frame = null) {
       voxel(volume, x * volume.stride[0] + y * volume.stride[1] + z * volume.stride[2]),
     );
     if (volume.streaming && currentTomo && currentTomo.index != null && typeof window.fetchSubvolume === "function") {
-      const half = Math.ceil(42 * s) + 2;
+      const half = Math.ceil(42*s*(frame?Math.max(...[0,1,2].map(k=>Math.abs(frame[i][k])+Math.abs(frame[j][k]))):1)) + 2;
       const x0 = Math.max(0, Math.floor(p[0] - half)), x1 = Math.min(D[0], Math.ceil(p[0] + half));
       const y0 = Math.max(0, Math.floor(p[1] - half)), y1 = Math.min(D[1], Math.ceil(p[1] + half));
       const z0 = Math.max(0, Math.floor(p[2] - half)), z1 = Math.min(D[2], Math.ceil(p[2] + half));
       const tomoSnap = currentTomo;
-      window.fetchSubvolume(tomoSnap, x0, x1, y0, y1, z0, z1).then((box) => {
+      window.fetchSubvolume(volume.entry || tomoSnap, x0, x1, y0, y1, z0, z1).then((box) => {
         if (!box || currentTomo !== tomoSnap || !c.isConnected) return;
         paintFrom((x, y, z) => {
           const ix = x - box.x0, iy = y - box.y0, iz = z - box.z0;
@@ -424,6 +424,8 @@ $("#annRatings").onclick = (e) => {
   modelUI();
 };
 async function particleBundle(o, accepted, random) {
+  if(!Workspace99.live(o))throw Error('Select the active particle set.')
+  if(!accepted&&Workspace99.audit([o]).rejected&&!confirm('Include rejected reviews in this bundle?'))throw Error('Export cancelled.')
   const { rows, directed, motl, axes, coords } = Runtime.particleTables(
     o,
     metric(),

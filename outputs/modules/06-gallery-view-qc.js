@@ -2376,9 +2376,13 @@ $('#starLoad').onclick=()=>{
 }
 async function saveModel(format){
  if(currentTomo?.variant&&['r3','r5'].includes(format)){modelStatus.textContent="Use RELION · STA for original-grid coordinates.";return}
+ if(format!=='native'){
+  const a=Workspace99.audit(objects)
+  if(a.rejected&&!confirm(a.exported+' included particles, including '+a.rejected+' rejected reviews. Continue?'))return
+ }
  const name=modelStem()+({mod:'.mod',r3:'.relion3.star',r5:'.relion5.star',native:'.model.json'})[format],rev=modelRevision
  try{
-  const blob=format==='mod'?encodeMod(objects,$('#modHalf').checked):format==='native'?new Blob([nativeModel()],{type:'application/json'}):encodeStar(format==='r5'?5:3)
+  const blob=format==='mod'?encodeMod(Workspace99.exportModels(objects),$('#modHalf').checked):format==='native'?new Blob([nativeModel()],{type:'application/json'}):encodeStar(format==='r5'?5:3)
   const coords=format!=='native'&&items.length?particleCoordinates():null
   const companion=file=>new Blob([JSON.stringify({...coords,modelFile:file})],{type:'application/json'})
   if(!chosen&&!serverActive()){
