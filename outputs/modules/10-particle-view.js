@@ -2,12 +2,16 @@
   const dlg = deskDialog(
     "particles81",
     "View particles",
-    '<div class="deskPanes"><section><div class="line"></div><canvas></canvas></section><section><div class="line">3D overview · <b style="color:#E06C75">X</b><b style="color:#56B6C2">Y</b><b style="color:#61AFEF">Z</b> · Center-only picks have no arrows</div><canvas></canvas></section></div><output></output><p>Click to select · Ctrl / Shift adds · Drag to box-select · Right drag to rotate · Middle drag to pan · Wheel to zoom · Ctrl + ← / → switches view · Delete removes selected picks · Ctrl+Z undoes</p>',
+    '<div class="deskPanes"><section><div class="line"></div><canvas></canvas></section><section><div class="line">3D overview · <b style="color:#E06C75">X</b><b style="color:#56B6C2">Y</b><b style="color:#61AFEF">Z</b> · Center-only picks have no arrows</div><canvas></canvas></section></div><output></output><p>Click to select · Ctrl / Shift adds · Left drag to rotate in 3D · Shift + drag to box-select · Middle drag to pan · Wheel to zoom · Ctrl + ← / → switches view · Delete removes selected picks · Ctrl+Z undoes</p>',
   );
   const tools = dlg.firstChild.children[1],
     note = dlg.querySelector("output");
   const leftMode = deskSelect(["XY", "XZ", "YZ", "3D"], 3);
   leftMode.id = "particlePlane";
+  const gesture=deskSelect(['Orbit','Box select'],0);
+  gesture.id='particleGesture';
+  gesture.title='3D left drag action';
+  tools.append(gesture);
   const slider = document.createElement("input");
   slider.type = "range";
   slider.min = 0;
@@ -299,6 +303,9 @@
   );
   for (const panel of panels) {
     const { c } = panel;
+    c.style.touchAction='none';
+    c.style.overscrollBehavior='contain';
+    c.onauxclick=e=>e.preventDefault();
     c.oncontextmenu = (e) => e.preventDefault();
     c.onwheel = (e) => {
       e.preventDefault();
@@ -310,9 +317,13 @@
       update();
     };
     c.onpointerdown = (e) => {
+      e.preventDefault();
+      if(dragInfo||e.button>2)return;
       c.setPointerCapture(e.pointerId);
       dragInfo = {
         panel,
+        id:e.pointerId,
+        orbit:e.button===0&&(panel.i||leftMode.selectedIndex===3)&&!gesture.selectedIndex&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey,
         button: e.button,
         x: e.offsetX,
         y: e.offsetY,
@@ -329,7 +340,11 @@
         return;
       }
       const d = dragInfo;
-      if (!d || d.panel !== panel) return;
+      if (!d || d.panel !== panel||d.id!==e.pointerId) return;
+      if(d.orbit&&d.button===0){
+        if(Math.hypot(e.offsetX-d.x,e.offsetY-d.y)<4)return;
+        d.button=2;
+      }
       const dx = e.offsetX - d.u,
         dy = e.offsetY - d.v;
       d.u = e.offsetX;
@@ -344,12 +359,14 @@
       }
       update();
     };
-    c.onpointercancel = () => {
+    c.onlostpointercapture=c.onpointercancel = e => {
+      if(dragInfo?.id!==e.pointerId)return;
       dragInfo = null;
       update();
     };
     c.onpointerup = (e) => {
       const d = dragInfo;
+      if(d?.id!==e.pointerId)return;
       dragInfo = null;
       if (!d || d.button !== 0) return;
       const u = e.offsetX,
