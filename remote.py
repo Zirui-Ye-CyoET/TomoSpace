@@ -27,6 +27,32 @@ def layout(f):
     raise ValueError("Unsupported or incomplete MRC")
 
 
+def texture_tile(raw, lay, body):
+    """Bounded XYZ display bricks. Never build a second full volume."""
+    grid=raw.transpose(lay[3])
+    box=body['tile']
+    fmt=body.get('encoding','r8')
+    if (not isinstance(box,list) or len(box)!=6 or any(type(x)!=int for x in box)
+            or not all(0<=a<b<=n for a,b,n in zip(box,box[3:],grid.shape[::-1]))
+            or fmt not in ('r8','f16','mask')):
+        raise ValueError('Invalid texture brick')
+    x,y,z,X,Y,Z=box
+    if (X-x)*(Y-y)*(Z-z)>8388608:
+        raise ValueError('Texture brick exceeds 8 M voxels')
+    v=grid[z:Z,y:Y,x:X]
+    if fmt=='mask':
+        out=np.asarray(np.isfinite(v)&(v>0),dtype='u1')*255
+    else:
+        low,high=cinema.limits(grid)
+        with np.errstate(all='ignore'):
+            a=(v.astype('f4')-low)/(high-low)
+            if fmt=='f16':
+                out=np.where(np.isfinite(a),np.clip(a,-65000,65000),-65504).astype('<f2')
+            else:
+                out=np.where(np.isfinite(a),np.rint(np.clip(a,0,1)*254)+1,0).astype('u1')
+    return dict(tile=box,shape=list(grid.shape[::-1]),encoding=fmt),out.tobytes()
+
+
 def motion_texture(raw, lay, mask=None, budget=24):
     """Bounded, display-only R8 texture. Reserve zero for missing density."""
     a=raw.transpose(lay[3])
@@ -496,6 +522,13 @@ class Stream:
                         if body.get('maskStamp') and body['maskStamp']!=lib.stamp(mask_info):
                             raise ValueError('Mask changed. Reload the mask.')
                         key+=(mask_version,)
+            if body['axis']=='texture3d' and 'tile' in body:
+                if not body.get('stamp') or body.get('maskIndex') is not None:
+                    raise ValueError('A versioned source is required for texture bricks')
+                result=texture_tile(raw,lay,body)
+                if lib.identity(os.fstat(f.fileno()))!=version:
+                    raise ValueError('File changed during read')
+                return result,False
             if body['axis']=='projection':
                 key+=(body.get('preview') is True,body.get('method','volume'),body['w'],body['h'],json.dumps(body['camera']),json.dumps(body['window']),json.dumps(body.get('rawBand')),json.dumps(body.get('origin')),json.dumps(body.get('bounds')),body.get('maskIndex'),body.get('weight',-1))
             if body['axis']=='oblique':
