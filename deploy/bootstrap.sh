@@ -58,10 +58,10 @@ export TOMOSPACE_PYTHON="$venv/bin/python"
 if [[ -d "$tmp/wheels" ]]; then
     "$py" -I -c 'import sys,platform;sys.exit(sys.version_info[:2]!=(3,12) or platform.machine()!="x86_64")' || die "Offline bundle requires x86-64 Python 3.12. Try the online installer."
     [[ -x "$TOMOSPACE_PYTHON" ]] || "$py" -I -m venv "$venv"
-    "$TOMOSPACE_PYTHON" -I -m pip --isolated install --no-index --disable-pip-version-check --find-links "$tmp/wheels" numpy scipy aiohttp
+    "$TOMOSPACE_PYTHON" -I -m pip --isolated install --no-index --disable-pip-version-check --find-links "$tmp/wheels" numpy scipy aiohttp nodejs-wheel-binaries==24.19.0
 else
     [[ -x "$TOMOSPACE_PYTHON" ]] || "$py" -I -m venv --system-site-packages "$venv"
-    "$TOMOSPACE_PYTHON" -I -m pip --isolated install --disable-pip-version-check --only-binary=:all: --timeout 20 --retries 1 numpy scipy 'aiohttp>=3.12,<4'
+    "$TOMOSPACE_PYTHON" -I -m pip --isolated install --disable-pip-version-check --only-binary=:all: --timeout 20 --retries 1 numpy scipy 'aiohttp>=3.12,<4' nodejs-wheel-binaries==24.19.0
 fi
 echo "[3/4] Installing and configuring HTTPS"
 dest="$HOME/.local/lib/tomospace-web-0.11.0"

@@ -14,6 +14,22 @@ except ImportError as exc:
     sys.exit(f"Python dependency unavailable: {exc}. Use Python 3 with SQLite support.")
 import argparse, secrets, shutil, subprocess, webbrowser
 
+def particle_command(args):
+    if args[:1]==['--profile']:
+        args=args[2:]
+    while args and args[0] in ('--system','--cli'):
+        args=args[1:]
+    if not args or args[0]!='convert':
+        return
+    from sysconfig import get_path
+    bundled=Path(get_path('purelib'))/'nodejs_wheel/bin/node'
+    node=str(bundled) if bundled.is_file() else shutil.which('node')
+    if not node:
+        sys.exit('Use the offline web package, Node.js 20+ or Particle Converter on the welcome screen.')
+    os.execv(node,[node, str(APP/'outputs/modules/02e-convert.js'),*args[1:]])
+
+particle_command(sys.argv[1:])
+
 # Keep the original Tk dialog in a separate process, on its main thread.
 def pick(kind):
     if shutil.which("zenity"):
