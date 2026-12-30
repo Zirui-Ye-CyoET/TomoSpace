@@ -538,7 +538,8 @@ function* sampleSlice(v,preview,native=false){
  const x0=.5*w/W-.5-Math.floor(w/2),y0=h-.5-.5*h/H-Math.floor(h/2)
  const dx=w/W,dy=h/H
  if(volume?.streaming&&volume.entry&&local?.key){
-  const fastMode=interactive||preview
+  const localGrid=Motion3D.native(volume.entry)
+  const fastMode=!localGrid&&(interactive||preview)
   const cap=Math.min(fastMode?768:1800,Math.floor(Math.sqrt((fastMode?1800000:16000000)/count)))
   const scaleCap=Math.min(1,cap/Math.max(1,W,H))
   const reqW=Math.min(1800,Math.max(1,Math.round(W*scaleCap))),reqH=Math.min(1800,Math.max(1,Math.round(H*scaleCap))),reqC=Math.min(99,Math.max(1,count))
@@ -546,13 +547,13 @@ function* sampleSlice(v,preview,native=false){
   const rx0=.5*w/reqW-.5-Math.floor(w/2),ry0=h-.5-.5*h/reqH-Math.floor(h/2)
   const origin=C.map((c,idx)=>c+rx0*A[idx]+ry0*B[idx])
   const basis=[0,1,2].map(idx=>[A[idx]*rdx,-B[idx]*rdy,N[idx],origin[idx]])
-  const qMode=fastMode?'display8':'float'
+  const qMode=fastMode||localGrid&&!localGrid.roi&&!(typeof filterActive==='function'&&filterActive())?'display8':'float'
   const obKey=JSON.stringify([volume.entry.index,volume.entry.stamp,mode,qMode,reqW,reqH,reqC,basis.map(r=>r.map(n=>+n.toFixed(4)))])
   const launchNavOblique=(req)=>{
    v._obInFlight=true
    v._obKey=req.obKey
    const started=performance.now(),ctrl=v._obCtrl=new AbortController()
-   v._obPromise=new window.VolumeAPI(local.key).slice({index:req.entry.index,stamp:req.entry.stamp,axis:'oblique',proj:req.mode,rawOnly:true,quality:req.qMode,pos:null,radius:0,basis:req.basis,w:req.reqW,h:req.reqH,count:req.reqC},ctrl.signal)
+   v._obPromise=new window.VolumeAPI(local.key).slice({index:req.entry.index,stamp:req.entry.stamp,axis:'oblique',localDisplay:true,proj:req.mode,rawOnly:true,quality:req.qMode,pos:null,radius:0,basis:req.basis,w:req.reqW,h:req.reqH,count:req.reqC},ctrl.signal)
     .then(async res=>{
      const hdr=JSON.parse(res.headers.get('X-Plane')||'{}')
      const ab=await res.arrayBuffer()

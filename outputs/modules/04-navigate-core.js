@@ -2080,6 +2080,24 @@ function paintNavServerRay(v,w,h,lo,hi,units,m,right,down,toward){
  globalThis.Studio98?.decorate(hq,currentTomo)
  hq.maskStamp=maskIndex!=null?serverMask.stamp:null
  const pose=JSON.stringify(hq)
+ if(!state.cuda)Motion3D.warm(hq,directoryKey)
+ const client=Motion3D.native(hq)
+ if(client&&!state.cuda&&Motion3D.paint(hq,v.g,w,h,state.refine===pose)){
+  state.queue.local()
+  v.backend=client.backend+' · Full '+(client.half?'F16':'R8')+(client.roi?' · ROI':'')
+  if(state.clientPose!==pose){
+   state.clientPose=pose
+   clearTimeout(state.hqTimer)
+   state.hqTimer=setTimeout(()=>{
+    if(rayCurrent(state)&&state.clientPose===pose){
+     state.refine=pose
+     if(state.panel)state.panel.redraw();else render(4)
+    }
+   },65)
+  }
+  return D.slice()
+ }
+ state.clientPose=null
  const moving=state.lastId!==pose
  const refine=state.refine===pose
  const localFrame=moving&&!state.cuda&&Motion3D.paint(hq,v.g,w,h,refine)
@@ -2095,7 +2113,7 @@ function paintNavServerRay(v,w,h,lo,hi,units,m,right,down,toward){
   if(moving&&!state.cuda){
    state.hqTimer=setTimeout(()=>{
     if(rayCurrent(state)&&volume?.entry===t&&densityActive()&&state.lastPose===pose){
-     state.queue.send(pose,hq,false)
+     if(!Motion3D.native(hq))state.queue.send(pose,hq,false)
      if(localFrame&&globalThis.Studio98?.config.progressive){
       state.refine=pose
       if(state.panel)state.panel.redraw();else render(4)

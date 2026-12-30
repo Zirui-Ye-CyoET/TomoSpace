@@ -53,6 +53,11 @@
       return this.request("/input/" + index, undefined, signal);
     }
     slice(spec, signal) {
+      if(spec.localDisplay){
+        signal?.throwIfAborted()
+        const frame=Motion3D.section(spec)
+        if(frame)return Promise.resolve(frame)
+      }
       return this.request("/stream/slice", spec, signal);
     }
     async meta(index) {

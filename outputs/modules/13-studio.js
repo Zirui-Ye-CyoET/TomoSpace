@@ -2,7 +2,7 @@
 globalThis.Studio98=(()=>{
  const panel=document.createElement('div')
  panel.id='studio98';panel.hidden=true
- const config={fps:30,budget:24,progressive:true,serverOnly:false}
+ const config={fps:30,budget:24,client:1,memory:768,gpu:false,ahead:true,progressive:true,serverOnly:false}
  const view=()=>gallery.open&&browsing>=0
  const target=()=>view()?tomos[browsing]:currentTomo
  const defaults=()=>({clip:[0,0,0,100,100,100],near:0,far:100,light:65,ambient:35,depth:62,ao:0,
@@ -18,7 +18,12 @@ globalThis.Studio98=(()=>{
  panel.innerHTML=`<header><b>◈  Studio</b><button data-act="prev" title="Previous camera">←</button><button data-act="next" title="Next camera">→</button><button data-act="close" aria-label="Close Studio">×</button></header>
  <details open><summary>Rendering</summary>
  ${row('mode','Projection',[['auto','Default'],['surface','Surface'],['max','Maximum'],['min','Minimum'],['volume','Volume']])}
- ${row('budget','HPC texture',[[24,'Eco · 24 MiB'],[64,'Balanced · 64 MiB'],[128,'High · 128 MiB'],[512,'Ultra · 512 MiB']])}
+ ${row('client','Local grid',[[1,'Full · R8'],[2,'Full · Float16'],[0,'Adaptive + server']])}
+ ${row('memory','GPU cache',[[384,'384 MiB'],[768,'768 MiB'],[1536,'1.5 GiB'],[3072,'3 GiB']])}
+ <label><input type="checkbox" data-key="ahead">Preload next if it fits</label>
+ <label><input type="checkbox" data-key="gpu">Try WebGPU · extra texture memory</label>
+ <small>Full grid uses display values. Choose 1.5 GiB for a 1024×1024×512 half-float grid or a separate mask. Crop larger grids to load a region.</small>
+ ${row('budget','Adaptive texture',[[24,'Eco · 24 MiB'],[64,'Balanced · 64 MiB'],[128,'High · 128 MiB'],[512,'Ultra · 512 MiB']])}
  ${row('fps','Target FPS',[[20,20],[30,30],[60,60]])}
  <label><input type="checkbox" data-key="progressive">Local refinement before native frame</label>
  <label><input type="checkbox" data-key="serverOnly">Server only · skip browser texture</label>
@@ -47,6 +52,7 @@ globalThis.Studio98=(()=>{
  <label><span>Seconds per leg</span><input data-seconds type="number" min=".5" max="30" step=".5" value="3"></label>
  <div class="sRow"><button data-act="play">Play</button><button data-act="movie">Record path</button><button data-act="stop">Stop</button></div>
  <div class="sRow"><button data-act="record">Record viewport</button><button data-act="snapshot">Snapshot</button></div>
+ <label><input type="checkbox" data-hd>HD path · full grid only, no annotations</label>
  <small>WebM · captures the displayed canvas, including visible annotations. Max 2 minutes.</small></details>
  <details><summary>Performance</summary><output data-stats></output>
  <div class="sRow"><button data-act="pause">Pause</button><button data-act="pin">Pin / unpin</button><button data-act="clear">Clear cache</button></div>
@@ -67,8 +73,8 @@ globalThis.Studio98=(()=>{
  function stats(){
   const r=report(),p=r.textures.find(x=>x.index===target()?.index)
   q('[data-stats]').textContent=[r.backend+' · '+r.rate+' updates/s','Median '+(r.median??'–')+' ms · P95 '+(r.p95??'–')+' ms',
-   'R8 textures '+(r.textures.reduce((s,e)=>s+e.bytes,0)/1048576).toFixed(1)+' MiB',
-   p?(p.grid?.join('×')||(p.error?'Cancelled or failed':'Loading'))+(p.pin?' · pinned':'')+(p.loading?' · loading':''):'No display texture',
+   'Resident textures '+(r.textures.reduce((s,e)=>s+e.bytes,0)/1048576).toFixed(1)+' MiB',
+   p?(p.grid?.join('×')||(p.error?'Cancelled or failed':'Loading'))+(p.pin?' · pinned':'')+(p.loading?' · '+Math.round(100*(p.progress||0))+'%':p.full?' · Full':'')+' '+(p.reason||''):'No display texture',
    r.queue+' active tasks · '+(queuePaused?'paused':'running')].join('\n')
   q('[data-act=pause]').textContent=queuePaused?'Resume':'Pause'
  }
@@ -183,7 +189,7 @@ globalThis.Studio98=(()=>{
   const s=state(owner),v=el.type==='checkbox'?el.checked:el.tagName==='SELECT'&&k==='mode'?el.value:+el.value
   if(Object.hasOwn(config,k)){
    config[k]=v
-   if(k==='budget'||k==='serverOnly'){
+   if(['client','memory','budget','gpu','serverOnly'].includes(k)){
     Motion3D.clear()
     if(view()){serverRay?.controller.abort();serverRay=null}
     else{navServerRay?.controller.abort();navServerRay=null}
@@ -403,10 +409,10 @@ globalThis.Studio98=(()=>{
  function finishRecording(){
   if(recorder?.state==='recording')recorder.stop()
  }
- function record(){
+ function record(source=canvas()){
   if(recorder)throw Error('Recording already active')
   if(!window.MediaRecorder||!MediaRecorder.isTypeSupported('video/webm'))throw Error('WebM recording unavailable in this browser')
-  const source=canvas(),stream=source.captureStream(config.fps),parts=[],dir=directoryKey,root=chosen
+  const stream=source.captureStream(config.fps),parts=[],dir=directoryKey,root=chosen
   const r=recorder=new MediaRecorder(stream,{mimeType:'video/webm',videoBitsPerSecond:12000000})
   const limit=setTimeout(()=>{stop=true;finishRecording()},120000)
   r.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
@@ -434,7 +440,14 @@ globalThis.Studio98=(()=>{
   if(side&&viewMode!==3||!side&&(oblique.on||!densityActive()))throw Error('Open 3D Volume first')
   const length=benchmark?3000:1000*clamp(+q('[data-seconds]').value,.5,30)*(path.length-1)
   if(movie&&length>119000)throw Error('Shorten the path to under 119 seconds')
-  if(movie)record()
+  let hd
+  if(movie&&q('[data-hd]').checked){
+   hd=document.createElement('canvas')
+   const scale=1080/Math.min(canvas().width,canvas().height)
+   hd.width=Math.round(canvas().width*scale/2)*2;hd.height=Math.round(canvas().height*scale/2)*2
+   if(Math.max(hd.width,hd.height)>4096||!Motion3D.capture(canvas(),hd))throw Error('Wait for a full local grid and use a standard aspect ratio')
+  }
+  if(movie)record(hd)
   playing=true;stop=false
   const begin=performance.now(),poses=[],source=owner
   metrics.length=0
@@ -444,12 +457,20 @@ globalThis.Studio98=(()=>{
     const elapsed=performance.now()-begin,progress=Math.min(1,elapsed/length)*(path.length-1)
     const i=Math.min(path.length-2,Math.floor(progress)),x=progress-i
     restore(frame(path[i],path[i+1],benchmark?x:x*x*(3-2*x)))
+    if(hd){
+     await tick()
+     if(!Motion3D.capture(canvas(),hd))throw Error('Local grid no longer available')
+    }
     poses.push(elapsed)
     if(progress>=path.length-1)break
     await tick()
    }
    await tick()
-   if(benchmark)notice(poses.length+' requested poses · '+metrics.length+' render completions · '+Math.round(performance.now()-begin)+' ms')
+   if(benchmark){
+    const rate=1000*metrics.length/Math.max(1,performance.now()-begin)
+    const advise=rate>=20?'Keep current quality':Motion3D.stats().some(x=>x.full)?'Try Adaptive or reduce viewport size':'Try a full local grid or server CUDA'
+    notice(poses.length+' poses · '+rate.toFixed(1)+' updates/s · '+advise)
+   }
   }finally{
    playing=false
    if(side)orbitActive=false

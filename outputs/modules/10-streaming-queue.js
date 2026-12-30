@@ -43,7 +43,7 @@ async function streamRead(t, axis, pos, quality, signal, radius = 0, proj = "Mea
     const stamp = t.stamp;
     try {
       const res = await api.slice(
-        { index: t.index, axis, pos, quality, stamp, radius: rad, proj, ahead },
+        { localDisplay:true,index: t.index, axis, pos, quality, stamp, radius: rad, proj, ahead },
         signal,
       );
       const meta = JSON.parse(res.headers.get("X-Plane"));
@@ -83,6 +83,9 @@ async function compactCover(t, signal) {
         Number.isFinite(v) &&
         (ang || (Number.isInteger(v) && v >= 0 && v < shape[i])),
     );
+  if(t===tomos[0]&&browsing<0)setTimeout(()=>{
+    if(t===tomos[0]&&browsing<0&&!signal?.aborted)Motion3D.warm({index:t.index,stamp:t.stamp})
+  },900)
   t.stack = {
     remote: true, w:shape[0], h:shape[1], lo:low, gain:255/(high-low),
     projection:{w:0,h:0,d:0},
@@ -142,7 +145,7 @@ function refineSection(s, frame, count, interactive = false) {
   const spec = {
     index: t.index,
     stamp: t.stamp,
-    axis: "oblique", rawOnly:true,
+    axis: "oblique", rawOnly:true,localDisplay:true,
     pos: null,
     quality: interactive ? "display8" : (quality()==="Original"?"float":"display8"),
     radius: 0,
@@ -277,6 +280,7 @@ async function serverProfile(t, signal) {
 }
 function prepareSide(t){
   const ticket=streamTicket,s=t.stack;
+  setTimeout(()=>{if(tomos[browsing]===t&&t.stack===s)Motion3D.warm({index:t.index,stamp:t.stamp})},450)
   if(t.qProfile&&s.side)return;
   const active=()=>ticket===streamTicket&&tomos[browsing]===t&&t.stack===s;
   streamLoader=new AbortController();
@@ -341,6 +345,15 @@ function paintServerRay(s,c,u,down,n,W,H,m,scale,dims,settings,interactive=false
   globalThis.Studio98?.decorate(spec,t)
   const id=JSON.stringify(spec),ctx=c.getContext('2d')
   state.local=false
+  if(!state.cuda)Motion3D.warm(spec)
+  const client=Motion3D.native(spec)
+  if(client&&!state.cuda&&Motion3D.paint(spec,ctx,W,H,!interactive)){
+    state.local=true;state.inFlight=false;state.queue.local()
+    state.label=client.backend+' · Full '+(client.half?'F16':'R8')
+    s.projection={w:client.size[0],h:client.size[1],d:client.size[2]}
+    return true
+  }
+  state.label=''
   if(state.id===id&&state.value){
     state.inFlight=false
     state.queue.local()

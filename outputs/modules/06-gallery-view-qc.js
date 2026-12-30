@@ -32,7 +32,7 @@ function paintView(){
   const rendered=reviewVolume(s,viewXY);qualityLabel(s,false)
   if(s.remote&&!rendered){$('#galleryPlane').textContent='3D · Rendering on server';return}
   if(s.remote&&(serverRay?.local||serverRay?.inFlight||orbitActive||orbit)){
-   $('#galleryPlane').textContent='3D · '+(serverRay.local?'WebGL2 · motion':serverRay.renderer||'Rendering')
+   $('#galleryPlane').textContent='3D · '+(serverRay.local?(serverRay.label||'WebGL2 · motion'):serverRay.renderer||'Rendering')
    drawVolumeGuides();return
   }
   const im=viewXY.getContext('2d',{willReadFrequently:true}).getImageData(0,0,viewXY.width,viewXY.height)
