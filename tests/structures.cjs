@@ -50,6 +50,7 @@ function file(name, nx = 64, mask = false, offset = 0) {
       if (m.type() === "error") console.log(m.text().slice(0, 300));
     });
     page.setDefaultTimeout(6000);
+    page.setDefaultNavigationTimeout(30000);
     await page.goto(
       process.env.TOMO_PAGE ||
         require("url").pathToFileURL(process.cwd() + "/outputs/TomoSpace.html")
@@ -108,6 +109,7 @@ function file(name, nx = 64, mask = false, offset = 0) {
     await p.click("#annTubeMask");
     assert(await p.evaluate(() => activeLayer.strokes.length > 0));
     await p.fill("#annStep", "0.3");
+    await p.click("#standaloneSampling > summary");
     await p.click("#annSample");
     assert(
       await p.evaluate(() => obj.items.length > 3 && !!obj.records[0].tangent),

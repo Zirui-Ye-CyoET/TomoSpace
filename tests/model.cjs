@@ -35,7 +35,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
    return Math.hypot(x-v.c.width/2,y-v.c.height/2)<.001
   })))
  }
- for(const id of ['modSizeBar','modWidthBar','gamma','bright','black','white']){
+ for(const id of ['modSizeBar','gamma','bright','black','white']){
   const range=p.locator('#'+id)
   await range.hover()
   const old=await range.inputValue()
@@ -49,13 +49,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  await p.click('#modBack');assert.equal(await count(),n)
  await p.keyboard.press('Control+y');assert.equal(await count(),n-1)
  await p.keyboard.press('Control+z');assert.equal(await count(),n)
- for(const key of ['Size','Width']){
-  await p.press('#mod'+key+'Bar','ArrowRight')
- }
- assert.deepEqual(await p.evaluate(()=>[obj.size,obj.width]),[18,2.5])
- assert.equal(await p.inputValue('#modNm'),'18')
+ assert(await p.isHidden('#modWidthBar'))
+ assert(await p.isHidden('#modType'))
+ await p.press('#modSizeBar','ArrowRight')
+ assert.deepEqual(await p.evaluate(()=>[obj.size,obj.width]),[18,2])
+ assert.equal(await p.inputValue('#pickDiameter'),'36')
  await p.fill('#modSize','13.25');await p.press('#modSize','Enter')
- assert.equal(await p.inputValue('#modNm'),'13.25')
+ assert.equal(await p.inputValue('#pickDiameter'),'26.5')
  await p.click('#modBack')
  for(const slicer of [false,true]){
   if(slicer){
@@ -84,6 +84,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  await p.fill('.modRename','special')
  await p.press('.modRename','Enter')
  assert.equal(await p.inputValue('#modInstance'),'special')
+ await p.click('#modNaming summary')
  await p.fill('#modInstance','manual')
  await p.press('#modInstance','Enter')
  assert.equal(await rows.nth(1).locator('span').first().innerText(),'manual')
@@ -130,6 +131,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  const colors=[await p.inputValue('#modColor')]
  for(const index of [1,2]){
   await p.selectOption('#modType',{index})
+  assert(await p.isVisible('#modWidthBar'))
+  assert(await p.isHidden('#pickDiameter'))
+  const width=await p.evaluate(()=>obj.width)
+  await p.press('#modWidthBar','ArrowRight')
+  assert.equal(await p.evaluate(()=>obj.width),width+0.5)
+  await p.click('#modBack')
   colors.push(await p.inputValue('#modColor'))
   assert.equal(await p.locator('#modHighlight').count(),0)
  }

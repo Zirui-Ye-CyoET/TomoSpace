@@ -115,6 +115,7 @@ function file(name, nx = 64, mask = false, offset = 0) {
     await p.click("#annReverse");
     assert.equal(await p.evaluate(() => obj.items[0][0][0]), 16);
     await p.fill("#annStep", "0.2");
+    await p.click("#standaloneSampling > summary");
     await p.click("#annSample");
     assert(
       await p.evaluate(() => {
