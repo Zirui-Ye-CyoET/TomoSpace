@@ -4,12 +4,14 @@ import os
 import library_store as lib
 
 def resolve(server,body,relative):
-    if body.get('directPath') and not getattr(server,'guard',False):
+    if body.get('directPath') and (not getattr(server,'guard',False) or getattr(server,'web_owner',False)):
         root=Path(body['directPath']).expanduser().resolve(strict=True)
+        if getattr(server,'guard',None) and not server.guard(root):raise ValueError('Outside data roots')
         if not root.is_dir():raise ValueError('Not a directory: '+str(root))
         if not relative:return root
         p=Path(relative)
         path=(p if p.is_absolute() else root/p).resolve(strict=True)
+        if getattr(server,'guard',None) and not server.guard(path):raise ValueError('Outside data roots')
         return path
     i=body['root']
     if type(i)!=int or not 0<=i<len(server.roots):raise ValueError('Invalid root')
@@ -26,6 +28,7 @@ def handle(server,base,action,body,directory=None):
     if action=='browse':
         if body.get('directPath'):
             dp = Path(body['directPath']).expanduser().resolve(strict=True)
+            if getattr(server,'guard',None) and not server.guard(dp):raise ValueError('Outside data roots')
             if not dp.is_dir():
                 raise ValueError('Not a directory: ' + str(dp))
             folder = dp
@@ -59,12 +62,13 @@ def handle(server,base,action,body,directory=None):
                 file=parent/name
                 if (name.startswith('.') or file.suffix.lower() not in lib.FORMATS
                     or match not in name.casefold() or file.is_symlink() or not file.is_file()):continue
-                paths[file.resolve(strict=True) if body.get('directPath') and not getattr(server,'guard',False) else resolve(server,body,str(file.relative_to(server.roots[body['root']])))] = None
+                paths[file.resolve(strict=True) if body.get('directPath') and (not getattr(server,'guard',False) or getattr(server,'web_owner',False)) else resolve(server,body,str(file.relative_to(server.roots[body['root']])))] = None
     if not paths:raise ValueError('No matching MRC, REC, MAP or ST volumes in these folders')
     project=body.get('project','').strip()
     day=body.get('date','')
     if project or day:lib.group(project or 'Inbox',day or '20000101')
     for p in paths:
+        if getattr(server,'guard',None) and not server.guard(p):raise ValueError('Outside data roots')
         if p.suffix.lower() not in lib.FORMATS or not p.is_file() or not os.access(p,os.R_OK):
             raise ValueError('Unreadable volume: '+p.name)
     if action=='relink':

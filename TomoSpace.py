@@ -375,7 +375,8 @@ class Handler(BaseHTTPRequestHandler):
                 session_dir=cand
         elif re.fullmatch(r'\d{4}-\d{2}-\d{2}', base.name):
             session_dir=base.parent
-            name=session_dir.name
+            if self.server.guard and not self.server.guard(session_dir,True):session_dir=None
+            if session_dir:name=session_dir.name
         if session_dir and session_dir.is_dir():
             try:
                 with os.scandir(session_dir) as it:
@@ -444,6 +445,7 @@ class Handler(BaseHTTPRequestHandler):
         with self.server.project_lock:
             created=[]
             try:
+                if self.server.guard and not self.server.guard(session_dir,True):raise ValueError('Invalid session directory')
                 if name:
                     if not session_dir.exists():
                         session_dir.mkdir(mode=0o700)
@@ -463,6 +465,7 @@ class Handler(BaseHTTPRequestHandler):
                         else:
                             target_dir.mkdir(mode=0o700)
                             created.append(target_dir)
+                if self.server.guard and not self.server.guard(target_dir,True):raise ValueError('Invalid project path')
                 path=target_dir
                 subdirs=sorted(FEATURES) if (name and date_str) else sorted(FEATURES|{'Library'})
                 for sub in subdirs:
@@ -519,7 +522,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.prepare_workspace()
             if self.path.startswith('/library/'):
                 length=int(self.headers['Content-Length'])
-                if self.server.guard or not 0<length<=8*1024*1024:raise ValueError('Invalid library request')
+                if (self.server.guard and not getattr(self.server,'web_owner',False)) or not 0<length<=8*1024*1024:raise ValueError('Invalid library request')
                 data=json.loads(self.rfile.read(length))
                 root=self.server.destinations[self.headers.get('X-Directory','')]
                 with self.server.project_lock:
@@ -528,6 +531,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path.startswith('/project/'):
                 return self.project_request()
             if self.path in ('/pick/volumes','/pick/output','/pick/mdoc'):
+                if getattr(self.server,'web_owner',False):return self.send_error(403)
                 kind=self.path.split('/')[-1]
                 try:
                     picked=pick_local(kind)
@@ -700,8 +704,14 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(target.name)
         except (ValueError,KeyError,OSError,TypeError,sqlite3.Error,OverflowError,AttributeError,EOFError) as err:
             self.reply(str(err),code=400)
-def serve(inputs=(),*,port=0,handler=Handler,guard=None):
-    server=ThreadingHTTPServer(('127.0.0.1',port),handler)
+def serve(inputs=(),*,port=0,handler=Handler,guard=None,unix=None):
+    if unix:
+        from socketserver import ThreadingUnixStreamServer
+        server=ThreadingUnixStreamServer(unix,handler)
+        server.daemon_threads=True
+        server.work_root=ROOT
+    else:
+        server=ThreadingHTTPServer(('127.0.0.1',port),handler)
     server.guard=guard
     server.inputs=tuple(inputs)
     server.initial_count=len(server.inputs)
@@ -724,7 +734,7 @@ def serve(inputs=(),*,port=0,handler=Handler,guard=None):
     server.last_slice=0
     server.project_lock=threading.Lock()
     server.slice_lock=threading.Lock()
-    server.host='127.0.0.1:'+str(server.server_port)
+    server.host='localhost' if unix else '127.0.0.1:'+str(server.server_port)
     return server
 if __name__=='__main__':
     import runpy

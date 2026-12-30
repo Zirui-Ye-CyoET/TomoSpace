@@ -56,6 +56,7 @@ def input_path(server, index):
     if type(index) is not int or not 0 <= index < len(server.inputs):
         raise ValueError('Invalid input')
     path = server.inputs[index]
+    if getattr(server,'web_owner',False) and not server.guard(path):raise ValueError('Outside data roots')
     if path.suffix.lower() not in FORMATS or path.resolve() != path or not path.is_file():
         raise ValueError('Source unavailable or replaced')
     return path
@@ -465,7 +466,14 @@ def sync_mask_spacing(server,data,work):
 
 
 def catalog(server,base,work,action,data):
-    if server.guard or not isinstance(data,dict):
+    if getattr(server,'web_owner',False):
+        if not server.guard(_library_parent(work),True) or not server.guard(work,True):
+            raise ValueError('Outside work root')
+        if action in ('spacing','restore','sync_mask_spacing'):
+            raise ValueError('Source header writes are disabled on the web')
+    elif server.guard:
+        raise ValueError('Local desktop only')
+    if not isinstance(data,dict):
         raise ValueError('Local desktop only')
     if action=='sync_mask_spacing':return sync_mask_spacing(server,data,work)
     if action=='pin':
@@ -531,7 +539,7 @@ def catalog(server,base,work,action,data):
         if action in ('thumbnail','scan'):
             r=lookup(data['id'])
             path=Path(r['path'])
-            if not authorized(base,path) or path.resolve()!=path or not path.is_file():raise ValueError('Source unavailable')
+            if (server.guard and not server.guard(path)) or not authorized(base,path) or path.resolve()!=path or not path.is_file():raise ValueError('Source unavailable')
             if action=='thumbnail':return preview(con,r,path)
             meta=json.loads(r['meta'])
             key=signature(path)
@@ -603,7 +611,7 @@ def catalog(server,base,work,action,data):
                 row=lookup(uid)
                 path=Path(row['path'])
             if action in ('register','move','repair','open'):
-                if not authorized(base,path) or path.suffix.lower() not in FORMATS or not path.is_file() or path.resolve()!=path:
+                if (server.guard and not server.guard(path)) or not authorized(base,path) or path.suffix.lower() not in FORMATS or not path.is_file() or path.resolve()!=path:
                     raise ValueError('Offline or unrecognized source: '+path.name)
                 def_proj=(work.parent.name if _is_date_dir(work) else 'Inbox')
                 def_day=(work.name.replace('-','') if _is_date_dir(work) else infer_date(path))

@@ -405,7 +405,7 @@
     </div>
   </dialog>
   <header>
-    <strong>TomoSpace</strong><b id="workspaceName" style="max-width:22vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">0.9.7</b
+    <strong>TomoSpace</strong><b id="workspaceName" style="max-width:22vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">0.9.7d</b
     ><span id="title" class="stretch"></span><span id="save"></span
     ><button id="monitor">Performance</button><button id="full">Full analysis</button>
   </header>
@@ -544,6 +544,85 @@
       stage = $("#stage"),
       canvas = $("canvas"),
       ctx = canvas.getContext("2d");
+    if(cfg.web){
+      document.title="TomoSpace · v0.9.7d";
+      const badge=document.createElement("details");
+      badge.id="webSession";
+      badge.style.cssText="position:fixed;bottom:5px;right:8px;z-index:2147483646;padding:3px 8px;background:#101922ed;border:1px solid #344758;border-radius:9px;color:#72dfcc;font:12px system-ui";
+      badge.innerHTML='<summary style="cursor:pointer">Web · Checking</summary><form action="/logout" method="post" style="padding:8px"><button type="submit">Sign out</button></form>';
+      document.body.append(badge);
+      const label=badge.querySelector("summary");
+      badge.querySelector("form").onsubmit=()=>confirm("Save your work before signing out. Sign out now?");
+      const lock=document.createElement("dialog");
+      lock.style.cssText="padding:26px;color:#deebef;background:#101922;border:1px solid #344758;border-radius:14px";
+      lock.innerHTML='<p></p><a href="/" style="color:#72dfcc">Sign in</a>';
+      lock.oncancel=e=>e.preventDefault();
+      document.body.append(lock);
+      const accept=document.createElement("button");
+      accept.type="button";
+      accept.hidden=true;
+      badge.append(accept);
+      let pending=null;
+      accept.onclick=async()=>{
+        if(!pending || !analysisReady)return;
+        accept.disabled=true;
+        const item=pending;
+        try{
+          const frameApp=panel.contentWindow;
+          const target=new VolumeAPI(cfg.key,frameApp.localOutput.directory);
+          const records=[];
+          const batchInfo=await (await fetch("/web-pending",{cache:"no-store"})).json();
+          if(batchInfo.id!==item.id)throw Error("Batch changed. Check the queue.");
+          for(const batch of batchInfo.groups){
+            const data={...batch,project:workspace.sessionName||"",date:(workspace.sessionDate||"").replaceAll("-","")};
+            records.push(...await (await target.request("/stream/import",data)).json());
+          }
+          if(frameApp.localOutput.directory!==target.dir)throw Error("Project changed. Check the original Library.");
+          await frameApp.analysisSession.addRecords(records);
+          const result=await fetch("/web-ack/"+item.id,{method:"POST"});
+          if(!result.ok)throw Error("Check the selected project and retry.");
+          pending=null;
+          accept.hidden=true;
+          badge.open=false;
+        }catch(e){accept.textContent=e.message}
+        finally{accept.disabled=false;heartbeat()}
+      };
+      let generation, busy=false;
+      async function heartbeat(){
+        if(busy)return;
+        busy=true;
+        try{
+          const result=await fetch("/web-status",{cache:"no-store",signal:AbortSignal.timeout(7000)});
+          if(result.status===401){
+            lock.querySelector("p").textContent="Session ended. Sign in again to reopen your saved project.";
+            if(!lock.open)lock.showModal();
+            return;
+          }
+          if(!result.ok)throw Error();
+          const {generation:id,batch}=await result.json();
+          if(generation && id!==generation){
+            lock.querySelector("p").textContent="Service restarted. Reopen your saved project.";
+            if(!lock.open)lock.showModal();
+            return;
+          }
+          generation=id;
+          lock.close();
+          pending=batch.id?batch:null;
+          accept.hidden=!pending || !analysisReady;
+          if(pending && !accept.disabled){
+            accept.textContent="Add "+batch.count+" to Start";
+            accept.title=batch.sample;
+          }
+          label.textContent=pending?"Web · "+batch.count+" pending":"Web · Online";
+        }catch{
+          label.textContent="Offline · Retrying";
+        }finally{busy=false}
+      }
+      heartbeat();
+      window.addEventListener("online",heartbeat);
+      window.addEventListener("focus",heartbeat);
+      setInterval(heartbeat,10000);
+    }
     let rows = [],
       visible = [],
       row,
@@ -1212,7 +1291,7 @@
     }
     $("#metricClear").onclick=()=>{timings.length=0;firstSlice=null;metrics()};
     $("#metricSave").onclick=()=>{
-      const payload={version:"0.9.7",at:new Date().toISOString(),firstSlice,scrollP95:percentile("scroll"),switchP95:percentile("switch"),timings,server:lastStats,used,limit,hits,bytes,loads,evictions,retries:api.retries||0,cancelled:queue.cancelled};
+      const payload={version:"0.9.7d",at:new Date().toISOString(),firstSlice,scrollP95:percentile("scroll"),switchP95:percentile("switch"),timings,server:lastStats,used,limit,hits,bytes,loads,evictions,retries:api.retries||0,cancelled:queue.cancelled};
       const a=document.createElement("a");
       a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
       a.download="TomoSpace-performance.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
@@ -1804,7 +1883,7 @@
     else window.welcomeProject(cfg,async ws=>{
       workspace=ws;
       $("#workspaceName").title=ws.path;
-      $("#workspaceName").textContent=ws.title||"0.9.7";
+      $("#workspaceName").textContent=ws.title||"0.9.7d";
       cfg.dir=api.dir=ws.key;cfg.path=ws.path;
       if(ws.title||ws.importing){
         await $("#full").onclick({preventDefault(){}});
