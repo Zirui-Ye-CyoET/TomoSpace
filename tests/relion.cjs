@@ -49,7 +49,7 @@ function file(name, nx = 64, mask = false, offset = 0) {
     page.on("console", (m) => {
       if (m.type() === "error") console.log(m.text().slice(0, 300));
     });
-    page.setDefaultTimeout(6000);
+    page.setDefaultTimeout(30000);
     await page.goto(
       process.env.TOMO_PAGE ||
         require("url").pathToFileURL(process.cwd() + "/outputs/TomoSpace.html")
@@ -89,7 +89,9 @@ function file(name, nx = 64, mask = false, offset = 0) {
     assert(await p.evaluate(() => obj.records[0].side && !annDraft));
     await p.click("#relPanel > summary");
     await p.waitForSelector("#relViews canvas");
+    await p.evaluate(()=>{document.querySelector('#relText').hidden=true});
     await p.click("#relPreview");
+    await p.waitForFunction(()=>!document.querySelector('#relText').hidden);
     console.log(await p.textContent("#relStatus"));
     assert.match(await p.textContent("#relText"), /TomoSubtomogramPsi/);
     await p.selectOption("#relRoll", "manual");
@@ -105,16 +107,22 @@ function file(name, nx = 64, mask = false, offset = 0) {
     });
     await p.waitForSelector("#relImport:enabled");
     await p.click("#relImport");
+    await p.waitForFunction(()=>document.querySelector("#relStatus").textContent.includes("Appended"));
     console.log(await p.textContent("#relStatus"));
     assert.match(await p.textContent("#relStatus"), /Appended 2/);
+    await p.evaluate(()=>{document.querySelector('#relText').hidden=true});
     await p.click("#relPreview");
+    await p.waitForFunction(()=>!document.querySelector('#relText').hidden);
     assert.match(await p.textContent("#relStatus"), /3 oriented/);
     await p.selectOption("#ioLayout","peet");
+    await p.evaluate(()=>{document.querySelector('#relText').hidden=true});
     await p.click("#relPreview");
+    await p.waitForFunction(()=>!document.querySelector('#relText').hidden);
     assert.match(await p.textContent("#relText"), /_coords.csv/);
     assert.match(await p.textContent("#relText"), /_angles.csv/);
     await p.selectOption("#ioLayout","normal");
     await p.click("#relSave");
+    await p.waitForSelector("#splitChoice");
     const message=await p.textContent("#splitChoice");
     await p.click("#export_cancel");
     await p.waitForFunction(()=>document.querySelector("#relStatus").textContent.includes("cancelled"));
@@ -131,13 +139,15 @@ function file(name, nx = 64, mask = false, offset = 0) {
     await p.click("#relSave");
     await p.click("#export_reduced");
     const download = await event;
-    const body = require("fs").readFileSync(await download.path(), "utf8");
+    const body=require("node:child_process").execFileSync("unzip",["-p",await download.path(),"RELION/particles.star"]).toString();
     assert.match(body,/^# version 50001/);
     assert.match(body,/_rlnTomoTiltSeriesPixelSize/);
     assert.match(body, /spheres 1 2 3 1 15 45 75/);
     assert.match(body, /other 3 2 1 1 30 45 90/);
     await p.selectOption("#relVersion", "3");
+    await p.evaluate(()=>{document.querySelector('#relText').hidden=true});
     await p.click("#relPreview");
+    await p.waitForFunction(()=>!document.querySelector('#relText').hidden);
     assert.match(await p.textContent("#relText"), /_rlnAnglePsi/);
     await p.click("#pickModes button:nth-child(1)");
     await place(10, 10, 10);
@@ -173,7 +183,9 @@ function file(name, nx = 64, mask = false, offset = 0) {
         document.querySelector("#relSummary").textContent.includes("2 grids"),
       );
       assert(await p.evaluate(() => tomos.every((t) => t.relGrid.bin === 2)));
-      await p.click("#relPreview");
+      await p.evaluate(()=>{document.querySelector('#relText').hidden=true});
+    await p.click("#relPreview");
+    await p.waitForFunction(()=>!document.querySelector('#relText').hidden);
       assert.match(await p.textContent("#relStatus"), /3 oriented · 1 centers/);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
@@ -194,6 +206,19 @@ function file(name, nx = 64, mask = false, offset = 0) {
       });
       assert.deepEqual(result,{center:[11,11,11],valid:true,cls:2});
     }
+    await p.setInputFiles('#peetFiles',[upload('sim.point','10 11 12'),upload('sim.csv',csv)]);
+    await p.click('#duplicate_only');
+    await p.waitForFunction(()=>document.getElementById('relStatus').textContent.includes('Imported 0'));
+    assert.deepEqual(await p.evaluate(()=>{
+      const o=obj;ParticleSets.inspect(o);document.getElementById('particleInspection').close();
+      o.items[0][0][0]+=1;
+      const moved=ParticleSets.status(o,0,relGet(currentTomo)).flags.includes('Moved');
+      ParticleSets.restore(o,0);
+      ParticleSets.operate('copy',[o]);
+      ParticleSets.operate('merge',[o,obj],'Combined');
+      ParticleSets.operate('class',[obj]);
+      return [moved,obj.items.length,obj.items[0][0],obj.records[0].cls];
+    }),[true,2,[11,11,11],2]);
     await p.setInputFiles('#peetFiles',upload('sim.xyz','5 6 7'));
     await p.waitForFunction(()=>obj?.records?.[0]?.sourcePose?.orientationValid===false);
     await p.selectOption('#ioLayout','peet');

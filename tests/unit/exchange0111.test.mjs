@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import io from '../../outputs/modules/02-scientific-io.js';
+import ex from '../../outputs/modules/02d-exchange.js';
+import convert from '../../outputs/modules/02e-convert.js';
+import {File} from 'node:buffer';
+const dims=[64,64,48],grid={name:'T1',size:dims,dims,spacing:[2,2,2],pixel:2,bin:1,out:1};
+const item={name:'T1',center:[30,31,20],frame:io.relMatrix([30,45,20]),cls:1,rec:{},kind:'Full pose'};
+const plain={...item,center:[10,12,20],frame:null,kind:'Center only'};
+const make=(layout,version=5)=>({grids:[grid],items:[item,plain],settings:{layout,version,mode:'auto'}});
+test('Name resolution returns all ambiguous candidates and rejects ambiguous MOTL',()=>{
+ const choices=[{name:'T1'},{name:'T1_bin4'}];
+ assert.deepEqual(ex.match('rec_T1.mrc',choices),choices);
+ assert.deepEqual(ex.match('T1.mrc',choices),[choices[0]]);
+ assert.throws(()=>ex.groups(['T1.xyz','T1.mod','T1.csv'].map(name=>({name}))),/Ambiguous/);
+ assert.equal(ex.roll('fixed','A'),ex.roll('fixed','A'));
+ assert.notEqual(ex.roll('fixed','A'),ex.roll('fixed','B'));
+ assert.equal(ex.kind({tangent:[1,0,0]}),'Axis only');
+});
+for(const [layout,version] of [['normal',5],['normal',3],['peet',5]])test(layout+' '+version+' mixed poses verified separately',async()=>{
+ const {files,stats}=await ex.run(make(layout,version));
+ assert.equal(stats.count,2);assert.equal(stats.verified,true);
+ const text=files.find(([k])=>k.includes('centers.')&&typeof files.find(f=>f[0]===k)[1]==='string')[1];
+ assert.doesNotMatch(text,/AngleRot|SubtomogramRot/);
+ assert.ok(stats.maxAngleDeg<.001);
+});
+test('Standalone round trip with implicit centers and explicit source protection',async()=>{
+ const req=make('normal');req.items=[item];
+ const text=(await ex.run(req)).files[0][1];
+ const file=new File([text],'particles.star');
+ const {files}=await convert.convert({files:[file],settings:{size:dims,pixel:2,to:'peet'}});
+ const pair=files.filter(([k])=>/T1\.(mod|csv)$/.test(k)).map(([k,v])=>new File([v],k.split('/').pop()));
+ const out=await convert.convert({files:pair,settings:{size:dims,pixel:2,to:'relion5'}});
+ assert.equal(out.stats.count,1);
+ req.documents={src:{id:'src',text}};
+ req.items=[{...item,rec:{starId:'src',starVersion:5,starIndex:0}}];
+ assert.equal((await ex.run(req)).files[0][1],text);
+ req.items.push(req.items[0]);await assert.rejects(ex.run(req),/Duplicate source/);
+ assert.throws(()=>ex.compare([item],[],{}),/count/);
+ assert.throws(()=>ex.compare([{...item,grid:{step:1}}],[{...item,center:[0,0,0]}],{}),/tolerance/);
+});
