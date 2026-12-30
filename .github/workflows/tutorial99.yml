@@ -1,0 +1,20 @@
+name: Attach the verified Chinese tutorial to v0.9.9
+on:
+  push:
+    branches: [release-assets/workflow-099]
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify tutorial and append without replacing files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api repos/Zirui-Ye-CyoET/TomoSpace/releases/tags/v0.9.9 --jq .id)" = '503855330'
+          echo '43300ef72f840668d9ee55667e421e5a990b176d3eb4e9e192bd48c5a9b92f46  TomoSpace-v0.9.9-Workflow-zh.mp4' | sha256sum -c -
+          gh release upload v0.9.9 TomoSpace-v0.9.9-Workflow-zh.mp4
