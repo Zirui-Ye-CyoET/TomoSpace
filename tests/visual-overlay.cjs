@@ -48,7 +48,7 @@ const url=process.env.TOMO_PAGE||require('node:url').pathToFileURL(process.cwd()
     await p.keyboard.down('h');assert.equal(await held(),false);await p.keyboard.up('h');
     await p.evaluate(()=>document.querySelector('#typing').remove());
     const pane=p.locator('article.primaryPlane canvas');
-    assert.match(await p.title(),/v0\.9\.7g/);
+    assert.ok((await p.title()).includes('v'+require('node:fs').readFileSync('VERSION','utf8').trim()));
     // Place a synthetic tint on the same canvas as segmentation. Peek must
     // suppress even rasterized overlays, leaving the underlying canvas intact.
     await p.evaluate(()=>{

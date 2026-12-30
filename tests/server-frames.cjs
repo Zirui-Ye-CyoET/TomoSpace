@@ -169,6 +169,13 @@ const { chromium } = require("playwright"),
       assert.equal(await a.evaluate(()=>motionRequests),start)
       await a.evaluate(()=>{holdHQ=false;releaseHQ();orbitActive=false;queueView()})
       await a.waitForFunction(()=>!serverRay.inFlight&&!serverRay.local&&!viewFrame)
+      await a.evaluate(async()=>{
+        Studio98.open()
+        await Studio98.act('bookmark')
+        await Studio98.act('key')
+        await Studio98.act('close')
+      })
+      assert.equal(await a.evaluate(()=>tomos[0].studio98.bookmarks.length),1)
       assert(await a.evaluate(()=>!JSON.parse(serverRay.id).preview))
     }
     await a.evaluate(()=>chooseView(0));
@@ -180,6 +187,13 @@ const { chromium } = require("playwright"),
       await a.evaluate(()=>{angle+=.3;render()})
       await a.waitForFunction(()=>views[2].backend?.includes('WebGL2'))
       await a.waitForFunction(()=>navServerRay?.lastPose===navServerRay?.lastId)
+      await a.evaluate(async()=>{
+        Studio98.open()
+        await Studio98.act('bookmark')
+        const {entries}=unpackSession(packSession({layerSerial,sequence,active:0,reviewOnly:true,entries:[{hash:'a'.repeat(64),name:'test.mrc',studio98:currentTomo.studio98}]}))
+        if(!entries[0].studio98.bookmarks.some(b=>b.camera.side===false))throw Error('Camera not restored')
+        await Studio98.act('close')
+      })
     }
     console.log("including profile, 3D and Navigate",bytes,"bytes",axes);
     assert.equal(full,0);
