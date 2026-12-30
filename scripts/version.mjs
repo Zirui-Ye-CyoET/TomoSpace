@@ -13,7 +13,7 @@ for(const file of ['package.json','package-lock.json']){
   if(json.packages)json.packages[''].version=json.version;
   check(file,JSON.stringify(json,null,2)+'\n');
 }
-for(const file of ['outputs/TomoSpace.html','outputs/modules/02-welcome.js','remote.html','tomospace','cli_bridge.py','install-cli.sh','install-system.sh']){
+for(const file of ['outputs/TomoSpace.html','outputs/modules/02-welcome.js','remote.html','tomospace','cli_bridge.py','install-cli.sh','install-system.sh','install-web.sh','deploy/bootstrap.sh']){
   const input=fs.readFileSync(file,'utf8');
   const output=input.replace(/(?<![\d.])0\.\d+\.\d+[a-z]?\b/g,(v,i)=>input[i-1]==='.'||input[i+v.length]==='.'?v:version);
   if(!output.includes(version))throw Error('Missing version in '+file);
