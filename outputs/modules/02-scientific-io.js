@@ -259,6 +259,7 @@ const ScientificIO=(()=>{
       "ClassNumber"
     ];
     const hasTube = rows.some((r) => r.tubeId != null);
+    if(hasTube&&rows.some(r=>r.tubeId==null||!Number.isFinite(r.trackLength)))throw Error('Separate helical particles and supply track lengths.');
     if (directed)
       keys.push(
         ...v === 5 ? abc.map((k) => "TomoSubtomogram" + k) : [],
@@ -295,7 +296,7 @@ const ScientificIO=(()=>{
         );
       }
       if (hasTube) {
-        values.push(tubeId ?? 1, trackLength ?? 0);
+        values.push(tubeId, trackLength);
         if (directed) {
           const prior = ang || [0, 0, 0];
           values.push(prior[1], prior[2]);
@@ -688,11 +689,12 @@ const ScientificIO=(()=>{
       ), used = /* @__PURE__ */ new Set();
       let next = 1;
       for (const o of objects) {
-        if (o.type || !o.items.length) continue;
+        if (o.type || o.handoffSource || o.archived || !o.items.length) continue;
         while (reserved.has(next) || used.has(next)) next++;
         const cls = reserved.has(o.starClass) && !used.has(o.starClass) ? o.starClass : next;
         used.add(cls);
-        for (const [p] of o.items) {
+        for (const [i,[p]] of o.items.entries()) {
+          if(o.records?.[i]?.excluded)continue;
           const xyz2 = p.map(
             (x, i) => centered ? (x - D[i] / 2) * spacing[i] : x
           );

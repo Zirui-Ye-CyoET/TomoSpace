@@ -34,7 +34,7 @@ def signed_field(volume, spacing):
         raise ValueError('Install python3-scipy in the launcher environment.') from exc
     if not all(np.isfinite(plane).all() for plane in volume):
         raise ValueError('Non-finite mask values')
-    mask = volume != 0
+    mask = volume > 0
     if not mask.any() or mask.all():
         raise ValueError('Mask needs both foreground and background.')
     dist = distance_transform_edt(~mask, sampling=spacing[::-1])
@@ -124,7 +124,7 @@ def overlay(server, body):
             for z in range(len(mini)):
                 slab=np.zeros(raw.shape[1:],bool)
                 for part in raw[z*step:(z+1)*step]:
-                    np.logical_or(slab,part,out=slab)
+                    np.logical_or(slab,part>0,out=slab)
                 mini[z]=np.logical_or.reduceat(np.logical_or.reduceat(slab,np.arange(0,len(slab),step),axis=0),
                                                 np.arange(0,slab.shape[1],step),axis=1)
             points=np.argwhere(mini & ~ndimage.binary_erosion(mini))
@@ -142,11 +142,11 @@ def overlay(server, body):
         p=int(body['pos'])
         if not 0<=p<dims[k]:raise ValueError('Invalid section')
         if list(dims)==list(raw.shape[::-1]) and np.array_equal(inverse,np.eye(3,4)):
-            return (raw.transpose(2-k,2-j,2-i)[p]!=0).tobytes(),1
+            return (raw.transpose(2-k,2-j,2-i)[p]>0).tobytes(),1
         result=np.empty((h,w),np.uint8)
         x=np.arange(w)
         for row in range(0,h,64):
             y=np.arange(row,min(row+64,h))[:,None]
             coords=[a[i]*x+a[j]*y+a[k]*p+a[3] for a in inverse[::-1]]
-            result[row:row+64]=ndimage.map_coordinates(raw,coords,order=0,mode='grid-constant',cval=0)!=0
+            result[row:row+64]=ndimage.map_coordinates(raw,coords,order=0,mode='grid-constant',cval=0)>0
         return result.tobytes(),1
