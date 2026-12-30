@@ -1,3 +1,9 @@
+## TomoSpace v0.11.0 · Particle exchange
+
+Start with outputs/modules/02-scientific-io.js and 07-relion.js. Imported records keep sourcePose in centered Angstroms with a column-basis rotation or null. Current voxel controls are authoritative after edits. relGrid carries reviewed reference settings. Source and destination sampling are distinct. TSP2 schema 1 and Model v1/v2 readers remain. Do not change the rendering pipeline for file transport.
+
+Run npm test, Python unittest discovery with the optional STA packages and the Chromium workflows relion, model_io, session99, recovery010 and annotation99b. Point TOMO_BASELINE to a previous HTML with adjacent modules for upgrade checks. Private full-table validation used the session codec, STAR patching, MOD and XYZ with MOTL, both directions through pixel STAR and SciPy passive ZYZ comparison. Keep local validation inputs and derived files out of the repository. Coordinate round trips do not establish external image registration. Confirm landmarks, binning and offset sign on site. No live cluster or external STA execution was part of this release.
+
 ## TomoSpace v0.10.0 · Session reliability
 
 The session coordinator lives in Runtime.ProjectState. The read-only Workspace snapshot drives the project UI and task monitor. Volume caches, domain-specific undo histories and scientific calculations stay with their existing owners. Session saves use one queue. The managed server validates TSP2 graphs, compares revisions under a filesystem lock and retains separate automatic and previous snapshots. See docs/ARCHITECTURE.md for boundaries. Existing ordered scripts and the read-only projectBusy adapter remain for compatibility.

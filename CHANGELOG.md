@@ -1,3 +1,13 @@
+## TomoSpace v0.11.0 · Particle exchange
+
+- Use Particles → Export for positions and orientations. Relion5 star and Relion3 star are named in full. Model Manager quick STAR buttons remain coordinates-only.
+- Native imports retain physical reference centers, orientation validity and column-basis rotations alongside editable controls. Source STAR patching retains untouched metadata. New tables and PEET bundles can omit source-specific fields or renumber identities.
+- Fix combined rotations and pixel shifts when changing grids. Review conflicting display sampling and out-of-grid particles before import. Confirm crop mappings explicitly.
+- PEET accepts MOD or three-column XYZ, .point and .pts files with optional MOTL. Choose PEET bin separately. Unknown poses export as separate points. Default bundle positions include offsets.
+- Existing TSP2 projects remain supported. No renderer changes. No private validation files attached.
+
+Save your session before upgrading. Verify the installer against SHA256SUMS-v0.11.0.txt and run `bash TomoSpace-v0.11.0-Offline.run --upgrade` for a managed Linux installation. No GPU requested by default. See the attached Chinese guide for grid and offset conventions.
+
 ## TomoSpace v0.10.0 · Session reliability
 
 - Shared workspace status and serialized writes. Edits made during a save remain pending.

@@ -1,10 +1,20 @@
-# TomoSpace v0.10.0
+# TomoSpace v0.11.0
+
+## TomoSpace v0.11.0 · Particle exchange
+
+- Use Particles → Export for positions and orientations. Relion5 star and Relion3 star are named in full. Model Manager quick STAR buttons remain coordinates-only.
+- Native imports retain physical reference centers, orientation validity and column-basis rotations alongside editable controls. Source STAR patching retains untouched metadata. New tables and PEET bundles can omit source-specific fields or renumber identities.
+- Fix combined rotations and pixel shifts when changing grids. Review conflicting display sampling and out-of-grid particles before import. Confirm crop mappings explicitly.
+- PEET accepts MOD or three-column XYZ, .point and .pts files with optional MOTL. Choose PEET bin separately. Unknown poses export as separate points. Default bundle positions include offsets.
+- Existing TSP2 projects remain supported. No renderer changes. No private validation files attached.
+
+### Session reliability
 
 - Shared workspace status and serialized writes. Edits made during a save remain pending.
 - Managed sessions use revision checks, a writer lock, validation, backup and atomic replacement. Use Save As after a conflict.
 - Automatic recovery after 8 seconds of inactivity with a 30-second fallback when eligible. Reopening a managed session offers a newer checkpoint. Review before saving.
 - The server retains up to five new automatic points and five preceding versions per session name. Legacy backups stay available. Browser-only recovery stays in IndexedDB.
-- TSP2 schema 1 remains supported. Fixed empty session loading and duplicate session identity. Rendering and scientific algorithms are unchanged.
+- TSP2 schema 1 remains supported. Fixed empty session loading and duplicate session identity. The renderer is unchanged.
 
 ### Workspace controls
 
@@ -26,11 +36,11 @@
 - Browser recovery upgrades either legacy single-store database. Save a separate .tsp before upgrading. Recovery is browser-local and cannot restore records that were never saved.
 
 
-[Offline Linux installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.10.0/TomoSpace-v0.10.0-Offline.run) · [Online installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.10.0/TomoSpace-v0.10.0-Online.run) · [Lab setup](guides/TomoSpace-v0.10.0-zh.md)
+[Offline Linux installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.11.0/TomoSpace-v0.11.0-Offline.run) · [Online installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.11.0/TomoSpace-v0.11.0-Online.run) · [Lab setup](guides/TomoSpace-v0.11.0-zh.md)
 
 Use a trusted, read-only TomoSpace.site beside the installer for password-only personal Slurm setup. Each owner needs a dedicated endpoint and a separate browser hostname. The offline bundle targets Linux x86-64 and CPython 3.12.
 
-[Offline tar wrapper](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.10.0/TomoSpace-v0.10.0-Offline-run.tar.gz) contains the same .run file. Verify SHA-256 before installation. Save work before using `bash TomoSpace-v0.10.0-Offline.run --upgrade` to replace a managed job. Supply an OpenMP C++ compiler for the native Slicer and CPU ray backend.
+[Offline tar wrapper](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.11.0/TomoSpace-v0.11.0-Offline-run.tar.gz) contains the same .run file. Verify SHA-256 before installation. Save work before using `bash TomoSpace-v0.11.0-Offline.run --upgrade` to replace a managed job. Supply an OpenMP C++ compiler for the native Slicer and CPU ray backend.
 
 [Annotation control audit (Chinese)](guides/controls-v0.9.9d-zh.md)
 
@@ -62,7 +72,7 @@ For a GPU job, load the site CUDA toolkit first. Use `tomospace start --gpu` for
 
 ## Native HTTPS for Linux
 
-[Chinese deployment guide](guides/TomoSpace-v0.10.0-zh.md) · [Release downloads](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/tag/v0.10.0)
+[Chinese deployment guide](guides/TomoSpace-v0.11.0-zh.md) · [Release downloads](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/tag/v0.11.0)
 
 For a personal Linux job behind an authorized private TCP proxy, extract the server archive and run `bash install-web.sh` as yourself. Use Python 3.10+ with NumPy, SciPy and current aiohttp. Set TOMOSPACE_PYTHON to the interpreter path before installation. Configure with `~/.local/bin/tomospace configure --help`, then run `~/.local/bin/tomospace serve` on your allocated node or submit tomospace-web.sbatch. Use a trusted certificate for the browser host. Self-signed certificates are for verified testing only. Use a dedicated hostname, a restricted network and one owner per service. Save before job expiry. Web mode disables source header writes. Use `tomospace send *.mrc` to queue files for acceptance in the current browser project.
 
@@ -72,15 +82,15 @@ TomoSpace is a cryo-electron tomography workstation viewer for project managemen
 
 ## Workstation installation with SSH Bridge
 
-- [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.10.0/TomoSpace-v0.10.0-Workstation.zip) includes the Windows Bridge, server archive, quick start and Chinese upgrade guide.
-- [Linux server only](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.10.0/TomoSpace-v0.10.0-Server.tar.gz) and [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.10.0/SHA256SUMS-v0.10.0.txt)
-- [Installation steps](QUICKSTART.txt) · [Chinese guide](guides/TomoSpace-v0.10.0-zh.md) · [Field guide](outputs/Manual.md)
+- [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.11.0/TomoSpace-v0.11.0-Workstation.zip) includes the Windows Bridge, server archive, quick start and Chinese upgrade guide.
+- [Linux server only](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.11.0/TomoSpace-v0.11.0-Server.tar.gz) and [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.11.0/SHA256SUMS-v0.11.0.txt)
+- [Installation steps](QUICKSTART.txt) · [Chinese guide](guides/TomoSpace-v0.11.0-zh.md) · [Field guide](outputs/Manual.md)
 
 Use a fresh directory on Ubuntu. Stop the old Windows Bridge after saving your project.
 
 ```sh
 sudo apt-get install python3-numpy python3-scipy g++ ffmpeg
-tar -xzf TomoSpace-v0.10.0-Server.tar.gz
+tar -xzf TomoSpace-v0.11.0-Server.tar.gz
 sudo bash install-system.sh
 /usr/local/bin/tomospace --check
 ```
@@ -143,8 +153,8 @@ npm run e2e
 sh build-server.sh && bash tests/web-smoke.sh
 TS_DENSE=1 TS_WIFI=1 node -r ./scripts/browser.cjs tests/cinema.cjs
 python3 scripts/package.py
-TS_SYSTEM=1 TS_TAR="$PWD/packages/TomoSpace-v0.10.0-Server.tar.gz" node -r ./scripts/browser.cjs tests/cli.cjs
-(cd packages && sha256sum -c SHA256SUMS-v0.10.0.txt)
+TS_SYSTEM=1 TS_TAR="$PWD/packages/TomoSpace-v0.11.0-Server.tar.gz" node -r ./scripts/browser.cjs tests/cli.cjs
+(cd packages && sha256sum -c SHA256SUMS-v0.11.0.txt)
 ```
 
 The demo generator creates synthetic local phantoms. The dense benchmark writes a temporary 2 GiB volume. Set TOMO_CHROMIUM to the installed browser path or install Playwright Chromium. See [handoff notes](HANDOFF.md) for the validation scope and open risks.
