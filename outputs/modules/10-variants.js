@@ -391,7 +391,7 @@ function versionPicker(tile, t) {
         if (t === currentTomo) rememberTomo();
         if (t.variant) await makeGridCopies(t);
         shareGrid(t, next);
-        next.selected = t.selected;
+        next.selected = t.selected; next.inGallery=t.inGallery;
         next.include = t.include;
         next.lane = t.lane;
         if (tomos[i] !== t || !gallery.open) return;
@@ -466,13 +466,6 @@ async function removeStartRows() {
       document.documentElement.classList.remove("hasTomo");
       $("#controls").hidden = true;
     }
-    const catalogIds = gone
-      .filter((t) => t.library?.id && catalogRoots.get(t) === directoryKey)
-      .map((t) => t.library.id);
-    let delRes = null;
-    if (libraryDesktop && catalogIds.length) {
-      try { delRes = await catalogCall("delete", { ids: catalogIds }); } catch {}
-    }
     for (const t of gone) {
       tomos.splice(tomos.indexOf(t), 1);
       changes.delete(t);
@@ -499,9 +492,6 @@ async function removeStartRows() {
         await warmTask;
       }
       if(history !== appState.project.deletionHistory(directoryKey)) return;
-      if (libraryDesktop && delRes?.rows?.length) {
-        try { await catalogCall("restore_deleted", { rows: delRes.rows }); } catch {}
-      }
       for (const t of gone) {
         if (!tomos.includes(t)) {
           tomos.splice(Math.min(snapshot.indexOf(t), tomos.length), 0, t);
@@ -517,7 +507,7 @@ async function removeStartRows() {
       startMessage.textContent = "Restored " + gone.length + " tomogram" + (gone.length > 1 ? "s" : "");
     };
     startMessage.textContent = gone.length + " removed from list · Ctrl+Z to undo · Files kept";
-    appState.project.rememberDeletion(directoryKey, "start", undoFn);
+    rememberSessionRemoval("start", gone, undoFn);
   } catch (err) {
     startMessage.textContent = err.message;
   } finally {
@@ -563,13 +553,6 @@ async function removeGallerySelected() {
       document.documentElement.classList.remove("hasTomo");
       $("#controls").hidden = true;
     }
-    const catalogIds = gone
-      .filter((t) => t.library?.id && catalogRoots.get(t) === directoryKey)
-      .map((t) => t.library.id);
-    let delRes = null;
-    if (libraryDesktop && catalogIds.length) {
-      try { delRes = await catalogCall("delete", { ids: catalogIds }); } catch {}
-    }
     for (const t of gone) {
       const idx = tomos.indexOf(t);
       if (idx >= 0) tomos.splice(idx, 1);
@@ -596,9 +579,6 @@ async function removeGallerySelected() {
         await warmTask;
       }
       if (history !== appState.project.deletionHistory(directoryKey)) return;
-      if (libraryDesktop && delRes?.rows?.length) {
-        try { await catalogCall("restore_deleted", { rows: delRes.rows }); } catch {}
-      }
       for (const t of gone) {
         if (!tomos.includes(t)) {
           tomos.splice(Math.min(snapshot.indexOf(t), tomos.length), 0, t);
@@ -613,7 +593,7 @@ async function removeGallerySelected() {
       if ($("#batchNote")) $("#batchNote").textContent = "Restored " + gone.length + " tomogram" + (gone.length > 1 ? "s" : "");
     };
     if ($("#batchNote")) $("#batchNote").textContent = gone.length + " removed · Ctrl+Z to undo · Files kept";
-    appState.project.rememberDeletion(directoryKey, "gallery", undoFn);
+    rememberSessionRemoval("gallery", gone, undoFn);
   } catch (err) {
     if ($("#batchNote")) $("#batchNote").textContent = err.message;
   } finally {
@@ -818,3 +798,96 @@ function applyGridCopies(t) {
   listItems();
 }
 
+
+// Start and Gallery share one session-local command history. Library is project scoped.
+function rememberSessionRemoval(page, rows, undo) {
+  const h=appState.project.deletionHistory(directoryKey)
+  if(!h.replaying) h.redo=[]
+  appState.project.rememberDeletion(directoryKey,'start',{page,rows,undo})
+}
+async function sessionHistory(redo){
+  const h=appState.project.deletionHistory(directoryKey)
+  if(h.replaying||applyingStart||opening||projectBusy||importPending||mdocBusy)return
+  const stack=redo?(h.redo??=[]):h.start
+  const cmd=stack.at(-1)
+  if(!cmd)return
+  h.replaying=true
+  try{
+    if(!redo){
+      await cmd.undo()
+      if(h.start.at(-1)===cmd){stack.pop();(h.redo??=[]).push(cmd)}
+    }else{
+      const rows=cmd.rows.map(t=>tomos.find(x=>sourceGrid(x)===sourceGrid(t)))
+      if(rows.some(x=>!x)){stack.length=0;return}
+      const old=h.start.at(-1)
+      startSelection.clear()
+      for(const t of rows)startSelection.add(t)
+      await removeStartRows()
+      if(old!==h.start.at(-1)){stack.pop();if(cmd.page==='gallery'&&tomos.length)showGallery()}
+    }
+  }finally{h.replaying=false}
+}
+
+// Detach references only. The original grid owns the link lists.
+function manageLinks(only=null) {
+  const dialog=deskDialog('manageLinks','Linked volumes',
+    '<p>Unlink removes the reference from this session. Files stay on disk. Switch active versions to Original in Gallery first.</p><div class="linkRows"></div><output></output>')
+  const list=dialog.querySelector('.linkRows'), status=dialog.querySelector('output')
+  const history=[], owner=appState.project.id, dir=directoryKey
+  const valid=root=>owner===appState.project.id&&dir===directoryKey&&listedGrid(root)&&!projectBusy&&!applyingStart&&!switching&&!opening
+  const refresh=root=>{
+    touchProject()
+    for(const tile of gridXY.children)if(tile.entry&&sourceGrid(tile.entry)===root)versionPicker(tile,tile.entry)
+    if(currentTomo&&sourceGrid(currentTomo)===root)$('#maskManager').onchange?.()
+    cleanRefresh()
+    draw()
+  }
+  const undo=deskButton('Undo unlink',()=>{
+    const last=history.at(-1)
+    if(!last||!valid(last.root)||last.group.includes(last.item))return
+    history.pop()
+    last.group.splice(last.idx,0,last.item)
+    if(last.cache)family(last.root).set(last.key,last.cache)
+    status.textContent='Restored '+last.name
+    refresh(last.root)
+  })
+  dialog.append(undo)
+  function draw(){
+    list.replaceChildren()
+    undo.disabled=!history.length
+    for(const t of tomos){
+      const root=sourceGrid(t)
+      if(only&&only!==root)continue
+      for(const group of [root.auxiliary,root.leveling?.files,root.derivatives]){
+        for(const item of group||[]){
+          const aux=group===root.auxiliary, name=aux?item.name:gridName(item)
+          const key=aux?'aux:'+name:name
+          const active=x=>x&&sourceGrid(x)===root&&(aux?x.auxVariant?.name===name:versionId(x)===name)
+          const row=document.createElement('div')
+          row.style.cssText='display:flex;gap:12px;justify-content:space-between;align-items:center;padding:7px;border-bottom:1px solid #46525e;overflow-wrap:anywhere'
+          const label=document.createElement('span')
+          label.textContent=root.name+' · '+(aux?item.kind:group===root.derivatives?'Derived':'Leveled')+' · '+name
+          const button=deskButton('Unlink',()=>{
+            if(!valid(root)||!group.includes(item))return
+            if(active(t)||active(currentTomo)){status.textContent='Switch this volume to Original in Gallery first.';return}
+            if(!confirm('Unlink '+name+' from '+root.name+'? Save version-specific work separately first. Files will not be deleted.'))return
+            const idx=group.indexOf(item)
+            history.push({root,group,item,idx,name,key,cache:family(root).get(key)})
+            group.splice(idx,1)
+            family(root).delete(key)
+            if(item.kind==='Mask'&&currentTomo&&sourceGrid(currentTomo)===root){
+              resetMask();render()
+            }
+            status.textContent='Unlinked '+name
+            refresh(root)
+          })
+          row.append(label,button);list.append(row)
+        }
+      }
+    }
+    if(!list.children.length)list.textContent='No linked volumes.'
+  }
+  draw()
+  dialog.onclose=()=>dialog.remove()
+  dialog.showModal()
+}

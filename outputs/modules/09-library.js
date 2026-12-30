@@ -112,13 +112,9 @@ async function flushRecords() {
   }
   await pendingRecordSave;
 }
-const sessionTagHistory = new Set();
-function recordSessionTags(tags) {
-  if (!Array.isArray(tags)) return;
-  for (const tag of tags) {
-    const clean = String(tag || "").trim();
-    if (clean) sessionTagHistory.add(clean);
-  }
+function commitTags(t,value){
+  if(!t||!tomos.includes(t))return
+  t.tags=Runtime.parseTags(value);touchProject();syncRecord(t)
 }
 function collectSessionTags() {
   const out = new Map();
@@ -128,7 +124,7 @@ function collectSessionTags() {
     const key = clean.toLowerCase();
     if (!out.has(key)) out.set(key, clean);
   };
-  for (const tag of sessionTagHistory) add(tag);
+
   for (const t of tomos) for (const tag of t.tags || []) add(tag);
   return [...out.values()];
 }
@@ -147,9 +143,9 @@ function renderTagSuggestions() {
   const all = collectSessionTags();
   if (!all.length) { hideTagSuggestions(); return; }
   const raw = input.value || "";
-  const parts = raw.split(",");
+  const parts = raw.split(/[,\uFF0C;\uFF1B\u3001\n]/);
   const fragment = (parts.at(-1) || "").trim().toLowerCase();
-  const existing = new Set(Runtime.parseTags(raw).map((x) => x.toLowerCase()));
+  const existing = new Set(Runtime.parseTags(parts.slice(0,-1).join(",")).map((x) => x.toLowerCase()));
   const candidates = all.filter((tag) => {
     const low = tag.toLowerCase();
     if (existing.has(low)) return false;
@@ -164,15 +160,10 @@ function renderTagSuggestions() {
     btn.textContent = "+ " + tag;
     btn.onmousedown = (ev) => {
       ev.preventDefault();
-      const curParts = (input.value || "").split(",").map((s) => s.trim()).filter(Boolean);
-      const trailing = (input.value || "").split(",").at(-1).trim();
-      if (trailing && !existing.has(trailing.toLowerCase()) && curParts.length && curParts.at(-1) === trailing) {
-        curParts.pop();
-      }
+      const curParts=Runtime.parseTags(parts.slice(0,-1).join(","))
       if (!curParts.some((x) => x.toLowerCase() === tag.toLowerCase())) curParts.push(tag);
       input.value = curParts.join(", ") + ", ";
       t.tags = Runtime.parseTags(input.value);
-      recordSessionTags(t.tags);
       touchProject();
       syncRecord(t);
       renderTagSuggestions();
@@ -184,21 +175,18 @@ function renderTagSuggestions() {
 }
 $("#rvTags").onfocus = () => renderTagSuggestions();
 $("#rvTags").onclick = () => renderTagSuggestions();
-$("#rvTags").onblur = () => setTimeout(() => {
-  if (document.activeElement !== $("#rvTags")) hideTagSuggestions();
-}, 120);
-$("#rvTags").oninput = (e) => {
-  const t = tomos[browsing];
-  if (!t) return;
-  t.tags = Runtime.parseTags(e.target.value);
-  recordSessionTags(t.tags);
-  touchProject();
-  syncRecord(t);
-  renderTagSuggestions();
+$("#rvTags").onblur = e => {
+  if(e.target.dataset.edited)commitTags(tomos[browsing],e.target.value)
+  delete e.target.dataset.edited
+  hideTagSuggestions()
+};
+$("#rvTags").oninput = e => {
+  e.target.dataset.edited="1"
+  renderTagSuggestions()
 };
 $("#rvTags").onkeydown = (e) => {
   e.stopPropagation();
-  if (e.key === "Escape") { hideTagSuggestions(); e.target.blur(); return; }
+  if (e.key === "Escape") { delete e.target.dataset.edited;e.target.value=(tomos[browsing]?.tags||[]).join(", ");hideTagSuggestions(); e.target.blur(); return; }
   if (e.key === "Enter") { hideTagSuggestions(); e.target.blur(); }
 };
 const libQ = [...qcChoices, ["grade", "Grade", ["Good", "Medium", "Bad"]]];
@@ -905,7 +893,7 @@ async function commitHeader(restore) {
     }
     if(warming && selected.some(t=>!t.streamHeader?.large))await warmTask
     await applyDirectory();
-    await registerSources(selected);
+    await registerSources(selected.filter(t=>t.inGallery!==false));
     const done = new Set();
     for (const t of selected) {
       const key = t.label || t.index;

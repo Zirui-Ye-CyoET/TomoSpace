@@ -1,6 +1,7 @@
 let _saveQueueChain=Promise.resolve()
 let _autoSavePending=false
 async function writeProject(auto=false,copy=false){
+ if(!auto&&document.activeElement===$('#rvTags'))document.activeElement.blur()
  if(auto){
   if(_autoSavePending)return
   _autoSavePending=true
@@ -42,7 +43,7 @@ async function saveSession81(auto,copy){
  }
  if(browsing>=0)rvFlush()
  rememberTomo()
- queue.forEach((t,i)=>Object.assign(entries[i],{name:t.name,auxiliary:(sourceGrid(t).auxiliary||[]).filter(a=>a.ref),leveling:t.leveling,relGrid:t.relGrid,annotationObjects:t.annotationObjects,annotationLabels:t.annotationLabels,library:t.library,tags:t.tags,originalName:sourceGrid(t).originalName,calibration:sourceGrid(t).calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,binRecipe:t.binRecipe,mdoc:t.mdoc,review:t.review,viewPosition:t.stack?.position||t.viewPosition,viewAngles:t.stack?.angles||t.viewAngles,...gridSave(t)}))
+ queue.forEach((t,i)=>Object.assign(entries[i],{inGallery:t.inGallery!==false,name:t.name,auxiliary:(sourceGrid(t).auxiliary||[]).filter(a=>a.ref),leveling:t.leveling,relGrid:t.relGrid,annotationObjects:t.annotationObjects,annotationLabels:t.annotationLabels,library:t.library,tags:t.tags,originalName:sourceGrid(t).originalName,calibration:sourceGrid(t).calibration,state:t.state,selected:t.selected,include:t.include,factor:t.factor,binRecipe:t.binRecipe,mdoc:t.mdoc,review:t.review,viewPosition:t.stack?.position||t.viewPosition,viewAngles:t.stack?.angles||t.viewAngles,...gridSave(t)}))
  const slice=oblique.on?Object.fromEntries(['axis','pan','cursor','pin','rotate','high','a','angles','offset','pivot','zoom','count'].map(k=>[k,oblique[k]])):null
  if(slice){slice.depth=$('#slImg').value;slice.mode=$('#slMode').value}
  const rev=appState.project.revision,data=packSession({entries,ui:projectUI(),slabMargin,active:currentTomo?queue.indexOf(currentTomo):Math.max(0,browsing),reviewOnly:!currentTomo,reviewIndex:browsing,layerSerial,sequence,layout:layoutData(),model:modOn,slice,measuring,ruler})
@@ -213,7 +214,7 @@ async function resumeProject(allowPartial=false){
   const {index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing}=appState.project.pending.byEntry.get(src)||matches.get(hash)
   const recalibrated=digest!==hash
   if(recalibrated&&state)state.spacing=fileSpacing.slice()
-  return {name,originalName,state,auxiliary:src.auxiliary||[],leveling:src.leveling,relGrid:src.relGrid,annotationObjects:src.annotationObjects,annotationLabels:src.annotationLabels,previous:previousStub(src.prior),binRecipe:src.binRecipe,mdoc:src.mdoc,viewPosition:src.viewPosition,viewAngles:src.viewAngles,calibration:recalibrated?null:calibration,selected,include,factor,review,library,tags,index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing,recalibrated}
+  return {inGallery:src.inGallery!==false,name,originalName,state,auxiliary:src.auxiliary||[],leveling:src.leveling,relGrid:src.relGrid,annotationObjects:src.annotationObjects,annotationLabels:src.annotationLabels,previous:previousStub(src.prior),binRecipe:src.binRecipe,mdoc:src.mdoc,viewPosition:src.viewPosition,viewAngles:src.viewAngles,calibration:recalibrated?null:calibration,selected,include,factor,review,library,tags,index,file,handle,label,stamp,digest,digestStamp,contentHash,fileSpacing,recalibrated}
  })
  if(warming){warmAbort.abort();await warmTask}
  if(gallery.open&&!startFirst)closeGallery()
@@ -224,7 +225,7 @@ async function resumeProject(allowPartial=false){
   if(dirtyModel){await flushModel();if(dirtyModel)throw Error('Save model before switching workspaces.')}
   useServerWorkspace(dest)
  }
- await registerSources(entries,{},true)
+ await registerSources(entries.filter(t=>t.inGallery),{},true)
  for(let i=0;i<entries.length;i++)entries[i]=await restoreGrid(entries[i],doc.entries[i])
  const prev=tomos.slice(),entry=entries[doc.active],state=entry.state
  const isRemoteStream=local?.desktop===false&&entry.index!=null

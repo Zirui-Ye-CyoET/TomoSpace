@@ -86,15 +86,30 @@ const auxDialog = deskDialog(
 );
 const auxSessions = new WeakMap();
 // Explicit choice scoped to the linked entry. Never change the source header on link.
-async function maskChoice(file,t,h,root) {
+async function maskChoice(file,t,h,root,batch={}) {
   if(!h.order||!root.order||String(h.order)!==String(root.order)||
      String(h.shape)!==String(root.shape)||!root.spacing.every(x=>Number.isFinite(x)&&x>0)||
      h.spacing.every((x,i)=>x>0&&Math.abs(x-root.spacing[i])<=.001))return null;
+  const projectOverride=()=>({spacing:root.spacing.slice(),shape:h.shape.slice(),order:h.order.slice(),disk:h.spacing.slice()});
+  const aligned=()=>{
+    const fixed=calibratedHeader(h,projectOverride())
+    return fixed.origin?.length===3&&fixed.origin.every((x,i)=>Math.abs(x-root.origin?.[i])<=1e-4)
+  }
+  if(batch.all&&aligned())return projectOverride()
   const dialog=document.createElement('dialog');
   dialog.style.cssText='max-width:450px;padding:22px;color:var(--ink);background:var(--panel,#18222d)';
   dialog.innerHTML='<strong>Mask calibration mismatch</strong><p></p><select><option value="project">Use original spacing in project only</option><option value="keep">Keep mismatch · compare only</option></select><p>Check alignment independently. Spacing does not correct origin or orientation.</p><button>Cancel link</button> <button class="on">Apply</button>';
   const sel=dialog.querySelector('select');
-  if(libraryDesktop&&file.index!=null&&t.index!=null&&file.index!==t.index)
+  if(batch.multiple&&aligned()){
+    const all=deskButton("Apply all",()=>dialog.close("all"))
+    all.id="maskApplyAll"
+    dialog.append(all)
+    const hint=document.createElement("p")
+    hint.textContent="Apply all uses each matched original's spacing for compatible masks in this batch only. Files stay unchanged."
+    dialog.append(hint)
+    sel.onchange=()=>all.disabled=sel.value!=='project'
+  }
+  if(libraryDesktop&&local?.desktop!==false&&file.index!=null&&t.index!=null&&file.index!==t.index)
     sel.add(new Option('Write original mask header (backup)','write'));
   dialog.querySelector('p').textContent=file.name+' → '+t.name+' · '+h.shape.join(' × ')+' · mask '+h.spacing.join(' / ')+' → '+root.spacing.join(' / ')+' Å';
   document.body.append(dialog);
@@ -116,7 +131,8 @@ async function maskChoice(file,t,h,root) {
     Object.assign(h,await compareHeader(file));
     return null;
   }
-  return {spacing:root.spacing.slice(),shape:h.shape.slice(),order:h.order.slice(),disk:h.spacing.slice()};
+  if(action==="all")batch.all=true;
+  return projectOverride();
 }
 function calibratedHeader(h,c){
   if(!c)return h;
@@ -156,14 +172,14 @@ function auxLink(files) {
     task.state = "Verifying";
     save.disabled = true;
     try {
-      const pending = [];
+      const pending = [],batch={multiple:draft.filter(x=>x.kind.selectedIndex===1&&x.parent.selectedIndex>0).length>1};
       for (const { file, kind, parent } of draft) {
         const t = rows[parent.selectedIndex - 1];
         if (!t) continue;
         if (!listedGrid(t)) throw Error("Project changed");
         note.textContent = task.state = "Checking " + file.name;
         const raw=await compareHeader(file),root=await compareHeader(t);
-        const override=kind.selectedIndex===1?await maskChoice(file,t,raw,root):null;
+        const override=kind.selectedIndex===1?await maskChoice(file,t,raw,root,batch):null;
         const h=calibratedHeader(raw,override);
         const ref = await projectVolumeRef(file);
         let hash = "";
@@ -180,6 +196,7 @@ function auxLink(files) {
           ref,
           shape: h.shape, override,
           relative:
+            String(h.order)!==String(root.order)||
             h.origin?.some((x, i) => Math.abs(x - root.origin?.[i]) > 1e-4) ||
             h.shape.some((n, i) => n !== root.shape[i]) ||
             h.spacing.some(
@@ -213,10 +230,11 @@ function auxLink(files) {
         auxSessions.set(entry, file);
       }
       touchProject();
+      cleanRefresh();
       auxDialog.close();
       $("#batchNote").textContent =
         pending.length +
-        " linked · Compare" +
+        " linked · "+pending.filter(x=>x.entry.override).length+" calibrated · "+pending.filter(x=>x.entry.relative).length+" compare only" +
         (pending.some((x) => !x.entry.ref) ? " · session only" : "");
       if (gridXY) for (const tile of gridXY.children) if (tile.entry) versionPicker(tile, tile.entry);
       if (compareDialog.open) openCompare();
@@ -643,3 +661,6 @@ $("#libraryTop").append(
 returnNav.before(deskButton("Compare", openCompare, "compareBtn"));
 
 // Both projections address the same model point arrays, including across classes.
+for(const id of ['startNone','galleryNone','linkMask']){
+  $('#'+id).after(deskButton('Links…',()=>manageLinks(id==='linkMask'&&currentTomo?sourceGrid(currentTomo):null),id+'Links'))
+}

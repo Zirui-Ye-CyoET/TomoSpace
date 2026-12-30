@@ -223,6 +223,7 @@ async function deleteLibrarySelected() {
   if (_libDeleting || libSnapshot || !libSelection.size) return;
   const picked = libRows.filter(r => libSelection.has(r.id));
   if (!picked.length) return;
+  if(!confirm("Remove "+picked.length+" record(s) from the shared project Library and this session? Other sessions may lose catalog access. Original files stay on disk."))return;
   _libDeleting = true;
   try {
     const catalogIds = picked.filter(r => !String(r.id).startsWith("local-")).map(r => r.id);
@@ -301,6 +302,10 @@ window.addEventListener("keydown", (e) => {
   if (e.defaultPrevented || e.repeat) return;
   if (e.target && e.target.closest && e.target.closest("input,textarea,select,[contenteditable=true]")) return;
   const page = tsActivePage();
+  if((page==='start'||page==='gallery')&&(e.ctrlKey||e.metaKey)&&!e.altKey&&
+     ((e.shiftKey&&e.code==='KeyZ')||e.code==='KeyY')){
+    e.preventDefault();e.stopImmediatePropagation();sessionHistory(true);return
+  }
   if (page === "navigate" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && e.code === "KeyB") {
     const bmBtn = document.getElementById("navBookmarkAdd");
     if (bmBtn && !bmBtn.disabled) {
@@ -325,15 +330,8 @@ window.addEventListener("keydown", (e) => {
     }
   }
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.code === "KeyZ" || e.key.toLowerCase() === "z")) {
-    if (page === "gallery") {
-      const history = appState.project.deletionHistory(directoryKey);
-      if (history.gallery?.length) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        const undo = history.gallery.pop();
-        if (typeof undo === "function") undo();
-      }
-      return;
+    if (page === "gallery" || page === "start") {
+      e.preventDefault();e.stopImmediatePropagation();sessionHistory(false);return;
     }
     if (page !== "library" || _libDeleting) return;
     const history = appState.project.deletionHistory(directoryKey);
