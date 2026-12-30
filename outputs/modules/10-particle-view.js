@@ -438,6 +438,6 @@
     fit();
   }
   $("#renderStyle").before(deskButton("◎ Particles", open, "viewParticles"));
-  $("#annReview").after(deskButton("View particles", open, "modelParticles"));
+  $("#annToMask").before(deskButton("View particles", open, "modelParticles"));
 })();
 

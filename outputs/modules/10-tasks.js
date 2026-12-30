@@ -37,7 +37,7 @@ async function monitorRun(name, fn) {
 desk.id = "taskDesk";
 desk.innerHTML =
   '<span></span><div><button id="taskToggle" aria-expanded="false"></button><section id="jobPopover"><div class="line"><strong>Background tasks</strong><button id="pauseJobs">Pause queue</button><button id="clearJobs">Clear finished</button></div><small></small><div id="taskRows"></div></section></div>';
-document.body.append(desk);
+$("#tsShellRight").append(desk);
 $("#pauseJobs").onclick = (e) => {
   queuePaused = !queuePaused;
   e.target.textContent = queuePaused ? "Resume queue" : "Pause queue";
@@ -86,13 +86,8 @@ function paintDesk() {
     document.querySelector(
       "dialog:modal:is(#lamella,#fastNav,#compare81,#particles81)",
     ) ||
-    (libraryDialog.open
-      ? libraryDialog
-      : gallery.open
-        ? gallery
-        : document.body);
+    $("#tsShellRight");
   if (desk.parentNode !== parent) parent.append(desk);
-  desk.hidden = !tomos.length && !importPending && !deskTasks.length;
   const tasks = [...originals.values()];
   const visibleJobs = tomos.filter((t) => !originalJob(t));
   const loaded =
@@ -137,15 +132,10 @@ function paintDesk() {
     const _tb = $("#taskToggle");
     const _txt =
       (queuePaused ? "Paused · " : "") +
-      loaded +
-      "/" +
-      (tasks.length + visibleJobs.length) +
-      " ready · " +
-      active +
-      " tasks" +
+      "Tasks · " + active +
       (runningOriginal ? " · " + runningOriginal.percent + "%" : "") +
       (n ? " · " + n + " failed" : "");
-    const _arrow = desk.classList.contains("pinned") ? "◆" : "▴";
+    const _arrow = desk.classList.contains("pinned") ? "◆" : "▾";
     let _s = _tb.querySelector("#taskSummary"), _a = _tb.querySelector("#taskArrow");
     if (!_s || !_a) {
       _tb.replaceChildren();
@@ -174,7 +164,7 @@ function paintDesk() {
       0,
     );
   $("#jobPopover small").textContent =
-    "Decoded " +
+    loaded + "/" + (tasks.length + visibleJobs.length) + " ready · Decoded " +
     gigabytes(total("volume")) +
     " / " +
     $("#originalBudget").value +
@@ -261,28 +251,13 @@ function paintDesk() {
 }
 setInterval(paintDesk, 400);
 desk.onmouseenter = paintDesk;
-const returnNav = deskButton(
-  "↩ Navigate",
-  () => {
-    if (browsing >= 0) {
-      if (tomos[browsing] === currentTomo) {
-        rvFlush();
-        closeGallery();
-      } else navigateXY(browsing);
-    } else if (currentTomo) {
-      closeGallery();
-    } else {
-      navigateXY(
-        tomos.findIndex((t) => t.stack && t.selected) >= 0
-          ? tomos.findIndex((t) => t.stack && t.selected)
-          : tomos.findIndex((t) => t.stack),
-      );
-    }
-  },
-  "returnNavigate",
-);
-returnNav.title = "Open full Navigate workspace";
-$("#galleryAdd").before(returnNav);
+function returnToVolume(){
+ if(browsing>=0&&tomos[browsing]!==currentTomo)return navigateXY(browsing)
+ if(currentTomo){if(browsing>=0)rvFlush();return closeGallery()}
+ const i=tomos.findIndex(t=>t.stack&&t.selected)
+ const j=i<0?tomos.findIndex(t=>t.stack):i
+ if(j>=0)return navigateXY(j)
+}
 let rapidIndex = -1;
 const rapidMode = deskButton(
   "Rapid QC",
@@ -382,7 +357,7 @@ function rapidKey(e) {
         : (rapidIndex + (e.shiftKey ? total - 1 : 1)) % total;
     rapidHighlight();
     rows[rapidIndex]?.scrollIntoView({ block: "nearest" });
-  } else if (e.code === "Space") $("#rvShot").click();
+  } else if (e.code === "Space") $("#vipng").click();
   else if (e.code === "KeyB") $("#rvBookmark").click();
   else if (e.code.startsWith("Digit")) rapidNext(e.code === "Digit1" ? -1 : 1);
   else if (lockedReview())

@@ -81,15 +81,15 @@ const Lab99=(()=>{
   rows=entries()
   body.innerHTML=tools(sel('set',['All sets']),sel('class',['All classes']),sel('qc',['All reviews','Accepted','Rejected','Uncertain','Unreviewed']),sel('use',['Included','Excluded','All states']),sel('layout',['Orthogonal','Pose aligned','Table']),field('span','Width nm','number',24))+
    tools(sel('metric',['RELION probability','Log likelihood','Template map','Custom score','Mask distance Å','Local density','Angle deviation']),field('low','Min'),field('high','Max'),sel('order',['Descending','Ascending']),btn('metrics','Read preview metrics'),sel('map',['Score map']),btn('sample','Sample map'))+
-   tools(btn('all','Select filtered'),btn('invert','Invert filtered'),btn('none','Clear'),btn('compare','Selected only'),field('name','Selection','text'),btn('save','Save IDs'),btn('dynamic','Save filter'),sel('groups',['Saved selections']),sel('logic',['Replace','Union','Intersect','Subtract']),btn('load','Load'),btn('forget','Remove'))+
+   tools(btn('page','Select page'),btn('all','Select filtered'),btn('invert','Invert filtered'),btn('unrate','Clear rating'),btn('none','Clear'),btn('compare','Selected only'),field('name','Selection','text'),btn('save','Save IDs'),btn('dynamic','Save filter'),sel('groups',['Saved selections']),sel('logic',['Replace','Union','Intersect','Subtract']),btn('load','Load'),btn('forget','Remove'))+
    tools(btn('Rejected','Z Reject'),btn('Uncertain','X Uncertain'),btn('Accepted','C Accept'),btn('exclude','Exclude'),btn('restore','Include'),field('value','Score'),btn('assign','Assign'),btn('locate','Locate'),btn('link','Use in 3D'),btn('prev','←'),btn('next','→'))+
    '<div class="notice99"></div><div class="list99"></div>'
   const [top,metrics,groups,review]=body.querySelectorAll('.tools99')
   const details=document.createElement('details')
   element('summary',details,'Filters, scores & saved selections')
   top.after(details);details.append(metrics,groups)
-  for(const k of ['all','none','compare'])review.prepend(q('[data-do='+k+']'))
-  for(const k of ['assign','invert'])groups.append(q('[data-do='+k+']'))
+  for(const k of ['page','all','none','compare'])review.prepend(q('[data-do='+k+']'))
+  for(const k of ['assign','invert','unrate'])groups.append(q('[data-do='+k+']'))
   groups.append(el('value').parentNode)
   for(const o of objects)if(!o.type&&W.live(o))el('set').add(new Option(o.name,o.uid))
   for(const n of new Set(rows.map(x=>x.cls)))el('class').add(new Option('Class '+n,String(n)))
@@ -149,6 +149,7 @@ const Lab99=(()=>{
  }
  actions.prev=()=>{page--;paint()}
  actions.next=()=>{page++;paint()}
+ actions.page=()=>{for(const x of shown.slice(page*per(),(page+1)*per()))selected.add(x.uid);paint()}
  actions.all=()=>{for(const x of shown)selected.add(x.uid);paint()}
  actions.none=()=>{selected.clear();paint()}
  actions.invert=()=>{for(const x of shown)if(!selected.delete(x.uid))selected.add(x.uid);paint()}
@@ -194,6 +195,7 @@ const Lab99=(()=>{
   if(edit.length!==a.length)note('Skipped '+(a.length-edit.length)+' locked particles')
  }
  for(const v of ['Accepted','Uncertain','Rejected'])actions[v]=()=>change(v,x=>x.r.qc=v)
+ actions.unrate=()=>change('unrate',x=>x.r.qc='')
  actions.exclude=()=>change('exclude',x=>x.r.excluded??=['manual'])
  actions.restore=()=>change('restore',x=>delete x.r.excluded)
  actions.assign=()=>{const n=num('value');if(!Number.isFinite(n))throw Error('Enter a numerical score.');change('custom score',x=>x.r.userScore=n)}
@@ -358,6 +360,7 @@ const Lab99=(()=>{
  actions.centers=()=>{
   const l=layer(),a=large()
   if(!a.length||a.length>50000)throw Error('Choose 1–50,000 components.')
+  if(!confirm("Create "+a.length+" centers? First coordinates (vox): "+a.slice(0,3).map(x=>x.center.map(v=>v.toFixed(1)).join(", ")).join(" / ")))return
   if(!modOn)modelMode(true)
   if(!modOn)throw Error('Finish current editing first.')
   const o=Runtime.identify(demoObject(l.name+' centers',0,l.color,5,a.map(x=>[x.center.slice()])))
@@ -586,5 +589,12 @@ const Lab99=(()=>{
   if(!dlg.open||!o||o.type||!W.live(o))return
   el('set').value=o.uid;selected=new Set();paint()
  }
- return {open,space,quick,inspect,review,loft(){open('m');run('loft')},reverse(m){inspect(m);run('flip')}}
+ function results(o){
+  review(o)
+  if(!dlg.open||tab!=='p')return
+  body.querySelector('details').open=true
+  el('metric').value='Template map';paint()
+  note('Select a linked Score map and sample the centers. No template search is run.')
+ }
+ return {open,space,quick,inspect,review,results,loft(){open('m');run('loft')},reverse(m){inspect(m);run('flip')}}
 })()

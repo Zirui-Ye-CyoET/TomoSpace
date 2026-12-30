@@ -408,7 +408,7 @@ function versionPicker(tile, t) {
           changes.delete(t);
         }
         listTomos();
-        scheduleOriginal();
+        qualityControls();
         showGallery();
         touchProject();
       } catch (err) {
@@ -502,7 +502,7 @@ async function removeStartRows() {
       listTomos();
       showGallery();
       openStart();
-      scheduleOriginal();
+      qualityControls();
       touchProject();
       startMessage.textContent = "Restored " + gone.length + " tomogram" + (gone.length > 1 ? "s" : "");
     };
@@ -588,7 +588,7 @@ async function removeGallerySelected() {
       }
       listTomos();
       showGallery();
-      scheduleOriginal();
+      qualityControls();
       touchProject();
       if ($("#batchNote")) $("#batchNote").textContent = "Restored " + gone.length + " tomogram" + (gone.length > 1 ? "s" : "");
     };
@@ -840,6 +840,7 @@ function manageLinks(only=null) {
     for(const tile of gridXY.children)if(tile.entry&&sourceGrid(tile.entry)===root)versionPicker(tile,tile.entry)
     if(currentTomo&&sourceGrid(currentTomo)===root)$('#maskManager').onchange?.()
     cleanRefresh()
+    globalThis.AnnotationUI?.schedule()
     draw()
   }
   const undo=deskButton('Undo unlink',()=>{

@@ -988,7 +988,7 @@ if($('#sceneModeBtn'))$('#sceneModeBtn').onclick=()=>{
 }
 $('#applyMask').onchange=()=>{textureRevision++;render()}
 $('#clearMask').onclick=()=>{resetMask();render()}
-async function loadMaskFile(file,displayName){
+async function loadMaskFile(file,displayName,overlay=false){
  const source=volume,id=++maskRequest
  if(!file)return
  $('#maskError').textContent=''
@@ -998,9 +998,12 @@ async function loadMaskFile(file,displayName){
    else throw Error('Canceled')
   },false,source)
   if(id!==maskRequest||volume!==source)return
-  maskData=result;textureRevision++
-  $('#applyMask').disabled=$('#clearMask').disabled=false
-  $('#applyMask').checked=true
+  // Supply local bitsets to the same overlay consumer as the streaming API.
+  activateServerMask({index:null},displayName||file.name,overlay)
+  serverMask.bitset=maskData=result
+  $('#applyMask').disabled=false
+  $('#applyMask').checked=!overlay
+  $('#maskOverlay2D').checked=overlay;$('#maskOverlay2D').onchange()
   $('#maskInfo').textContent=(displayName||file.name)+' · '+result.inside.toLocaleString('en-GB')+' vox'+(result.uncalibrated?' · spacing unknown, indexed by XYZ':'')
   $('#maskError').textContent=''
   render()
@@ -1036,7 +1039,7 @@ async function loadLinkedMask(aux){
    if(id===maskRequest)$('#maskError').textContent='Downloading mask '+Math.floor(f*100)+'%'
   })
   if(id!==maskRequest||volume!==source)return
-  await loadMaskFile(file,aux.name||resolved.name)
+  await loadMaskFile(file,aux.name||resolved.name,true)
  }catch(err){if(id===maskRequest)$('#maskError').textContent=err.message}
 }
 if($('#maskOverlay2D'))$('#maskOverlay2D').onchange=()=>{
@@ -1109,12 +1112,35 @@ function displayMaskMatrix(){
  const mat=currentTomo?.variant?.inverse||[[1,0,0,0],[0,1,0,0],[0,0,1,0]]
  return mat.slice(0,3).map(row=>row.slice(0,4))
 }
-function overlayRequest(sm,params,signal){
+async function overlayRequest(sm,params,signal){
+ if(sm.bitset){
+  const {bits,stride:s}=sm.bitset
+  const at=n=>(bits[n>>>3]>>>(n&7))&1
+  if(params.mode==='surface'){
+   const [w,h,d]=D,points=[],step=Math.max(1,Math.ceil(Math.cbrt(w*h*d/3000000)))
+   for(let z=0;z<d;z+=step){
+    if(z%(step*12)===0)await new Promise(done=>setTimeout(done,0))
+    if(sm!==serverMask)throw Error('Mask changed.')
+    for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
+     const n=x*s[0]+y*s[1]+z*s[2]
+     if(at(n)&&(x===0||y===0||z===0||x+step>=w||y+step>=h||z+step>=d||
+      !at(n-s[0]*step)||!at(n+s[0]*step)||!at(n-s[1]*step)||!at(n+s[1]*step)||!at(n-s[2]*step)||!at(n+s[2]*step))){
+      points.push(x,y,z)
+      if(points.length>750000)throw Error('Surface too dense. Use a smaller mask.')
+     }
+    }
+   }
+   return new Response(new Float32Array(points),{headers:{'X-Mask-Step':String(step)}})
+  }
+  const [i,j,k]=params.axes,w=D[i],h=D[j],data=new Uint8Array(w*h)
+  for(let y=0,a=0;y<h;y++)for(let x=0;x<w;x++)data[a++]=at(params.pos*s[k]+x*s[i]+y*s[j])
+  return new Response(data)
+ }
  return new VolumeAPI(local.key,directoryKey).request('/stream/mask-overlay',
   {index:sm.index,stamp:sm.stamp,...params},signal)
 }
 function fetchServerMaskSlice(v){
- if(!serverMask||!local?.key)return null
+ if(!serverMask||(!serverMask.bitset&&!local?.key))return null
  const [i,j,k]=v.a,pos=clamp(Math.round(P[k]),0,D[k]-1)
  const style=$('#maskStyle').value,tint=$('#maskTint').value
  const inverse=displayMaskMatrix()
@@ -1158,7 +1184,7 @@ function paintMaskSurface(g,proj,m,lo,hi,w,h){
    const points=new Float32Array(await res.arrayBuffer())
    if(serverMask!==sm)return
    sm.step=Number(res.headers.get('X-Mask-Step'))||1
-   const matrix=currentTomo?.variant?.forward
+   const matrix=sm.bitset?null:currentTomo?.variant?.forward
    if(matrix)for(let i=0;i<points.length;i+=3)points.set(gridPoint(matrix,Array.from(points.subarray(i,i+3))),i)
    sm.surface=points
    $('#overlayStatus').textContent='Sampled surface · '+points.length/3+' points · stride '+sm.step+' vox'
@@ -1192,7 +1218,7 @@ function paintMaskSurface(g,proj,m,lo,hi,w,h){
  g.save();g.globalAlpha=opacity;g.drawImage(sm.layer,0,0);g.restore()
 }
 function paintServerMask2D(g,v,l,u){
- if(!serverMask||!$('#maskOverlay2D')?.checked||!local?.key)return
+ if(!serverMask||!$('#maskOverlay2D')?.checked||(!serverMask.bitset&&!local?.key))return
  const [i,j]=v.a
  if(!$('#mask'+['YZ','XZ','XY'][v.a[2]]).checked)return
  const hit=fetchServerMaskSlice(v)

@@ -405,7 +405,7 @@
     </div>
   </dialog>
   <header>
-    <strong>TomoSpace</strong><b id="workspaceName" style="max-width:22vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">0.9.9b</b
+    <strong>TomoSpace</strong><b id="workspaceName" style="max-width:22vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">0.9.9c</b
     ><span id="title" class="stretch"></span><span id="save"></span
     ><button id="monitor">Performance</button><button id="full">Full analysis</button>
   </header>
@@ -545,12 +545,14 @@
       canvas = $("canvas"),
       ctx = canvas.getContext("2d");
     if(cfg.web){
-      document.title="TomoSpace · v0.9.9b";
+      document.title="TomoSpace · v0.9.9c";
       const badge=document.createElement("details");
       badge.id="webSession";
       badge.style.cssText="position:fixed;bottom:5px;left:8px;z-index:2147483646;padding:3px 8px;background:#101922ed;border:1px solid #344758;border-radius:9px;color:#72dfcc;font:12px system-ui";
       badge.innerHTML='<summary style="cursor:pointer">Web · Checking</summary><form action="/logout" method="post" style="padding:8px"><button type="submit">Sign out</button></form>';
+      badge.hidden=true;
       document.body.append(badge);
+      window.signOutTomoSpace=()=>badge.querySelector("form").requestSubmit();
       const label=badge.querySelector("summary");
       badge.querySelector("form").onsubmit=()=>confirm("Save your work before signing out. Sign out now?");
       const lock=document.createElement("dialog");
@@ -613,9 +615,10 @@
             accept.textContent="Add "+batch.count+" to Start";
             accept.title=batch.sample;
           }
-          label.textContent=pending?"Web · "+batch.count+" pending":"Web · Online";
+          badge.hidden=!pending;
+          label.textContent=pending?batch.count+" pending":"";
         }catch{
-          label.textContent="Offline · Retrying";
+          badge.hidden=false;label.textContent="Offline · Retrying";
         }finally{busy=false}
       }
       heartbeat();
@@ -1291,7 +1294,7 @@
     }
     $("#metricClear").onclick=()=>{timings.length=0;firstSlice=null;metrics()};
     $("#metricSave").onclick=()=>{
-      const payload={version:"0.9.9b",at:new Date().toISOString(),firstSlice,scrollP95:percentile("scroll"),switchP95:percentile("switch"),timings,server:lastStats,used,limit,hits,bytes,loads,evictions,retries:api.retries||0,cancelled:queue.cancelled};
+      const payload={version:"0.9.9c",at:new Date().toISOString(),firstSlice,scrollP95:percentile("scroll"),switchP95:percentile("switch"),timings,server:lastStats,used,limit,hits,bytes,loads,evictions,retries:api.retries||0,cancelled:queue.cancelled};
       const a=document.createElement("a");
       a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
       a.download="TomoSpace-performance.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
@@ -1883,7 +1886,7 @@
     else window.welcomeProject(cfg,async ws=>{
       workspace=ws;
       $("#workspaceName").title=ws.path;
-      $("#workspaceName").textContent=ws.title||"0.9.9b";
+      $("#workspaceName").textContent=ws.title||"0.9.9c";
       cfg.dir=api.dir=ws.key;cfg.path=ws.path;
       if(ws.title||ws.importing){
         await $("#full").onclick({preventDefault(){}});

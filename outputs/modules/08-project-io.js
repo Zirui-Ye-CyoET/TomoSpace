@@ -268,7 +268,7 @@ async function resumeProject(allowPartial=false){
  projectNote('Opened · '+name+(entries.some(t=>t.recalibrated)?' · Updated MRC calibration':''));projectMenu(false)
  restoreProjectUI(doc.ui,entries)
  if(entries.some(t=>t.versionWarning))projectNote('Derived volume unavailable · Original restored',true)
- scheduleOriginal()
+ qualityControls()
  lockReload(false)
  const ui=doc.ui, page=ui?.page||(doc.reviewIndex>=0?'view':doc.reviewOnly?'start':'navigate')
  const viewIndex=page==='view'&&entries[doc.reviewIndex]?doc.reviewIndex:-1

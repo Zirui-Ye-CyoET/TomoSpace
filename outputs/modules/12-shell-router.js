@@ -114,14 +114,7 @@
     if (route === "navigate") {
       closeOverlays("navigate");
       if (typeof gallery !== "undefined" && gallery.open) {
-        if (typeof browsing !== "undefined" && browsing >= 0 && typeof navigateXY === "function") {
-          navigateXY(browsing);
-        } else if (typeof tomos !== "undefined" && tomos.length && !currentTomo && typeof navigateXY === "function") {
-          const idx = Math.max(0, tomos.findIndex((t) => t.selected));
-          navigateXY(idx);
-        } else if (typeof closeGallery === "function") {
-          closeGallery();
-        }
+        returnToVolume();
       }
       setTimeout(() => { navigatingBack = false; syncShellBar(); }, 0);
       return;

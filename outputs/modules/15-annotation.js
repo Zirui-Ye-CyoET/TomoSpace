@@ -43,6 +43,7 @@ globalThis.AnnotationUI=(()=>{
   for(const [v,name] of opts)e.add(new Option(name,v))
   e.value=value;e.onchange=invoke(()=>fn(e.value));return e
  }
+ const drafts=new WeakSet()
  let active=false,source,owner,stage='',target=null,chosenIds=new Set(),anchor,treeFocus=false,dragId,raf
  let guided=true,advanced=false,folded=new Set(),surfaceTool,focusMesh,task='surface',step=8
  let opts={distance:5,length:4,offset:0,reverse:false},prevent=false,diameter=12,format='5',scope='all'
@@ -99,13 +100,14 @@ globalThis.AnnotationUI=(()=>{
  function create(type,name,start=true){
   mode(true)
   const o=Runtime.identify(demoObject(name+' '+(1+objects.filter(o=>o.type===type).length),type,typeColors[type],type?2:Math.max(1,diameter/(2*annSpacing()[0]))))
+  if(!type)drafts.add(o)
   modRemember();objects.push(o);modChoose(o,-1,false)
   if(start)click('modAdd')
   return o
  }
  function manual(type){
-  const o=create(0,type==='pair'?'Directed':'Centers',false)
-  o.paired=type==='pair';$('#annContinuous').checked=true
+  const o=create(0,type==='full'?'Full':type==='pair'?'Directed':'Centers',false)
+  o.full=type==='full';o.paired=type!=='center';$('#annContinuous').checked=true
   click('modAdd');show('placing',o)
  }
  function curve(type){
@@ -394,16 +396,24 @@ globalThis.AnnotationUI=(()=>{
   }
  }
  function placePanel(p,o){
-  if(!adding){stage='review';surfaceTool=null;return reviewPanel(p,o)}
-  h(p,surfaceTool?'Pick on Surface':o.paired?annDraft?'2 / 2 · Click head':'1 / 2 · Click tail':'Click a center')
-  hint(p,o.items.length+' picked'+(o.paired?' · midpoint · roll unknown':'')+(annDraft?' · Esc cancels':''))
+  if(!adding){
+   surfaceTool=null
+   if(!o.items.length&&drafts.has(o)&&!o.locked&&objects.length>1){
+    objects.splice(objects.indexOf(o),1)
+    modChoose(objects.find(x=>!x.type&&W.live(x))||objects[0],-1,false)
+    show('pick');tip('Empty draft discarded.');return
+   }
+   drafts.delete(o);stage='review';return reviewPanel(p,o)
+  }
+  h(p,surfaceTool?'Pick on Surface':o.full?(annDraft?.head?'3 / 3 · Click +X reference':annDraft?'2 / 3 · Click head':'1 / 3 · Click tail'):o.paired?annDraft?'2 / 2 · Click head':'1 / 2 · Click tail':'Click a center')
+  hint(p,o.items.length+' picked'+(o.full?' · three-point orientation':o.paired?' · midpoint · roll unknown':'')+(annDraft?' · Esc cancels':''))
   number(p,'Diameter nm',+(2*o.size*annSpacing()[0]).toFixed(3),v=>{
    diameter=v;mutate(o,'size',v/(2*annSpacing()[0]))
   },.01)
   flag(p,'Prevent overlaps',prevent,v=>prevent=v)
   if(surfaceTool)flag(p,'Reverse direction',opts.reverse,v=>opts.reverse=v)
   if(o.paired&&!annDraft&&o.items[instance])button(p,'Flip last axis',()=>click('annFlip'))
-  button(p,'Finish Picking',()=>{guard();click('modSelect');show('review',o)},true)
+  button(p,'Finish Picking',()=>{guard();click('modSelect');refresh()},true)
  }
  function reviewPanel(p,o){
   if(!o||o.type||!W.live(o))return hint(p,'Choose an active particle set.')
@@ -416,7 +426,7 @@ globalThis.AnnotationUI=(()=>{
    $('#staColor').value=v;$('#staColor').dispatchEvent(new Event('change'));native('staColor')
   })
   button(p,'Add picks',()=>{if(o.locked||!o.shown)fail('Choose a visible unlocked set.');click('modAdd');show('placing',o)})
-  button(p,'Template matching',()=>{Lab99.review(o);$('#lab99 .body99 details').open=true})
+  button(p,'Template Matching Results',()=>Lab99.results(o))
   if(a.rejected){
    hint(p,a.rejected+' rejected reviews still included')
    button(p,'Exclude rejected…',()=>{
@@ -458,6 +468,7 @@ globalThis.AnnotationUI=(()=>{
    await saveRelionSelection(new Set(r.map(x=>x.uid)))
    tip($('#relStatus').textContent)
   },true)
+  button(p,'Particle bundle · ZIP',()=>native('annOutputs'))
   button(p,'Advanced export settings',()=>native('relPanel'))
  }
  function openClean(mask){
@@ -530,6 +541,19 @@ globalThis.AnnotationUI=(()=>{
   const tabs=list(p)
   for(const [key,t] of [['pick','Pick'],['review','Review'],['clean','Clean'],['export','Export']]){
    button(tabs,t,()=>{
+    if(key==='review'||key==='export'){
+     guard()
+     const sets=models().filter(x=>!x.type&&W.live(x)&&x.items.length)
+     if(!sets.includes(target)||target!==obj){
+      p.querySelector('.awChooseSet')?.remove()
+      const q=list(p)
+      q.classList.add('awChooseSet')
+      tabs.after(q)
+      hint(q,sets.length?'Choose a particle set first.':'Pick or generate particles first.')
+      for(const a of sets)button(q,a.name,()=>{selectObject(a);if(key==='export')show('export',a)})
+      return
+     }
+    }
     openModels()
     if(adding)click('modSelect')
     if(key==='clean')return openClean()
@@ -567,12 +591,12 @@ globalThis.AnnotationUI=(()=>{
   }else if(stage==='pick'){
    h(p,'Manual picking')
    const r=list(p)
-   button(r,'Center Only',()=>manual('center'),true);button(r,'Directed',()=>manual('pair'))
+   button(r,'Center Only',()=>manual('center'),true);button(r,'Directed',()=>manual('pair'));button(p,'Full orientation',()=>manual('full'))
    button(p,'Import Particles',()=>show('import'))
    button(p,'From Filament',()=>show('fibers'))
    button(p,'From Membrane',()=>show('membranes'))
    button(p,'From Segmentation',()=>show('segment'))
-   button(p,'Template matching',()=>{openModels();native('particleReview')})
+   button(p,'Template Matching Results',()=>{openModels();Lab99.results(obj)})
    button(p,'Particle Gallery',()=>Lab99.open('p'))
   }else if(stage==='import'){
    h(p,'Import particles')
@@ -614,7 +638,7 @@ globalThis.AnnotationUI=(()=>{
    hint(provenance,traceLine(o,groups().flatMap(x=>x[1])))
   }
   bar.hidden=!guided||advanced
-  bar.textContent=({segment:'1 · Choose mask   →   2 · Extract centers or build surface   →   3 · Review',surface:'Surface   →   Inspect normals   →   Pick or orient   →   Review',geometry:'Trace   →   Preview   →   Generate particles',placing:annDraft?'Click head · Esc cancels':o?.paired?'Click tail · then head':'Click to pick · Esc to finish',review:'Review   →   Clean   →   Export',export:'Check scope and coordinates before exporting'})[stage]||'Choose a task · Select objects on the left · Advanced shows all tools'
+  bar.textContent=({segment:'1 · Choose mask   →   2 · Extract centers or build surface   →   3 · Review',surface:'Surface   →   Inspect normals   →   Pick or orient   →   Review',geometry:'Trace   →   Preview   →   Generate particles',placing:annDraft?.head?'Click +X reference · Esc cancels':annDraft?'Click head · Esc cancels':o?.paired?'Click tail · then head':'Click to pick · Esc to finish',review:'Review   →   Clean   →   Export',export:'Check scope and coordinates before exporting'})[stage]||'Choose a task · Select objects on the left · Advanced shows all tools'
  }
  $('#awSegment').onclick=invoke(()=>{if(active)guard();show('segment')})
  $('#modToggle').addEventListener('click',()=>{if(modOn&&volume)show('model',null,false);else exit()})

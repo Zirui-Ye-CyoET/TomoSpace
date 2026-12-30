@@ -23,10 +23,10 @@ function paintView(){
  if(typeof refreshViewScaleUI==='function')refreshViewScaleUI()
  $('#galleryView').classList.toggle('rotating',projection)
  if(viewMode===4){
-  rvRender(s);reviewMarker();$('#rvUnit').textContent=rvState(tomos[browsing]).unit;return
+  rvRender(s);reviewMarker();return
  }
  $('#rvRead').textContent=projection?'Volume · preview density 0–255':'Use Slicer for oblique sections'
- $('#rvUnit').textContent=projection?'—':rvState(tomos[browsing]).unit
+
  depthBar.min=0;depthBar.step=1
  if(projection){
   const rendered=reviewVolume(s,viewXY);qualityLabel(s,false)
@@ -672,8 +672,6 @@ function syncGallerySelection(){
  $('#viewTab').disabled=!chosenViews().length
  const sendBtn=$('#triageSummary')
  if(sendBtn){sendBtn.textContent=count?'Send to Summary ('+count+')':'Send to Summary';sendBtn.disabled=!count}
- const cmpBtn=$('#triageCompare')
- if(cmpBtn){cmpBtn.textContent=count?'Compare ('+count+')':'Compare'}
 }
 let galleryAnchor=null
 function selectGallery(all){
@@ -850,7 +848,7 @@ async function showXY(i){
   if(!t.qProfile&&!t.stack.remote)t.qProfile=t.stack.rawProfile||reviewProfile(t.stack)
   if(t.stack.remote)prepareSide(t)
   if(!r.slab)autoSlab(t)
-  drawReviewSlab();rvList();scheduleOriginal()
+  drawReviewSlab();rvList();qualityControls()
  },40)
 }
 function closeGallery(){
@@ -1224,7 +1222,7 @@ function rvRender(s){
   mc.getContext('2d').clearRect(0,0,W,H)
   viewXY.style.width=width+'px';viewXY.style.height=width/aspect+'px'
   $('#galleryPlane').textContent='Slicer · Z '+rvRound(center[2])+' · '+rvRound(pose.zoom)+'×'
-  if(typeof reviewScale==='function')reviewScale()
+
   return
  }
  for(const c of [viewXY,$('#rvMarks')]){
@@ -1270,7 +1268,7 @@ function rvRender(s){
  fitMarkers(true,overlay,p=>[cx+.5+qdot(qminus(p,center),u)/fx,cy+.5-qdot(qminus(p,center),v)/fy])
  s.position=center.map((a,i)=>clamp(Math.round(a),0,s.shape[i]-1))
  $('#galleryPlane').textContent='Slicer · Z '+rvRound(center[2])+' · '+rvRound(pose.zoom)+'×'+(native?'':full?' · Local':quality()==='Original'?' · Waiting':' · Preview')
- if(typeof reviewScale==='function')reviewScale()
+
  $('#rvRead').textContent=(s.remote&&!isAxisAlignedXY&&detailJob?.timing?detailJob.timing+' · ':'')+'XYZ '+center.map(rvRound).join(' / ')+' · Img '+(pose.img||1)
 
 
@@ -1458,27 +1456,6 @@ function rvCapture(m){
  g.fillText('Tomo '+m.index+'    '+m.tomo,15,h+line,w-30)
  g.fillStyle='#edf3fb';g.fillText(rvTitle(m),15,h+2*line,w-30);g.fillText(rvAngles(m),15,h+3*line,w-30)
  m.outputImageSize=[w,h];return c
-}
-$('#rvShot').onclick=async()=>{
- if(rvBusy)return
- rvFlush()
- const t=tomos[browsing],r=reviewOf(t),status=$('#rvStatus')
- if((viewFrame&&t.stack.remote)|| (viewMode===3&&t.stack.remote&&!serverRay?.value)||!localDensity(t)&&viewMode!==3&&(t.stack.remote?!detailJob?.value:quality()==='Original')){
-  status.textContent='Wait for source detail before saving a snapshot.'
-  return
- }
- rvBusy=$('#rvShot').disabled=$('#rvDone').disabled=true
- try{
-  const meta=rvState(t),c=rvCapture(meta)
-  status.textContent='Encoding PNG…'
-  const blob=await pngWithMeta(c,meta)
-  const result=document.createElement('span')
-  await saveSnapshot(blob,result,'PNG')
-  r.shots.push({meta,name:result.textContent.split('/').at(-1).replace('Downloaded · ',''),include:true,png:new Uint8Array(await blob.arrayBuffer())})
-  if(t===tomos[browsing]){rvList();status.textContent=result.textContent}
-  touchProject()
- }catch(e){status.textContent=e.message}
- finally{rvBusy=$('#rvShot').disabled=false;if(browsing>=0)syncReviewLock()}
 }
 function qcText(...args){return features.review.qcText(...args)}
 $('#rvExport').onclick=async()=>{
@@ -1802,7 +1779,7 @@ async function appendTomos(entries,target){
  if(warming&&warmAbort.signal.aborted)await warmTask
  const offset=tomos.length
  for(const t of entries)tomos.push(t)
- scheduleOriginal()
+ qualityControls()
  if(warming)entries.forEach((entry,i)=>appendGalleryTile(entry,offset+i))
  if(entries.length>1)showTool('')
  listTomos()
@@ -2305,19 +2282,31 @@ function decodeMod(...args){return features.model.decodeMod(...args)}
 
 let saveTimer=0,autoQueue=Promise.resolve(),modelRevision=0,dirtyModel=false,autoName=''
 const recoveryKey=()=>JSON.stringify([source(),D,volume?.offsetXYZ,volume?.file.size,volume?.file.lastModified,currentTomo?.label])
-function recoveryStore(key,text){
+// Both v1 variants used the same name but created only one store.
+function recoveryTransaction(store,key,value){
  return new Promise((resolve,reject)=>{
-  const open=indexedDB.open('TomoSpaceRecovery',1)
-  open.onupgradeneeded=()=>open.result.createObjectStore('models')
-  open.onerror=()=>reject(open.error)
-  open.onsuccess=()=>{
-   const db=open.result,tx=db.transaction('models',text===undefined?'readonly':'readwrite'),store=tx.objectStore('models')
-   const req=text===undefined?store.get(key):store.put(text,key)
-   tx.oncomplete=()=>{db.close();resolve(req.result)}
-   tx.onabort=()=>{db.close();reject(tx.error)}
+  const req=indexedDB.open('TomoSpaceRecovery',2)
+  let blocked=false
+  req.onupgradeneeded=()=>{
+   for(const name of ['sessions','models'])
+    if(!req.result.objectStoreNames.contains(name))req.result.createObjectStore(name)
+  }
+  req.onerror=()=>reject(req.error)
+  req.onblocked=()=>{blocked=true;reject(Error('Close other TomoSpace tabs to upgrade recovery storage.'))}
+  req.onsuccess=()=>{
+   const db=req.result
+   if(blocked){db.close();return}
+   db.onversionchange=()=>db.close()
+   try{
+    const tx=db.transaction(store,value===undefined?'readonly':'readwrite'),st=tx.objectStore(store)
+    const result=value!==undefined?st.put(value,key):key==null?st.getAllKeys():st.get(key)
+    tx.oncomplete=()=>resolve(result.result)
+    tx.onabort=()=>reject(tx.error||Error('Recovery transaction failed.'))
+   }catch(e){reject(e)}finally{db.close()}
   }
  })
 }
+function recoveryStore(key,text){return recoveryTransaction('models',key,text)}
 function changedModel(){
  if(modSource!==volume)return
  touchProject()

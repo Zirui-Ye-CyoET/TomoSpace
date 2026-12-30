@@ -3,19 +3,7 @@ async function projectRequest(action,body,name=''){
  if(!res.ok)throw Error(await res.text())
  return action==='open'?res.blob():res.text()
 }
-function recoveryDB(key,value){
- return new Promise((resolve,reject)=>{
-  const open=indexedDB.open('TomoSpaceRecovery',1)
-  open.onupgradeneeded=()=>open.result.createObjectStore('sessions')
-  open.onerror=()=>reject(open.error)
-  open.onsuccess=()=>{
-   const db=open.result,tx=db.transaction('sessions',value?'readwrite':'readonly'),s=tx.objectStore('sessions')
-   const req=value?s.put(value,key):key?s.get(key):s.getAllKeys()
-   tx.oncomplete=()=>{db.close();resolve(req.result)}
-   tx.onabort=()=>{db.close();reject(tx.error)}
-  }
- })
-}
+function recoveryDB(key,value){return recoveryTransaction('sessions',key,value)}
 async function recentProjects(){
  const list=$('#recentProjects');list.replaceChildren()
  try{

@@ -1059,7 +1059,6 @@ body{padding-top:54px}
 #vifilterMode{width:100%}
 #reviewPanel #vifilterParams input[type=number]{width:78px}
 #viewImage p:empty{display:none}
-#startTarget{max-width:30%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#80dfcd}
 #library[open]{width:100vw;height:100vh;margin:0;border:none;border-radius:0;grid-template-rows:54px auto auto minmax(0,1fr)}
 #libraryTop{display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--ui-panel,#131b25);border-bottom:1px solid var(--ui-line,#283644)}
 #libraryTop nav button{width:78px;border:none;padding:7px 0;margin:0;font-size:12px;font-weight:500;color:#b1bdce;background:transparent}
@@ -1102,11 +1101,6 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 #annDetails,#annCounts,#annMsg{display:block;white-space:pre-line;font:11px/1.55 monospace;color:var(--ui-accent,#71ddc7);margin:6px 0}
 #annThumbs{display:flex;gap:3px}#annThumbs canvas{width:32%;height:auto}
 #annLayers{max-height:20vh;overflow:auto}
-#annDialog{width:min(900px,93vw);max-height:90vh;border:1px solid #354959;border-radius:10px;color:#d6e4ed;background:#121d28;padding:18px}
-#annDialog::backdrop{background:#050a10bb}
-#annGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;max-height:65vh;overflow:auto;margin:14px 0}
-#annGrid button{min-width:0;overflow:hidden;font-size:11px}#annGrid canvas{display:block;width:100%;margin:auto;max-width:130px}
-#annDialog .selRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #annPanel input[type=checkbox],#annCurve input[type=checkbox]{width:auto;cursor:pointer}
 #modInspector #annMode,#modInspector #annRef,#modInspector #annRelation{width:100%;cursor:pointer}
 #annCurve button,#annPanel button,#annLayers button{font-size:12px;padding:6px 5px;white-space:normal}
@@ -1116,7 +1110,6 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 #annExport{color:var(--ui-accent,#84ead4);border-color:var(--ui-accent,#84ead4)}
 #annThumbs canvas,#annGrid canvas{position:static;inset:auto;display:block;height:auto;aspect-ratio:1;min-width:0;pointer-events:none}
 #annThumbs canvas{width:calc((100% - 6px)/3);border-radius:4px}
-#annGrid canvas{width:100%;height:auto}
 #modInspector #annPanel input[type=checkbox],#modInspector #annCurve input[type=checkbox]{width:auto;padding:0}
 #annPart[hidden],#annCancel[hidden],#annSurface[hidden],#annFiber[hidden]{display:none!important}
 #relPanel{margin:6px 0;border-block:1px solid #40505a;padding:6px 0}
@@ -1175,7 +1168,7 @@ article .bar #toggleGuides[aria-pressed=false]{background:transparent;color:var(
 .lpPair b,#lpInfo,#qualityInfo{color:#78ddce}
 .lpRow strong,#lpReverse{margin-right:auto}
 .lpRow input{width:75px}
-#qualityPanel select,#qualityLoad,#linkFiber,#linkAxis{max-width:100%;margin:5px 0}
+#qualityPanel select,#linkFiber,#linkAxis{max-width:100%;margin:5px 0}
 #qualityInfo{font:12px/1.5 monospace;overflow-wrap:anywhere}
 #linkedPick canvas{position:static;height:auto;aspect-ratio:1;transform:none}
 #gallery #reviewPanel #densityPlot{pointer-events:none;transform:none;position:static;width:100%;height:44px;display:block;background:#0d141c}
@@ -1342,7 +1335,7 @@ header #open{display:none!important}
 /* UI-9: Remove QC · Ctrl+T button in View bottom bar */
 #toggleDock{display:none!important}
 /* UI-2 & FEAT-2: Hide retired settings and whole-volume transfer controls */
-#tsBtnSettings,#tsSettingsMenu,#startPreload,#autoOriginal{display:none!important}
+
 /* UI-6 & FIG-3: Background tasks popover ONLY triggers when hovering the triangle arrow (#taskArrow) or popover itself */
 #taskDesk{justify-content:flex-end;pointer-events:none;background:transparent!important;border-top:0!important}
 #taskDesk>span{display:none!important}
@@ -1710,7 +1703,7 @@ body:not(:has(#segmentPanel:not([hidden]))) #imageManager{display:none}
 
 /* ===== v0.9.3e Session Overhaul + Start Page Technical Debt Cleanup ===== */
 /* 1. Hide Start page dead/redundant controls (+ Folders & MDOC Optional) */
-#startFolders,#mdocRow{display:none!important}
+#mdocRow{display:none!important}
 
 /* 2. Top-bar Session pill with live dirty dot */
 #tsTabProject{display:inline-flex!important;align-items:center;gap:6px;max-width:240px}
@@ -1765,7 +1758,6 @@ body:not(:has(#segmentPanel:not([hidden]))) #imageManager{display:none}
 
 /* === TomoSpace v0.9.3e UI Polish === */
 /* Point 2: Remove Start page Library/<name> button */
-#startTarget{display:none!important}
 /* Point 6: Explicit divider between Gallery view modes and triage status filters */
 .deskGallery .triageFilters{border-left:1px solid var(--ui-line);padding-left:10px;margin-left:2px}
 /* Point 7: Theme-matched Navigate tool button colors (ROI / Measure / Model) */
@@ -1988,7 +1980,6 @@ dialog:not(#gallery):not(#library):not(#compare81) output{color:var(--ui-soft)!i
 
 /* === TomoSpace v0.9.4 Fixes (Items 2, 3, 4, 6, 7, 8, 9) === */
 /* Item 2: Remove redundant Background tasks floating bar & bottom padding */
-#taskDesk{display:none!important}
 body:has(>#taskDesk:not([hidden])),#gallery:has(>#taskDesk:not([hidden])),#library:has(>#taskDesk:not([hidden])),#fastNav:has(>#taskDesk:not([hidden])){padding-bottom:0!important}
 
 /* Item 3: Navigate footer cleanly displays active tomogram name */

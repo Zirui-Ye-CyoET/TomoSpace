@@ -1,7 +1,7 @@
-<!doctype html><html lang="en" data-ui-revision=""><meta charset="utf-8"><title>TomoSpace · v0.9.9b</title>
+<!doctype html><html lang="en" data-ui-revision=""><meta charset="utf-8"><title>TomoSpace · v0.9.9c</title>
 <script>(function(){try{var t=localStorage.getItem("TomoSpace.theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <link rel="stylesheet" href="modules/00-styles.css">
-<div id="tsShellTop" role="navigation" aria-label="TomoSpace workspace"><div class="tsBrand"><span class="tsLogo" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M12 2.5L21 7.25L12 12L3 7.25L12 2.5Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" fill="currentColor" fill-opacity="0.16"/><path d="M3 12L12 16.75L21 12" stroke="var(--ui-accent)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 16.75L12 21.5L21 16.75" stroke="currentColor" stroke-width="1.45" stroke-opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tsWordmark">Tomo<b>Space</b></span><button type="button" id="tsTabProject" class="tsVer" data-route="project" title="Session menu (New / Open / Save / Recent · Ctrl+S)"><span id="tsSessionLabel">Session</span><span class="tsDirtyDot" hidden aria-label="Unsaved changes"></span><span class="tsCaret">▾</span></button></div><div class="tsTabs"><button type="button" data-route="library" id="tsTabLibrary">Library</button><button type="button" data-route="start" id="tsTabStart">Start</button><button type="button" data-route="gallery" id="tsTabGallery">Gallery</button><button type="button" data-route="view" id="tsTabView">View</button><button type="button" data-route="navigate" id="tsTabNavigate">Navigate</button><button type="button" data-route="summary" id="tsTabSummary">Summary</button></div><div id="tsShellMid"></div><div id="tsShellRight"><label id="tsThemeWrap" title="Interface theme"><span class="tsThemeIcon" aria-hidden="true">◐</span><select id="themeMenu" title="Interface theme" aria-label="Interface theme"><option value="classic">Classic</option><option value="polar">Polar Blue</option><option value="iris">Iris</option><option value="ember">Amber</option><option value="paper">Daylight</option></select></label><button type="button" id="tsBtnBack" title="Return to previous view" disabled>← Back</button><button type="button" data-route="compare" id="tsBtnCompare" title="Compare volumes">Compare</button><button type="button" class="primary" id="tsBtnAddTomo" title="Add tomograms">+ Tomo</button></div></div><div id="tsSettingsMenu" hidden role="region" aria-label="Display and cache settings"><div class="tsSetHead"><span>Streaming &amp; Cache</span><button type="button" id="tsSettingsClose" aria-label="Close">×</button></div><div id="tsSettingsHost"></div></div><div id="navTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong><nav><button id="projectsBtn">Session</button><button id="openLibrary">Library</button><button id="navStart">Start</button><button id="galleryBtn">Gallery</button><button id="navView">View</button><button id="navSummary">Summary</button></nav></div><header><button class="on" id="open" title="Use desktop picker for Library and original header updates. Shift-click for browser files.">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small></small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><div id="layoutBtns"><button id="leftBtn" title="Left panel">◧</button><button id="focusAll" title="Toggle panels (F)">Focus</button><button id="rightBtn" title="Right panel">◨</button></div><button id="nav" title="Navigate">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice (\)">Slicer</button><button id="box" aria-pressed="false" title="ROI (R)">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure</button><button id="awSegment" title="Segment masks and labels">Segment</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model</button><button id="staJump" title="Particle workspace">Particles</button><button id="undo" title="Undo (Ctrl+Z)">↶ Undo</button><button id="reset" title="Reset view">Reset</button><button id="helpBtn" title="Keyboard shortcuts">?</button></header><div id="projectMenu" hidden role="region" aria-label="Session">
+<div id="tsShellTop" role="navigation" aria-label="TomoSpace workspace"><div class="tsBrand"><span class="tsLogo" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M12 2.5L21 7.25L12 12L3 7.25L12 2.5Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" fill="currentColor" fill-opacity="0.16"/><path d="M3 12L12 16.75L21 12" stroke="var(--ui-accent)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 16.75L12 21.5L21 16.75" stroke="currentColor" stroke-width="1.45" stroke-opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tsWordmark">Tomo<b>Space</b></span><button type="button" id="tsTabProject" class="tsVer" data-route="project" title="Session menu (New / Open / Save / Recent · Ctrl+S)"><span id="tsSessionLabel">Session</span><span class="tsDirtyDot" hidden aria-label="Unsaved changes"></span><span class="tsCaret">▾</span></button></div><div class="tsTabs"><button type="button" data-route="library" id="tsTabLibrary">Library</button><button type="button" data-route="start" id="tsTabStart">Start</button><button type="button" data-route="gallery" id="tsTabGallery">Gallery</button><button type="button" data-route="view" id="tsTabView">View</button><button type="button" data-route="navigate" id="tsTabNavigate">Navigate</button><button type="button" data-route="summary" id="tsTabSummary">Summary</button></div><div id="tsShellMid"></div><div id="tsShellRight"><button type="button" id="tsBtnSettings" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="tsSettingsMenu" class="iconBtn">⚙</button><label id="tsThemeWrap" title="Interface theme"><span class="tsThemeIcon" aria-hidden="true">◐</span><select id="themeMenu" title="Interface theme" aria-label="Interface theme"><option value="classic">Classic</option><option value="polar">Polar Blue</option><option value="iris">Iris</option><option value="ember">Amber</option><option value="paper">Daylight</option></select></label><button type="button" id="tsBtnBack" title="Return to previous view" disabled>← Back</button><button type="button" data-route="compare" id="tsBtnCompare" title="Compare volumes">Compare</button><button type="button" class="primary" id="tsBtnAddTomo" title="Add tomograms">+ Tomo</button></div></div><div id="tsSettingsMenu" hidden role="region" aria-label="Settings"><div class="tsSetHead"><span>Settings</span><button type="button" id="tsSettingsClose" aria-label="Close">×</button></div><div id="tsSettingsHost"></div></div><div id="navTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong><nav><button id="projectsBtn">Session</button><button id="openLibrary">Library</button><button id="navStart">Start</button><button id="galleryBtn">Gallery</button><button id="navView">View</button><button id="navSummary">Summary</button></nav></div><header><button class="on" id="open" title="Use desktop picker for Library and original header updates. Shift-click for browser files.">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small></small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><div id="layoutBtns"><button id="leftBtn" title="Left panel">◧</button><button id="focusAll" title="Toggle panels (F)">Focus</button><button id="rightBtn" title="Right panel">◨</button></div><button id="nav" title="Navigate">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice (\)">Slicer</button><button id="box" aria-pressed="false" title="ROI (R)">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure</button><button id="awSegment" title="Segment masks and labels">Segment</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model</button><button id="staJump" title="Particle workspace">Particles</button><button id="undo" title="Undo (Ctrl+Z)">↶ Undo</button><button id="reset" title="Reset view">Reset</button><button id="helpBtn" title="Keyboard shortcuts">?</button></header><div id="projectMenu" hidden role="region" aria-label="Session">
 <div class="prHead"><h3>Session</h3><span id="sessionWsMeta" title="Current working directory"></span><button id="closeProject" title="Close">×</button></div>
 <label class="prNameLabel">Session name<input id="projectName" type="text" maxlength="64" placeholder="Untitled session"></label>
 <div class="prRow prRow4"><button id="newProject" title="Start a clean blank session">New</button><button id="openProject">Open…</button><button id="saveProject" class="on" title="Save session (Ctrl+S)">Save</button><button id="saveProjectAs" title="Save a copy (Ctrl+Shift+S)">Save As…</button></div>
@@ -25,9 +25,7 @@
 <div class="lpRow"><label>Center Z <input type="number" id="lpZ" step="1"></label><label>End Z <input type="number" id="lpEnd" step="1"></label><span id="lpInfo" role="status"></span></div>
 <div class="lpRow"><button id="lpUndo">Undo point</button><button id="lpReverse">Reverse</button><button id="lpNext">Add &amp; continue</button><button class="on" id="lpFinish">Finish filament</button></div>
 </dialog>
-<dialog id="annDialog"><div class="selRow"><strong>Particle review</strong><select id="annFilter"><option>All</option><option>Unrated</option><option>Accepted</option><option>Uncertain</option><option>Rejected</option></select><button id="annAll">Select page</button><button id="annPrev">←</button><span id="annPage"></span><button id="annNext">→</button><button id="annClose">Done</button></div>
-<div id="annGrid"></div><div class="selRow" id="annRatings"><span>Double-click to locate</span><button>Accepted</button><button>Uncertain</button><button>Rejected</button><button>Unrated</button></div></dialog><main>
-<div id="modTools"><b id="modActive"></b><button id="modPin" aria-pressed="false" title="Center selected particle in all planes"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h8l-1 6 3 3v1H4v-1l3-3zM10 12v6"/></svg>Pin</button><button id="modSelect">Select</button><button id="modAdd">+ Pick</button><button id="modFinish">Finish</button><button id="modBack" title="Undo last demo edit">↶ Undo</button><button id="modFocus">Focus</button></div>
+<main><div id="modTools"><b id="modActive"></b><button id="modPin" aria-pressed="false" title="Center selected particle in all planes"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h8l-1 6 3 3v1H4v-1l3-3zM10 12v6"/></svg>Pin</button><button id="modSelect">Select</button><button id="modAdd">+ Pick</button><button id="modFinish">Finish</button><button id="modBack" title="Undo last demo edit">↶ Undo</button><button id="modFocus">Focus</button></div>
 <div id="modManager">
 <div class="modHead"><strong>Model Manager</strong><span id="modelAuto">Auto</span></div>
 <div id="modelFiles"><button id="modelOpen">Open</button><button id="modelSave" class="on">Save</button><button id="modelExport" aria-expanded="false">Export ▾</button><button id="modelRecover" hidden>Recover</button></div>
@@ -56,7 +54,7 @@
 <details id="volumePanel"><summary>VOLUME</summary><div id="dims">1024 × 1024 × 512 vox</div>
 <button id="voxel" hidden></button>
 <div id="binRow"><button id="binVolume" disabled>Bin</button><input id="binFactor" aria-label="Binning factor" type="number" min="2" step="1" value="2"></div>
-<p id="binStatus" role="status"></p><p id="status">Demo · 1 nm/vox · v0.9.9b</p>
+<p id="binStatus" role="status"></p><p id="status">Demo · 1 nm/vox · v0.9.9c</p>
 <div id="controls" hidden>
 <select id="mode"><option>Mean</option><option>Min</option><option>Max</option></select>
 <input id="depth" type="number" min="1" max="101" step="2" value="1"> slices
@@ -94,7 +92,7 @@
 <small id="loftStatus" role="status"></small></details><button id="annMesh">Export loft OBJ</button></div>
 </details>
 <label>Color<input type="color" id="modColor"></label>
-<label>Highlight<input type="color" id="modHighlight" value="#ff0000"></label>
+
 <div id="modRadiusRow"><div id="radiusUnits"><label for="modSize">Radius (vox)<input type="number" min="1" max="100" step="any" id="modSize"></label>
 <label for="modNm"><span id="nmLabel">Radius (nm)</span><input type="number" step="any" id="modNm" placeholder="—"></label></div>
 <input type="range" min="1" max="100" id="modSizeBar" aria-label="Particle radius"></div>
@@ -167,16 +165,16 @@
 <button id="linkAxis">3D center + XY axis</button>
 <label>Diameter (nm · X)<input type="number" min="0" step="any" id="pickDiameter"></label>
 <label><input type="checkbox" checked id="pickRadius"> Show radius</label><label><input type="checkbox" id="pickIDs"> Show IDs</label>
-<select id="annMode" aria-label="Placement"><option value="center">Center only</option><option value="pair">Tail → Head</option><option value="full">Full · Tail → Head → +X</option></select>
-<div class="selRow"><button id="annPick" class="on">Pick center</button><button id="annFlip">Flip</button></div>
+<select hidden id="annMode" aria-label="Placement"><option value="center">Center only</option><option value="pair">Tail → Head</option><option value="full">Full · Tail → Head → +X</option></select>
+<div class="selRow"><button id="annFlip">Flip</button></div>
 <small id="annDetails"></small>
 <div class="selRow"><select id="annPart" title="Right-click to move"><option value="center">Move center</option><option value="tail">Move tail</option><option value="head">Move head</option><option value="side">Move +X</option></select><button id="annCancel">Cancel pick</button></div>
 <div id="annThumbs"></div>
 <label><input type="checkbox" id="annContinuous"> Always add on click</label>
 <label><input type="checkbox" checked id="annAxis"> Show direction</label>
 <label>Warn within (vox)<input id="annDistance" type="number" value="0" min="0" step="any"></label>
-<div class="selRow"><button id="annReview">Review</button><button id="annToMask" title="Approximate all particles in this object with spheres">Create mask</button></div>
-<details id="particleReview"><summary>MAP REVIEW · LEGACY</summary>
+<div class="selRow"><button id="annToMask" title="Approximate all particles in this object with spheres">Create mask</button></div>
+<details id="particleReview"><summary>Score &amp; mask · current crop</summary>
 <small>Preview selects candidates in the current crop. Only aligned original grids can use maps.</small>
 <label>Score map<select id="qcScore"></select></label>
 <label>Below score<input type="number" id="qcFloor" value="0" step="any"></label>
@@ -225,7 +223,7 @@
 <button id="relApply">Apply roll to selection</button>
 <div id="relViews"></div><small id="relAngles"></small>
 </details>
-<details id="filCleanPanel"><summary>FILAMENT CLEANING · ROUND-TRIP</summary>
+<details id="filCleanPanel"><summary>Filament tools · round-trip</summary>
 <small>Check along-filament continuity &amp; polarity on sampled or imported RELION-5 particles.</small>
 <div class="selRow"><label>Max spacing (nm)<input type="number" id="filCleanSpacing" min="0.5" step="any" value="12"></label><label>Max angle (°)<input type="number" id="filCleanAngle" min="5" max="89" step="1" value="35"></label></div>
 <label>Min tube size<input type="number" id="filCleanMinLen" min="1" max="100" step="1" value="3"></label>
@@ -236,7 +234,7 @@
 <div class="selRow"><button id="relPreview">Preview STAR</button><button id="relSave" class="on">Export STAR</button></div>
 <button id="exportManifest">Export patch manifest</button>
 <small id="relStatus" role="status"></small><pre id="relText" hidden></pre></details>
-<details id="annOutputs"><summary>EXPORT OPTIONS</summary>
+<details id="annOutputs"><summary>Particle bundle · ZIP</summary>
 <label><input type="checkbox" id="legacyMOTL"> Legacy stalkInit +Y (axis only)</label><label><input id="annAccepted" type="checkbox"> Accepted only</label>
 <label><input id="annRoll" type="checkbox"> Randomize axial roll</label>
 </details><small id="annCounts"></small>
@@ -290,10 +288,10 @@
 <div class="densityLabel"><label for="rayOpacity">Opacity</label><span id="alphaRead"></span></div>
 <input id="rayOpacity" type="range" min="1" max="100" value="32">
 <select id="rayPolarity" aria-label="Density weighting"><option value="0">Equal weight</option><option value="1">Emphasize high</option><option value="-1">Emphasize low</option></select>
-<div class="sceneRow"><button id="loadMask">Open mask</button><button id="clearMask" disabled>Remove</button></div>
+<div class="sceneRow"><button id="loadMask">Density mask…</button><button id="clearMask" disabled>Remove</button></div>
 <input type="file" id="maskFile" accept=".mrc,.map,.rec,.mrcs" hidden>
 <label><input type="checkbox" id="applyMask" disabled> Inside mask (&gt; 0)</label>
-<label><input type="checkbox" id="maskOverlay2D" disabled> Overlay mask in 2D</label>
+<label><input type="checkbox" id="maskOverlay2D" disabled> Show mask overlay</label>
 <div id="maskAlphaRow" class="densityLabel" hidden><label for="maskAlpha">2D mask opacity</label><span id="maskAlphaRead">35%</span></div>
 <input id="maskAlpha" type="range" min="5" max="90" value="35" hidden>
 <small id="maskInfo" role="status"></small>
@@ -314,12 +312,12 @@
 <details id="segmentPanel" hidden><summary>SEGMENT</summary>
 <button data-lab99="s">Labels &amp; instances</button>
 <details id="maskManager"><summary>MASKS · CALIBRATION</summary>
-<button id="linkMask">Load / calibrate mask</button><select id="maskLayer"></select>
+<button id="linkMask">Link / calibrate</button><select id="maskLayer"></select>
 <label><input id="maskVisible" type="checkbox" checked> Show XY preview</label>
 <input id="maskTint" type="color" value="#4cdbba" aria-label="Mask color">
 <input type="range" min="0" max="100" value="80" id="previewAlpha" aria-label="Mask opacity">
 <div id="overlayControls">
-<button id="showLinkedMask">Overlay selected mask</button>
+<button id="showLinkedMask">Show linked mask</button>
 <select id="maskStyle" aria-label="Mask style"><option value="both">Fill + outline</option><option value="outline">Outline</option><option value="solid">Solid</option></select>
 <div class="selRow"><label><input type="checkbox" id="maskXY" checked>XY</label><label><input type="checkbox" id="maskXZ" checked>XZ</label><label><input type="checkbox" id="maskYZ" checked>YZ</label><label><input type="checkbox" id="mask3D" checked>3D</label></div>
 <label>Overlay opacity<input id="overlayOpacity" type="range" min="5" max="90" value="35"></label>
@@ -331,7 +329,7 @@
 <select id="segLabel" aria-label="Active segment"></select>
 <input id="segName" placeholder="Label name" maxlength="48" aria-label="Label name">
 <div class="selRow"><button id="segNew">+ Label</button><button id="segBegin">Edit label</button></div>
-<details id="annConvert"><summary>LABEL TO PARTICLES</summary><label>Min voxels<input type="number" min="1" value="1" id="annMin"></label><button id="annCenters">Preview centers</button><button id="annAccept" hidden>Create particles</button><button id="annReject" hidden>Cancel</button><small id="annMsg"></small></details>
+<details id="annConvert"><summary>INSTANCE ANALYSIS</summary><button id="labelCenters">Preview &amp; extract centers</button></details>
 <div id="segEdit" hidden>
 <small id="segPlane"></small>
 <div id="circleTools" hidden>
@@ -440,7 +438,7 @@
 <div id="startPathRow"><label for="startPath">Working Directory</label><input id="startPath" spellcheck="false"><b id="startCheck" hidden>✓</b><button id="startBrowse">Browse…</button></div>
 <div id="mdocRow"><label for="mdocPath">MDOC · Optional</label><input id="mdocPath" placeholder="Folder or .mdoc file" spellcheck="false"><button id="mdocBrowse">Browse…</button><button id="mdocMatch">Match</button><button id="mdocClear">Clear</button></div>
 <div id="startBody"><div id="startCenter">
-<div class="startLine"><strong>Tomograms</strong><span id="startCount"></span><button id="startTarget" hidden title="Change destination in Library"></button><button id="startAll">Select all</button><button id="startNone">Deselect all</button></div>
+<div class="startLine"><strong>Tomograms</strong><span id="startCount"></span><small id="startTarget" hidden></small><button id="startAll">Select all</button><button id="startNone">Deselect all</button></div>
 <div id="startEmpty" hidden><button id="addFirst">
 <svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 36L32 50L59 36M5 44L32 58L59 44" opacity=".5"/><path d="M5 28L32 14L59 28L32 42Z" fill="currentColor" fill-opacity=".08"/><path d="M25 28H39M32 21V35"/></svg>
 <strong>Add tomograms</strong><span>Use +Tomo to add one or more volumes</span><small>.mrc  .rec  .map  .st</small>
@@ -450,11 +448,11 @@
  <div class="startLane" id="laneFinished" data-lane="finished"><div class="laneHead"><strong>Finished</strong><span id="finishedCount">0</span></div><div class="laneList" id="finishedRows" data-empty="Drag completed tomograms here"></div></div>
 </div>
 </div><div id="startTools">
-<details hidden><summary>ORIGINALS</summary><div class="startLine"><label><input id="startPreload" type="checkbox"> Download originals</label><select id="originalBudget" title="Decoded volume cache (active volumes stay in memory)"><option value="2">2 GiB</option><option value="4">4 GiB</option><option value="8">8 GiB</option><option value="16" selected>16 GiB</option><option value="32">32 GiB</option></select></div><div class="startLine"><span id="originalCount">0 / 0 cached</span></div></details>
+<details hidden><summary>ORIGINALS</summary><div class="startLine"><select id="originalBudget" title="Decoded volume cache (active volumes stay in memory)"><option value="2">2 GiB</option><option value="4">4 GiB</option><option value="8">8 GiB</option><option value="16" selected>16 GiB</option><option value="32">32 GiB</option></select></div><div class="startLine"><span id="originalCount">0 / 0 cached</span></div></details>
 <details open><summary>VOXEL SIZE · Å</summary>
 <div class="startLine"><label>X<input id="setupX" type="number" step="any" min="0"></label><label>Y<input id="setupY" type="number" step="any" min="0"></label><label>Z<input id="setupZ" type="number" step="any" min="0"></label></div>
-<div class="startLine"><label><input type="checkbox" id="setupLink" checked> Link XYZ</label><button id="setVoxel">Write original</button></div>
-<div class="startLine"><button id="restoreVoxel">Undo header</button><button id="stageVoxel">Session only</button></div>
+<div class="startLine"><label><input type="checkbox" id="setupLink" checked> Link XYZ</label><button id="stageVoxel">Apply to session</button></div>
+<div class="startLine"><button id="setVoxel">Write original</button><button id="restoreVoxel">Undo header</button></div>
 <div id="diskNote" role="status">Write original updates selected MRC headers immediately. Reset affects drafts only.</div></details>
 <details><summary>RENAME</summary><div class="startLine"><label>Basename<input id="setupBase" placeholder="Tomo" maxlength="84"></label><label style="max-width:65px">From<input id="setupFrom" type="number" min="0" value="1"></label></div>
 <div class="startLine"><span id="setupPreview"></span><button id="setNames">Rename</button></div></details>
@@ -464,8 +462,8 @@
 <div class="startLine"><input id="nameFind" placeholder="Find" maxlength="110"><input id="nameText" placeholder="Text" maxlength="110"></div>
 </details>
 <details open><summary>BINNING</summary>
-<div class="startLine"><label>Input ×<input type="number" min="1" id="setupInput" placeholder="Auto"></label><label>Target ×<input type="number" min="1" id="setupTarget" placeholder="Keep"></label></div>
-<div class="startLine"><span id="binPreview"></span><button id="setBin">Set binning</button></div><button id="priorBin" hidden>Use previous volume</button></details>
+<div class="startLine"><label>Data bin ×<input type="number" min="1" id="setupInput" placeholder="Auto"></label><label>Resample to ×<input type="number" min="1" id="setupTarget" placeholder="Keep"></label></div>
+<div class="startLine"><span id="binPreview"></span><button id="setBin">Set binning</button><small>Leave target empty to keep the current grid.</small></div><button id="priorBin" hidden>Use previous volume</button></details>
 </div></div></div>
 <div id="galleryGrid"></div>
 <div id="galleryView" hidden>
@@ -483,13 +481,11 @@
 </div><div id="reviewPanel">
 <details id="qualityPanel"><summary>IMAGE QUALITY</summary>
 <select id="qualityMode" aria-label="Image quality"><option>Preview</option><option selected>Adaptive</option><option>Original</option></select>
-<div id="qualityInfo"></div><div id="densityRange" hidden><canvas width="256" height="44" id="densityPlot"></canvas><small></small></div><label hidden><input type="checkbox" id="autoOriginal"> Download originals</label>
+<div id="qualityInfo"></div><div id="densityRange" hidden><canvas width="256" height="44" id="densityPlot"></canvas><small></small></div>
 <details><summary>Slice cache</summary><label>Limit<select id="qualityLimit"><option>128</option><option selected>256</option><option>512</option></select> MiB</label>
 <label>Prefetch<select id="qualityAhead"><option value="0">Off</option><option value="1" selected>Next</option><option value="-1">Previous</option></select></label></details></details>
 <details id="viewImage" open><summary>IMAGE</summary></details>
-<details id="rvCaptures" hidden><summary>Captures</summary><div class="line"><button id="rvShot" class="on" title="Save PNG capture (S)">PNG</button></div>
-<div class="line"><label style="flex:2"><input type="checkbox" id="rvScale" checked>Scale bar</label><input type="number" min="0" step="any" id="rvLength" placeholder="Auto" aria-label="Scale bar length"><span style="flex:0 0 auto" id="rvUnit">nm</span></div>
-<div id="rvCapturePath" class="capturePath" title="Snapshot output folder"></div>
+<details hidden data-session-slot="legacy-captures"><div id="rvCapturePath" class="capturePath" title="Snapshot output folder"></div>
 </details>
 <div id="rvStatus" role="status"></div>
 <details open><summary>Slicer · View</summary>
@@ -627,4 +623,5 @@
 <link rel="stylesheet" href="modules/15-annotation.css">
 <script src="modules/15-pick-tools.js"></script>
 <script src="modules/15-annotation.js"></script>
+<link rel="stylesheet" href="modules/16-shell.css"><script src="modules/16-shell.js"></script>
 </body></html>

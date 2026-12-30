@@ -1,0 +1,26 @@
+#tsSettingsMenu #mdocRow:not([hidden]){display:grid!important;grid-template-columns:1fr 1fr}
+#tsSettingsMenu #mdocRow input,#tsSettingsMenu #mdocRow label{grid-column:1/-1}
+#tsSettingsMenu{z-index:10050;line-height:1.5}
+#tsSettingsMenu details{padding:9px 0;border-bottom:1px solid var(--ui-line)}
+#tsSettingsMenu summary{color:var(--ui-accent)}
+#tsSettingsMenu #tsThemeWrap{display:flex!important}
+#tsSettingsMenu #themeMenu{flex:1}
+#tsSettingsMenu button,.libMenu99 button{padding:5px 9px}
+#signOutWeb{margin-top:12px}
+#tsShellRight #taskDesk{position:static!important;display:flex;height:auto;padding:0;inset:auto}
+#tsShellRight #jobPopover{top:100%;bottom:auto;right:0;white-space:normal}
+#tsShellRight #taskDesk>div:hover #jobPopover{display:block!important}
+#tsShellRight #taskToggle{display:flex;align-items:center;gap:5px}
+#taskArrow{font-size:10px}
+#tsShellMid{overflow-x:auto;scrollbar-width:thin}
+#tsShellMid #viewTools{flex-shrink:0}
+body:has(#gallery[open] #startPage:not([hidden])) #tsBtnAddTomo,
+body:has(#gallery[open] #galleryGrid:not([hidden])) #tsBtnAddTomo,
+#maskAlphaRow,#maskAlpha{display:none!important}
+.libMenu99:popover-open{display:grid;gap:8px;position:fixed;inset:auto;margin:0;width:260px;padding:10px;border:1px solid var(--ui-line);border-radius:9px;background:var(--ui-panel);color:var(--ui-text);box-shadow:0 8px 30px #0005}
+@media(max-width:1450px){
+ #tsShellTop{gap:4px;padding:0 7px}
+ #tsShellTop .tsTabs button,#tsShellRight button{padding-inline:6px;font-size:12px}
+ #tsShellRight{gap:3px}
+}
+@media(max-width:1140px){#tsShellTop .tsWordmark{display:none}#tsShellTop .tsTabs{overflow-x:auto;scrollbar-width:none}}

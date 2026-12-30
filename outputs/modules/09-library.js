@@ -943,7 +943,7 @@ function updateStartTarget(){
  button.hidden=!importTarget
  button.textContent=importTarget?'Library / '+importTarget.project+(importTarget.date?' / '+importTarget.date:''):''
 }
-$('#startTarget').onclick=()=>$('#galleryLibrary').click()
+
 $('#newFolder').onclick=libRun(async()=>{
  const name=$('#libFolderName').value.trim()
  if(!name)throw Error('Enter a folder name first.')
@@ -1410,7 +1410,7 @@ imageCtl('autoFilter').onclick=()=>{
  imageCtl('filterParams').querySelectorAll('input').forEach((el,i)=>el.value=+(Math.round(values[i]/el.step)*el.step).toFixed(4))
  imageCtl('runFilter').click()
 }
-if($('#rvCaptures')&&imageCtl('snapRow')){
+if(imageCtl('snapRow')){
  const bmLab=document.createElement('label')
  bmLab.className='autoBmOpt'
  bmLab.innerHTML='<input type="checkbox" id="viAutoBm" checked> Auto-bookmark'
@@ -1663,7 +1663,7 @@ $('#thumbSwitch').onchange=drawLibrary
 libraryDialog.addEventListener('close',()=>{thumbObserver.disconnect();thumbEpoch++;thumbQueue=[]})
 
 // Optional TSP2 fields. Only known, passive form controls can be restored.
-const projectFields='skipRated requireRatings autoNext coverMode gridSort paintMode qualityMode qualityAhead qualityLimit autoOriginal originalBudget sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder rvScale rvLength setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
+const projectFields='skipRated requireRatings autoNext coverMode gridSort paintMode qualityMode qualityAhead qualityLimit originalBudget sumSource sumQC sumTitle sumDate sumNotes sumMeta sumUnits sumLength sumPos sumStyle sumLabel sumLayout sumOrder setupBase setupFrom nameMode nameFind nameText barOn barUnit barSize rayOpacity rayPolarity previewBand invert3D'.split(' ')
 function projectUI(){
  const panel=$('#galleryView')
  const fast=$('#fastNav[open]')?.session?.()
@@ -1695,8 +1695,8 @@ function restoreProjectUI(ui,entries){
  if(!ui)return
  for(const key of ['hideLeft','hideRight'])if(typeof ui[key]==='boolean')document.body.classList.toggle(key,ui[key])
  for(const id of projectFields){
-  if(id==='autoOriginal' && local?.streaming){$('#autoOriginal').checked=false;continue}
-  const el=$('#'+id),value=ui.fields?.[id]
+
+  const el=$('#'+id),value=ui.fields?.[id]??({barOn:ui.fields?.rvScale,barSize:ui.fields?.rvLength})[id]
   if(typeof value==='boolean'&&el.type==='checkbox')el.checked=value
   else if(typeof value==='string'&&(!el.options||[...el.options].some(o=>o.value===value)))el.value=value
  }

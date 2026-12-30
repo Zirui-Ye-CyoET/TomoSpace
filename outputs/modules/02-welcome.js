@@ -120,7 +120,7 @@ window.welcomeProject = function (cfg, enter) {
   .stepRow{display:grid;grid-template-columns:1fr 165px;gap:10px;align-items:end}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.9.9b${uiRevision}</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.9.9c${uiRevision}</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
@@ -369,6 +369,12 @@ window.welcomeProject = function (cfg, enter) {
     titleField.value=create?'Main':'';scope.value='date';dateEl.disabled=false;q('#sourceSelect').hidden=!create;managed.replaceChildren()
     sessionChips.hidden=true;dateChips.hidden=true;
     preview();refreshSessionDates();name.focus();
+  }
+  if(window.signOutTomoSpace){
+    const logout=document.createElement('button')
+    logout.textContent='Sign out'
+    logout.onclick=window.signOutTomoSpace
+    q('#importProject').after(logout)
   }
   q('#newProject').onclick=()=>screen('new');
   q('#importProject').onclick=()=>screen('import');

@@ -379,7 +379,7 @@ let queuePaused=false;
 const originals = new Map(),
   pendingOriginals = [],
   heldVolumes = new WeakSet();
-const preloadEnabled = () => false;
+
 function originalJob(t) {
   const job = originals.get(t);
   return job && (!job.stamp || job.stamp === t.stamp) ? job : null;
@@ -413,9 +413,6 @@ function originalRow(t, i) {
   }
 }
 function qualityControls() {
-  const t = tomos[browsing],
-    b = $("#qualityLoad");
-  $("#startPreload").checked = $("#autoOriginal").checked;
   const jobs = [...originals.values()];
   $("#originalCount").textContent =
     local?.streaming && !jobs.length ? "Server rendering · on demand" : jobs.filter((j) => j.volume || (j.file && j.done)).length +
@@ -423,22 +420,6 @@ function qualityControls() {
     jobs.length +
     " cached" +
     (quality() === "Preview" ? " · Preview" : "");
-  if (!b || !t?.stack) return;
-  const j = originalJob(t);
-  b.disabled = !!t.stack.full || t === currentTomo;
-  b.textContent = b.disabled
-    ? "Local volume"
-    : j?.volume
-      ? "Release Full Volume"
-      : j && !j.done
-        ? (j === runningOriginal ? "Loading · " + j.percent + "%" : "Queued") +
-          " · Cancel"
-        : j?.file
-          ? "Decode cached volume"
-          : "Load Full Volume" +
-            (t.streamHeader
-              ? " · " + (t.streamHeader.size / 1024 ** 3).toFixed(2) + " GiB"
-              : "");
 }
 function discardOriginal(t) {
   const j = originals.get(t);
@@ -470,26 +451,6 @@ function trimOriginals(reserve = 0, keep = null) {
     originalRow(j.t, tomos.indexOf(j.t));
   }
   return total <= limit;
-}
-function scheduleOriginal() { return;
-  for (const t of originals.keys())
-    if (!listedGrid(t) || !originalJob(t)) discardOriginal(t);
-  if (preloadEnabled())
-    for (const t of tomos) {
-      if (
-        !local?.streaming ||
-        t.index == null ||
-        heldVolumes.has(t) ||
-        t === currentTomo ||
-        t.stack?.full ||
-        (t.streamHeader && !t.streamHeader.large)
-      )
-        continue;
-      const j = originalJob(t);
-      if (!j || (j.file && j.done && !j.volume && t === tomos[browsing]))
-        startOriginal(t, true);
-    }
-  qualityControls();
 }
 function startOriginal(t, auto, priority = !auto) {
   const old = originalJob(t);
@@ -630,47 +591,13 @@ async function pumpOriginals() {
     pumpOriginals();
   }
 }
-if ($("#qualityLoad")) $("#qualityLoad").onclick = () => {
-  const t = tomos[browsing],
-    j = originalJob(t);
-  if (!t || t.stack.full || t === currentTomo) return;
-  if (j && (!j.done || j.volume)) {
-    heldVolumes.add(t);
-    discardOriginal(t);
-    qualityControls();
-    queueView();
-    return;
-  }
-  heldVolumes.delete(t);
-  startOriginal(t, false);
-  originals.get(t).manual = true;
-  qualityControls();
-};
-function updatePreload() {
-  if (!preloadEnabled()) {
-    for (const [t, j] of originals)
-      if (j.auto && !j.done) {
-        if (j.file) {
-          j.controller.abort();
-          j.done = true;
-        } else discardOriginal(t);
-      }
-  }
-  scheduleOriginal();
-}
-$("#startPreload").onchange = (e) => {
-  $("#autoOriginal").checked = e.target.checked;
-  if (e.target.checked && quality() === "Preview")
-    $("#qualityMode").value = "Adaptive";
-  updatePreload();
-};
 $("#originalBudget").onchange = () => trimOriginals();
-$("#autoOriginal").onchange = updatePreload;
+
 $("#qualityMode").onchange = () => {
   releaseStream();
   if(tomos[browsing]?.stack?.remote)prepareSide(tomos[browsing]);
   queueView();
-  updatePreload();
+
 };
 function trimPlanes() {
   while (streamBytes > +$("#qualityLimit").value * 1024 ** 2) {

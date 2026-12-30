@@ -167,7 +167,6 @@ function modProperties(){
  $('#modDel').disabled=multi||obj.locked
  $('#modInstance').value=a?modId(obj,instance):''
  $('#modName').value=obj.name;$('#modType').selectedIndex=obj.type
- $('#modHighlight').value=highlightFor(obj)
  $('#modColor').value=obj.color;$('#modSize').value=obj.size
  $('#modRadiusRow').hidden=!!obj.type
  $('#modSizeBar').value=obj.size
@@ -404,17 +403,12 @@ for(const [id,key] of [['modSize','size'],['modWidth','width']]){
  }
  field.onkeydown=e=>{if(e.key==='Enter')field.blur()}
 }
-$('#modHighlight').onchange=e=>{modRemember();obj.highlight=e.target.value;modUpdate()}
 $('#modColor').onchange=e=>{modRemember();obj.color=e.target.value;modUpdate()}
 $('#modSelect').onclick=()=>{annCancel();adding=drawingModel=false;modUpdate()}
 $('#modAdd').onclick=()=>{objectSelected=false;adding=true;modelUI();modPaint()}
 $('#modFinish').onclick=()=>{drawingModel=false;modUpdate()}
 $('#modBack').onclick=()=>annotationStep(false)
 function stepModel(...args){return features.model.stepModel(...args)}
-$('#modFocus').onclick=()=>{
- const compact=document.body.classList.toggle('compact')
- $('#modFocus').textContent=compact?'Panels':'Focus';render()
-}
 for(const id of ['nav','measure','box'])$('#'+id).addEventListener('click',()=>{if(modOn)modelMode(false)},true)
 appState.tools.shortcut('model',e=>{
  if(!modOn||e.target.closest('dialog,textarea,select,input:not([type=range]),[contenteditable=true]'))return

@@ -249,14 +249,6 @@ function annotationPanel() {
     : obj.paired
       ? "Pick tail"
       : "+ Pick";
-  $("#annPick").textContent = annDraft
-    ? annDraft.head
-      ? "Pick +X"
-      : "Pick head"
-    : obj.paired
-      ? "Pick tail"
-      : "Pick center";
-  $("#annPick").disabled = obj.locked || !obj.shown;
   $("#annCancel").hidden = !annDraft;
   $("#annFlip").disabled = !selectedEntries().some(
     ({ o, i }) => !o.locked && o.shown && o.records[i]?.tail,
@@ -267,7 +259,7 @@ function annotationPanel() {
   part.hidden = !r?.tail;
   part.lastElementChild.disabled = !r?.side;
   if ($("#relPanel").open) relInspect();
-  $("#annReview").disabled = !obj.items.length;
+
   $("#annToMask").disabled = !volume || !obj.items.length || oblique.on;
   const xyz = (p) => p.map((n) => +n.toFixed(2)).join("  ");
   const detail = annDraft
@@ -321,7 +313,7 @@ function annCount() {
   $("#annExport").disabled = !rows.length || !!annDraft;
 }
 $("#annAccepted").onchange = annCount;
-$("#annPick").onclick = () => $("#modAdd").click();
+
 $("#annMode").onchange = (e) => {
   e.target.blur();
   annCancel();
@@ -346,84 +338,6 @@ $("#annFlip").onclick = () => {
     Object.assign(r,ScientificIO.flipRecord(r));
   }
   modUpdate();
-};
-let reviewPage = 0;
-const reviewSet = new Set();
-function renderPicks() {
-  const filter = $("#annFilter").value;
-  const list = obj.records
-    .map((r, i) => i)
-    .filter(
-      (i) => filter === "All" || (obj.records[i].qc || "Unrated") === filter,
-    );
-  const end = Math.max(0, Math.ceil(list.length / 30) - 1);
-  reviewPage = clamp(reviewPage, 0, end);
-  $("#annPage").textContent =
-    reviewPage + 1 + " / " + (end + 1) + " · " + list.length;
-  $("#annNext").disabled = reviewPage === end;
-  $("#annPrev").disabled = !reviewPage;
-  $("#annGrid").replaceChildren(
-    ...list.slice(reviewPage * 30, reviewPage * 30 + 30).map((i) => {
-      const b = document.createElement("button"),
-        r = obj.records[i];
-      b.dataset.item = i;
-      b.classList.toggle("on", reviewSet.has(i));
-      b.append(
-        annThumb(obj.items[i][0], [0, 1, 2], r.tail ? "Axis" : "XY"),
-        document.createTextNode(obj.names[i] + " · " + (r.qc || "Unrated")),
-      );
-      b.onclick = () => {
-        if (b.classList.toggle("on")) reviewSet.add(i);
-        else reviewSet.delete(i);
-      };
-      b.ondblclick = () => {
-        $("#annDialog").close();
-        modChoose(obj, i);
-      };
-      return b;
-    }),
-  );
-  $("#annRatings")
-    .querySelectorAll("button")
-    .forEach((b) => (b.disabled = obj.locked));
-}
-$("#annReview").onclick = () => {
-  annCancel();
-  annotationPanel();
-  reviewSet.clear();
-  reviewPage = 0;
-  $("#annFilter").value = "All";
-  renderPicks();
-  $("#annDialog").showModal();
-};
-$("#annClose").onclick = () => $("#annDialog").close();
-$("#annFilter").onchange = () => {
-  reviewPage = 0;
-  reviewSet.clear();
-  renderPicks();
-};
-$("#annAll").onclick = () =>
-  $("#annGrid")
-    .querySelectorAll("button:not(.on)")
-    .forEach((b) => b.click());
-for (const [id, step] of [
-  ["annNext", 1],
-  ["annPrev", -1],
-])
-  $("#" + id).onclick = () => {
-    reviewSet.clear();
-    reviewPage += step;
-    renderPicks();
-  };
-$("#annRatings").onclick = (e) => {
-  if (!reviewSet.size || obj.locked || e.target.tagName !== "BUTTON") return;
-  modRemember();
-  for (const i of reviewSet)
-    obj.records[i].qc =
-      e.target.textContent === "Unrated" ? "" : e.target.textContent;
-  reviewSet.clear();
-  renderPicks();
-  modelUI();
 };
 async function particleBundle(o, accepted, random) {
   if(!Workspace99.live(o))throw Error('Select the active particle set.')

@@ -302,7 +302,7 @@ const CleaningPro=(()=>{
   el('Undo').onclick=()=>annotationStep(false);
   el('Apply').onclick=()=>apply(false);
   el('Flip').onclick=()=>apply(true);
-  panel.addEventListener('input',schedule);
+  panel.addEventListener('input',e=>{if(!e.target.closest('#particleReview,#filCleanPanel'))schedule()});
   panel.ontoggle=()=>{if(panel.open)refresh();else{reset();modPaint()}};
   globalThis.cleanRefresh=refresh;
   globalThis.cleanPalette=()=>current()?tints:null;

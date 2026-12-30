@@ -232,6 +232,7 @@ function auxLink(files) {
       touchProject();
       cleanRefresh();
       auxDialog.close();
+      globalThis.AnnotationUI?.schedule();
       $("#batchNote").textContent =
         pending.length +
         " linked · "+pending.filter(x=>x.entry.override).length+" calibrated · "+pending.filter(x=>x.entry.relative).length+" compare only" +
@@ -657,12 +658,12 @@ $("#libraryTop").append(
     "↩ Navigate",
     () => {
       libraryDialog.close();
-      returnNav.click();
+      returnToVolume();
     },
     "libNavigate",
   ),
 );
-returnNav.before(deskButton("Compare", openCompare, "compareBtn"));
+
 
 // Both projections address the same model point arrays, including across classes.
 for(const id of ['startNone','galleryNone','linkMask']){

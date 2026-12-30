@@ -197,14 +197,9 @@ function filteredLibrary(list, q) {
 const galleryTools = document.createElement("div");
 galleryTools.className = "deskGallery";
 galleryTools.innerHTML =
-  '<div class="triageViews" role="group" aria-label="Gallery wall mode">' +
-  '<button type="button" class="triagePill" data-cover="3" title="XY thick slab average">XY Thick Slab</button>' +
-  '<button type="button" class="triagePill" data-cover="8" title="XZ ice thickness cross-section">XZ Ice Thickness</button>' +
-  '<button type="button" class="triagePill" data-cover="7" title="Show linked Mask">Mask Overlay</button>' +
-  '<button type="button" class="triagePill" data-cover="5" title="Latest saved snapshot">Snapshots</button>' +
-  '</div>' +
   '<div class="triageFilters" role="group" aria-label="QC filter">' +
   '<button type="button" class="triagePill on" data-filter="All">All <span class="tCnt">0</span></button>' +
+  '<button type="button" class="triagePill" data-filter="Unreviewed">Unreviewed <span class="tCnt">0</span></button>' +
   '<button type="button" class="triagePill dec-keep" data-filter="Keep">Keep <span class="tCnt">0</span></button>' +
   '<button type="button" class="triagePill dec-revisit" data-filter="Revisit">Revisit <span class="tCnt">0</span></button>' +
   '<button type="button" class="triagePill dec-exclude" data-filter="Exclude">Exclude <span class="tCnt">0</span></button>' +
@@ -214,22 +209,18 @@ galleryTools.innerHTML =
   '<select id="coverMode" aria-label="Thumbnail"><option>Project cover</option><option>Central slice</option><option>Auto best slice</option><option>Slab mean</option><option>Slab maximum</option><option>Latest snapshot</option><option>Last viewed Z</option><option>Linked Mask</option><option>XZ Ice Thickness</option></select>' +
   '<select id="gridSort"><option>Import order</option><option>Name</option><option>Project / date</option><option>Decision</option></select>' +
   '<select id="quickFilter" hidden><option>All</option><option>Unreviewed</option><option>Keep</option><option>Revisit</option><option>Exclude</option></select>' +
-  '<button type="button" id="triageCompare" class="triageAct">Compare</button>' +
   '<button type="button" id="triageSummary" class="triageAct accent" disabled>Send to Summary</button>' +
   '</div>';
 $("#gallerySelect").append(galleryTools);
 function syncTriagePills() {
-  const cm = $("#coverMode").selectedIndex;
-  galleryTools.querySelectorAll(".triageViews .triagePill").forEach((b) => {
-    b.classList.toggle("on", Number(b.dataset.cover) === cm);
-  });
+
   const qf = $("#quickFilter").value;
-  const counts = { All: 0, Keep: 0, Revisit: 0, Exclude: 0 };
+  const counts = { All: 0, Unreviewed: 0, Keep: 0, Revisit: 0, Exclude: 0 };
   for (const t of tomos) {
     if (typeof tomoLane === "function" && tomoLane(t) === "standby") continue;
     counts.All++;
     const d = t.review?.decision;
-    if (d && counts[d] !== undefined) counts[d]++;
+    if (d && counts[d] !== undefined) counts[d]++;else counts.Unreviewed++;
   }
   galleryTools.querySelectorAll(".triageFilters .triagePill").forEach((b) => {
     const f = b.dataset.filter;
@@ -238,21 +229,12 @@ function syncTriagePills() {
     if (sp) sp.textContent = counts[f] ?? 0;
   });
 }
-galleryTools.querySelectorAll(".triageViews .triagePill").forEach((btn) => {
-  btn.onclick = () => {
-    const target = Number(btn.dataset.cover);
-    $("#coverMode").selectedIndex = $("#coverMode").selectedIndex === target ? 0 : target;
-    syncTriagePills();
-    redrawCovers();
-  };
-});
 galleryTools.querySelectorAll(".triageFilters .triagePill").forEach((btn) => {
   btn.onclick = () => {
     $("#quickFilter").value = btn.dataset.filter;
     filterCards();
   };
 });
-$("#triageCompare").onclick = () => { if (typeof openCompare === "function") openCompare(); };
 $("#triageSummary").onclick = () => {
   const picked = tomos.filter((t) => t.selected);
   if (!picked.length) return;
@@ -710,5 +692,4 @@ galleryTools.append(
   ),
 );
 if($("#undoBatch"))$("#undoBatch").hidden = true;
-function reviewScale() {}
 
