@@ -107,6 +107,30 @@ const { chromium } = require("playwright"),
     await a.waitForFunction(()=>detailJob?.value?.pos===256&&!viewFrame);
     assert.equal(axes.slice(turns).filter(k=>k==="XY").length,1);
     await a.waitForFunction(()=>tomos[0].qProfile?.mean?.length===512&&tomos[0].stack.side);
+    if(process.env.TS_BENCH){
+      const timings=await a.evaluate(async()=>{
+        const t=tomos[0],api=new VolumeAPI(local.key),result={}
+        for(const axis of ["XY","XZ","YZ","oblique","projection"]){
+          const elapsed=[]
+          for(let i=0;i<9;i++){
+            const spec={index:t.index,stamp:t.stamp,axis,pos:100+i,radius:0,quality:"display"}
+            if(axis==="oblique")Object.assign(spec,{quality:"display8",pos:null,count:1,w:1024,h:1024,basis:[[1,0,0,0],[0,.98,-.2,0],[0,.2,.98,100+i]]})
+            if(axis==="projection")Object.assign(spec,{preview:true,pos:null,w:320,h:240,method:"volume",camera:[[1.4,0,0],[0,1,.01*i],[0,-.02*i,3]],window:[0,180,35,0]})
+            const start=performance.now()
+            const res=await api.slice(spec)
+            await res.arrayBuffer()
+            if(i)elapsed.push(Math.round(performance.now()-start))
+          }
+          result[axis]=elapsed.sort((a,b)=>a-b)
+        }
+        return result
+      })
+      console.log("Warm request ms incl. transfer",JSON.stringify(timings))
+    }
+    await a.evaluate(()=>chooseView(4));await a.waitForFunction(()=>viewMode===4&&rvFrame&&!viewFrame);await a.evaluate(()=>changeReviewAxis(0,13))
+    await a.waitForFunction(()=>detailJob?.value&&detailJob.id.includes('oblique')&&!rvWheelActive&&!viewFrame)
+    await a.evaluate(()=>{for(let i=0;i<=12;i++)changeReviewAxis(0,13+i)})
+    await a.waitForFunction(()=>!rvWheelActive&&!viewFrame&&detailJob?.value&&reviewNow().pose.angles[0]===25)
     await a.evaluate(()=>chooseView(3));
     await a.waitForFunction(()=>!!serverRay?.value&&!viewFrame);
     assert.equal(await a.evaluate(()=>tomos[0].stack.projection.d),512);

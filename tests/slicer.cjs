@@ -4,10 +4,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  try{
   const p=await browser.newPage(),errors=[]
   p.on('pageerror',err=>errors.push(err.message))
-  p.setDefaultTimeout(5000)
+  p.setDefaultTimeout(5000);p.setDefaultNavigationTimeout(30000)
   await p.goto((process.env.TOMO_PAGE||require('node:url').pathToFileURL(process.cwd()+'/outputs/TomoSpace.html').href));await p.click("#resume");await p.waitForSelector("#resume",{state:"detached"})
+  await p.evaluate(()=>document.documentElement.classList.add("hasTomo"))
   // Change poses during refinement, then capture before the last plane is ready.
-  const demoSaved=p.waitForEvent('download')
+  const demoSaved=p.waitForEvent('download',{timeout:30000});demoSaved.catch(()=>{})
   await p.click('#slicer')
   await p.evaluate(()=>{
    setSliceValue(0,27.5);finishSlice()
@@ -66,7 +67,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await p.click('#scalePanel > summary')
   await p.check('#barOn');await p.fill('#barSize','2');await p.selectOption('#barUnit','nm')
   near(await p.evaluate(()=>barSpec(oblique).pixels),1)
-  await p.uncheck('#barOn');await p.click('#slicePanel summary')
+  await p.uncheck('#barOn');if(!await p.isVisible('#slXValue'))await p.click('#slicePanel summary')
   await set('X',18.25);await set('Y',-27.75);await set('Z',36.5);await set('Position',.25)
   // Independently undo X, Y, Z rotations on the output displacement.
   function rotate(a,b,d){

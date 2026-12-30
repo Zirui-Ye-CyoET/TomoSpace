@@ -47,7 +47,13 @@ class LevelTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d).resolve()
             f=root/'demo.mrc'
-            f.write_bytes(Path('Demo/Phantom-1.mrc').read_bytes())
+            import struct
+            header=bytearray(1024)
+            struct.pack_into('<10i',header,0,192,192,64,1,0,0,0,192,192,64)
+            struct.pack_into('<3f',header,40,768,768,256)
+            struct.pack_into('<3i',header,64,1,2,3)
+            header[208:214]=b'MAP DA'
+            f.write_bytes(header+np.arange(192*192*64,dtype='<i2').tobytes())
             import threading
             server=SimpleNamespace(inputs=[f],library_links={},input_lock=threading.Lock())
             initial=f.read_bytes()

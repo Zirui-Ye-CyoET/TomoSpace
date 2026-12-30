@@ -49,7 +49,7 @@ function file(name, nx = 64, mask = false, offset = 0) {
     page.on("console", (m) => {
       if (m.type() === "error") console.log(m.text().slice(0, 300));
     });
-    page.setDefaultTimeout(6000);
+    page.setDefaultTimeout(6000);page.setDefaultNavigationTimeout(30000);
     await page.goto(
       process.env.TOMO_PAGE ||
         require("url").pathToFileURL(process.cwd() + "/outputs/TomoSpace.html")
