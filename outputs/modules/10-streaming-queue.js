@@ -30,7 +30,7 @@ async function inspectInput(t) {
     delete t.readingHeader;
   }
 }
-async function streamRead(t, axis, pos, quality, signal, radius = 0, proj = "Mean") {
+async function streamRead(t, axis, pos, quality, signal, radius = 0, proj = "Mean", ahead=false) {
   if (t.index == null && t.library?.id && typeof catalogCall === "function") {
     try {
       const opened = await catalogCall("open", { items: [{ id: t.library.id }] });
@@ -43,7 +43,7 @@ async function streamRead(t, axis, pos, quality, signal, radius = 0, proj = "Mea
     const stamp = t.stamp;
     try {
       const res = await api.slice(
-        { index: t.index, axis, pos, quality, stamp, radius: rad, proj },
+        { index: t.index, axis, pos, quality, stamp, radius: rad, proj, ahead },
         signal,
       );
       const meta = JSON.parse(res.headers.get("X-Plane"));
@@ -120,12 +120,12 @@ function cachedPlane(key) {
   }
   return hit;
 }
-async function getPlane(t, mode, pos, signal, format="display") {
+async function getPlane(t, mode, pos, signal, format="display", ahead=false) {
   const axis = ["XY", "XZ", "YZ"][mode],
     key = [t.index, t.stamp, axis, pos,format].join("/");
   const found = cachedPlane(key);
   if (found) return found;
-  const plane = await streamRead(t, axis, pos, format, signal);
+  const plane = await streamRead(t, axis, pos, format, signal,0,"Mean",ahead);
   if (signal.aborted) throw new DOMException("Cancelled", "AbortError");
   if (!streamPlanes.has(key)) {
     streamPlanes.set(key, plane);
@@ -682,8 +682,8 @@ function prefetchOriginal(t, mode, pos) {
   const job = (qualityAheadJob = new AbortController());
   job.key = key;
   setTimeout(() => {
-    if (!job.signal.aborted)
-      getPlane(t, mode, pos + delta, job.signal, "float").catch(() => {});
+    if (!queuePaused&&!job.signal.aborted)
+      getPlane(t, mode, pos + delta, job.signal, "float",true).catch(() => {});
   }, 180);
 }
 function qualityLabel(s, native) {

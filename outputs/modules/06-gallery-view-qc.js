@@ -63,6 +63,7 @@ function paintView(){
  }
  else if(!refined)planeImage(viewXY,s,viewMode,Math.ceil(Math.max(width,width/aspect)*devicePixelRatio))
  qualityLabel(s,refined)
+ globalThis.Studio98?.overlay(tomos[browsing],viewXY.getContext('2d'),viewMode,s.position[k],[0,0,viewXY.width,viewXY.height])
  const zoom=reviewZoom()
  if(zoom!==1){
   const tmp=document.createElement('canvas'),W=tmp.width=viewXY.width,H=tmp.height=viewXY.height
@@ -1263,6 +1264,7 @@ function rvRender(s){
  }
  if(interactive&&native&&!reviewTone().filter&&!reviewTone().relative)motionPixels(raw,image)
  else reviewPixels(raw,image)
+ if(!interactive&&t.studio98)globalThis.Studio98?.overlay(t,viewXY.getContext('2d'),0,0,[0,0,W,H],{w:W,h:H,basis:point(0,0).map((p,i)=>[u[i]*fx,-v[i]*fy,n[i],p])})
  if(typeof drawViewScaleBar==='function')drawViewScaleBar(viewXY.getContext('2d'),W,H,t,true)
  const overlay=$('#rvMarks').getContext('2d')
  fitMarkers(true,overlay,p=>[cx+.5+qdot(qminus(p,center),u)/fx,cy+.5-qdot(qminus(p,center),v)/fy])

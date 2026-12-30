@@ -1295,7 +1295,7 @@ function syncReviewInputs(lo,hi){
  viewXY.style.imageRendering=t.high?'auto':'pixelated'
 }
 function setReviewTone(patch){
- Object.assign(reviewTone(),patch);touchProject();queueView()
+ Object.assign(reviewTone(),patch);globalThis.Studio98?.link();touchProject();queueView()
 }
 function limitReviewValue(k,v){
  const t=reviewTone()

@@ -99,9 +99,9 @@ const Motion3D=(()=>{
 
   const id=key(spec)
   const prior=entries.get(id)
-  if(failed||prior?.loading||prior?.budget>=budget)return
+  if(failed||prior?.loading||prior?.error||prior?.budget>=budget)return
   try{
-   if(!gl&&!init()){failed=true;return}
+   if(!gl&&!init()){failed=true;gl=null;return}
    if(!prior&&entries.size>=2){
     const victim=[...entries].find(([,e])=>!e.pin)
     if(!victim)return
@@ -119,6 +119,14 @@ const Motion3D=(()=>{
      const meta=JSON.parse(response.headers.get('X-Plane'))
      const bytes=new Uint8Array(await response.arrayBuffer())
      if(entries.get(id)!==entry)return
+     upload(entry,meta,bytes,budget)
+     const next=globalThis.Studio98?.config.budget||24
+     if(next>budget&&bytes.length<meta.shape.reduce((a,b)=>a*b,1))
+      setTimeout(()=>{if(entries.get(id)===entry&&!queuePaused)prepare(spec,dir,next)},50)
+    }).catch(e=>{if(e.name!=='AbortError'){entry.loading=false;entry.error=true;console.warn('Using server rendering:',e.message)}})
+  }catch(e){failed=true;console.warn('Using server rendering:',e.message)}
+ }
+ function upload(entry,meta,bytes,budget){
      const [w,h,d]=meta.grid
      if(bytes.length!==w*h*d||Math.max(w,h,d)>gl.getParameter(gl.MAX_3D_TEXTURE_SIZE))throw Error('Invalid motion grid')
      const target=gl.TEXTURE_3D,texture=gl.createTexture()
@@ -130,14 +138,33 @@ const Motion3D=(()=>{
      if(gl.getError()!==gl.NO_ERROR){gl.deleteTexture(texture);throw Error('Motion texture upload failed')}
      if(entry.texture)gl.deleteTexture(entry.texture)
      Object.assign(entry,{texture,meta,budget,loading:false,bytes:bytes.length})
-     const next=globalThis.Studio98?.config.budget||24
-     if(next>budget&&bytes.length<meta.shape.reduce((a,b)=>a*b,1))
-      setTimeout(()=>{if(entries.get(id)===entry&&!queuePaused)prepare(spec,dir,next)},50)
-    }).catch(e=>{if(e.name!=='AbortError'){entry.loading=false;if(!entry.texture&&entries.get(id)===entry)entries.delete(id);console.warn('Using server rendering:',e.message)}})
-  }catch(e){failed=true;console.warn('Using server rendering:',e.message)}
+ }
+ const localIds=new WeakMap()
+ let localId=0
+ function desktop(source,spec,ctx,w,h,data){
+  if(failed)return false
+  if(!localIds.has(source))localIds.set(source,++localId)
+  spec.index='file'+localIds.get(source)
+  const id=key(spec)
+  try{
+   if(!gl&&!init()){gl=null;failed=true;return false}
+   if(!entries.has(id)){
+    if(entries.size>=2){
+     const victim=[...entries].find(([,e])=>!e.pin)
+     if(!victim)return false
+     victim[1].controller.abort()
+     if(victim[1].texture)gl.deleteTexture(victim[1].texture)
+     entries.delete(victim[0])
+    }
+    const entry={controller:new AbortController(),spec}
+    const {meta,bytes}=data()
+    upload(entry,meta,bytes,24);entries.set(id,entry)
+   }
+   return paint(spec,ctx,w,h)
+  }catch(e){console.warn('Display texture unavailable:',e.message);return false}
  }
  function paint(spec,ctx,w,h,refine=false){
-  if(globalThis.Studio98?.config.serverOnly)return false
+  if(globalThis.Studio98?.config.serverOnly&&typeof spec.index==='number')return false
   const entry=entries.get(key(spec))
   if(!entry?.texture||failed)return false
   const start=performance.now()
@@ -182,10 +209,12 @@ const Motion3D=(()=>{
   }else entry.quick=0
   return true
  }
- return {prepare,paint,clear,
-  stats:()=>[...entries.values()].map(e=>({bytes:e.bytes||0,grid:e.meta?.grid,pin:e.pin,loading:e.loading,index:e.spec.index})),
+ return {prepare,paint,clear,desktop,
+  cancel(index){for(const e of entries.values())if(e.spec.index===index&&e.loading){e.controller.abort();e.loading=false;e.error=true}},
+  retry(index){for(const e of entries.values())if(e.spec.index===index&&e.error){e.controller=new AbortController();e.error=false;prepare(e.spec,e.dir,globalThis.Studio98.config.budget)}},
+  stats:()=>[...entries.values()].map(e=>({bytes:e.bytes||0,grid:e.meta?.grid,pin:e.pin,error:e.error,loading:e.loading,index:e.spec.index})),
   pin(index){for(const e of entries.values())if(e.spec.index===index)e.pin=!e.pin},
-  resume(){for(const e of entries.values())if(!e.loading)prepare(e.spec,e.dir,globalThis.Studio98?.config.budget||24)}
+  resume(){for(const e of entries.values())if(!e.loading&&typeof e.spec.index==="number")prepare(e.spec,e.dir,globalThis.Studio98?.config.budget||24)}
  }
 })()
 
@@ -198,7 +227,7 @@ function projectionQueue(dir,accept,fail){
   active.add(job.lane)
   const start=performance.now()
   try{
-   const res=await new VolumeAPI(local.key,dir).slice(job.spec,controller.signal)
+   const res=await new VolumeAPI(local.key,dir).slice({...job.spec,motion:job.motion},controller.signal)
    const meta=JSON.parse(res.headers.get('X-Plane'))
    const pixels=new Uint8Array(await res.arrayBuffer())
    if(controller.signal.aborted||job.serial<=displayed||!latest||

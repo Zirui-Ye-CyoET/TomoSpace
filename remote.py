@@ -1,5 +1,6 @@
 """Bounded, read-only slice service for launcher-authorized MRC files."""
 from contextlib import contextmanager, nullcontext
+import heapq, itertools
 import json, os, struct, threading, time, sqlite3
 from collections import OrderedDict
 from pathlib import Path
@@ -421,6 +422,43 @@ def render(f,body,stripe=None,version=None,mapped_raw=None,lay=None):
     return dict(shape=dims[::-1],pos=mid,w=pixels.shape[1],h=pixels.shape[0],width=width,height=height,
                 step=step,low=low,high=high,first=first,last=last-1),data
 
+class FrameSlots:
+    """Keep one slot free for direct interaction. FIFO among peers."""
+    def __init__(self,count):
+        self.count=count
+        self.lock=threading.Condition()
+        self.ids=itertools.count()
+        self.queue=[]
+        self.used=0
+
+    @contextmanager
+    def enter(self,priority):
+        with self.lock:
+            ticket=(priority,next(self.ids))
+            heapq.heappush(self.queue,ticket)
+            ceiling=self.count-int(priority>0)
+            self.lock.wait_for(lambda:self.queue[0]==ticket and self.used<ceiling)
+            heapq.heappop(self.queue)
+            self.used+=1
+            self.lock.notify_all()
+        try:
+            yield
+        finally:
+            with self.lock:
+                self.used-=1
+                self.lock.notify_all()
+
+
+def frame_priority(body):
+    axis=body['axis']
+    if axis in ('proxy','profile') or body.get('quality') in ('tiny','quick'):return 5
+    if axis=='texture3d':return 4
+    if body.get('ahead'):return 3
+    if body.get('quality')=='mask':return 2
+    if axis=='projection' and not body.get('preview') and not body.get('motion'):return 1
+    return 0
+
+
 class Stream:
     def __init__(self,mb,backend=None):
         self.backend=backend or volume_source.CpuBackend(render)
@@ -438,12 +476,14 @@ class Stream:
         self.digests=OrderedDict()
         self.used=0
         self.lock=threading.Lock()
-        self.slots=threading.BoundedSemaphore(max(2,int(os.getenv('TOMOSPACE_SLOTS','4'))))
+        count=max(2,int(os.getenv('TOMOSPACE_SLOTS','4')))
+        self.slots=threading.BoundedSemaphore(count)
+        self.frames=FrameSlots(count)
 
     def read(self,server,body):
         i=body['index']
         gate=self.background if body['axis'] in ('profile','proxy','texture3d') else nullcontext()
-        with gate, self.slots, self.pool.acquire(server,i) as (f,info,version,lay,raw):
+        with gate, self.frames.enter(frame_priority(body)), self.slots, self.pool.acquire(server,i) as (f,info,version,lay,raw):
             if body.get('stamp') and body['stamp']!=lib.stamp(info):raise ValueError('Source changed. Reload the volume.')
             quality=body['quality']
             if body['axis'] in ('XY','XZ','YZ') and quality=='display8':

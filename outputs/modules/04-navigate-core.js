@@ -837,6 +837,7 @@ v.pos=(a,b)=>[draw?Math.round((a-x(0))/s):Math.floor((a-x(0))/s),draw?Math.round
 v.s.textContent=axes[k]+'  '+P[k]+' / '+(D[k]-1)
 g.save();g.beginPath();g.rect(x(l[i]),y(u[j]),dx*s,dy*s);g.clip()
 paintPlane(g,v,x(l[i]),y(u[j]),s)
+if(currentTomo?.studio98)globalThis.Studio98?.overlay(currentTomo,g,viewPlanes.findIndex(p=>p[0]===i&&p[1]===j),P[k],[x(0),y(D[j]),D[i]*s,D[j]*s])
 const hud=SliceHUD.begin(v)
 if(!guidesHidden()){
  hud.save();hud.beginPath();hud.rect(x(l[i]),y(u[j]),dx*s,dy*s);hud.clip()
@@ -1166,8 +1167,9 @@ function paintMaskSurface(g,proj,m,lo,hi,w,h){
   return
  }
  const points=sm.surface
+ const style=currentTomo?.studio98,clip=style?.clip
  const color=$('#maskTint').value,opacity=+$('#maskAlpha').value/100
- const key=JSON.stringify([w,h,lo,hi,color,proj([0,0,0]),proj([1,0,0]),proj([0,1,0]),proj([0,0,1])])
+ const key=JSON.stringify([w,h,lo,hi,clip,style?.near,style?.far,color,proj([0,0,0]),proj([1,0,0]),proj([0,1,0]),proj([0,0,1])])
  if(sm.surfaceKey!==key){
   const layer=sm.layer||document.createElement('canvas')
   layer.width=w;layer.height=h
@@ -1176,7 +1178,9 @@ function paintMaskSurface(g,proj,m,lo,hi,w,h){
   for(let n=0;n<points.length;n+=3){
    const x=points[n],y=points[n+1],z=points[n+2]
    if(x<lo[0]||x>=hi[0]||y<lo[1]||y>=hi[1]||z<lo[2]||z>=hi[2])continue
+   if(clip&&[x,y,z].some((n,i)=>(n+.5)*100/D[i]<clip[i]||(n+.5)*100/D[i]>clip[i+3]))continue
    const [a,b,d]=proj([x+.5,y+.5,z+.5])
+   if(style&&(.5-d<style.near/100||.5-d>style.far/100))continue
    if(a>=-size&&a<w+size&&b>=-size&&b<h+size)buckets[clamp(Math.floor((d+.5)*12),0,11)].push(a,b)
   }
   buckets.forEach((bucket,j)=>{
@@ -2116,7 +2120,23 @@ function scene(v,w,h,yaw=angle,pitch=elevation){
   }else{
    try{
     if(rayRenderer===undefined)rayRenderer=makeRayRenderer()
-    grid=rayRenderer?.(v,w,h,lo,hi,units,m,right,down,toward)
+    if(globalThis.Studio98?.advanced(currentTomo)){
+     const extent=Math.hypot(...D.map((n,i)=>n*units[i]))
+     const camera=right.map((a,i)=>[a*w/m,down[i]*h/m,toward[i]*extent].map(x=>x/(units[i]*D[i])))
+     const origin=D.map((n,i)=>((lo[i]+hi[i])/2-(v.pan[0]*right[i]+v.pan[1]*down[i])/(m*units[i]))/n)
+     const spec={camera,origin,method:'volume',stamp:textureRevision,maskIndex:usingMask()?1:null,
+      bounds:lo.map((n,i)=>n/D[i]).concat(hi.map((n,i)=>n/D[i])),rawBand:band,
+      window:[0,255,+$('#rayOpacity').value,+$('#invert3D').checked],weight:+$('#rayPolarity').value}
+     Studio98.decorate(spec,currentTomo)
+     const k=Math.min(1,384/Math.max(...D),Math.cbrt(24*1048576/D.reduce((a,b)=>a*b)))
+     const shape=D.map(n=>Math.max(1,Math.floor(k*n)))
+     if(Motion3D.desktop(volume,spec,g,w,h,()=>{
+      const data=packDensity([0,0,0],D,shape),range=[volume.center-volume.width/2,volume.center+volume.width/2]
+      const bytes=Uint8Array.from(data,x=>Number.isFinite(x)?clamp(1+Math.round((x-range[0])*254/volume.width),1,255):0)
+      return {meta:{shape:D.slice(),grid:shape,range},bytes}
+     }))grid=shape
+    }
+    if(!grid)grid=rayRenderer?.(v,w,h,lo,hi,units,m,right,down,toward)
    }catch(error){console.warn(error);rayRenderer?.dispose();rayRenderer=null}
   }
  }
@@ -2169,6 +2189,7 @@ g.beginPath();g.arc(cx,cy,3,0,2*Math.PI);g.fill();g.stroke()
 }
 }
 paintMaskSurface(g,proj,m,lo,hi,w,h)
+if(currentTomo?.studio98)globalThis.Studio98?.geometry(currentTomo,g,proj)
 if(!guidesHidden()&&w>140&&h>108){
  for(const i of [0,1,2]){
   const x=34+right[i]*20,y=h-34+down[i]*20
@@ -3465,6 +3486,7 @@ function resetLevels(){
  $('#invert').checked=inverted=false
 }
 function syncSliders(){
+ globalThis.Studio98?.link()
  const [lo,hi]=levelRange
  for(const [key,value] of Object.entries({black,white,gamma,bright:brightness??0})){
   const el=$('#'+key)

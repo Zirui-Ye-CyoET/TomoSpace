@@ -654,7 +654,7 @@ class Handler(BaseHTTPRequestHandler):
             size=int(self.headers['Content-Length'])
             if (action not in ('save','autosave') or Path(name).name!=name or (os.path.isreserved(name) if hasattr(os.path,'isreserved') else
                    (Path(name).is_reserved() or ':' in name or name.endswith((' ','.'))))
-                or Path(name).suffix.lower() not in {'.mrc','.map','.rec','.st','.json','.zip','.png','.jpeg','.tiff','.webp','.mod','.star','.docx'}
+                or (not (directory=='Movie' and name.lower().endswith('.webm')) and Path(name).suffix.lower() not in {'.mrc','.map','.rec','.st','.json','.zip','.png','.jpeg','.tiff','.webp','.mod','.star','.docx'})
                 or base.resolve()!=base or not 0<size<2**34):
                 return self.send_error(400)
             if directory=='Image':

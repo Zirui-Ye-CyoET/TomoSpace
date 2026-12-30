@@ -455,6 +455,10 @@ async function paintCompare(p) {
     signal.throwIfAborted();
     if (p.canvas.width !== c.width) p.canvas.width = c.width;
     if (p.canvas.height !== c.height) p.canvas.height = c.height;
+    if(!aux){
+      globalThis.Studio98?.compareTone(t,c)
+      if(!linked)globalThis.Studio98?.overlay(t,c.getContext('2d'),mode,pos,[0,0,c.width,c.height])
+    }
     p.canvas.getContext("2d").drawImage(c, 0, 0);
     p.hasFrame = true;
     p.canvas.style.visibility = "visible";

@@ -718,6 +718,11 @@ function paintSlicer(panning=false){
  g.imageSmoothingEnabled=v.high||s<2||v.interactive
  g.drawImage(img,x,y,w*s,h*s)
  RawPeek.remember(v,img,g.imageSmoothingEnabled,x,y,w*s,h*s)
+ if(currentTomo?.studio98&&!v.interactive&&W&&H&&W<=1800&&H<=1800){
+  const dx=w/W,dy=h/H,x0=.5*dx-.5-Math.floor(w/2),y0=h-.5-.5*dy-Math.floor(h/2)
+  const basis=v.center.map((p,i)=>[v.right[i]*dx,-v.up[i]*dy,v.normal[i],p+x0*v.right[i]+y0*v.up[i]])
+  globalThis.Studio98?.overlay(currentTomo,g,0,0,[x,y,w*s,h*s],{w:W,h:H,basis})
+ }
  syncZoom()
  const cx=x+(Math.floor(w/2)+.5)*s,cy=y+(h-Math.floor(h/2)-.5)*s
  v.screen={cx,cy,s,x,y}
@@ -1775,6 +1780,12 @@ function reviewVolume(s,c,side=false){
  if(!side)slabCamera={s,u,down,m,dims,W,H}
  if(s.remote)return paintServerRay(s,c,u,down,n,W,H,m,scale,dims,settings,interactive3d)
  try{
+  if(!side&&globalThis.Studio98?.advanced(tomos[browsing])){
+   const camera=u.map((a,i)=>[a*W/m,down[i]*H/m,n[i]*Math.hypot(...dims)].map(x=>x/(scale[i]*s.shape[i])))
+   const spec={camera,method:$('#rayMethod').value,window:[settings.low,settings.high,settings.opacity,+settings.invert]}
+   Studio98.decorate(spec,tomos[browsing])
+   if(Motion3D.desktop(s.projection,spec,g,W,H,()=>({meta:{grid:[w,h,d],shape:s.shape,range:[0,255]},bytes:Uint8Array.from(samples,x=>1+Math.round(x*254/255))})))return
+  }
   if(reviewRay===undefined)reviewRay=makeRayRenderer(true)
   if(reviewRay){
    s.rayId??=++reviewSerial

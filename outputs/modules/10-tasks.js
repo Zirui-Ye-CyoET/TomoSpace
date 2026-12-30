@@ -41,7 +41,7 @@ document.body.append(desk);
 $("#pauseJobs").onclick = (e) => {
   queuePaused = !queuePaused;
   e.target.textContent = queuePaused ? "Resume queue" : "Pause queue";
-  if (!queuePaused) pumpOriginals();
+  if (!queuePaused){pumpOriginals();Motion3D.resume()}
   paintDesk();
 };
 $("#taskToggle").onclick = () => {
