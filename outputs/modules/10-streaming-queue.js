@@ -338,6 +338,7 @@ function paintServerRay(s,c,u,down,n,W,H,m,scale,dims,settings,interactive=false
     preview:fastMode,dims,method:$("#rayMethod").value,w:Math.max(1,Math.round(W*k)),h:Math.max(1,Math.round(H*k)),
     camera:u.map((a,i)=>[a*W/m,down[i]*H/m,n[i]*extent].map(x=>x/(scale[i]*s.shape[i]))),
     window:[settings.low,settings.high,settings.opacity,+settings.invert]};
+  globalThis.Studio98?.decorate(spec,t)
   const id=JSON.stringify(spec),ctx=c.getContext('2d')
   state.local=false
   if(state.id===id&&state.value){
@@ -346,7 +347,7 @@ function paintServerRay(s,c,u,down,n,W,H,m,scale,dims,settings,interactive=false
     ctx.drawImage(state.value,0,0,W,H)
     return true
   }
-  state.local=!state.cuda&&Motion3D.paint(spec,ctx,W,H)
+  state.local=!state.cuda&&Motion3D.paint(spec,ctx,W,H,!interactive&&globalThis.Studio98?.config.progressive)
   if(!state.local&&state.lastValue)ctx.drawImage(state.lastValue,0,0,W,H)
   if(state.local&&interactive){
     state.queue.local()

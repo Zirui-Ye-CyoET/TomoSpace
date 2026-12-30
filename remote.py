@@ -26,7 +26,7 @@ def layout(f):
     raise ValueError("Unsupported or incomplete MRC")
 
 
-def motion_texture(raw, lay, mask=None):
+def motion_texture(raw, lay, mask=None, budget=24):
     """Bounded, display-only R8 texture. Reserve zero for missing density."""
     a=raw.transpose(lay[3])
     if mask is not None and mask.shape!=a.shape:
@@ -34,7 +34,8 @@ def motion_texture(raw, lay, mask=None):
     if max(a.shape)>16384 or a.size>2**31:
         raise ValueError('Volume exceeds interactive limits')
     low,high=cinema.limits(a)
-    scale=min(1.,384/max(a.shape),(24*1024**2/a.size)**(1/3))
+    if budget not in (24,64,128,512):raise ValueError('Invalid texture budget')
+    scale=min(1.,(384 if budget==24 else 2048)/max(a.shape),(budget*1024**2/a.size)**(1/3))
     dims=[max(1,int(n*scale)) for n in a.shape]
     zs,ys,xs=[((np.arange(k)+.5)*n/k).astype(int) for k,n in zip(dims,a.shape)]
     out=np.empty(dims,dtype='u1')
@@ -449,7 +450,7 @@ class Stream:
                 quality='display'
             key=(i,version,body['axis'],body['pos'],body['radius'],quality,body.get('proj','Mean'))
             if body['axis'] in ('projection','texture3d'):
-                key+=(body.get('maskIndex'),)
+                key+=(body.get('maskIndex'),body.get('budget',24),json.dumps(body.get('style')))
                 if body.get('maskIndex') is not None:
                     with self.pool.acquire(server,int(body['maskIndex'])) as (_,mask_info,mask_version,_,_):
                         if body.get('maskStamp') and body['maskStamp']!=lib.stamp(mask_info):
@@ -470,11 +471,11 @@ class Stream:
             elif body['axis']=='texture3d':
                 mi=body.get('maskIndex')
                 if mi is None:
-                    result=motion_texture(raw,lay)
+                    result=motion_texture(raw,lay,budget=body.get('budget',24))
                 else:
                     with self.pool.acquire(server,int(mi)) as (_,_,mv,ml,mr):
                         if mv!=mask_version:raise ValueError('Mask changed. Reload the mask.')
-                        result=motion_texture(raw,lay,mr.transpose(ml[3]))
+                        result=motion_texture(raw,lay,mr.transpose(ml[3]),body.get('budget',24))
             elif body['axis']=='projection':
                 mi=body.get('maskIndex')
                 # A small interactive request need not wait for a CPU refinement.

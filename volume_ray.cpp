@@ -15,6 +15,8 @@ struct View {
     float m[9], low, high, alpha, invert, base, gain;
     float orig[3], bmin[3], bmax[3], weight;
     int preview;
+    float style[12]; // near, far, depth, light, ambient, occlusion, 5 opacity knots, weighting
+
 };
 
 static inline size_t dtype_size(int dtype) {
@@ -72,6 +74,8 @@ PIX unsigned char ray(const T* v, const View& p, int x, int y) {
         }
         rate = fmaxf(rate, fabsf(d[k]) * p.n[k]);
     }
+    enter=fmaxf(enter,p.style[0]-.5f);
+    exit=fminf(exit,p.style[1]-.5f);
     if (exit <= enter) return p.invert ? 255 : 0;
     int steps = int(ceilf((exit - enter) * rate));
     // Motion only. Preserve the same ray endpoints and approximate optical depth.
@@ -85,14 +89,36 @@ PIX unsigned char ray(const T* v, const View& p, int x, int y) {
         float b = (fetch3(v, p, a[0] + d[0] * t, a[1] + d[1] * t, a[2] + d[2] * t) - p.base) * p.gain;
         if (!isfinite(b)) continue;
         b = fminf(255.f, fmaxf(0.f, b));
-        if (p.op) { limit = p.op == 1 ? fmaxf(limit, b) : fminf(limit, b); continue; }
+        if (p.op==1 || p.op==2) { limit = p.op == 1 ? fmaxf(limit, b) : fminf(limit, b); continue; }
         if (b < p.low || b > p.high) continue;
-        float inc = alphaStep * (1 - alpha) * (1 - .92f * (b - p.low) / fmaxf(1, p.high - p.low));
-        light += inc * (1 - .62f * (t + .5f));
+        float u=(b-p.low)/fmaxf(1,p.high-p.low);
+        int j=int(fminf(3,u*4));
+        float tf=mix(p.style[6+j],p.style[7+j],4*u-j);
+        if(tf<=0)continue;
+        float fade=1-p.style[2]*(t+.5f);
+        if(p.op==3){
+            float q[3]={a[0]+d[0]*t,a[1]+d[1]*t,a[2]+d[2]*t};
+            float grad[3],occ=0;
+            for(int k=0;k<3;k++){
+                float h=1.f/p.n[k];
+                q[k]+=h; float up=fetch3(v,p,q[0],q[1],q[2]);
+                q[k]-=2*h; float dn=fetch3(v,p,q[0],q[1],q[2]); q[k]+=h;
+                grad[k]=isfinite(up-dn)?up-dn:0;
+                occ+=.5f*(float(isfinite(up)&&(up-p.base)*p.gain>=p.low&&(up-p.base)*p.gain<=p.high)
+                         +float(isfinite(dn)&&(dn-p.base)*p.gain>=p.low&&(dn-p.base)*p.gain<=p.high));
+            }
+            float norm=sqrtf(grad[0]*grad[0]+grad[1]*grad[1]+grad[2]*grad[2]+1e-20f);
+            float diffuse=fabsf(.36f*grad[0]-.48f*grad[1]+.8f*grad[2])/norm;
+            light=tf*fade*fminf(1,p.style[4]+p.style[3]*diffuse)*(1-p.style[5]*occ/3.f);
+            break;
+        }
+        float weight=p.style[11]>.5f?.08f+.92f*u:(p.style[11]<-.5f?1-.92f*u:1);
+        float inc = alphaStep * (1 - alpha) * weight * tf;
+        light += inc * fade;
         alpha += inc;
         if (alpha > .995f) break;
     }
-    if (p.op) light = limit / 255;
+    if (p.op==1 || p.op==2) light = limit / 255;
     return (unsigned char)(255 * (p.invert ? 1 - light : light) + .5f);
 }
 
@@ -314,7 +340,7 @@ extern "C" int pack_slice8(const float* src, int count, unsigned char* dst, doub
 }
 #endif
 
-extern "C" int project(const void* v, const View* view, unsigned char* out, uint64_t serial, int device) {
+extern "C" int project98(const void* v, const View* view, unsigned char* out, uint64_t serial, int device) {
     View p = *view;
     size_t elem = dtype_size(p.dtype);
     if (!elem) return 6;

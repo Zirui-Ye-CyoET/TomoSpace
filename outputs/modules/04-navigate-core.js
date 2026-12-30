@@ -2073,23 +2073,31 @@ function paintNavServerRay(v,w,h,lo,hi,units,m,right,down,toward){
    camera:cam,origin,bounds,window:[bLo,bHi,op,inv?1:0],rawBand:[band0,band1],weight,maskIndex}
  }
  const hq=makeSpec(1024)
+ globalThis.Studio98?.decorate(hq,currentTomo)
  hq.maskStamp=maskIndex!=null?serverMask.stamp:null
  const pose=JSON.stringify(hq)
  const moving=state.lastId!==pose
- const localFrame=moving&&!state.cuda&&Motion3D.paint(hq,v.g,w,h)
+ const refine=state.refine===pose
+ const localFrame=moving&&!state.cuda&&Motion3D.paint(hq,v.g,w,h,refine)
  if(!localFrame&&state.lastValue)v.g.drawImage(state.lastValue,0,0,w,h)
- v.backend=localFrame?'WebGL2 · motion':state.lastRenderer||'Server 3D'
+ v.backend=localFrame?(refine?'WebGL2 · refining':'WebGL2 · motion'):state.lastRenderer||'Server 3D'
  if(state.lastPose!==pose){
   state.lastPose=pose
   clearTimeout(state.hqTimer)
   if(!moving||localFrame)state.queue.local()
   else if(state.cuda)state.queue.send(pose,hq,true)
-  else state.queue.send(pose+':fast',{...makeSpec(320),maskStamp:hq.maskStamp,preview:true},true)
+  else state.queue.send(pose+':fast',{...hq,w:makeSpec(320).w,h:makeSpec(320).h,preview:true},true)
+  state.refine=null
   if(moving&&!state.cuda){
    state.hqTimer=setTimeout(()=>{
-    if(rayCurrent(state)&&volume?.entry===t&&densityActive()&&state.lastPose===pose)
+    if(rayCurrent(state)&&volume?.entry===t&&densityActive()&&state.lastPose===pose){
      state.queue.send(pose,hq,false)
-   },220)
+     if(localFrame&&globalThis.Studio98?.config.progressive){
+      state.refine=pose
+      if(state.panel)state.panel.redraw();else render(4)
+     }
+    }
+   },75)
   }
  }
  return state.lastGrid||D.slice()

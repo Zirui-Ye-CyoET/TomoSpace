@@ -46,14 +46,14 @@ class Params(ct.Structure):
         ('m', ct.c_float * 9),
     ] + [(k, ct.c_float) for k in ('low', 'high', 'opacity', 'invert', 'base', 'scale')] + [
         ('orig', ct.c_float * 3), ('bmin', ct.c_float * 3), ('bmax', ct.c_float * 3),
-        ('weight', ct.c_float), ('preview', ct.c_int),
+        ('weight', ct.c_float), ('preview', ct.c_int), ('style', ct.c_float * 12),
     ]
 
 
 def backend(name):
     try:
         so = ct.CDLL(str(Path(__file__).with_name('ray_' + name + '.so')))
-        fn = so.project
+        fn = so.project98
         fn.argtypes = [ct.c_void_p, ct.POINTER(Params), ct.c_void_p, ct.c_uint64, ct.c_int]
         fn.restype = ct.c_int
         rel = getattr(so, 'release', None)
@@ -156,7 +156,12 @@ class Rays:
         lo, hi, opacity, invert = options
         if not (0 <= lo <= hi <= 255 and 0 <= opacity <= 100 and invert in (0, 1)):
             raise ValueError('Invalid window')
-        mode = ['volume', 'max', 'min'].index(spec.get('method', 'volume'))
+        mode = ['volume', 'max', 'min', 'surface'].index(spec.get('method', 'volume'))
+        style = np.asarray(spec.get('style', [0,1,.62,.65,.35,0,1,1,1,1,1]), dtype='f4')
+        if style.shape != (11,) or not np.isfinite(style).all() or np.any((style<0)|(style>1)) or style[0]>=style[1]:
+            raise ValueError('Invalid density style')
+        if mode==3 and not (self.cpu or self.cuda):
+            raise ValueError('Surface needs native rendering')
         with self.lock:
             if key != self.key:
                 a = mapped(f)
@@ -224,6 +229,7 @@ class Rays:
             p = Params(w, h, (ct.c_int * 3)(*grid), mode, dtype_code, (ct.c_float * 9)(*matrix.ravel()),
                        lo, hi, (opacity / 100) ** 2, invert, low, 255 / (high - low),
                        (ct.c_float * 3)(*orig3), (ct.c_float * 3)(*bmin3), (ct.c_float * 3)(*bmax3), weight, int(spec.get("preview") is True))
+            p.style[:] = [*style, weight if 'style' in spec else -1.]
             out = np.empty((h, w), 'u1')
             device = os.getenv('TOMOSPACE_GPU', '0')
             status = -1
@@ -238,6 +244,7 @@ class Rays:
                 status = self.cpu(a.ctypes.data, ct.byref(p), out.ctypes.data, serial, cpu_threads())
                 label = 'CPU'
             if status:
+                if mode==3:raise ValueError('Surface needs native rendering')
                 label = 'NumPy'
                 self.fallback(a, p, matrix, out)
             return dict(w=w, h=h, grid=grid, renderer=label, range=[float(low), float(high)]), out.tobytes()
@@ -254,6 +261,7 @@ class Rays:
             alpha = np.zeros((end - start, p.w), 'f4')
             light = np.zeros_like(alpha)
             for j in range(steps):
+                if not p.style[0] <= (j+.5)/steps <= p.style[1]:continue
                 coords = [b + row[2] * (.5 - (j + .5) / steps) for b, row in zip(base, m)]
                 ok = alpha < .995
                 for k, q in enumerate(coords):
@@ -278,8 +286,8 @@ class Rays:
                     norm = (val - p.low) / max(1, p.high - p.low)
                     w_val = (0.08 + 0.92 * norm) if p.weight > 0.5 else ((1 - 0.92 * norm) if p.weight < -0.5 else 1.0)
                     inc = np.where(np.isfinite(val) & (val >= p.low) & (val <= p.high),
-                                   p.opacity * (1 - alpha[ok]) * w_val, 0)
-                    light[ok] += inc * (1 - .62 * (j + .5) / steps)
+                                   p.opacity * (1 - alpha[ok]) * w_val * np.interp(norm,np.linspace(0,1,5),p.style[6:11]), 0)
+                    light[ok] += inc * (1 - p.style[2] * (j + .5) / steps)
                     alpha[ok] += inc
             if p.mode == 2:
                 light = 1 - light
