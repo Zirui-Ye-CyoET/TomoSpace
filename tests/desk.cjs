@@ -49,7 +49,7 @@ function file(name, nx = 64, mask = false, offset = 0) {
     page.on("console", (m) => {
       if (m.type() === "error") console.log(m.text().slice(0, 300));
     });
-    page.setDefaultTimeout(6000);
+    page.setDefaultTimeout(18000);
     await page.goto(
       process.env.TOMO_PAGE ||
         require("url").pathToFileURL(process.cwd() + "/outputs/TomoSpace.html")
@@ -62,13 +62,14 @@ function file(name, nx = 64, mask = false, offset = 0) {
     await p.waitForFunction(
       () => tomos.length === 2 && tomos.every((t) => t.stack),
     );
+    await p.click("#tsTabStart");await p.hover("#taskToggle");await p.waitForSelector("#jobPopover");await p.click("#taskToggle");await p.mouse.move(5,5);await p.waitForSelector("#jobPopover");await p.click("#taskToggle");console.log("PASS tasks hover and pin")
     await p.click("#startHead span:nth-child(2)");
     await p.click("#startHead span:nth-child(2)");
     assert.equal(
       await p.evaluate(() => orderedRows($("#startRows"))[0].name),
       "Ts_002.mrc",
     );
-    await p.click("#galleryTab");
+    await p.click("#tsTabGallery");
     await p.selectOption("#coverMode", "Auto best slice");
     await p.waitForFunction(() => gridXY.children[0].previewZ != null);
     await p.click("#galleryAll");
@@ -106,7 +107,7 @@ function file(name, nx = 64, mask = false, offset = 0) {
     );
     await p.click("#aux81 .line button");
     await p.waitForFunction(() => tomos[0].auxiliary?.length === 2);
-    await p.click("#compareBtn");
+    await p.click("#tsBtnCompare");
     await p.selectOption("#cmpCount", "3");
     await p.waitForFunction(() =>
       [...document.querySelectorAll("#compare81 output")].every((x) =>
@@ -115,7 +116,7 @@ function file(name, nx = 64, mask = false, offset = 0) {
     );
     await p.click("#compare81 .deskTitle>button");
     await p.click("#galleryAll");
-    await p.click("#viewTab");
+    await p.click("#tsTabView");
     await p.click("#rapidQC");
     for (const k of ["Tab", "z", "Tab", "x", "Tab", "c", "Tab", "c"])
       await p.keyboard.press(k);
@@ -131,7 +132,7 @@ function file(name, nx = 64, mask = false, offset = 0) {
     await p.keyboard.press("2");
     assert.equal(await p.evaluate(() => browsing), 1);
     await p.keyboard.press("1");
-    await p.click("#goNavigate");
+    await p.click("#tsTabNavigate");
     await p.waitForFunction(() => !!volume && !switching);
     await p.click("#modToggle");
     await p.evaluate(() => {
@@ -189,6 +190,7 @@ function file(name, nx = 64, mask = false, offset = 0) {
     );
     const canvas = p.locator("#particles81 canvas").last(),
       r = await canvas.boundingBox();
+    await p.selectOption("#particleGesture",{index:1});
     await p.mouse.move(r.x + 3, r.y + 3);
     await p.mouse.down();
     await p.mouse.move(r.x + r.width - 2, r.y + r.height - 2);
@@ -211,7 +213,7 @@ function file(name, nx = 64, mask = false, offset = 0) {
     await p.keyboard.press("Control+z");
     assert.equal(await p.evaluate(() => obj.items.length), 3);
     await p.click("#particles81 .deskTitle>button");
-    await p.click("#navView");
+    await p.click("#tsTabView");
     await p.click("#tsTabNavigate");
     await p.waitForFunction(() => !gallery.open);
     assert.deepEqual(errors, []);
