@@ -86,6 +86,7 @@ const { chromium } = require("playwright"),
       bytes+=Number(r.headers()["content-length"]||0);
     });
     assert.equal(await a.isChecked("#startPreload"),false);
+    if(process.env.TS_MOTION||process.env.TS_CLIENT)await a.evaluate(()=>Studio98.config.client=0)
     await a.click("#galleryAdd");
     await p.waitForSelector("#files label");
     await p.click("#allFiles");
@@ -100,6 +101,46 @@ const { chromium } = require("playwright"),
     console.log("2 GiB first View",Date.now()-t,"ms from Add",Date.now()-start,"ms from double click",bytes,"bytes",axes);
     assert(bytes<1600000);
     assert.equal(await a.evaluate(()=>!!tomos[0].stack.data),false);
+    if(process.env.TS_CLIENT){
+      p.on('console',m=>{if(['warning','error'].includes(m.type()))console.log(m.text().slice(0,220))})
+      await a.evaluate(()=>{
+        window.TS_TEST_GL=true
+        Studio98.config.client=1
+        Motion3D.warm(tomos[0])
+      })
+      console.log("Waiting for native client grid")
+      await a.waitForFunction(()=>Motion3D.stats().some(e=>e.full||e.error),null,{timeout:180000})
+      const stats=await a.evaluate(()=>Motion3D.stats())
+      console.log(stats)
+      assert.equal(stats[0].full,true)
+      const n=axes.length
+      const frames=await a.evaluate(async()=>{
+        const t=tomos[0],out=[]
+        for(const axis of ['XY','XZ','YZ','oblique']){
+          const r=Motion3D.section({axis,quality:'display8',index:t.index,stamp:t.stamp,pos:256,radius:0,w:16,h:16,count:1,basis:[[1,0,0,0],[0,1,0,0],[0,0,1,256]]})
+          const v=new Uint8Array(await r.arrayBuffer())
+          out.push([axis,v.length,v[0],v[15],v[110]])
+        }
+        const g=document.createElement('canvas').getContext('2d')
+        g.canvas.width=g.canvas.height=64
+        const s={index:t.index,stamp:t.stamp,camera:[[1,0,0],[0,1,0],[0,0,1]],window:[0,255,50,0],method:'volume'}
+        for(const settle of [false,true])if(!Motion3D.paint(s,g,64,64,settle))throw Error('No local frame')
+        return out
+      })
+      console.log(frames)
+      assert.equal(frames[0][1],1048576)
+      assert(frames[0][2]<frames[0][4])
+      assert(Math.abs(frames[3][3]-frames[0][3])<=1)
+      await a.evaluate(()=>chooseView(3))
+      await a.waitForFunction(()=>serverRay?.local&&!viewFrame)
+      await a.evaluate(()=>{tomos[0].stack.angles[1]+=10;queueView()})
+      await a.waitForFunction(()=>serverRay?.local&&!viewFrame)
+      await a.waitForTimeout(300)
+      assert(!axes.slice(n).includes('projection'))
+      assert.deepEqual(errors,[])
+      console.log('PASS full client grid, orthoslices, oblique and local-only orbit')
+      return
+    }
     const turns=axes.length;
     await a.evaluate(()=>setDepth(257));
     await a.waitForFunction(()=>detailJob?.value?.pos===257&&!viewFrame);

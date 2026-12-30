@@ -65,6 +65,9 @@ function phantom(name){
     });
     const canvas=p.locator('#particles81 canvas').last();
     const rect=await canvas.boundingBox();
+    const before=await p.locator('#particles81 canvas').last().evaluate(c=>c.toDataURL());
+    await p.mouse.move(rect.x+80,rect.y+95);await p.mouse.down();await p.mouse.move(rect.x+159,rect.y+142,{steps:3});await p.mouse.up();
+    await p.waitForFunction(v=>document.querySelectorAll('#particles81 canvas')[1].toDataURL()!==v,before);
     await p.mouse.move(rect.x+100,rect.y+100);await p.mouse.down({button:'right'});
     await p.mouse.move(rect.x+160,rect.y+145,{steps:3});await p.mouse.up({button:'right'});
     await p.selectOption('#particlePlane',{label:'XY'});
@@ -117,6 +120,7 @@ function phantom(name){
     const cx=center.x+center.width/2,cy=center.y+center.height/2;
     await p.mouse.click(cx,cy);
     assert.equal(await p.evaluate(()=>P[1]),10);
+    await p.selectOption('#particleGesture',{label:'Box select'});await p.locator('#particleGesture').blur();
     await p.mouse.move(cx-24,cy-24);await p.mouse.down();await p.mouse.move(cx+24,cy+24);await p.mouse.up();
     await p.keyboard.press('Delete');
     await p.waitForFunction(()=>document.querySelector('#particles81 output').textContent.includes('Skipped 1 locked'));
