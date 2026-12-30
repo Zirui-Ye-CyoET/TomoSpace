@@ -1,7 +1,8 @@
-async function projectRequest(action,body,name=''){
- const res=await fetch('/project/'+action,{method:'POST',body,headers:{'X-TomoSpace':local.key,'X-Directory':directoryKey,'X-Project':encodeURIComponent(name)}})
+async function projectRequest(action,body,name='',expected='new',directory=directoryKey){
+ const res=await fetch('/project/'+action,{method:'POST',body,headers:{'X-TomoSpace':local.key,'X-Directory':directory,'X-Project':encodeURIComponent(name),'X-Revision':expected}})
  if(!res.ok)throw Error(await res.text())
- return action==='open'?res.blob():res.text()
+ if(action==='open')return serverSessionBlob(res,body,directory)
+ return action==='save'||action==='auto'?res.json():res.text()
 }
 function recoveryDB(key,value){return recoveryTransaction('sessions',key,value)}
 async function recentProjects(){
@@ -13,9 +14,9 @@ async function recentProjects(){
    list.append(emp);return
   }
   const mains=[], backupsByStem=new Map()
-  const stemOf=n=>n.replace(/\.tsp$/i,'').replace(/-\d{8}-\d{6}$/,'').replace(/\.recovery$/i,'')
+  const stemOf=n=>n.replace(/\.tsp$/i,'').replace(/-\d{8}-\d{6}(?:-(?:auto|prev)-[a-f0-9]{12})?$/,'').replace(/\.recovery$/i,'')
   for(const row of rows){
-   const isRec=!!row.archived||row.name.includes('.recovery.')||/-\d{8}-\d{6}\.tsp$/i.test(row.name)
+   const isRec=!!row.archived||row.name.includes('.recovery.')||/-\d{8}-\d{6}(?:-(?:auto|prev)-[a-f0-9]{12})?\.tsp$/i.test(row.name)
    if(isRec){
     const st=stemOf(row.name)
     if(!backupsByStem.has(st))backupsByStem.set(st,[])
@@ -73,7 +74,7 @@ async function recentProjects(){
  }catch(e){list.textContent=e.message}
 }
 function projectMenu(on){
- if(!on&&appState.project.pending&&!projectPanel.hidden&&!projectBusy)return
+ if(!on&&appState.project.pending&&!projectPanel.hidden&&!appState.project.busy)return
  if(!on)$('#doneProject').hidden=true
  if(on)document.body.append(projectPanel)
  if(!on&&projectPanel.contains(document.activeElement))$('#projectsBtn').focus()
@@ -85,11 +86,19 @@ function projectMenu(on){
  }
 }
 async function projectTask(fn,quiet=false){
- if(projectBusy)return false
- projectBusy=true;$('#projectsBtn').setAttribute('aria-busy','true')
+ if(appState.project.busy)return false
+ appState.project.busy=true;$('#projectsBtn').setAttribute('aria-busy','true')
  try{await fn();return true}
- catch(e){projectNote(e.message,true);if(!quiet)projectMenu(true);return false}
- finally{projectBusy=false;$('#projectsBtn').removeAttribute('aria-busy')}
+ catch(e){
+  projectNote(e.message,true)
+  if(!quiet)projectMenu(true)
+  if(appState.project.phase==='error'){
+   showSessionToast(e.message,true)
+   if(e.message.includes('Save As'))$('#saveNameRow').hidden=false
+  }
+  return false
+ }
+ finally{appState.project.busy=false;$('#projectsBtn').removeAttribute('aria-busy')}
 }
 function projectTitle(name){
  name=name.trim().replace(/\.tsp$/i,'')

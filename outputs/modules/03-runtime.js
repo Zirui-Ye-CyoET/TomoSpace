@@ -41,6 +41,12 @@ var Runtime = (function(exports) {
   }
   class Workspace {
     project = new ProjectState();
+    // Bind existing views by reference. Never retain a second copy of volumes or labels.
+    connect(read) { this.read = read; }
+    snapshot() {
+      return Object.freeze({...this.read?.(), count:this.tomos.length,
+        session:this.project.status()});
+    }
     tomos = [];
     tools;
     previews;
@@ -127,14 +133,83 @@ var Runtime = (function(exports) {
     recoveryRevision = -1;
     dirty = false;
     pending = null;
+    busy = false;
+    epoch = 0;
+    disk = null;
+    phase = 'idle';
+    error = '';
+    listeners = new Set();
+    tail = Promise.resolve();
+    recovery = null;
+    status() {
+      const {id,name,revision,recoveryRevision,dirty,phase,error,epoch}=this;
+      return Object.freeze({id,name,revision,recoveryRevision,dirty,phase,error,epoch,busy:this.busy});
+    }
+    observe(fn) {
+      this.listeners.add(fn);
+      return () => this.listeners.delete(fn);
+    }
+    emit(event) {
+      for (const fn of this.listeners) fn(event,this.status());
+    }
+    activate(id,name,disk=null,recovered=false) {
+      this.epoch++;
+      this.resetDeletionHistory();
+      this.pending=null;
+      this.recovery=null;
+      this.disk=disk;
+      this.id=id;
+      this.name=name;
+      this.recoveryRevision=this.revision;
+      this.dirty=recovered;
+      this.phase=recovered?'recovered':'idle';
+      this.error='';
+      this.emit('activate');
+    }
+    expected(directory,file) {
+      return this.disk?.directory===directory && this.disk.file===file ? this.disk.token : 'new';
+    }
+    enqueue(auto,write) {
+      if(auto && this.recovery)return this.recovery;
+      const epoch=this.epoch;
+      const run=async()=>{
+        if(epoch!==this.epoch)throw Error('Session changed. Retry save.');
+        this.phase=auto?'recovering':'saving';
+        this.emit('begin');
+        try{
+          const result=await write();
+          if(epoch===this.epoch){
+            this.phase=result===false?'waiting':auto?'protected':'saved';
+            this.error='';
+          }
+          return result;
+        }catch(err){
+          if(epoch===this.epoch){this.phase='error';this.error=err.message}
+          throw err;
+        }finally{
+          if(epoch===this.epoch){
+            if(auto)this.recovery=null;
+            this.emit('end');
+          }
+        }
+      };
+      const job=this.tail.then(run);
+      this.tail=job.catch(()=>{});
+      if(auto)this.recovery=job;
+      return job;
+    }
     touch() {
       this.revision++;
-      this.dirty = true;
+      this.dirty=true;
+      this.emit('edit');
     }
-    saved(id, name, revision) {
-      this.id = id;
-      this.name = name;
-      this.dirty = revision !== this.revision;
+    saved(id,name,revision,disk=null) {
+      this.id=id;
+      this.name=name;
+      this.disk=disk;
+      this.dirty=revision!==this.revision;
+      this.recoveryRevision=revision;
+      this.emit('save');
     }
   }
   const futures = /* @__PURE__ */ new WeakMap();

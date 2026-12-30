@@ -94,19 +94,20 @@ function paintDesk() {
     tasks.filter((j) => j.volume).length +
     visibleJobs.filter((t) => t.stack?.full || (t === currentTomo && volume))
       .length;
+  const {session,review,active:activeRow} = appState.snapshot();
   const stream = $("#fastNav[open]")?.session?.();
   const t = stream
     ? tomos[stream.index]
     : gallery.open
-      ? tomos[browsing]
-      : currentTomo;
+      ? tomos[review]
+      : tomos[activeRow];
   const active =
     tasks.filter((j) => !j.done).length +
     deskTasks.filter((j) => !j.done).length +
     importPending;
   desk.firstChild.textContent = [
     local ? (deskOnline ? "● Connected" : "● Disconnected") : "Local",
-    appState.project.name || "Session",
+    session.name || "Session",
     t && t.name + " · " + gridTitle(t),
     t &&
       (browsing >= 0 && t.stack
@@ -115,11 +116,12 @@ function paintDesk() {
           ? "XYZ " + P.map(Math.round).join(", ")
           : ""),
     t && binInfo(t) ? "Bin " + binInfo(t) + "×" : "",
-    projectBusy
+    session.phase==="error" ? "Save failed · Open Session" :
+    session.busy
       ? "Project busy…"
-      : appState.project.dirty
-        ? "Unsaved"
-        : appState.project.name
+      : session.dirty
+        ? (session.revision===session.recoveryRevision?"Recovery available":"Unsaved")
+        : session.name
           ? "Saved"
           : "",
   ]

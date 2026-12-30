@@ -110,7 +110,7 @@ function packSession(root){return Runtime.packSession(root,{views,oblique,segEnc
 function unpackSession(nodes){return Runtime.unpackSession(nodes,{views,oblique,displayFields})}
 const projectID=()=>crypto.randomUUID().replaceAll('-','')
 appState.project.id=projectID()
-let projectBusy=false
+Object.defineProperty(window,'projectBusy',{configurable:true,get:()=>appState.project.busy}) // read-only legacy integration
 const projectPanel=$('#projectMenu'),projectField=$('#projectName')
 let _toastTimer=0
 function showSessionToast(msg,err=false){
@@ -150,7 +150,7 @@ function projectNote(msg,err=false){
 }
 function touchProject(){
  if(!tomos.length||switching)return
- appState.project.touch();syncSessionPill()
+ appState.project.touch()
 }
 function projectAllowed(){
  return !(drag||draw||pending||ruler?.waiting||switching||exporting||writing||capturing||ball||segPreview||polygonDraft||segBusy||movePreview||selectionPending||modTransfer)

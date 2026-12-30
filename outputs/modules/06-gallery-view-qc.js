@@ -1497,7 +1497,7 @@ $('#rvExport').onclick=async()=>{
  finally{$('#rvExport').disabled=false}
 }
 $('#rvSave').onclick=async()=>{
- if(projectBusy)return
+ if(appState.project.busy)return
  if(!projectField.value&&!appState.project.name)projectField.value='Review '+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')
  $('#projectReceipt').textContent='Saving…'
  const ok=await projectTask(()=>writeProject(),true)
@@ -2341,7 +2341,7 @@ function decodeMod(...args){return features.model.decodeMod(...args)}
 let saveTimer=0,autoQueue=Promise.resolve(),modelRevision=0,dirtyModel=false,autoName=''
 const recoveryKey=()=>JSON.stringify([source(),D,volume?.offsetXYZ,volume?.file.size,volume?.file.lastModified,currentTomo?.label])
 // Both v1 variants used the same name but created only one store.
-function recoveryTransaction(store,key,value){
+function recoveryTransaction(store,key,value,remove=false){
  return new Promise((resolve,reject)=>{
   const req=indexedDB.open('TomoSpaceRecovery',2)
   let blocked=false
@@ -2356,8 +2356,8 @@ function recoveryTransaction(store,key,value){
    if(blocked){db.close();return}
    db.onversionchange=()=>db.close()
    try{
-    const tx=db.transaction(store,value===undefined?'readonly':'readwrite'),st=tx.objectStore(store)
-    const result=value!==undefined?st.put(value,key):key==null?st.getAllKeys():st.get(key)
+    const tx=db.transaction(store,!remove&&value===undefined?'readonly':'readwrite'),st=tx.objectStore(store)
+    const result=remove?st.delete(key):value!==undefined?st.put(value,key):key==null?st.getAllKeys():st.get(key)
     tx.oncomplete=()=>resolve(result.result)
     tx.onabort=()=>reject(tx.error||Error('Recovery transaction failed.'))
    }catch(e){reject(e)}finally{db.close()}
@@ -2375,7 +2375,7 @@ function changedModel(){
 function flushModel(){
  clearTimeout(saveTimer);saveTimer=0
  if(!dirtyModel||modSource!==volume)return autoQueue
- const key=recoveryKey(),text=nativeModel(false),rev=modelRevision,dir=chosen,server=serverActive()
+ const key=recoveryKey(),text=nativeModel(false),rev=modelRevision,dir=chosen,server=serverActive(),destination=directoryKey
  if(!autoName)autoName=modelStem()+'.'+crypto.randomUUID().slice(0,12)+'.autosave.json'
  const name=autoName
  autoQueue=autoQueue.then(async()=>{
@@ -2388,7 +2388,7 @@ function flushModel(){
     try{await out.write(text);await out.close()}catch(err){await out.abort().catch(()=>{});throw err}
     disk=true
    }else if(server){
-    await postLocal('/autosave/Model/'+encodeURIComponent(name),new Blob([text]));disk=true
+    await postLocal('/autosave/Model/'+encodeURIComponent(name),new Blob([text]),destination);disk=true
    }
   }catch(err){if(rev===modelRevision)modelStatus.textContent='Autosave · '+err.message}
   if(!disk&&!dir&&!server)try{await recoveryStore(key,text);browser=true}catch{}

@@ -362,7 +362,7 @@ function versionPicker(tile, t) {
       try {
         if (
           !projectAllowed() ||
-          projectBusy ||
+          appState.project.busy ||
           applyingStart ||
           opening ||
           annDraft
@@ -432,7 +432,7 @@ async function removeStartRows() {
   if (
     !startSelection.size ||
     !projectAllowed() ||
-    projectBusy ||
+    appState.project.busy ||
     applyingStart ||
     importPending ||
     mdocBusy ||
@@ -519,7 +519,7 @@ async function removeStartRows() {
 async function removeGallerySelected() {
   if (
     !projectAllowed() ||
-    projectBusy ||
+    appState.project.busy ||
     applyingStart ||
     importPending ||
     mdocBusy ||
@@ -807,7 +807,7 @@ function rememberSessionRemoval(page, rows, undo) {
 }
 async function sessionHistory(redo){
   const h=appState.project.deletionHistory(directoryKey)
-  if(h.replaying||applyingStart||opening||projectBusy||importPending||mdocBusy)return
+  if(h.replaying||applyingStart||opening||appState.project.busy||importPending||mdocBusy)return
   const stack=redo?(h.redo??=[]):h.start
   const cmd=stack.at(-1)
   if(!cmd)return
@@ -834,7 +834,7 @@ function manageLinks(only=null) {
     '<p>Unlink removes the reference from this session. Files stay on disk. Switch active versions to Original in Gallery first.</p><div class="linkRows"></div><output></output>')
   const list=dialog.querySelector('.linkRows'), status=dialog.querySelector('output')
   const history=[], owner=appState.project.id, dir=directoryKey
-  const valid=root=>owner===appState.project.id&&dir===directoryKey&&listedGrid(root)&&!projectBusy&&!applyingStart&&!switching&&!opening
+  const valid=root=>owner===appState.project.id&&dir===directoryKey&&listedGrid(root)&&!appState.project.busy&&!applyingStart&&!switching&&!opening
   const refresh=root=>{
     touchProject()
     for(const tile of gridXY.children)if(tile.entry&&sourceGrid(tile.entry)===root)versionPicker(tile,tile.entry)

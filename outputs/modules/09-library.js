@@ -590,7 +590,7 @@ function libRun(fn) {
   };
 }
 $("#galleryLibrary").onclick = $("#openLibrary").onclick = libRun(async () => {
-  if (switching || projectBusy || applyingStart) return;
+  if (switching || appState.project.busy || applyingStart) return;
   if (gallery.open && browsing >= 0) rvFlush();
   $("#libFolderName").value=libProject;
   if(!libraryDialog.open)libraryDialog.show();
@@ -881,7 +881,7 @@ function useDiskHeader(t, info) {
 async function commitHeader(restore) {
   const note = $("#diskNote"),
     selected = [...startSelection];
-  if (!selected.length || applyingStart || projectBusy) return;
+  if (!selected.length || applyingStart || appState.project.busy) return;
   if(selected.some(t=>t.variant)){note.textContent="Select Original in Gallery before editing the source header.";return}
   const spacing = setupAxes.map(
     (input) => ($("#setupLink").checked ? setupAxes[0] : input).valueAsNumber,
@@ -1009,11 +1009,12 @@ async function renameGroup(byDate){
   name=asked.trim()
  }
  if(!byDate&&(!name||!old||name===old))throw Error('Select a project on the left and enter a new name.')
- if(projectBusy||applyingStart||warming||rvBusy||$('#rvExport').disabled||appState.project.pending)throw Error('Finish current operations before renaming.')
- projectBusy=true
+ if(appState.project.busy||applyingStart||warming||rvBusy||$('#rvExport').disabled||appState.project.pending)throw Error('Finish current operations before renaming.')
+ appState.project.busy=true
  try{
   await flushRecords()
-  const result=byDate?await catalogCall('renameDate',{old,date,newDate}):await catalogCall('renameFolder',{old,name})
+  const activeFile=appState.project.disk
+  const result=byDate?await catalogCall('renameDate',{old,date,newDate,activeFile}):await catalogCall('renameFolder',{old,name,activeFile})
   if(byDate){
    for(const t of tomos)if(catalogRoots.get(t)===directoryKey&&t.library?.project===old&&t.library.date===date)t.library.date=newDate
    if(importTarget?.project===old&&importTarget.date===date)importTarget.date=newDate
@@ -1029,11 +1030,15 @@ async function renameGroup(byDate){
    $('#rvStatus').textContent=''
    libProject=$('#libName').value=$('#libFolderName').value=name
   }
+  if(activeFile?.directory===directoryKey&&result.revision){
+   appState.project.disk={directory:directoryKey,file:result.file,token:result.revision}
+  }
+  touchProject()
   updateStartTarget()
   await refreshLibrary()
   if(!projectPanel.hidden)await recentProjects()
   libraryNotice('Renamed “'+old+'” → “'+(byDate?newDate:name)+'” · '+result.volumes+' tomograms · '+result.files+' files updated')
- }finally{projectBusy=false}
+ }finally{appState.project.busy=false}
 }
 
 // Keep the full analysis model alive while the user is browsing other records.
@@ -1049,6 +1054,10 @@ window.analysisSession = {
       projectField.value=ws.title
       $('#libName').value=cleanProj
       if(libraryDesktop)importTarget={project:cleanProj,date:cleanDay}
+    }
+    if(ws.initial){
+      const {uid,name,revision}=ws.initial
+      appState.project.activate(uid,ws.title,{file:name,token:revision,directory:directoryKey})
     }
     if(ws.source)void readProject(()=>ws.source,true)
     else if(ws.importing)projectMenu(true)
@@ -1139,7 +1148,7 @@ window.analysisSession = {
 };
 
 function editWorkspace(nav){
- if(exporting||writing||capturing||applyingStart||projectBusy)return
+ if(exporting||writing||capturing||applyingStart||appState.project.busy)return
  if(!local||offline){browse();return}
  const field=$(nav?'#navPath':'#startPath')
  if(nav){
@@ -1710,7 +1719,7 @@ const projectFields='reviewStatus overlayOpacity maskTint maskStyle maskXY maskX
 function projectUI(){
  const panel=$('#galleryView')
  const fast=$('#fastNav[open]')?.session?.()
- const page=fast?'stream':!gallery.open?'navigate':!$('#startPage').hidden?'start':!$('#summaryWorkspace').hidden?'summary':browsing>=0?'view':'gallery'
+ const {page}=appState.snapshot()
  return {page,fast,quickDecision,rapid:rapidMode.classList.contains("on"),painting,summaryPage:sumPageIndex,scroll:gridXY.scrollTop,startScroll:$('#startTable').scrollTop,hideLeft:document.body.classList.contains('hideLeft'),hideRight:document.body.classList.contains('hideRight'),labels:!panel.classList.contains('hideReviewLabels'),mode:viewMode,focus:panel.classList.contains('viewFocus'),dock:!panel.classList.contains('hideDock'),
   tools:!panel.classList.contains('hideTools'),guides:!guidesHidden(),rotate:rvRotateOn,
   selected:tomos.map(t=>startSelection.has(t)),drafts:tomos.map(t=>changes.get(t)||null),

@@ -120,7 +120,7 @@ window.welcomeProject = function (cfg, enter) {
   .stepRow{display:grid;grid-template-columns:1fr 165px;gap:10px;align-items:end}
   </style>
   <dialog aria-label="Welcome to TomoSpace"><main>
-    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.9.9e${uiRevision}</span></header>
+    <header><span><b>◈</b> TOMOSPACE</span><span>V 0.10.0${uiRevision}</span></header>
     <section>
       <div id="home">
         <h1>Tomo<b>Space</b></h1>
@@ -527,7 +527,7 @@ window.welcomeProject = function (cfg, enter) {
       const data=await sessionCall('create',{label})
       const dest=await (await api.request('/workspace/prepare',{path:data.path,remember:false})).json()
       remember({...data,project:nm,date:d})
-      await enter({...dest,title:label,sessionName:nm,sessionDate:d,source:null,importing:false})
+      await enter({...dest,initial:data,title:label,sessionName:nm,sessionDate:d,source:null,importing:false})
       dialog.close();host.remove()
       const sourceMode=q('#sessionSource').value
       if(sourceMode!=='empty'){
@@ -845,5 +845,10 @@ window.openServerProject = async function(cfg,selection){
   const res=await fetch('/project/open',{method:'POST',headers:{'X-TomoSpace':cfg.key,'X-Directory':dest.key},
     body:(selection.archive?'archive:':'')+selection.name})
   if(!res.ok)throw Error((await res.text()).slice(0,300)||'Unable to open server project')
-  return {...dest,source:await res.blob()}
+  return {...dest,source:await serverSessionBlob(res,(selection.archive?'archive:':'')+selection.name,dest.key)}
+}
+async function serverSessionBlob(res,file,directory){
+  const blob=await res.blob()
+  blob.originInfo={file,directory,managed:res.headers.get('X-Managed-Session')==='1',token:res.headers.get('X-Revision'),newer:decodeURIComponent(res.headers.get('X-Recovery')||'')}
+  return blob
 }
