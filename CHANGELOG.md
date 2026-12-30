@@ -1,3 +1,9 @@
+## v0.9.7e
+
+- Add online and offline Slurm installers, personal service controls, 8-character minimum and read-only shared data access.
+- Browse scientific files on Linux and organize sessions by project and date.
+- Preview linked masks in orthogonal planes and sampled 3D. Review boundary particles and reversibly exclude outside particles.
+
 ## v0.9.7d · Native HTTPS
 
 Single-owner HTTPS mode for personal Linux jobs with an explicit bind IP, public host validation, password sign-in, a private Unix socket, per-session logout, restricted data roots and a writable project tree. Web mode disables original header writes. Use install-web.sh and the optional Slurm template, then tomospace configure / serve / send. Existing Bridge launchers remain available.

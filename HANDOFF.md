@@ -1,3 +1,7 @@
+## v0.9.7e · Personal lab deployment
+
+Per-owner HTTPS installers, scoped home and share browsing, Linux annotation picker, project and date sessions, mask overlay and boundary review. Test locally with tests/web-smoke.sh, tests/cleaning.cjs, tests/cli.cjs and tests/test_workspace_e.py. Validated via synthetic inputs and simulated Slurm. Live scheduler, proxy routes, individual certificates and large real masks still need site checks. Keep each account on a separate trusted hostname.
+
 ## v0.9.7d · Native HTTPS
 
 Single-owner HTTPS mode for personal Linux jobs with an explicit bind IP, public host validation, password sign-in, a private Unix socket, per-session logout, restricted data roots and a writable project tree. Web mode disables original header writes. Use install-web.sh and the optional Slurm template, then tomospace configure / serve / send. Existing Bridge launchers remain available.
