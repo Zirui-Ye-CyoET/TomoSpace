@@ -66,7 +66,8 @@ const Lab99=(()=>{
   const out=[]
   for(const o of objects)if(!o.type&&W.live(o))Runtime.identify(o).records.forEach((r,i)=>{
    const meta=ParticleStyle.metadata(o,r)
-   out.push({o,i,r,uid:r.uid,p:o.items[i][0],meta,cls:meta.cls,qc:W.review(r),prob:meta.score,log:meta.logLike,tm:r.tmScore,custom:r.userScore})
+   const short='PT_'+String(i+1).padStart(4,'0')
+   out.push({o,i,r,short,uid:r.uid,p:o.items[i][0],meta,cls:meta.cls,qc:W.review(r),prob:meta.score,log:meta.logLike,tm:r.tmScore,custom:r.userScore})
   })
   return out
  }
@@ -83,6 +84,13 @@ const Lab99=(()=>{
    tools(btn('all','Select filtered'),btn('invert','Invert filtered'),btn('none','Clear'),btn('compare','Selected only'),field('name','Selection','text'),btn('save','Save IDs'),btn('dynamic','Save filter'),sel('groups',['Saved selections']),sel('logic',['Replace','Union','Intersect','Subtract']),btn('load','Load'),btn('forget','Remove'))+
    tools(btn('Rejected','Z Reject'),btn('Uncertain','X Uncertain'),btn('Accepted','C Accept'),btn('exclude','Exclude'),btn('restore','Include'),field('value','Score'),btn('assign','Assign'),btn('locate','Locate'),btn('link','Use in 3D'),btn('prev','←'),btn('next','→'))+
    '<div class="notice99"></div><div class="list99"></div>'
+  const [top,metrics,groups,review]=body.querySelectorAll('.tools99')
+  const details=document.createElement('details')
+  element('summary',details,'Filters, scores & saved selections')
+  top.after(details);details.append(metrics,groups)
+  for(const k of ['all','none','compare'])review.prepend(q('[data-do='+k+']'))
+  for(const k of ['assign','invert'])groups.append(q('[data-do='+k+']'))
+  groups.append(el('value').parentNode)
   for(const o of objects)if(!o.type&&W.live(o))el('set').add(new Option(o.name,o.uid))
   for(const n of new Set(rows.map(x=>x.cls)))el('class').add(new Option('Class '+n,String(n)))
   for(const g of data.groups)el('groups').add(new Option(g.name+(g.filter?' · live':''),g.id))
@@ -129,7 +137,7 @@ const Lab99=(()=>{
      const c=annThumb(x.p,[i,j,3-i-j],(aligned?'*':'')+t,axes,1)
      c.style.width='33.33%';wrap.append(c)
     }
-    element('div',b,x.o.name+' · '+x.meta.id+' · C'+x.cls)
+    element('div',b,x.short+' · C'+x.cls);b.title=x.o.name+' · '+x.meta.id+' · '+x.uid
     element('small',b,x.qc+' · '+fmt(x[k])+(x.r.excluded?' · excluded':'')+(!x.r.tail?' · center':!x.r.side?' · axis only':''))
    }
    b.classList.toggle('on',selected.has(x.uid))
@@ -264,8 +272,9 @@ const Lab99=(()=>{
    if(rev!==paintRevision||String(viewBox())!==String(box))throw Error('Grid or label changed. Retry.')
   }
  }
- actions.importLabel=async id=>{
+ actions.importLabel=async (id,automatic=false)=>{
   const a=sourceGrid(owner).auxiliary?.[val('aux')],box=viewBox(),strokes=[]
+  const distinct=new Set()
   if(!a||owner.variant||resampledGrid(owner)||volume.offsetXYZ?.some(Boolean))throw Error('Select a linked calibrated mask on the original grid.')
   const mode=val('predicate'),min=num('min'),max=num('max')
   if(mode!=='Positive'&&!Number.isFinite(min)||mode==='Range'&&!(max>=min))throw Error('Invalid limits.')
@@ -278,13 +287,15 @@ const Lab99=(()=>{
     for(let i=0;i<mask.length;i++){
      const x=v[n++]
      if(!Number.isFinite(x))throw Error('Non-finite mask values.')
+     if(x>0&&distinct.size<2)distinct.add(x)
      mask[i]=mode==='Positive'?x>0:mode==='Label ID'?x===min:mode==='Above'?x>min:x>=min&&x<=max
     }
     const s=planeStroke(mask,[0,1,2],z,box,'Import')
     if(s)strokes.push(s)
    }
   })
-  derive(a.name+' '+mode,strokes,{source:a.name,mode,min,max,box})
+  if(automatic&&distinct.size>1){el('predicate').value='Label ID';throw Error('Multiple positive values. Choose a label ID or threshold, then import.')}
+  derive(a.name+' '+mode+(mode==='Label ID'?' '+min:''),strokes,{source:a.name,mode,min,max,box})
  }
  actions.scan=async id=>{
   const l=layer(),box=viewBox(),c=G.components(box,annSpacing())
@@ -312,6 +323,7 @@ const Lab99=(()=>{
    for(const v of [x.id,x.n,x.center.map(fmt).join(' '),fmt(x.volume),fmt(x.area),x.lo+' → '+x.hi])element('td',r,v)
    r.onclick=()=>el('instance').value=x.id
   }
+  box.insertAdjacentHTML('beforeend',tools(sel('regions',['All regions','Largest region','ID list','Min voxels']),field('regionIDs','IDs','text'),btn('many','Preview surfaces')))
   if(analysis.items.length>500)element('p',box,'Largest 500 shown. Enter any ID from the CSV.')
  }
  function component(){
@@ -362,6 +374,16 @@ const Lab99=(()=>{
   if(x.n>3000000)throw Error('Crop to at most 3 million foreground voxels before meshing.')
   addMesh(layer().name+' #'+x.id,layer().uid,G.mesh(analysis,x.id,annSpacing()))
  }
+ actions.many=()=>{
+  const a=checked(),mode=val('regions'),ids=new Set(val('regionIDs').split(/[, ]+/).map(Number))
+  const list=mode==='Min voxels'?large():mode==='ID list'?a.items.filter(x=>ids.has(x.id)):mode==='Largest region'?a.items.slice(0,1):a.items
+  const n=list.reduce((sum,x)=>sum+x.n,0)
+  if(!n||n>3000000||mode==='ID list'&&list.length!==ids.size)throw Error('Check IDs and select between 1 and 3,000,000 foreground voxels.')
+  if(!confirm('Create a surface from '+list.length+' regions ('+n+' voxels)?'))return
+  const keep=new Set(list.map(x=>x.id))
+  const merged={runs:a.runs.filter(r=>keep.has(r.id)).map(r=>({...r,id:1}))}
+  addMesh(layer().name+' regions',layer().uid,G.mesh(merged,1,annSpacing()))
+ }
  actions.loft=()=>{
   if(obj?.type!==2)throw Error('Select a membrane first.')
   const rows=xyContours(obj),s=annSpacing()
@@ -374,6 +396,7 @@ const Lab99=(()=>{
   el('mesh').selectedIndex=data.meshes.indexOf(mesh)
   el('mesh').onchange=()=>{mesh=data.meshes[val('mesh')];show('m')}
   if(!mesh){sheet('Analyze a label and choose Create surface, or select a membrane with matching XY contours.');return}
+  body.insertAdjacentHTML('beforeend',tools(btn('pickOn','Pick on Surface'),btn('sampleMesh','Sample Surface'),btn('orientExisting','Orient Existing Picks')))
   const stat=G.analyse(mesh)
   sheet(mesh.vertices.length+' vertices · '+mesh.faces.length+' triangles · '+fmt(stat.area)+' nm² · XYZ in local nm · edits create versions')
   body.insertAdjacentHTML('beforeend',tools(btn('smooth','Smooth'),btn('flip','Reverse normals'),field('grid','Grid nm','number',1),btn('reduce','Simplify'),field('face','Face ID','number',1),btn('removeFace','Delete face'),field('triplet','Vertices','text'),btn('patch','Add triangle'))+
@@ -531,5 +554,37 @@ const Lab99=(()=>{
  }
  actions.history=()=>save('workspace-history.json',new Blob([JSON.stringify({scope,log:data.log})]))
  for(const b of document.querySelectorAll('[data-lab99]'))b.onclick=()=>open(b.dataset.lab99)
- return {open}
+ for(const [k,task] of [['pickOn','surface'],['sampleMesh','sample'],['orientExisting','orient']])actions[k]=()=>{
+  const m=mesh;dlg.close();AnnotationUI.surface(m,task)
+ }
+ function space(){
+  if(!currentTomo||!volume)return
+  return sourceGrid(currentTomo).lab99?.find(s=>s.scope===context())
+ }
+ async function quick(input,task){
+  if(dlg.open)return
+  open('s')
+  if(!dlg.open)return
+  try{
+   if(layers.includes(input))el('layer').value=String(layers.indexOf(input))
+   else{
+    const i=sourceGrid(owner).auxiliary?.indexOf(input)
+    el('aux').value=String(i)
+    if(val('aux')!==String(i))throw Error('Calibrate the mask before continuing.')
+    await actions.importLabel(serial,true)
+   }
+   if(!task)return
+   const id=serial
+   await actions.scan(id);valid(id)
+   if(!analysis.items.length||analysis.items.length>1){note(analysis.items.length+' regions · choose a region or minimum size below.');return}
+   actions[task]()
+  }catch(e){if(dlg.open)note(e.message)}
+ }
+ function inspect(m){open('m');if(dlg.open&&data.meshes.includes(m)){mesh=m;show('m')}}
+ function review(o){
+  open('p')
+  if(!dlg.open||!o||o.type||!W.live(o))return
+  el('set').value=o.uid;selected=new Set();paint()
+ }
+ return {open,space,quick,inspect,review,loft(){open('m');run('loft')},reverse(m){inspect(m);run('flip')}}
 })()

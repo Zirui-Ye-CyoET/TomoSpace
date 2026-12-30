@@ -1,0 +1,36 @@
+.awPanel{box-sizing:border-box;background:var(--ui-panel,#151f2a);color:var(--ui-text,#d5e0eb);font:12px/1.45 system-ui;min-width:0;max-width:100%;padding:8px;border:1px solid var(--ui-border,#344356);border-radius:8px;overflow-wrap:anywhere}
+#awTask,#awTree{margin:6px 2px;overflow:auto;flex:0 0 auto;max-height:46vh;scrollbar-width:thin}
+#awTask>summary,#awTree>summary{font:600 11px/20px system-ui;text-transform:uppercase;letter-spacing:1.3px;color:var(--ui-accent,#6ae4cf);cursor:pointer}
+#awTree>div{overflow:auto;max-height:37vh}
+.awPanel strong,.awPanel small,.awPanel output{display:block;padding:6px 2px;white-space:pre-line}
+.awPanel small,.awPanel output{font-size:12px;color:var(--ui-muted,#acc2d4)}
+.awPanel output:not(:empty){color:var(--ui-accent,#7adacc);border-top:1px solid #435361}
+.awPanel output:empty{display:none}
+.awPanel .awRow,.awPanel .awObject,.awPanel label{display:flex;align-items:center;gap:4px;justify-content:space-between;flex-wrap:wrap}
+.awPanel .awObject{flex-wrap:nowrap;border-radius:5px;padding:0 4px}
+.awPanel .awObject.awSelected{background:#2e93834d}
+:is(#awTask,#awTree,.awMenu) button{width:100%;max-width:100%;min-width:0;min-height:27px;border:1px solid #7798b62b;border-radius:5px;background:var(--ui-raised,#202e3c);color:inherit;font:500 12px/1.35 system-ui;margin:2px 0;padding:6px;text-align:left;cursor:pointer;white-space:normal}
+:is(#awTask,#awTree) .awRow button{width:auto;flex:1 0 auto;text-align:center;padding:6px 4px}
+#awTree .awObject button{background:none;border:none;width:auto;flex:none;padding:2px}
+#awTree .awObject button.awName{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#awTree button.awGroup{background:transparent;border:0;color:var(--ui-accent,#74d4c6)}
+:is(#awTree,#awTask,.awMenu) button:hover{box-shadow:inset 0 0 0 1px #4fcdbd}
+:is(#awTree,#awTask) .awRow button.awHot,#awTask button.awHot,#awTree button.awHot{background:#62d8c8;color:#092324;font-weight:650}
+#awTree input[type=color]{width:18px;height:22px;padding:0;border:none;cursor:pointer}
+#awTask input,#awTask select,#awTree input{min-width:0;max-width:100%;margin:3px 0;padding:5px}
+#awTask input[type=number]{width:75px}
+#awTask input[type=checkbox]{width:auto}
+#awTask svg-placeholder{display:block;background:#101721}
+#awTask svg{width:100%;display:block}
+.awFocus :is(#modManager,#instanceManager)>:not(#awTask){display:none!important}
+.awFocus main>aside>:not(#awTree):not(#adjust){display:none!important}
+.awFocus #awTask{max-height:96%;height:auto}
+.awFocus #awTree{max-height:75vh}
+.awFocus #awTree>div{max-height:65vh}
+.awMenu{position:fixed;z-index:20000;width:164px;box-shadow:0 8px 32px #02071199}
+.awGuide{position:fixed;z-index:40;bottom:4px;left:50%;transform:translateX(-50%);max-width:55vw;font:12px system-ui;pointer-events:none;padding:5px 12px;color:#a5f4e4;background:#101d27f5;border-radius:6px;text-align:center}
+#lab99 .body99>details{margin:5px 14px}
+#lab99 .body99>details>summary{color:#87dbc8;cursor:pointer;padding:4px}
+#lab99 .cards99 button{text-align:center}
+#lab99 .cards99 small{font-size:12px}
+#lab99 .cards99 button.on small{color:inherit}

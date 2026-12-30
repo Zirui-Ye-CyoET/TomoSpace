@@ -11,6 +11,7 @@ function annCancel() {
 function placeParticle(p) {
   annSuggestion = null;
   const o = Runtime.identify(obj);
+  if(globalThis.AnnotationUI?.intercept(o,p))return;
   if (o.paired && !annDraft) {
     adding = true;
     annDraft = { o, volume, tail: p };
@@ -45,6 +46,7 @@ function placeParticle(p) {
     }
   const center = tail ? Runtime.midpoint(tail, head) : p;
   annCancel();
+  if(globalThis.AnnotationUI?.overlaps(o,center)){modUpdate();return}
   const limit = $("#annDistance").valueAsNumber;
   if (
     limit > 0 &&

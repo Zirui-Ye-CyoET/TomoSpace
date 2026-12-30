@@ -484,7 +484,7 @@ async function mixedDecision(summary,splitError){
   return result;
 }
 
-function relBuild(review={}) {
+function relBuild(review={},ids=null) {
   relClear();$("#ioDiff").textContent="";
   if (annDraft) throw Error("Finish or cancel the current pick");
   const version = +$("#relVersion").value,
@@ -497,7 +497,7 @@ function relBuild(review={}) {
       .filter((o) => !o.type&&Workspace99.live(o))
       .forEach((o, j) => {
         Runtime.identify(o).records.forEach((r, i) => {
-          if(!Workspace99.included(o,r,qc))return;
+          if((ids&&!ids.has(r.uid))||!Workspace99.included(o,r,qc))return;
           const { center, frame } = relPose(...onSource(t,r,o.items[i][0]));
           const pos = grid.encode(center, version);
           if(!frame&&$('#ioMissing').value==='omit')return;
@@ -623,10 +623,11 @@ function relBuild(review={}) {
   return files;
 }
 $("#relPreview").onclick = () => relGuard(relBuild);
-$("#relSave").onclick = () =>
+$("#relSave").onclick = () => saveRelionSelection(null);
+const saveRelionSelection=ids=>
   relGuard(async () => {
     const review={}, rev=modelRevision;
-    let files = relBuild(review),
+    let files = relBuild(review,ids),
       dir = directoryKey,
       src = volume,
       target = chosen;

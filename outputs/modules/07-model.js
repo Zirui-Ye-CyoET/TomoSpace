@@ -8,7 +8,7 @@ function modelMode(on){
  }
  if(on&&(segPreview||segBusy||ball||polygonDraft))return
  if(on&&painting)paintMode(false)
- annCancel();modOn=on
+ annCancel();modOn=on;globalThis.AnnotationUI?.schedule()
  for(const v of views)v.manualDetail=v.followParticle=false
  document.body.classList.toggle('modDemo',on)
  applyLayout()
@@ -67,6 +67,7 @@ function modColorDot(o){
   const d=document.createElement('i');d.style.background=o.color;return d
  }
 function modelUI(){
+ globalThis.AnnotationUI?.schedule()
  objects.forEach(Runtime.identify)
  if(crop||zRange){
   for(const a of modSelection)if(!visibleGeometry(a))modSelection.delete(a)
@@ -259,7 +260,7 @@ function modClick(e,v){
  }
  const x=e.offsetX,y=e.offsetY
  if(![0,1,2].includes(e.button))return
- const hit=e.button===0&&!(adding&&!obj.type&&(obj.paired||$('#annContinuous').checked))?modHit(v,x,y):null
+ const hit=e.button===0&&!globalThis.AnnotationUI?.tracing()&&!(adding&&!obj.type&&(obj.paired||$('#annContinuous').checked))?modHit(v,x,y):null
  if(!hit&&e.button===0&&!adding&&v!==oblique&&modPinned&&pinTarget()!==P){
   e.preventDefault();return
  }

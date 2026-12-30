@@ -21,6 +21,7 @@
     try{
       if(!source||source.sentFrom||source.starDoc||source.type===2||source.locked||!source.items.length)throw Error('Select a sampled trace or points.');
       Runtime.identify(source);
+      if(source.type===1&&globalThis.AnnotationUI)AnnotationUI.validateTrace(source);
       const previous=objects.filter(o=>!o.archived&&o.sentFrom===source.uid).at(-1);
       let replace=false;
       if(previous){
