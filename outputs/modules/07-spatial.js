@@ -8,8 +8,18 @@ function syncSpatial() {
     ),
   );
   if ([...el.options].some((o) => o.value === prev)) el.value = prev;
+  syncRelation();
   annNormalTools();
 }
+function syncRelation(){
+  const ref=$("#annRef").value[0],menu=$("#annRelation");
+  const type=ref==="f"?2:ref==="m"?3:0;
+  for(const [i,op] of [...menu.options].entries())op.disabled=type?i!==type:i>=2;
+  if(menu.selectedOptions[0]?.disabled)menu.selectedIndex=type;
+  $("#annRange").closest("label").hidden=!type;
+  $("#annMatch").disabled=!ref;
+}
+$("#annRef").addEventListener("change",syncRelation);
 annRun("annMatch", () => {
   const ref = $("#annRef").value,
     i = Number(ref.slice(1)),
@@ -38,6 +48,7 @@ annRun("annMatch", () => {
   } else {
     const s = annSpacing(),
       limit = $("#annRange").valueAsNumber;
+    if(!Number.isFinite(limit)||limit<0)throw Error("Enter a non-negative distance in nm.");
     if (ref[0] === "m") {
       const o = objects[i],
         rows = xyContours(o),

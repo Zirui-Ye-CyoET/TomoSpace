@@ -70,9 +70,10 @@
       if (!silent) statusEl.textContent = "Select a Particle object (sampled or imported from RELION-5).";
       return null;
     }
-    const maxSpacing = Math.max(0.5, $("#filCleanSpacing").valueAsNumber || 12);
-    const maxAngle = Math.max(5, Math.min(89, $("#filCleanAngle").valueAsNumber || 35));
-    const minLen = Math.max(1, Math.round($("#filCleanMinLen").valueAsNumber || 3));
+    const inputs=["filCleanSpacing","filCleanAngle","filCleanMinLen"].map(k=>$("#"+k));
+    const bad=inputs.find(x=>!x.validity.valid||!Number.isFinite(x.valueAsNumber));
+    if(bad){statusEl.textContent="Check "+bad.closest("label").textContent.trim()+".";bad.focus();return null}
+    const [maxSpacing,maxAngle,minLen]=inputs.map(x=>x.valueAsNumber);
     const cosTol = Math.cos((maxAngle * Math.PI) / 180);
     const sp = annSpacing();
     const pts = obj.items.map((it) => it[0]);

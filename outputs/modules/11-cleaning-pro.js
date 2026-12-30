@@ -8,10 +8,25 @@ const CleaningPro=(()=>{
   const original=()=>relInfo(currentTomo).spacing;
   const gridKey=()=>JSON.stringify([original(),currentTomo?.stamp,currentTomo?.variant?.inverse]);
   let calibration;
+  function criteria(){
+    const knn=el('Search').value==='knn',directed=el('Mode').value==='directed',kind=el('Kind').value;
+    for(const [key,visible] of Object.entries({K:knn,Radius:!knn,FlipDeg:directed,
+      Side:['near','range'].includes(kind),Low:kind==='range',High:kind==='range'})){
+      el(key).closest('label').hidden=!visible;
+    }
+    el('Flip').hidden=!directed;
+  }
+  criteria();
   function options(){
     const data={};
     for(const x of panel.querySelectorAll('input[id],select[id]')){
       if(!x.id.startsWith('cp')||x.id==='cpMap'||x.id==='cpRecipe')continue;
+      const group={cpDist:'Dedup',cpAngle:'Orient',cpLow:'Mask',cpHigh:'Mask',cpMargin:'Mask',cpMin:'Meta',cpMax:'Meta',cpScore:'Meta',cpLog:'Meta'}[x.id];
+      if(x.type==='number'&&(!x.validity.valid||x.value==='')&&
+         (x.closest('label')?.hidden||group&&!el(group).checked)){
+        data[x.id.slice(2)]=x.defaultValue===''?null:Number(x.defaultValue);
+        continue;
+      }
       if(x.type==='number'&&!x.validity.valid)throw Error('Check '+x.parentNode.textContent.trim());
       data[x.id.slice(2)]=x.type==='checkbox'?x.checked:x.type==='number'?x.value===''?null:x.valueAsNumber:x.value;
     }
@@ -192,7 +207,7 @@ const CleaningPro=(()=>{
     }catch(e){task.finish(signal.aborted?'Cancelled':e.message,true);throw e}
   }
   function schedule(){
-    reset();
+    criteria();reset();
     if(!panel.open||!modOn)return;
     if(calibration!==gridKey()){calibration=gridKey();metricsCache=maskCache=null}
     message('Preparing preview…');
@@ -201,8 +216,9 @@ const CleaningPro=(()=>{
   }
   async function run(id){
     const params=options(),p=params;
+    if(p.Mask&&p.Margin==null)throw Error('Enter a mask margin in Å.');
     if(['Dist','Angle','K','Radius','MinN','Cons','FlipDeg','Low','High','DensityR'].some(k=>p[k]==null)||
-      p.Low>p.High||(p.Max!=null&&p.Min>p.Max))throw Error('Check thresholds and ranges.');
+      (p.Mask&&p.Kind==='range'&&p.Low>p.High)||(p.Meta&&p.Max!=null&&p.Min>p.Max))throw Error('Check thresholds and ranges.');
     const ctrl=request=new AbortController();
     const opts={minDist:p.Dedup?p.Dist:0,priority:p.Priority,scope:p.Scope,mode:p.Mode,
       k:p.Search==='knn'?p.K:0,radiusAngst:p.Radius,densityRadius:p.DensityR,minConsensus:p.Cons,

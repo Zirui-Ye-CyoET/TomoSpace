@@ -9,6 +9,17 @@ function selectCandidates(indices){
   modUpdate();
 }
 
+function reviewCriteria(){
+  const score=!!$('#qcScore').value,mask=!!$('#qcMask').value;
+  $('#qcFloor').closest('label').hidden=!score;
+  $('#qcOutside').closest('label').hidden=!mask;
+  $('#qcAligned').closest('label').hidden=!score&&!mask;
+  for(const id of ['qcScore','qcMask']){
+   const menu=$('#'+id);
+   menu.disabled=!menu.maps?.length;
+   if(menu.options.length===1)menu.options[0].textContent='No linked '+id.slice(2).toLowerCase();
+  }
+}
 function refreshReviewMaps(){
   const target=sourceGrid(currentTomo);
   const links=target?.auxiliary||[];
@@ -25,6 +36,7 @@ function refreshReviewMaps(){
     $('#qcAligned').checked=false;
     appState.review?.cancel();
   }
+  reviewCriteria();
 }
 
 async function mapValues(entry,points,source,signal){
@@ -82,7 +94,11 @@ async function mapValues(entry,points,source,signal){
         p.maps.every(a=>!a||sourceGrid(currentTomo)?.auxiliary?.includes(a));
     }
   };
-  panel.oninput=()=>state.cancel('Preview again after changing criteria.');
+  panel.oninput=e=>{
+    if(e.target.matches('#qcScore,#qcMask'))$('#qcAligned').checked=false;
+    reviewCriteria();
+    state.cancel('Preview again after changing criteria.');
+  };
   panel.ontoggle=()=>{if(panel.open)refreshReviewMaps()};
   $('#qcClear').onclick=()=>{state.cancel();if(obj?.type===0)selectCandidates([])};
   $('#qcPreview').onclick=async()=>{
