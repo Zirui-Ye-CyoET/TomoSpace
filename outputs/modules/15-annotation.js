@@ -99,7 +99,7 @@ globalThis.AnnotationUI=(()=>{
  }
  function create(type,name,start=true){
   mode(true)
-  const o=Runtime.identify(demoObject(name+' '+(1+objects.filter(o=>o.type===type).length),type,typeColors[type],type?2:Math.max(1,diameter/(2*annSpacing()[0]))))
+  const o=Runtime.identify(demoObject(name+' '+(1+objects.filter(o=>o.type===type).length),type,typeColors[type],type?2:nmPerVoxel()?clamp(diameter/(2*nmPerVoxel()),1,100):6))
   if(!type)drafts.add(o)
   modRemember();objects.push(o);modChoose(o,-1,false)
   if(start)click('modAdd')
@@ -226,7 +226,8 @@ globalThis.AnnotationUI=(()=>{
      const visible=activeLayer===o&&$('#paintTint').checked;selectObject(o);$('#paintTint').checked=!visible;paintChange();renderTree()
     })
     if(o.color){
-     const c=node(row,'input');c.type='color';c.value=o.color;c.title='Change color'
+     const c=node(row,'input');c.type='color';c.value=o.color;c.title=o.items&&!o.type?'Base color · Class, Score and Cleaning previews may override this color':'Change color'
+     c.disabled=!!o.locked||!!o.archived
      c.onchange=invoke(()=>mutate(o,'color',c.value))
     }
     const b=button(row,o.name,e=>{
@@ -269,8 +270,9 @@ globalThis.AnnotationUI=(()=>{
  }
  function overlaps(o,p){
   if(!active||!same()||stage!=='placing'||target!==o||!prevent)return false
-  const min=2*o.size*annSpacing()[0]
-  if(o.items.some(([q],i)=>!o.records[i]?.excluded&&Runtime.physicalDistance(q,p,annSpacing())<min)){
+  const scale=metric().every(x=>x>0)?annSpacing():[1,1,1]
+  const min=2*o.size*scale[0]
+  if(o.items.some(([q],i)=>!o.records[i]?.excluded&&Runtime.physicalDistance(q,p,scale)<min)){
    tip('Skipped overlapping center. Disable Prevent overlaps to place it.');return true
   }
   return false
@@ -317,6 +319,7 @@ globalThis.AnnotationUI=(()=>{
     if(count>800)text.textContent+=' · sampled display'
    }catch(e){text.textContent=e.message}
   }
+  if(advanced){update();return}
   const i=number(p,'Spacing nm',$('#annStep').value,v=>{$('#annStep').value=v;update()},.01)
   i.oninput=()=>{$('#annStep').value=i.value;update()};update()
  }
@@ -325,7 +328,7 @@ globalThis.AnnotationUI=(()=>{
   button(row,adding?'Finish tracing':'Add points',()=>click(adding?'modSelect':'modAdd'),true)
   if(o.type===1){
    button(row,'3D + XY',()=>click('linkFiber'))
-   flag(p,'Smooth curve',!!o.smooth,v=>mutate(o,'smooth',v))
+   if(!advanced)flag(p,'Smooth curve',!!o.smooth,v=>mutate(o,'smooth',v))
    button(p,'Reverse direction',()=>click('annReverse'))
    button(p,'Cross section / Straighten',()=>Lab99.open('f'))
    preview(p,o)
@@ -407,9 +410,19 @@ globalThis.AnnotationUI=(()=>{
   }
   h(p,surfaceTool?'Pick on Surface':o.full?(annDraft?.head?'3 / 3 · Click +X reference':annDraft?'2 / 3 · Click head':'1 / 3 · Click tail'):o.paired?annDraft?'2 / 2 · Click head':'1 / 2 · Click tail':'Click a center')
   hint(p,o.items.length+' picked'+(o.full?' · three-point orientation':o.paired?' · midpoint · roll unknown':'')+(annDraft?' · Esc cancels':''))
-  number(p,'Diameter nm',+(2*o.size*annSpacing()[0]).toFixed(3),v=>{
-   diameter=v;mutate(o,'size',v/(2*annSpacing()[0]))
-  },.01)
+  if(!advanced){
+   const unit=nmPerVoxel()
+   const label=unit?(metric().some(v=>Math.abs(v-metric()[0])>1e-5*metric()[0])?'Diameter nm · X':'Diameter nm'):'Radius vox'
+   const input=number(p,label,unit?+(2*o.size*unit).toPrecision(10):o.size,v=>{
+    guard()
+    if(o!==obj||o.locked)fail('Select an editable particle set.')
+    setRadius(unit?v/(2*unit):v)
+    if(unit)diameter=2*o.size*unit
+    schedule()
+   },unit?2*unit:1)
+   input.max=unit?200*unit:100
+   input.disabled=!!o.locked
+  }
   flag(p,'Prevent overlaps',prevent,v=>prevent=v)
   if(surfaceTool)flag(p,'Reverse direction',opts.reverse,v=>opts.reverse=v)
   if(o.paired&&!annDraft&&o.items[instance])button(p,'Flip last axis',()=>click('annFlip'))
@@ -562,6 +575,9 @@ globalThis.AnnotationUI=(()=>{
    },stage===key||key==='pick'&&stage==='placing')
   }
   if(o)h(p,o.name)
+  if(!advanced&&modOn&&o===obj&&o?.items&&!o.archived){
+   button(p,'Edit '+['particle set','filament','membrane'][o.type],()=>native('modInspector'))
+  }
   if(stage==='guide'){
    h(p,'What would you like to do?')
    button(p,'Pick individual particles',()=>{openModels();show('pick')})
@@ -658,5 +674,7 @@ globalThis.AnnotationUI=(()=>{
  },true)
  const check=()=>{if(active&&!same())exit()}
  document.addEventListener('click',()=>{if(active)setTimeout(check,50)},true)
+ $('#annStep').addEventListener('change',schedule)
+ $('#pickDiameter').addEventListener('change',()=>{if(obj&&!obj.type&&nmPerVoxel())diameter=2*obj.size*nmPerVoxel()})
  return {tracing:()=>active&&same()&&!advanced&&stage==='geometry'&&target===obj&&obj.type&&adding,surface,schedule,overlaps,intercept,validateTrace,exit}
 })()

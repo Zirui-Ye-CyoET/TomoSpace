@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-ui-revision=""><meta charset="utf-8"><title>TomoSpace · v0.9.9c</title>
+<!doctype html><html lang="en" data-ui-revision=""><meta charset="utf-8"><title>TomoSpace · v0.9.9d</title>
 <script>(function(){try{var t=localStorage.getItem("TomoSpace.theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <link rel="stylesheet" href="modules/00-styles.css">
 <div id="tsShellTop" role="navigation" aria-label="TomoSpace workspace"><div class="tsBrand"><span class="tsLogo" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M12 2.5L21 7.25L12 12L3 7.25L12 2.5Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" fill="currentColor" fill-opacity="0.16"/><path d="M3 12L12 16.75L21 12" stroke="var(--ui-accent)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 16.75L12 21.5L21 16.75" stroke="currentColor" stroke-width="1.45" stroke-opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tsWordmark">Tomo<b>Space</b></span><button type="button" id="tsTabProject" class="tsVer" data-route="project" title="Session menu (New / Open / Save / Recent · Ctrl+S)"><span id="tsSessionLabel">Session</span><span class="tsDirtyDot" hidden aria-label="Unsaved changes"></span><span class="tsCaret">▾</span></button></div><div class="tsTabs"><button type="button" data-route="library" id="tsTabLibrary">Library</button><button type="button" data-route="start" id="tsTabStart">Start</button><button type="button" data-route="gallery" id="tsTabGallery">Gallery</button><button type="button" data-route="view" id="tsTabView">View</button><button type="button" data-route="navigate" id="tsTabNavigate">Navigate</button><button type="button" data-route="summary" id="tsTabSummary">Summary</button></div><div id="tsShellMid"></div><div id="tsShellRight"><button type="button" id="tsBtnSettings" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="tsSettingsMenu" class="iconBtn">⚙</button><label id="tsThemeWrap" title="Interface theme"><span class="tsThemeIcon" aria-hidden="true">◐</span><select id="themeMenu" title="Interface theme" aria-label="Interface theme"><option value="classic">Classic</option><option value="polar">Polar Blue</option><option value="iris">Iris</option><option value="ember">Amber</option><option value="paper">Daylight</option></select></label><button type="button" id="tsBtnBack" title="Return to previous view" disabled>← Back</button><button type="button" data-route="compare" id="tsBtnCompare" title="Compare volumes">Compare</button><button type="button" class="primary" id="tsBtnAddTomo" title="Add tomograms">+ Tomo</button></div></div><div id="tsSettingsMenu" hidden role="region" aria-label="Settings"><div class="tsSetHead"><span>Settings</span><button type="button" id="tsSettingsClose" aria-label="Close">×</button></div><div id="tsSettingsHost"></div></div><div id="navTop" class="tsTop"><strong><b>◈</b> TomoSpace</strong><nav><button id="projectsBtn">Session</button><button id="openLibrary">Library</button><button id="navStart">Start</button><button id="galleryBtn">Gallery</button><button id="navView">View</button><button id="navSummary">Summary</button></nav></div><header><button class="on" id="open" title="Use desktop picker for Library and original header updates. Shift-click for browser files.">Open MRC</button><input type="file" id="file" multiple accept=".mrc,.rec,.map,.st"><small></small><div id="zoomTools"><em id="zoomTarget"></em><button id="zoomOut" title="Zoom out (-)">−</button><input id="zoomValue" aria-label="Zoom factor" title="Pixels per image pixel · Enter to apply" type="number" min="0.001" max="512" step="any"><span>×</span><button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomFit" title="Fit and recenter">Fit</button></div><div id="layoutBtns"><button id="leftBtn" title="Left panel">◧</button><button id="focusAll" title="Toggle panels (F)">Focus</button><button id="rightBtn" title="Right panel">◨</button></div><button id="nav" title="Navigate">✛ Navigate</button><button id="slicer" aria-pressed="false" title="Oblique slice (\)">Slicer</button><button id="box" aria-pressed="false" title="ROI (R)">☐ ROI</button><button id="measure" title="Measure (D)" aria-pressed="false">↗ Measure</button><button id="awSegment" title="Segment masks and labels">Segment</button><button id="modToggle" aria-pressed="false" title="Model workspace (M)">◇ Model</button><button id="staJump" title="Particle workspace">Particles</button><button id="undo" title="Undo (Ctrl+Z)">↶ Undo</button><button id="reset" title="Reset view">Reset</button><button id="helpBtn" title="Keyboard shortcuts">?</button></header><div id="projectMenu" hidden role="region" aria-label="Session">
@@ -54,7 +54,7 @@
 <details id="volumePanel"><summary>VOLUME</summary><div id="dims">1024 × 1024 × 512 vox</div>
 <button id="voxel" hidden></button>
 <div id="binRow"><button id="binVolume" disabled>Bin</button><input id="binFactor" aria-label="Binning factor" type="number" min="2" step="1" value="2"></div>
-<p id="binStatus" role="status"></p><p id="status">Demo · 1 nm/vox · v0.9.9c</p>
+<p id="binStatus" role="status"></p><p id="status">Demo · 1 nm/vox · v0.9.9d</p>
 <div id="controls" hidden>
 <select id="mode"><option>Mean</option><option>Min</option><option>Max</option></select>
 <input id="depth" type="number" min="1" max="101" step="2" value="1"> slices
@@ -73,9 +73,18 @@
 <button id="slHigh" aria-pressed="true" class="on" title="Quadratic interpolation on the original grid. Turn off for nearest-neighbor sampling.">Pseudo HighRes</button>
 <button id="sliceReset">Reset orientation &amp; center</button>
 </details>
-<details id="modInspector"><summary>OBJECT PROPERTIES</summary>
+<details id="modInspector"><summary><span id="objectKind">PARTICLE SET</span><small id="objectCount"></small></summary>
 <label>Name<input id="modName" maxlength="40"></label>
-<label>Type<select id="modType"><option>Particle</option><option>Filament</option><option>Membrane</option></select></label>
+<label id="objectTypeRow">Type<select id="modType"><option>Particle</option><option>Filament</option><option>Membrane</option></select></label>
+<label>Color<input type="color" id="modColor"></label>
+<div id="modRadiusRow"><div id="radiusUnits">
+<label><span id="nmLabel">Diameter (nm)</span><input type="number" step="any" id="pickDiameter" placeholder="Set spacing"></label>
+<label>Radius (vox)<input type="number" min="1" max="100" step="any" id="modSize"></label></div>
+<input type="range" min="1" max="100" step="1" id="modSizeBar" aria-label="Particle radius in voxels">
+<small id="radiusNote"></small></div>
+<div id="curveWidth"><label>Line width (px)<input type="number" min="0.5" max="12" step="0.5" id="modWidth"></label>
+<input type="range" min="0.5" max="12" step="0.5" id="modWidthBar" aria-label="Line width">
+<small>Trace in slices · 3D overview capped at 3 px</small></div>
 <details id="annCurve" open><summary>GEOMETRY</summary>
 <small id="annLength"></small>
 <div class="selRow"><button id="annReverse">Reverse</button><button id="annExtend">Extend end</button></div>
@@ -85,23 +94,16 @@
 <label>Gap above (nm)<input id="traceGap" type="number" min="0" step="any" value="20"></label>
 <div class="selRow"><button id="traceScan">Scan traces</button><button id="traceNext">Next issue</button></div>
 <small id="traceStatus" role="status"></small></details><button id="linkFiber" class="on">Trace · 3D center + XY direction</button><label><input type="checkbox" id="annSmooth"> Smooth curve</label><label>Interval (nm)<input id="annStep" type="number" min="0.01" step="any" value="4"></label>
-<div class="selRow"><button id="annSample" class="on">Sample active</button><button id="annSampleAll" title="Resample all filaments in this object with Tube IDs">Sample all</button></div><label>Radius (vox)<input type="number" id="annTube" value="3" min="1"></label><button id="annTubeMask">Create tube mask</button></div>
+<details id="standaloneSampling"><summary>Standalone samples</summary><small>Creates an independent set. Generate Particles keeps a source link.</small><div class="selRow"><button id="annSample" class="on">Sample active</button><button id="annSampleAll" title="Resample all filaments in this object with Tube IDs">Sample all</button></div></details><label>Tube radius (vox)<input type="number" id="annTube" value="3" min="1"></label><button id="annTubeMask">Create tube mask</button></div>
 <div id="annSurface"><label><input type="checkbox" id="annOpen"> Open contour</label><button id="annFill">Fill XY contours</button><details><summary>MEMBRANE LOFT</summary>
 <small>One contour per Z. Match vertex order, count and winding across sections. Area excludes caps.</small>
 <button id="measureLoft">Measure surface</button><button id="fillLoft">Interpolate to label</button>
 <small id="loftStatus" role="status"></small></details><button id="annMesh">Export loft OBJ</button></div>
 </details>
-<label>Color<input type="color" id="modColor"></label>
-
-<div id="modRadiusRow"><div id="radiusUnits"><label for="modSize">Radius (vox)<input type="number" min="1" max="100" step="any" id="modSize"></label>
-<label for="modNm"><span id="nmLabel">Radius (nm)</span><input type="number" step="any" id="modNm" placeholder="—"></label></div>
-<input type="range" min="1" max="100" id="modSizeBar" aria-label="Particle radius"></div>
-<label for="modWidth">Line (px)<input type="number" min="0.5" max="12" step="0.5" id="modWidth"></label>
-<input type="range" min="0.5" max="12" step="0.5" id="modWidthBar" aria-label="Line width">
-<div id="modBaseRow"><label>Basename<input id="modBase" maxlength="36" placeholder="PT"></label>
-<div><span id="modPreview"></span></div></div>
+<details id="modNaming"><summary>More · Naming</summary><div id="modBaseRow"><label>Basename<input id="modBase" maxlength="36" placeholder="PT"></label>
+<button id="modPreview" type="button" title="Rename every particle in this set"></button></div>
 <div id="modInstanceRow"><label>Instance<input id="modInstance" maxlength="60"></label></div>
-<p id="modInfo"></p><button id="sendParticles">Generate Particles</button></details>
+</details><p id="modInfo"></p><button id="sendParticles" title="Generate a linked particle set or update an earlier version">Generate Particles</button></details>
 <div id="particleSection"><details id="annPanel" open><summary>PARTICLES</summary>
 <div class="selRow"><button data-lab99="p">Particle Gallery</button><button data-lab99="v">Versions</button></div>
 <label>Color by<select id="staColor"><option>Single</option><option>Class</option><option>Score</option></select></label><div id="staLegend"></div>
@@ -163,7 +165,6 @@
 </details>
 <div class="selRow" id="pickModes"><button>● Center</button><button>↑ Axis</button><button>⊥ Full</button></div>
 <button id="linkAxis">3D center + XY axis</button>
-<label>Diameter (nm · X)<input type="number" min="0" step="any" id="pickDiameter"></label>
 <label><input type="checkbox" checked id="pickRadius"> Show radius</label><label><input type="checkbox" id="pickIDs"> Show IDs</label>
 <select hidden id="annMode" aria-label="Placement"><option value="center">Center only</option><option value="pair">Tail → Head</option><option value="full">Full · Tail → Head → +X</option></select>
 <div class="selRow"><button id="annFlip">Flip</button></div>
@@ -172,7 +173,7 @@
 <div id="annThumbs"></div>
 <label><input type="checkbox" id="annContinuous"> Always add on click</label>
 <label><input type="checkbox" checked id="annAxis"> Show direction</label>
-<label>Warn within (vox)<input id="annDistance" type="number" value="0" min="0" step="any"></label>
+<label>Warn within (vox)<input id="annDistance" title="Warning only. Enter 0 to turn off." type="number" value="0" min="0" step="any"></label>
 <div class="selRow"><button id="annToMask" title="Approximate all particles in this object with spheres">Create mask</button></div>
 <details id="particleReview"><summary>Score &amp; mask · current crop</summary>
 <small>Preview selects candidates in the current crop. Only aligned original grids can use maps.</small>
@@ -313,9 +314,9 @@
 <button data-lab99="s">Labels &amp; instances</button>
 <details id="maskManager"><summary>MASKS · CALIBRATION</summary>
 <button id="linkMask">Link / calibrate</button><select id="maskLayer"></select>
-<label><input id="maskVisible" type="checkbox" checked> Show XY preview</label>
+<label><input id="maskVisible" type="checkbox" checked> Show XY thumbnail</label>
 <input id="maskTint" type="color" value="#4cdbba" aria-label="Mask color">
-<input type="range" min="0" max="100" value="80" id="previewAlpha" aria-label="Mask opacity">
+<input type="range" min="0" max="100" value="80" id="previewAlpha" aria-label="Thumbnail opacity">
 <div id="overlayControls">
 <button id="showLinkedMask">Show linked mask</button>
 <select id="maskStyle" aria-label="Mask style"><option value="both">Fill + outline</option><option value="outline">Outline</option><option value="solid">Solid</option></select>
@@ -350,7 +351,7 @@
 <details id="annSlices"><summary>MARKED SLICES</summary><select id="annZ" aria-label="Marked plane"></select><button id="annJump">Go to slice</button></details>
 <div class="selRow"><select id="segShape" aria-label="Segment tool"><option>Brush</option><option>Lasso</option><option>Polygon</option></select>
 <label>Radius · vox<input id="segRadius" type="number" min="1" max="512" value="8"></label></div>
-<div class="selRow"><select id="segExtent" aria-label="Brush depth"><option>Plane</option><option>Slab</option><option>Ball</option></select><label>Depth<input type="number" min="1" value="3" id="segLayers"></label></div>
+<div class="selRow"><select id="segExtent" aria-label="Brush depth"><option>Plane</option><option>Slab</option><option>Ball</option></select><label>Depth<input type="number" min="1" value="3" max="16384" step="1" id="segLayers"></label></div>
 <div class="selRow"><button id="segErase" title="Erase (Alt)">Erase</button><button id="segUndo">↶ Undo</button></div>
 <label><input type="checkbox" id="segOutline"> Outline only</label>
 <label>Overlay opacity<input id="segOpacity" type="range" min="0" max="100" value="45"></label>

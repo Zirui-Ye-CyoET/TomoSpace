@@ -239,9 +239,9 @@ function annotationPanel() {
   if (!obj || obj.type) return;
   const r = Runtime.identify(obj).records[instance],
     p = obj.items[instance]?.[0];
+  $("#annContinuous").closest("label").hidden=!!obj.paired;
   $("#annMode").value = obj.paired ? (obj.full ? "full" : "pair") : "center";
   for(const [i,b] of [...$("#pickModes").children].entries()){b.classList.toggle("on",i===$("#annMode").selectedIndex);b.disabled=obj.locked}
-  $("#pickDiameter").disabled=obj.locked||!nmPerVoxel();$("#pickDiameter").value=nmPerVoxel()?+(2*obj.size*nmPerVoxel()).toPrecision(7):"";
   $("#modAdd").textContent = annDraft
     ? annDraft.head
       ? "Pick +X"

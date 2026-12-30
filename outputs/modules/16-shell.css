@@ -24,3 +24,16 @@ body:has(#gallery[open] #galleryGrid:not([hidden])) #tsBtnAddTomo,
  #tsShellRight{gap:3px}
 }
 @media(max-width:1140px){#tsShellTop .tsWordmark{display:none}#tsShellTop .tsTabs{overflow-x:auto;scrollbar-width:none}}
+#modInspector [hidden],#segmentPanel [hidden],#cleanPro [hidden]{display:none!important}
+#modInspector>summary #objectCount{margin-left:8px;font-weight:400;letter-spacing:normal;color:var(--ui-muted)}
+#modInspector :is(#radiusNote,#curveWidth small){display:block;margin:4px 0 8px;color:var(--ui-soft);line-height:1.45}
+#modInspector #radiusNote:empty{display:none}
+#modNaming{margin:10px 0 4px}
+#modNaming summary{font-weight:500;cursor:pointer}
+#modInspector #modPreview{width:100%;margin-top:6px;overflow-wrap:anywhere}
+#modInspector #radiusUnits label span{white-space:normal}
+#modInspector #modColor{padding:2px;width:42px}
+#relOrientation:not(:has(#relRoll option[value="manual"]:checked)) :is(label:has(#relAngle),#relApply),
+#relPanel:not(:has(#ioLayout option[value="peet"]:checked)) label:has(#peetOffsets),
+#relPanel:has(#ioOrigin option[value="bake"]:checked) label:has(#peetOffsets),
+#circleTools label:has(#ballCut:disabled){display:none!important}

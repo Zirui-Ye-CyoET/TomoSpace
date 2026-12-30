@@ -167,6 +167,18 @@ function modProperties(){
  $('#modDel').disabled=multi||obj.locked
  $('#modInstance').value=a?modId(obj,instance):''
  $('#modName').value=obj.name;$('#modType').selectedIndex=obj.type
+ $('#objectKind').textContent=['PARTICLE SET','FILAMENT','MEMBRANE'][obj.type]
+ $('#objectCount').textContent=obj.items.length+' '+['pick','trace','contour'][obj.type]+(obj.items.length===1?'':'s')
+ $('#objectTypeRow').hidden=!!obj.items.length||obj.locked
+ $('#curveWidth').hidden=!obj.type
+ if($('#modInspector').dataset.kind!==String(obj.type)){
+  $('#modNaming').open=false
+  $('#modInspector').dataset.kind=String(obj.type)
+ }
+ $('#modNaming').hidden=!!obj.type&&(multi||!a)
+ $('#modPreview').disabled=obj.locked||!obj.items.length
+ $('#sendParticles').disabled=!obj.items.length
+ $('#modColor').title=!obj.type?'Base color · Class, Score and Cleaning previews may override this color':'Trace color'
  $('#modColor').value=obj.color;$('#modSize').value=obj.size
  $('#modRadiusRow').hidden=!!obj.type
  $('#modSizeBar').value=obj.size
@@ -326,6 +338,7 @@ $('#modSearch').oninput=()=>{annCancel();objectSelected=false;instance=-1;modVer
 $('#modDel').onclick=deleteObject
 $('#modInstance').onchange=e=>renameInstance(e.target.value)
 $('#modBase').oninput=previewNames
+$('#modPreview').onclick=applyBasename
 function applyBasename(){
  if(obj.locked||obj.type)return
  const base=previewNames()
@@ -361,11 +374,15 @@ function nmPerVoxel(){
  return Science.angstromToNm(x)
 }
 function syncRadius(){
- const input=$('#modNm'),unit=nmPerVoxel()
+ if(!obj||obj.type)return
+ const input=$('#pickDiameter'),unit=nmPerVoxel()
  const anisotropic=unit&&metric().some(s=>Math.abs(s-metric()[0])>1e-5*metric()[0])
- $('#nmLabel').textContent=anisotropic?'Radius (nm · X)':'Radius (nm)'
+ $('#nmLabel').textContent=anisotropic?'Diameter (nm · X)':'Diameter (nm)'
  input.disabled=obj.locked||!unit
- input.value=unit?Number((obj.size*unit).toPrecision(8)):''
+ input.value=unit?Number((2*obj.size*unit).toPrecision(10)):''
+ input.min=unit?2*unit:0
+ input.max=unit?200*unit:''
+ $('#radiusNote').textContent=!unit?'Set voxel spacing for nm.':!$('#pickRadius').checked?'Show radius is off · markers stay small.':anisotropic?'Diameter uses X spacing.':''
 }
 function setRadius(vox){
  if(!obj||obj.locked)return
@@ -375,18 +392,19 @@ function setRadius(vox){
  }
  modUpdate()
 }
-$('#modNm').onchange=e=>{if(nmPerVoxel())setRadius(e.target.valueAsNumber/nmPerVoxel())}
-$('#modNm').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
+$('#pickDiameter').onchange=e=>{if(nmPerVoxel())setRadius(e.target.valueAsNumber/(2*nmPerVoxel()))}
+$('#pickDiameter').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
 for(const [id,key] of [['modSize','size'],['modWidth','width']]){
  const field=$('#'+id),bar=$('#'+id+'Bar')
  let editing=false
  bar.oninput=()=>{
+  if(!obj||obj.locked||!!obj.type!==(key==='width'))return
   if(!editing)modRemember()
   editing=true;changedModel();obj[key]=bar.valueAsNumber;field.value=bar.value
   if(key==='size')syncRadius()
   $('#modBack').disabled=false;modPaint()
  }
- bar.onchange=bar.onblur=()=>{editing=false}
+ bar.onchange=bar.onblur=()=>{if(editing){editing=false;globalThis.AnnotationUI?.schedule()}}
  bar.addEventListener('wheel',e=>{
   if(e.ctrlKey||!e.deltaY||bar.disabled||!obj||obj.locked)return
   e.preventDefault()
@@ -396,6 +414,7 @@ for(const [id,key] of [['modSize','size'],['modWidth','width']]){
   else{modRemember();obj.width=next;modUpdate()}
  },{passive:false})
  field.onchange=()=>{
+  if(!obj||obj.locked||!!obj.type!==(key==='width'))return
   if(!Number.isFinite(field.valueAsNumber)){field.value=obj[key];return}
   if(key==='size')return setRadius(field.valueAsNumber)
   bar.value=field.value

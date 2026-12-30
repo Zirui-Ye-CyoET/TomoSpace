@@ -471,9 +471,7 @@ window.fetchSubvolume = async function(entry, x0, x1, y0, y1, z0, z1) {
       m.selectedIndex = i;
       m.dispatchEvent(new Event("change"));
     };
-  $("#pickDiameter").onchange = (e) => {
-    if (nmPerVoxel()) setRadius(e.target.valueAsNumber / 2 / nmPerVoxel());
-  };
-  $("#pickRadius").onchange = $("#pickIDs").onchange = modPaint;
+  $("#pickRadius").onchange = () => {syncRadius(); modPaint()};
+  $("#pickIDs").onchange = modPaint;
 })();
 
