@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+base="$HOME/.local/share/tomospace-097e"
+if [[ ! -f "$base/site" ]]; then echo 'Run the lab installer first.' >&2; exit 1; fi
+cd "$base"
+exec 8>control.lock
+flock -n 8 || { echo "Another service operation is running."; exit 1; }
+mapfile -t cfg <site
+partition=${cfg[2]} node=${cfg[3]}
+user=$(id -un)
+active(){
+    squeue -h -u "$user" -n tomospace -o '%i %T %N'
+}
+case "${1:-status}" in
+    status)
+        echo "https://${cfg[1]}:${cfg[4]} | $base/tomospace-<job>.log"
+        active
+        ;;
+    stop|restart)
+        [[ -s job.id ]] || { echo 'No managed job. Check squeue.'; exit 1; }
+        job=$(cat job.id)
+        [[ "$job" =~ ^[0-9]+$ ]] || exit 1
+        running=$(active)
+        if grep -q "^$job " <<<"$running"; then
+            scancel "$job"
+            echo "Stopping $job"
+        fi
+        if [[ $1 == restart ]]; then
+            for i in {1..30}; do
+                running=$(active)
+                if [[ -z $running ]]; then
+                    flock -u 8
+                    exec "$base/manage" start
+                fi
+                sleep 2
+            done
+            echo 'Still stopping. Run tomospace status.' >&2
+            exit 1
+        fi
+        ;;
+    start)
+        running=$(active)
+        if [[ -n $running ]]; then echo "Already scheduled: $running"
+        else
+            job=$(sbatch --parsable -p "$partition" -w "$node" "$base/job.sbatch")
+            job=${job%%;*}
+            [[ "$job" =~ ^[0-9]+$ ]] || { echo 'Check squeue for your job.'; exit 1; }
+            echo "$job" >job.id
+            echo "Job $job submitted. Log: $base/tomospace-$job.log"
+        fi
+        echo "When running: https://${cfg[1]}:${cfg[4]}"
+        ;;
+    update)
+        if [[ -z ${2:-} ]]; then
+            echo 'Use tomospace update /path/to/verified/TomoSpace-Install.run'
+            curl -fsSL --max-time 10 https://api.github.com/repos/Zirui-Ye-CyoET/TomoSpace/releases/latest |
+                "${cfg[5]}" -I -c "import json,sys;print('Latest release:',json.load(sys.stdin)['html_url'])"
+        else
+            [[ "$2" == /* && -f "$2" ]] || exit 1
+            flock -u 8
+            exec bash "$2" "${cfg[@]}"
+        fi
+        ;;
+    *) exit 2;;
+esac

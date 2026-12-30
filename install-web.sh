@@ -9,9 +9,12 @@ PYTHON="${TOMOSPACE_PYTHON:-python3}"
 }
 command -v openssl >/dev/null
 if [ "$(id -u)" = 0 ]; then echo "Install as your personal account." >&2; exit 1; fi
-dest="$HOME/.local/lib/tomospace-web-0.9.7d"
+dest="$HOME/.local/lib/tomospace-web-0.9.7e"
 cmd="$HOME/.local/bin/tomospace"
 mkdir -p "$HOME/.local/bin" "$HOME/.local/lib"
+mkdir -p "$HOME/.local/share/tomospace-097e"
+install -m 700 app/deploy/manage "$HOME/.local/share/tomospace-097e/manage"
+install -m 600 tomospace-web.sbatch "$HOME/.local/share/tomospace-097e/job.sbatch"
 if [ -L "$cmd" ] || { [ -e "$cmd" ] && ! grep -qx '# TomoSpace managed command' "$cmd"; }; then
   echo "Existing command left unchanged: $cmd" >&2; exit 1
 fi
@@ -33,7 +36,8 @@ script=dest/'launcher'
 script.write_text(f'''#!/bin/sh
 # TomoSpace managed command
 case "$1" in
-  serve|configure|send|--check) exec {base} "$@" ;;
+  serve|configure|passwd|send|--check) exec {base} "$@" ;;
+  start|stop|status|restart|update) exec "$HOME/.local/share/tomospace-097e/manage" "$@" ;;
   *) exec {fallback} "$@" ;;
 esac
 ''')

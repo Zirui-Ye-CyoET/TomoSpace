@@ -12,7 +12,7 @@ if [[ "$prefix" = /usr/local && $EUID != 0 ]]; then
 fi
 /usr/bin/python3 -I -B -c 'import sys, sqlite3, numpy; assert sys.version_info >= (3,9)' || {
  echo 'Install Python 3.9+ and python3-numpy with the system package manager.' >&2; exit 1; }
-dest="$prefix/lib/tomospace/0.9.7d"
+dest="$prefix/lib/tomospace/0.9.7e"
 bin="$prefix/bin/tomospace"
 if [[ -L "$bin" || -e "$bin" && ! -f "$bin" ]] || { [[ -f "$bin" ]] && ! grep -qx '# TomoSpace system command' "$bin"; }; then
  echo "Existing command left unchanged: $bin" >&2; exit 1
@@ -21,7 +21,7 @@ if [[ -e "$dest" || -L "$dest" ]];then echo "Version already installed: $dest" >
 mkdir -p "$prefix/bin" "$prefix/lib/tomospace"
 stage=$(mktemp -d "$prefix/lib/tomospace/.stage.XXXXXXXX")
 mkdir -p "$stage/outputs/modules"
-for file in tomospace cli_bridge.py TomoSpace.py remote.py browser_files.py library_store.py remote.html volume_source.py mask_distance.py leveling.py cinema.py volume_ray.cpp build-ray.sh outputs/TomoSpace.html outputs/Manual.md; do
+for file in tomospace cli_bridge.py TomoSpace.py remote.py browser_files.py library_store.py session_store.py scientific_files.py remote.html volume_source.py mask_distance.py leveling.py cinema.py volume_ray.cpp build-ray.sh outputs/TomoSpace.html outputs/Manual.md; do
  install -m 644 "app/$file" "$stage/$file"
 done
 for mfile in app/outputs/modules/*; do
