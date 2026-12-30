@@ -618,7 +618,7 @@ globalThis.AnnotationUI=(()=>{
    h(p,'Import particles')
    button(p,'RELION · STAR',()=>click('relFiles'),true)
    button(p,'IMOD · MOD',()=>{native('modelOpen');click('modelOpen')})
-   button(p,'PEET · MOTL + XYZ',()=>{native('peetOpen');click('peetOpen')})
+   button(p,'PEET · MOD / points + optional MOTL',()=>{native('peetOpen');click('peetOpen')})
    hint(p,$('#relSummary').textContent)
    if(relRows.length&&relOwner?.includes(currentTomo)&&!$('#relImport').disabled){
     const matched=relRows.filter(r=>relTargets().some(t=>relInfo(t).name===r.name))

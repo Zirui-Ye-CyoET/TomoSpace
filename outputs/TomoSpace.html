@@ -32,8 +32,9 @@
 <div id="exportFormats" hidden>
 <button id="exportMod">IMOD .mod</button>
 <label>Tomo name<input id="starTomo" maxlength="160"></label>
-<button id="exportR3">Relion3 star · coordinates only</button>
-<button id="exportR5">Relion5 star · coordinates only</button>
+<small>Coordinates only · use Particles → Export for orientations</small>
+<button id="exportR3">Relion3 star</button>
+<button id="exportR5">Relion5 star</button>
 </div>
 <div id="starPick" hidden><select id="starNames" aria-label="Tomogram"></select><button id="starLoad">Open</button><button id="starCancel">Cancel</button></div>
 <input type="file" hidden id="modelFile" accept=".mod,.json,.star"><div id="modelStatus" role="status"></div>

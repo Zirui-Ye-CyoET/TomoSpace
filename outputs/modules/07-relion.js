@@ -20,8 +20,6 @@ function relInfo(t) {
   if (!dims || !spacing) throw Error("Wait for the Start list to load");
   const bin = +binInfo(sourceGrid(t)) || 1;
   return {
-    dims,
-    spacing,
     bin,
     name: Runtime.relStem(t.name),
     size: dims.map((n) => n * bin),
@@ -29,6 +27,8 @@ function relInfo(t) {
     offset: [0, 0, 0],
     sign: [1, 1, 1],
     ...t.relGrid,
+    // Loaded volume dimensions and sampling always win over saved hints.
+    dims, spacing,
   };
 }
 function peetGrid(t){
@@ -328,6 +328,7 @@ $("#relImport").onclick = () =>
       const { grid, t } = match,
         { center, r } = ScientificIO.importStar(grid,row);
       if(r.outsideGrid)outside++;
+      if(row.centered)r.displayPixel=!!t.relGrid?.displayPixel;
       if (!groups.has(t)) groups.set(t, new Map());
       const classes = groups.get(t);
       const key=row.doc.id+"/"+row.cls;
@@ -530,8 +531,10 @@ function relBuild(review={},ids=null) {
           const pose=ScientificIO.nativePose(grid,center,frame,r.uid);
           const pos = version===5?pose.centerA:grid.encode(center,3);
           const inputBin=r.sourceBin||grid.out;
-          if(!sourceGrids.has(inputBin))sourceGrids.set(inputBin,inputBin===grid.out?grid:Runtime.relGrid({...relInfo(t),out:inputBin,allowOutside:true}));
-          const sourceGrid=sourceGrids.get(inputBin);
+          const displayPixel=r.displayPixel??t.relGrid?.displayPixel;
+          const key=inputBin+':'+!!displayPixel;
+          if(!sourceGrids.has(key))sourceGrids.set(key,Runtime.relGrid({...relInfo(t),displayPixel,out:inputBin,allowOutside:true}));
+          const sourceGrid=sourceGrids.get(key);
           if(!frame&&$('#ioMissing').value==='omit')return;
           const oriented=frame?pose.rotation:$('#ioMissing').value==='zero'?Runtime.relMatrix([0,0,0]):null;
           groups[+!!oriented].push({
@@ -623,7 +626,7 @@ function relBuild(review={},ids=null) {
   if(mode==='patch'&&!mixed&&!compatible)throw Error('Patch needs one imported STAR, matching format and no new picks.');
   if(mode!=='new'&&compatible&&$('#ioMissing').value!=='zero'){
     const doc=Runtime.relParse(imported[0].doc.text);
-    const result=ScientificIO.relWrite(doc,all,{bake});
+    const result=ScientificIO.relWrite(doc,all.map(x=>({...x,grid:x.sourceGrid})),{bake});
     review.manifest=patchManifest(doc,all,bake);
     const diff='Patch · '+result.deleted+' excluded · '+result.coordinates+' coordinates · '+result.angles+' poses · '+(bake?'baked':'offsets preserved');
     if(result.deleted)review.warning=diff+'\nRows outside the selection will be omitted. Export this subset?';
