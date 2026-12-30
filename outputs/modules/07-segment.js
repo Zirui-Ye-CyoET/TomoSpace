@@ -136,6 +136,7 @@ $("#annToMask").onclick = () => {
   }
 };
 function syncLabelTools() {
+  segmentInputs();
   const other = $("#annOther"),
     sel = $("#annZ"),
     axis = imageView.a[2];
@@ -167,8 +168,30 @@ function syncLabelTools() {
 }
 $("#annJump").onclick = () =>
   setSlice(imageView.a[2], Number($("#annZ").value));
-$("#segExtent").onchange = () => segTools();
-$("#annOp").addEventListener("change",()=>$("#islandLabel").hidden=$("#annOp").value!=="Remove islands");
+function segmentInputs(){
+  const tool=$("#segShape"),depth=$("#segExtent"),brush=tool.value==="Brush";
+  const ballOption=[...depth.options].find(x=>x.value==="Ball");
+  ballOption.disabled=!brush;
+  if(!brush&&depth.value==="Ball")depth.value="Plane";
+  $("#segRadius").closest("label").hidden=!brush;
+  $("#segLayers").closest("label").hidden=depth.value!=="Slab";
+  const op=$("#annOp").value;
+  $("#islandLabel").hidden=op!=="Remove islands";
+  $("#annOther").hidden=!["Union","Intersection","Subtract"].includes(op);
+  $("#annLow").closest(".selRow").hidden=op!=="Density range";
+}
+$("#segExtent").onchange=()=>{segmentInputs();segTools()};
+$("#segShape").addEventListener("change",segmentInputs);
+$("#annOp").addEventListener("change",segmentInputs);
+$("#segmentPanel").addEventListener("toggle",segmentInputs);
+for(const id of ["segRadius","segLayers"]){
+ const field=$("#"+id);
+ field.addEventListener("change",()=>{
+   field.value=clamp(Math.round(field.valueAsNumber||1),1,+field.max);
+   if(id==="segRadius")$("#paintRadius").value=field.value;
+ });
+}
+segmentInputs();
 $("#annRun").onclick = async () => {
   if (
     !segActive ||

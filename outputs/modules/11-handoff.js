@@ -71,6 +71,8 @@
     if(list[selected])menu.value=selected;
     const a=list[menu.value];
     note.textContent=!a?'Link a mask to this tomogram.':a.relative?'Grid mismatch. Relink and calibrate.':a.override?'Project calibration':'Original calibration';
+    $('#previewAlpha').hidden=!$('#maskVisible').checked||!a||!!a.relative;
+    $('#showLinkedMask').disabled=!a||!!a.relative;
     if(a?.relative||!a||!$('#maskVisible').checked||!$('#maskManager').open)return;
     try{
       const file=await openAuxiliary(a),tmp=document.createElement('canvas');
@@ -87,6 +89,9 @@
     }catch(e){if(!signal.aborted)note.textContent=e.message}
   }
   $('#maskManager').ontoggle=preview;
-  $('#maskManager').onchange=preview;
+  $('#maskManager').onchange=e=>{
+    if(!e||e.target===menu||e.target===$('#maskVisible')||e.target===$('#maskTint'))preview();
+  };
+  $('#previewAlpha').oninput=e=>$('#maskCanvas').style.opacity=e.target.value/100;
   auxDialog.addEventListener('close',preview);
 })();
