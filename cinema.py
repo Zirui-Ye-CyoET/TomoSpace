@@ -36,7 +36,8 @@ def cpu_threads():
         avail = len(os.sched_getaffinity(0))
     except AttributeError:
         avail = os.cpu_count() or 4
-    return max(1, min(avail, 16))
+    allocated = os.getenv("SLURM_CPUS_PER_TASK", "")
+    return max(1, min(avail, int(allocated) if allocated.isdecimal() else avail, 16))
 
 
 class Params(ct.Structure):
@@ -45,7 +46,7 @@ class Params(ct.Structure):
         ('m', ct.c_float * 9),
     ] + [(k, ct.c_float) for k in ('low', 'high', 'opacity', 'invert', 'base', 'scale')] + [
         ('orig', ct.c_float * 3), ('bmin', ct.c_float * 3), ('bmax', ct.c_float * 3),
-        ('weight', ct.c_float),
+        ('weight', ct.c_float), ('preview', ct.c_int),
     ]
 
 
@@ -222,7 +223,7 @@ class Rays:
             weight = float(spec.get('weight', -1.0))
             p = Params(w, h, (ct.c_int * 3)(*grid), mode, dtype_code, (ct.c_float * 9)(*matrix.ravel()),
                        lo, hi, (opacity / 100) ** 2, invert, low, 255 / (high - low),
-                       (ct.c_float * 3)(*orig3), (ct.c_float * 3)(*bmin3), (ct.c_float * 3)(*bmax3), weight)
+                       (ct.c_float * 3)(*orig3), (ct.c_float * 3)(*bmin3), (ct.c_float * 3)(*bmax3), weight, int(spec.get("preview") is True))
             out = np.empty((h, w), 'u1')
             device = os.getenv('TOMOSPACE_GPU', '0')
             status = -1

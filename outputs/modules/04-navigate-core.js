@@ -13,6 +13,12 @@ history:Runtime.createHistory(bindings)
 const local=window.localOutput
 const defaultRoot=local?.defaultPath||local?.path
 let directoryKey=local?.directory||''
+appState.tools.shortcut('session-removal',e=>{
+ if(e.altKey||e.repeat||!(e.ctrlKey||e.metaKey)||e.target.closest('input,textarea,select,[contenteditable=true]')||document.querySelector('dialog:modal'))return
+ if(!['start','gallery'].includes(tsActivePage())||!['KeyZ','KeyY'].includes(e.code))return
+ e.preventDefault();e.stopImmediatePropagation()
+ sessionHistory(e.shiftKey||e.code==='KeyY')
+},true)
 appState.tools.shortcut('boundary-review',e=>globalThis.boundaryReviewKey?.(e),true)
 appState.tools.shortcut('startup',e=>{
  if(e.key==='Escape'&&cine){e.preventDefault();e.stopImmediatePropagation();cineStop();return}
@@ -2012,7 +2018,7 @@ let navServerRay=null
 function rayCurrent(s){return s.panel?s.panel.ray===s:navServerRay===s}
 function runNavServerRay(state){
  if(state.inflight||!state.pending)return
- const req=state.pending;state.pending=null;state.inflight=true
+ const req=state.pending;state.pending=null;state.inflight=true;const started=performance.now()
  const ctrl=state.controller=new AbortController()
  new window.VolumeAPI(local.key,directoryKey).slice(req.spec,ctrl.signal).then(async res=>{
   const meta=JSON.parse(res.headers.get('X-Plane')||'{}')
@@ -2036,7 +2042,7 @@ function runNavServerRay(state){
   canvas.getContext('2d').putImageData(im,0,0)
   state.lastId=req.id;state.lastValue=canvas;state.lastHiRes=req.hiRes
   state.lastGrid=meta.grid||D.slice()
-  state.lastRenderer=meta.renderer||'Server 3D'
+  state.lastRenderer=(meta.renderer||'Server 3D')+' · '+rw+'×'+rh+' · '+Math.round(performance.now()-started)+' ms'+(req.hiRes?'':' · preview')
   state.lastError=''
   if(state.panel)state.panel.redraw();else render()
  }).catch(err=>{
@@ -2083,7 +2089,7 @@ function paintNavServerRay(v,w,h,lo,hi,units,m,right,down,toward){
    dims:boxDims,method:'volume',w:Math.max(1,Math.round(w*k)),h:Math.max(1,Math.round(h*k)),
    camera:cam,origin,bounds,window:[bLo,bHi,op,inv?1:0],rawBand:[band0,band1],weight,maskIndex}
  }
- const fastSpec=makeSpec(360), hqSpec=makeSpec(1024)
+ const fastSpec={...makeSpec(320),preview:true}, hqSpec=makeSpec(1024)
  const poseId=JSON.stringify([cam,origin,bounds,band0,band1,op,inv,weight,maskIndex,boxDims,w,h])
  if(state.lastValue){
   v.g.drawImage(state.lastValue,0,0,w,h)

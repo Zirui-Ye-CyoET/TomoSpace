@@ -31,10 +31,11 @@ function paintView(){
  if(projection){
   const rendered=reviewVolume(s,viewXY);qualityLabel(s,false)
   if(s.remote&&!rendered){$('#galleryPlane').textContent='3D · Rendering on server';return}
+  if(s.remote&&serverRay?.inFlight)return
   const im=viewXY.getContext('2d',{willReadFrequently:true}).getImageData(0,0,viewXY.width,viewXY.height)
   const raw=new Float32Array(im.width*im.height)
   for(let i=0;i<raw.length;i++)raw[i]=im.data[4*i+1]
-  reviewPixels(raw,im);drawVolumeGuides();$('#galleryPlane').textContent='3D · Volume';return
+  reviewPixels(raw,im);drawVolumeGuides();$('#galleryPlane').textContent='3D · '+(serverRay?.renderer||'Volume');return
  }
  const [i,j,k]=viewPlanes[viewMode]
  depthBar.max=s.shape[k]-1;depthBar.value=s.position[k]
@@ -581,8 +582,6 @@ async function confirmStart(){
  try{
   await applyDirectory()
   const galleryEntries=tomos.filter(t=>tomoLane(t)!=='standby')
-  for(const t of galleryEntries)t.inGallery=true
-  await registerSources(galleryEntries,importTarget||{})
   linkStatus.title=linkStatus.textContent=''
   if([...changes.values()].some(d=>d.target||d.restore)){
    startMessage.textContent='Preparing volumes…'
@@ -596,6 +595,8 @@ async function confirmStart(){
    if(names.has(name)||tomos.some(other=>other!==t&&(startDraft(other).name||other.name).toLowerCase()===name))throw Error('Duplicate name · '+d.name)
    names.add(name)
   }
+  for(const t of galleryEntries)t.inGallery=true
+  await registerSources(galleryEntries,importTarget||{})
   for(const [t,d] of changes){
    if(!tomos.includes(t)){changes.delete(t);continue}
    if(d.target||d.restore){
@@ -901,12 +902,7 @@ function galleryKeys(e){
  if(applyingStart){e.preventDefault();return}
  if(!$('#startPage').hidden){
   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.code==='KeyZ'||e.key.toLowerCase()==='z')&&!e.target.closest('input,textarea,select,[contenteditable=true]')){
-   const stack=appState.project.deletionHistory(directoryKey).start;
-   if(stack.length){
-    e.preventDefault();e.stopImmediatePropagation();
-    const fn=stack.pop();if(typeof fn==='function')fn();
-   }
-   return
+   e.preventDefault();e.stopImmediatePropagation();sessionHistory(false);return
   }
   if(e.key==='Delete'&&!e.repeat&&!e.target.closest('input,textarea,select,[contenteditable=true]')){
    e.preventDefault();removeStartRows();return
@@ -1141,7 +1137,6 @@ function reviewInit(t,deferHeavy=false){
  const r=reviewOf(t)
  editReview=null
  $('#rvTags').value=(t.tags||[]).join(', ')
- if(typeof recordSessionTags==='function')recordSessionTags(t.tags)
  if(typeof hideTagSuggestions==='function')hideTagSuggestions()
  $('#rvNote').value=r.note||''
  initReviewImage()
@@ -1171,10 +1166,17 @@ function rvRender(s){
  }
  pose.offset=clamp(pose.offset,min,max)
  depthBar.min=0;depthBar.max=max-min;depthBar.dataset.origin=min;depthBar.step=.01;depthBar.value=pose.offset-min
+ for(const [i,row] of [...$('#rvAxes').children].entries()){
+  for(const el of row.querySelectorAll('input')){
+   el.min=i===3?min:-180;el.max=i===3?max:180
+   if(el.type==='range'||document.activeElement!==el)el.value=rvRound(i===3?pose.offset:pose.angles[i])
+  }
+ }
+ focusReviewAxis(rvAxis)
  const center=pose.pivot.map((a,i)=>a+pose.offset*n[i]+pose.pan[0]*u[i]+pose.pan[1]*v[i])
  const stage=$('#reviewStage'),aspect=w/h,width=Math.max(1,Math.min(stage.clientWidth,stage.clientHeight*aspect))
  const interactive=!!rvDrag||!!rvWheelActive
- const maxDim=interactive?384:(quality()==="Original"?1800:1024)
+ const maxDim=interactive?Math.min(1024,Math.floor(Math.sqrt(2200000/(pose.img||1)))):(quality()==="Original"?1800:1024)
  const scale=Math.min(pose.zoom,quality()==="Original"&&!interactive?1:Math.max(1,width*devicePixelRatio)/w,maxDim/Math.max(w,h))
  const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale))
  const fx=w/W/pose.zoom,fy=h/H/pose.zoom,cx=W/2-.5+(w%2?0:.5/fx),cy=H/2-.5-(h%2?0:.5/fy)
@@ -1183,7 +1185,7 @@ function rvRender(s){
  const sourceQuality=quality(),full=sourceQuality==="Preview"?s.full:localDensity(t),[sx,sy,sz]=full?full.stride:[1,s.w,s.w*s.h]
  const count=pose.img||1
  let native=null
- const isAxisAlignedXY=!full&&s.remote&&count===1&&pose.zoom===1&&Math.abs(pose.pan[0])<1e-4&&Math.abs(pose.pan[1])<1e-4&&pose.angles.every(a=>Math.abs(a)<1e-4)
+ const isAxisAlignedXY=!full&&s.remote&&count===1&&Math.abs(center[0]-Math.floor(w/2))<1e-5&&Math.abs(center[1]-Math.floor(h/2))<1e-5&&Math.abs(center[2]-Math.round(center[2]))<1e-6&&center[2]>=0&&center[2]<d&&pose.zoom===1&&Math.abs(pose.pan[0])<1e-4&&Math.abs(pose.pan[1])<1e-4&&pose.angles.every(a=>Math.abs(a)<1e-4)
  const zInt=Math.round(center[2])
  if(isAxisAlignedXY&&Math.abs(center[2]-zInt)<1e-3&&zInt>=0&&zInt<d){
   s.position[2]=zInt
@@ -1207,6 +1209,12 @@ function rvRender(s){
  if(!native&&!isAxisAlignedXY)native=!full&&s.remote&&refineSection(s,rvFrame,count,interactive)
  qualityLabel(s,native)
  if(!native&&s.remote&&!full){
+  // Only present arrived images, never apply the new pose to the previous slice.
+  const ready=completedSection
+  if(ready&&ready.t===t&&ready.stack===s&&ready.id!==presentedSection){
+    presentedSection=ready.id
+    drawMotionSection(ready)
+  }
   const mc=$('#rvMarks');if(mc.width!==W)mc.width=W;if(mc.height!==H)mc.height=H
   mc.style.width=width+'px';mc.style.height=width/aspect+'px'
   mc.getContext('2d').clearRect(0,0,W,H)
@@ -1222,12 +1230,11 @@ function rvRender(s){
  }
  $('#rvMarks').getContext('2d').clearRect(0,0,W,H)
  const g=viewXY.getContext('2d',{willReadFrequently:true}),image=g.createImageData(W,H),data=image.data
- const raw=new Float32Array(W*H),high=reviewTone().high
+ const raw=native||new Float32Array(W*H),high=reviewTone().high
  const sample=full?i=>(voxel(full,i)-s.lo)*s.gain:i=>s.data[i]
  const dx=u[0]*fx,dy=u[1]*fx,dz=u[2]*fx
- if(native)raw.set(native)
- else if(quality()==="Original"&&!full)raw.fill(NaN)
- else for(let y=0,k=0;y<H;y++){
+ if(!native&&quality()==="Original"&&!full)raw.fill(NaN)
+ else if(!native)for(let y=0,k=0;y<H;y++){
   let [X,Y,Z]=point(0,y)
   for(let x=0;x<W;x++,X+=dx,Y+=dy,Z+=dz,k+=4){
    data[k+3]=255
@@ -1251,22 +1258,17 @@ function rvRender(s){
    raw[k>>2]=total?sum/total:NaN
   }
  }
- reviewPixels(raw,image)
+ if(interactive&&native&&!reviewTone().filter&&!reviewTone().relative)motionPixels(raw,image)
+ else reviewPixels(raw,image)
  if(typeof drawViewScaleBar==='function')drawViewScaleBar(viewXY.getContext('2d'),W,H,t,true)
  const overlay=$('#rvMarks').getContext('2d')
  fitMarkers(true,overlay,p=>[cx+.5+qdot(qminus(p,center),u)/fx,cy+.5-qdot(qminus(p,center),v)/fy])
  s.position=center.map((a,i)=>clamp(Math.round(a),0,s.shape[i]-1))
  $('#galleryPlane').textContent='Slicer · Z '+rvRound(center[2])+' · '+rvRound(pose.zoom)+'×'+(native?'':full?' · Local':quality()==='Original'?' · Waiting':' · Preview')
  if(typeof reviewScale==='function')reviewScale()
- $('#rvRead').textContent='XYZ '+center.map(rvRound).join(' / ')+' · Img '+(pose.img||1)
+ $('#rvRead').textContent=(s.remote&&!isAxisAlignedXY&&detailJob?.timing?detailJob.timing+' · ':'')+'XYZ '+center.map(rvRound).join(' / ')+' · Img '+(pose.img||1)
 
- for(const [i,row] of [...$('#rvAxes').children].entries()){
-  for(const el of row.querySelectorAll('input')){
-   el.min=i===3?min:-180;el.max=i===3?max:180
-   if(el.type==='range'||document.activeElement!==el)el.value=rvRound(i===3?pose.offset:pose.angles[i])
-  }
- }
- focusReviewAxis(rvAxis)
+
 }
 let rvRotateOn=false
 $('#rvRotate').onclick=()=>{
@@ -1868,7 +1870,7 @@ async function switchTomo(entry,navigate=false,progress=null){
   tomoNote.textContent='Finish the current operation first';listTomos();return false
  }
  const keepModel=modOn&&!navigate
- if(typeof oblique!=='undefined'){oblique._obCtrl?.abort();oblique._obInFlight=false;oblique._obPending=null}
+ if(typeof oblique!=='undefined'){oblique._obCtrl?.abort();oblique._obCtrl=null;oblique._obKey=null;oblique._obInFlight=false;oblique._obPending=null}
  switching=true;$('#voxel').disabled=$('#open').disabled=true
  $('main').inert=$('header').inert=true
  tomoNote.textContent='Loading · '+entry.name

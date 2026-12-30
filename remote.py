@@ -89,19 +89,23 @@ def source_digest(f):
     return dict(hash=normal.hexdigest(),contentHash=content.hexdigest())
 
 
-_OBLIQUE_SLAB = None
+_OBLIQUE_SLAB = _PACK8 = None
 _OBLIQUE_DTYPES = {np.dtype('float32'): 0, np.dtype('int8'): 1, np.dtype('uint8'): 2, np.dtype('int16'): 3, np.dtype('uint16'): 4}
 try:
     import ctypes as _ct
     _ray_so = _ct.CDLL(str(Path(__file__).with_name('ray_cpu.so')))
-    _fn = getattr(_ray_so, 'oblique_slab', None)
+    _fn = getattr(_ray_so, 'oblique_project', None)
     if _fn is not None:
         _fn.argtypes = [
             _ct.c_void_p, _ct.c_int, _ct.POINTER(_ct.c_int), _ct.POINTER(_ct.c_int64), _ct.POINTER(_ct.c_double),
-            _ct.c_int, _ct.c_int, _ct.c_int, _ct.c_void_p, _ct.c_int,
+            _ct.c_int, _ct.c_int, _ct.c_int, _ct.c_void_p, _ct.c_int, _ct.c_int,
         ]
         _fn.restype = _ct.c_int
         _OBLIQUE_SLAB = _fn
+        _PACK8 = getattr(_ray_so, 'pack_slice8', None)
+        if _PACK8:
+            _PACK8.argtypes=[_ct.c_void_p,_ct.c_int,_ct.c_void_p,_ct.POINTER(_ct.c_double),_ct.c_int]
+            _PACK8.restype=_ct.c_int
 except OSError:
     _OBLIQUE_SLAB = None
 
@@ -119,6 +123,7 @@ def oblique(f,body,mapped_raw=None,lay=None):
     raw=mapped_raw if mapped_raw is not None else np.memmap(f,dtype=dtype,mode='r',shape=shape,offset=start)
     v=raw.transpose(perm)
     image=np.empty((h,w),dtype=np.float32)
+    projection=['Mean','Max','Min'].index(body.get('proj','Mean'))
     dt_code=_OBLIQUE_DTYPES.get(v.dtype) if (_OBLIQUE_SLAB is not None and v.dtype.isnative) else None
     used_cpp=False
     if dt_code is not None:
@@ -128,23 +133,33 @@ def oblique(f,body,mapped_raw=None,lay=None):
             n_arr=(_ct.c_int * 3)(nx, ny, nz)
             s_arr=(_ct.c_int64 * 3)(v.strides[2]//itemsize, v.strides[1]//itemsize, v.strides[0]//itemsize)
             inv_arr=(_ct.c_double * 12)(*basis.ravel())
-            nthreads=max(2, min(os.cpu_count() or 4, 16))
+            nthreads=cinema.cpu_threads()
             rc=_OBLIQUE_SLAB(
                 _ct.c_void_p(v.ctypes.data), dt_code, n_arr, s_arr, inv_arr,
-                w, h, count, _ct.c_void_p(image.ctypes.data), nthreads
+                w, h, count, _ct.c_void_p(image.ctypes.data), nthreads, projection
             )
             used_cpp=(rc == 0)
     if not used_cpp:
-        image.fill(0.0)
+        image.fill([0.,-np.inf,np.inf][projection])
         for j in range(0,h,96):
             out=image[j:j+96]
             weight=np.zeros_like(out)
             for k in range(count):
                 a,valid=sample(v,basis,[np.arange(w)[None,:],np.arange(j,j+len(out))[:,None],k-(count-1)/2])
-                out+=a
+                if projection:
+                    (np.maximum if projection==1 else np.minimum)(out,a,out=out,where=valid)
+                else:out+=a
                 weight+=valid
             out[weight==0]=np.nan
-            out/=np.maximum(1,weight)
+            if not projection:out/=np.maximum(1,weight)
+    engine="OpenMP" if used_cpp else "NumPy"
+    if body.get("quality")=="float" and body.get("rawOnly") is True:
+        return dict(w=w,h=h,renderer=engine),image.astype("<f4",copy=False).tobytes()
+    if used_cpp and _PACK8 and body.get("quality")=="display8":
+        pixels=np.empty((h,w),dtype=np.uint8)
+        bounds=(_ct.c_double*2)()
+        if not _PACK8(image.ctypes.data,w*h,pixels.ctypes.data,bounds,nthreads):
+            return dict(w=w,h=h,low=bounds[0],high=bounds[1],bits=8,renderer=engine),pixels.tobytes()
     vals=image[np.isfinite(image)]
     low,high=(float(vals.min()),float(vals.max())) if vals.size else (0.,1.)
     if high<=low:high=low+1
@@ -157,7 +172,7 @@ def oblique(f,body,mapped_raw=None,lay=None):
         # 8-bit fast display transport, with 255 reserved for pixels outside the grid.
         pixels=np.clip(np.rint((image-low)*(254/(high-low))),0,254).astype(np.uint8)
         pixels[~valid]=255
-        return dict(w=w,h=h,low=low,high=high,bits=8),pixels.tobytes()
+        return dict(w=w,h=h,low=low,high=high,bits=8,renderer=engine),pixels.tobytes()
     # 16-bit display transport, with 65535 reserved for pixels outside the grid.
     pixels=np.clip(np.rint((image-low)*(65534/(high-low))),0,65534).astype('<u2')
     pixels[~valid]=65535
@@ -415,9 +430,9 @@ class Stream:
                 if body.get('maskIndex') is not None:
                     with self.pool.acquire(server,int(body['maskIndex'])) as (_,_,mask_version,_,_):
                         key+=(mask_version,)
-                key+=(body.get('method','volume'),body['w'],body['h'],json.dumps(body['camera']),json.dumps(body['window']),json.dumps(body.get('rawBand')),json.dumps(body.get('origin')),json.dumps(body.get('bounds')),body.get('maskIndex'),body.get('weight',-1))
+                key+=(body.get('preview') is True,body.get('method','volume'),body['w'],body['h'],json.dumps(body['camera']),json.dumps(body['window']),json.dumps(body.get('rawBand')),json.dumps(body.get('origin')),json.dumps(body.get('bounds')),body.get('maskIndex'),body.get('weight',-1))
             if body['axis']=='oblique':
-                key+=(body['w'],body['h'],body['count'],json.dumps(body['basis']))
+                key+=(body.get('rawOnly') is True,body['w'],body['h'],body['count'],json.dumps(body['basis']))
             with self.lock:
                 if key in self.cache:
                     self.hits+=1

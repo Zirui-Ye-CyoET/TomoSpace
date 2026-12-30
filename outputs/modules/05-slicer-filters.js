@@ -539,7 +539,7 @@ function* sampleSlice(v,preview,native=false){
  const dx=w/W,dy=h/H
  if(volume?.streaming&&volume.entry&&local?.key){
   const fastMode=interactive||preview
-  const cap=fastMode?384:1800
+  const cap=Math.min(fastMode?768:1800,Math.floor(Math.sqrt((fastMode?1800000:16000000)/count)))
   const scaleCap=Math.min(1,cap/Math.max(1,W,H))
   const reqW=Math.min(1800,Math.max(1,Math.round(W*scaleCap))),reqH=Math.min(1800,Math.max(1,Math.round(H*scaleCap))),reqC=Math.min(99,Math.max(1,count))
   const rdx=w/reqW,rdy=h/reqH
@@ -547,15 +547,17 @@ function* sampleSlice(v,preview,native=false){
   const origin=C.map((c,idx)=>c+rx0*A[idx]+ry0*B[idx])
   const basis=[0,1,2].map(idx=>[A[idx]*rdx,-B[idx]*rdy,N[idx],origin[idx]])
   const qMode=fastMode?'display8':'float'
-  const obKey=JSON.stringify([volume.entry.index,qMode,reqW,reqH,reqC,basis.map(r=>r.map(n=>+n.toFixed(4)))])
+  const obKey=JSON.stringify([volume.entry.index,volume.entry.stamp,mode,qMode,reqW,reqH,reqC,basis.map(r=>r.map(n=>+n.toFixed(4)))])
   const launchNavOblique=(req)=>{
    v._obInFlight=true
    v._obKey=req.obKey
-   const ctrl=v._obCtrl=new AbortController()
-   new window.VolumeAPI(local.key).slice({index:req.entry.index,stamp:req.entry.stamp,axis:'oblique',quality:req.qMode,pos:null,radius:0,basis:req.basis,w:req.reqW,h:req.reqH,count:req.reqC},ctrl.signal)
+   const started=performance.now(),ctrl=v._obCtrl=new AbortController()
+   v._obPromise=new window.VolumeAPI(local.key).slice({index:req.entry.index,stamp:req.entry.stamp,axis:'oblique',proj:req.mode,rawOnly:true,quality:req.qMode,pos:null,radius:0,basis:req.basis,w:req.reqW,h:req.reqH,count:req.reqC},ctrl.signal)
     .then(async res=>{
      const hdr=JSON.parse(res.headers.get('X-Plane')||'{}')
      const ab=await res.arrayBuffer()
+     if(v._obCtrl!==ctrl||ctrl.signal.aborted)return
+     v.engine=(hdr.renderer||'Server')+' · '+req.reqW+'×'+req.reqH+' · '+Math.round(performance.now()-started)+' ms'+(req.fastMode?' · preview':'')
      v._obInFlight=false
      if(!oblique.on||volume?.entry!==req.entry)return
      let out
@@ -569,14 +571,16 @@ function* sampleSlice(v,preview,native=false){
      }
      if(out.length===req.reqW*req.reqH){
       Object.assign(v,{raw:out,planeKey:req.key,realKey:null,histogram:null,W:req.reqW,H:req.reqH,contrast:null,interactive:req.fastMode,count:req.reqC})
-      paintSlicer(req.fastMode)
+      if(!v._obPending)paintSlicer(req.fastMode)
+      else paintSlicer(true)
      }
      if(v._obPending){
       const next=v._obPending;v._obPending=null
       if(next.obKey!==v._obKey)launchNavOblique(next)
      }
     }).catch(err=>{
-     v._obInFlight=false
+     if(v._obCtrl!==ctrl)return
+     v._obKey=null;v.planeKey=null;v._obInFlight=false
      if(err?.name!=='AbortError')console.warn('Oblique stream:',err)
      if(v._obPending){
       const next=v._obPending;v._obPending=null
@@ -584,14 +588,15 @@ function* sampleSlice(v,preview,native=false){
      }
     })
   }
+  if(v._obKey===obKey)v._obPending=null
   if(v._obKey!==obKey){
-   const req={obKey,entry:volume.entry,qMode,basis,reqW,reqH,reqC,key,fastMode}
+   const req={obKey,mode,entry:volume.entry,qMode,basis,reqW,reqH,reqC,key,fastMode}
    if(v._obInFlight)v._obPending=req
    else launchNavOblique(req)
   }
   if(!v.raw){
    const blank=new Float32Array(reqW*reqH);blank.fill(volume.center??0)
-   Object.assign(v,{raw:blank,planeKey:key,realKey:null,histogram:null,W:reqW,H:reqH,contrast:null,interactive:fastMode,count:reqC})
+   Object.assign(v,{raw:blank,planeKey:null,realKey:null,histogram:null,W:reqW,H:reqH,contrast:null,interactive:fastMode,count:reqC})
   }
   return
  }
@@ -721,7 +726,7 @@ function paintSlicer(panning=false){
  if(!$('#sliceOverview').hidden)sliceOverview(v)
  const mx=cx+v.cursor[0]*s,my=cy-v.cursor[1]*s
  if(!guidesHidden())SliceHUD.cross(hud,mx,my,width,height,0,1,17)
- $('#sliceTitle').textContent=v.angles.map((a,i)=>axes[i]+' '+a.toFixed(2)+'°').join('   ')+'   ·   '+v.offset.toFixed(2)+' vox'
+ $('#sliceTitle').textContent=v.angles.map((a,i)=>axes[i]+' '+a.toFixed(2)+'°').join('   ')+'   ·   '+v.offset.toFixed(2)+' vox'+(v.engine?' · '+v.engine:'')
  $('#world').textContent='Cursor XYZ   '+cursorXYZ(v).map(n=>n.toFixed(2)).join('   ')
  $('#local').textContent=W+' × '+H+(v.interactive?' · Preview':'')+' · Img '+v.count
  $('#state').textContent=measuring?'SLICER · MEASURE':draw?'SLICER · DRAW ROI':pending?'SLICER · ENTER / ESC':crop?'SLICER · ROI':'SLICER'
@@ -933,7 +938,7 @@ function slicerMode(on){
  }else{
   showTool(modOn?'modInspector':measuring?'measurePanel':mainView()===views[2]?'scenePanel':'');viewDrag=null;imageView=v.previous
   v.stack=v.raw=v.real=v.histogram=v.planeKey=null;v.interactive=false
-  v._obKey=null;v._obInFlight=false;v._obPending=null
+  v._obCtrl?.abort();v._obCtrl=null;v._obKey=null;v._obInFlight=false;v._obPending=null;v.engine=null
   finishSlice();render()
  }
 }
@@ -1491,6 +1496,13 @@ $('#png').onclick=async()=>{
   cancelRefinement();syncSlice()
   const job=sampleSlice(oblique,false,true)
   while(!job.next().done){ /* native snapshot, independent of viewport scale */ }
+  if(volume?.streaming&&oblique._obInFlight){
+   const target=volume,pose=JSON.stringify([oblique.center,oblique.angles,oblique.offset])
+   while(oblique._obInFlight&&volume===target&&oblique.on)await oblique._obPromise
+   if(volume!==target||!oblique.on||oblique.interactive||!oblique.planeKey||pose!==JSON.stringify([oblique.center,oblique.angles,oblique.offset])){
+    $('#pngNote').textContent='Slice changed. Wait for refinement and retry.';return
+   }
+  }
   paintSlicer()
  }
  const v=mainView(),img=document.createElement('canvas'),area=$('#pngNote')

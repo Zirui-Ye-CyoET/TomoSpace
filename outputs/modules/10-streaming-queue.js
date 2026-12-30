@@ -101,6 +101,7 @@ let streamBytes = 0,
   streamTicket = 0,
   streamLoader;
 function releaseStream() {
+  completedSection=presentedSection=null;sectionCache.clear()
   cineStop()
   qualityAheadJob?.abort();qualityAheadJob=null;
   serverRay?.controller.abort();serverRay=null
@@ -141,7 +142,7 @@ function refineSection(s, frame, count, interactive = false) {
   const spec = {
     index: t.index,
     stamp: t.stamp,
-    axis: "oblique",
+    axis: "oblique", rawOnly:true,
     pos: null,
     quality: interactive ? "display8" : (quality()==="Original"?"float":"display8"),
     radius: 0,
@@ -151,18 +152,25 @@ function refineSection(s, frame, count, interactive = false) {
     count,
   };
   const id = JSON.stringify(spec);
-  if (detailJob?.id === id && detailJob.value) return detailJob.value;
+  if(detailJob?.id===id&&detailJob.value)return detailJob.value;
+  if(sectionCache.has(id)){
+    detailJob?.controller.abort()
+    detailJob={...sectionCache.get(id),controller:new AbortController(),timing:"Slicer · cached"}
+    completedSection=null
+    return detailJob.value
+  }
   if (w * h * count > 16000000) {
     $("#galleryMessage").textContent = "Reduce Img to render this section";
     return;
   }
   $("#galleryMessage").textContent = "";
   if (detailJob && detailJob.inFlight) {
-    detailJob.pendingSpec = { id, spec, t, s };
+    detailJob.pendingSpec = detailJob.id===id?null:{ id, spec, t, s };
     return null;
   }
   const runSection = async (reqId, reqSpec, reqT, reqS) => {
     const ctrl = new AbortController();
+    const started=performance.now();
     const job = (detailJob = { id: reqId, controller: ctrl, inFlight: true, value: null, pendingSpec: null });
     try {
       const res = await new window.VolumeAPI(local.key).slice(reqSpec, ctrl.signal);
@@ -172,7 +180,7 @@ function refineSection(s, frame, count, interactive = false) {
       const is8 = reqSpec.quality === "display8" || hdr.bits === 8;
       const buf = await res.arrayBuffer();
       const img = isFloat ? new Float32Array(buf) : is8 ? new Uint8Array(buf) : new Uint16Array(buf);
-      if (tomos[browsing] !== reqT) { job.inFlight = false; return; }
+      if (detailJob!==job||viewMode!==4||tomos[browsing] !== reqT) { job.inFlight = false; return; }
       if (isFloat) {
         job.value = Float32Array.from(img, x => (x - reqS.lo) * reqS.gain);
       } else if (is8) {
@@ -183,6 +191,10 @@ function refineSection(s, frame, count, interactive = false) {
         job.value = Float32Array.from(img, x => x === 65535 ? NaN : (low + x * scale - reqS.lo) * reqS.gain);
       }
       job.inFlight = false;
+      job.timing=(hdr.renderer||"Server")+" · "+reqSpec.w+"×"+reqSpec.h+" · "+Math.round(performance.now()-started)+" ms"
+      completedSection={id:reqId,stack:reqS,t:reqT,data:job.value,w:reqSpec.w,h:reqSpec.h}
+      sectionCache.set(reqId,{id:reqId,value:job.value})
+      while(sectionCache.size>8||Array.from(sectionCache.values()).reduce((n,x)=>n+x.value.byteLength,0)>33554432)sectionCache.delete(sectionCache.keys().next().value)
       queueView();
       if (job.pendingSpec) {
         const next = job.pendingSpec;
@@ -308,7 +320,7 @@ function paintServerRay(s,c,u,down,n,W,H,m,scale,dims,settings,interactive=false
   const cap=fastMode?320:768;
   const k=Math.min(1,cap/Math.max(1,W,H));
   const spec={index:t.index,stamp:t.stamp,axis:"projection",quality:"display",pos:null,radius:0,
-    dims,method:$("#rayMethod").value,w:Math.max(1,Math.round(W*k)),h:Math.max(1,Math.round(H*k)),
+    preview:fastMode,dims,method:$("#rayMethod").value,w:Math.max(1,Math.round(W*k)),h:Math.max(1,Math.round(H*k)),
     camera:u.map((a,i)=>[a*W/m,down[i]*H/m,n[i]*extent].map(x=>x/(scale[i]*s.shape[i]))),
     window:[settings.low,settings.high,settings.opacity,+settings.invert]};
   const id=JSON.stringify(spec);
@@ -328,8 +340,8 @@ function paintServerRay(s,c,u,down,n,W,H,m,scale,dims,settings,interactive=false
   }
   if(!sameTomo)serverRay?.controller?.abort();
   const runRay=async(reqId,reqSpec,reqFast,reqInteractive)=>{
-    const ctrl=new AbortController();
-    const job=serverRay={id:reqId,spec:reqSpec,tomo:t,controller:ctrl,inFlight:true,value:null,lastValue:prevCanvas||serverRay?.lastValue||null,pending:null,renderer:serverRay?.renderer||""};
+    const started=performance.now(),ctrl=new AbortController();
+    const job=serverRay={id:reqId,spec:reqSpec,tomo:t,controller:ctrl,inFlight:true,value:null,lastValue:serverRay?.tomo===t?serverRay.lastValue:null,pending:null,renderer:serverRay?.renderer||""};
     try{
       const res=await new window.VolumeAPI(local.key).slice(reqSpec,ctrl.signal);
       const {w,h,grid,renderer}=JSON.parse(res.headers.get("X-Plane"));
@@ -344,7 +356,7 @@ function paintServerRay(s,c,u,down,n,W,H,m,scale,dims,settings,interactive=false
       }
       canvas.getContext("2d").putImageData(im,0,0);
       s.projection={w:grid[0],h:grid[1],d:grid[2]};
-      job.renderer=renderer;job.value=canvas;job.lastValue=canvas;job.inFlight=false;
+      job.renderer=renderer+" · "+w+"×"+h+" · "+Math.round(performance.now()-started)+" ms"+(reqFast?" · preview":"");job.value=canvas;job.lastValue=canvas;job.inFlight=false;
       queueView();
       if(job.pending){
         const next=job.pending;job.pending=null;
@@ -792,3 +804,31 @@ function densityHistogram(raw) {
     [min, max].map((x) => +(x / s.gain + s.lo).toPrecision(6)).join(" … ");
 }
 
+
+// Completed frames can arrive during an ongoing drag. Keep the newest pose queued,
+// but present successive results instead of waiting for a matching mouse event.
+const sectionCache=new Map()
+let completedSection=null,presentedSection=null
+function motionPixels(raw,image){
+  const t=reviewTone(),pixels=image.data
+  const range=t.white-t.black
+  const lut=new Uint8ClampedArray(4097)
+  for(let i=0;i<lut.length;i++){
+    lut[i]=SharedImageUI.mapGray(t.black+i*range/4096,t.black,t.white,t.gamma,t.bright,t.invert)
+  }
+  for(let i=0,j=0;i<raw.length;i++,j+=4){
+    const x=raw[i]
+    const v=Number.isFinite(x)?lut[Math.max(0,Math.min(4096,Math.round((x-t.black)*4096/(range||1))))]:0
+    pixels[j]=pixels[j+1]=pixels[j+2]=v
+    pixels[j+3]=255
+  }
+  viewRaw=raw
+  viewXY.getContext('2d',{willReadFrequently:true}).putImageData(image,0,0)
+}
+function drawMotionSection({w,h,data}){
+  if(viewXY.width!==w)viewXY.width=w
+  if(viewXY.height!==h)viewXY.height=h
+  const image=new ImageData(w,h)
+  if(reviewTone().filter||reviewTone().relative)reviewPixels(data,image)
+  else motionPixels(data,image)
+}

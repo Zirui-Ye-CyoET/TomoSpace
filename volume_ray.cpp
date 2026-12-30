@@ -13,7 +13,8 @@ using std::isfinite;
 struct View {
     int w, h, n[3], op, dtype;
     float m[9], low, high, alpha, invert, base, gain;
-    float orig[3], bmin[3], bmax[3];
+    float orig[3], bmin[3], bmax[3], weight;
+    int preview;
 };
 
 static inline size_t dtype_size(int dtype) {
@@ -73,6 +74,11 @@ PIX unsigned char ray(const T* v, const View& p, int x, int y) {
     }
     if (exit <= enter) return p.invert ? 255 : 0;
     int steps = int(ceilf((exit - enter) * rate));
+    // Motion only. Preserve the same ray endpoints and approximate optical depth.
+    const int fullSteps = steps;
+    if (p.preview && steps > 96) steps = 96;
+    const float alphaStep = steps < fullSteps ?
+        1.f - powf(1.f - p.alpha, float(fullSteps)/steps) : p.alpha;
     float light = 0, alpha = 0, limit = p.op == 2 ? 255 : 0;
     for (int i = 0; i < steps; i++) {
         float t = enter + (exit - enter) * (i + .5f) / steps;
@@ -81,7 +87,7 @@ PIX unsigned char ray(const T* v, const View& p, int x, int y) {
         b = fminf(255.f, fmaxf(0.f, b));
         if (p.op) { limit = p.op == 1 ? fmaxf(limit, b) : fminf(limit, b); continue; }
         if (b < p.low || b > p.high) continue;
-        float inc = p.alpha * (1 - alpha) * (1 - .92f * (b - p.low) / fmaxf(1, p.high - p.low));
+        float inc = alphaStep * (1 - alpha) * (1 - .92f * (b - p.low) / fmaxf(1, p.high - p.low));
         light += inc * (1 - .62f * (t + .5f));
         alpha += inc;
         if (alpha > .995f) break;
@@ -206,7 +212,7 @@ extern "C" int sample_plane(
 template <typename T>
 static void run_oblique_slab(
     const T* v, const int n[3], const int64_t strides[3], const double inv[12],
-    int w, int h, int count, float* out, int nthreads
+    int w, int h, int count, float* out, int nthreads, int projection
 ) {
     const int nx = n[0], ny = n[1], nz = n[2];
     const int64_t sx = strides[0], sy = strides[1], sz = strides[2];
@@ -257,32 +263,54 @@ static void run_oblique_slab(
                     double c11 = c011 + (c111 - c011) * fx;
                     double c0 = c00 + (c10 - c00) * fy;
                     double c1 = c01 + (c11 - c01) * fy;
-                    sum += c0 + (c1 - c0) * fz;
+                    const double value = c0 + (c1 - c0) * fz;
+                    if (!projection) sum += value;
+                    else if (!cnt || (projection==1 ? value>sum : value<sum)) sum=value;
                     cnt++;
                 }
                 ux += z_step_x;
                 uy += z_step_y;
                 uz += z_step_z;
             }
-            row_out[i] = cnt ? float(sum / cnt) : NAN;
+            row_out[i] = cnt ? float(projection ? sum : sum / cnt) : NAN;
         }
     }
 }
 
-extern "C" int oblique_slab(
+extern "C" int oblique_project(
     const void* v, int dtype, const int n[3], const int64_t strides[3], const double inv[12],
-    int w, int h, int count, float* out, int threads
+    int w, int h, int count, float* out, int threads, int projection
 ) {
     if (!v || !n || !strides || !inv || !out || w <= 0 || h <= 0 || count <= 0) return 1;
     int nthreads = (threads > 0) ? threads : 4;
     switch (dtype) {
-        case 0: run_oblique_slab(static_cast<const float*>(v), n, strides, inv, w, h, count, out, nthreads); return 0;
-        case 1: run_oblique_slab(static_cast<const int8_t*>(v), n, strides, inv, w, h, count, out, nthreads); return 0;
-        case 2: run_oblique_slab(static_cast<const uint8_t*>(v), n, strides, inv, w, h, count, out, nthreads); return 0;
-        case 3: run_oblique_slab(static_cast<const int16_t*>(v), n, strides, inv, w, h, count, out, nthreads); return 0;
-        case 4: run_oblique_slab(static_cast<const uint16_t*>(v), n, strides, inv, w, h, count, out, nthreads); return 0;
+        case 0: run_oblique_slab(static_cast<const float*>(v), n, strides, inv, w, h, count, out, nthreads, projection); return 0;
+        case 1: run_oblique_slab(static_cast<const int8_t*>(v), n, strides, inv, w, h, count, out, nthreads, projection); return 0;
+        case 2: run_oblique_slab(static_cast<const uint8_t*>(v), n, strides, inv, w, h, count, out, nthreads, projection); return 0;
+        case 3: run_oblique_slab(static_cast<const int16_t*>(v), n, strides, inv, w, h, count, out, nthreads, projection); return 0;
+        case 4: run_oblique_slab(static_cast<const uint16_t*>(v), n, strides, inv, w, h, count, out, nthreads, projection); return 0;
         default: return 2;
     }
+}
+// Quantize only the transport preview. Invalid samples retain the 255 sentinel.
+extern "C" int pack_slice8(const float* src, int count, unsigned char* dst, double* bounds, int threads) {
+    if (!src || !dst || !bounds || count <= 0 || threads < 1) return 1;
+    double lo = INFINITY, hi = -INFINITY;
+    #pragma omp parallel for reduction(min:lo) reduction(max:hi) num_threads(threads)
+    for (int i=0; i<count; ++i) {
+        double x=src[i];
+        if (isfinite(x)) { lo=fmin(lo,x); hi=fmax(hi,x); }
+    }
+    if (!isfinite(lo)) {lo=0;hi=1;}
+    if (hi<=lo) hi=lo+1;
+    bounds[0]=lo; bounds[1]=hi;
+    const double gain=hi>lo ? 254/(hi-lo) : 0;
+    #pragma omp parallel for num_threads(threads)
+    for (int i=0; i<count; ++i) {
+        double x=src[i];
+        dst[i]=isfinite(x)?static_cast<unsigned char>(nearbyint((x-lo)*gain)):255;
+    }
+    return 0;
 }
 #endif
 
