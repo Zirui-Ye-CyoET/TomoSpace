@@ -76,11 +76,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
     await p.evaluate(()=>window.dispatchEvent(new Event('focus')));
     await p.waitForSelector('text=Offline · Retrying');
     await p.context().setOffline(false);
-    await p.waitForSelector('text=Web · Online',{timeout:15000});
+    await p.waitForSelector('#webSession',{state:'hidden',timeout:15000});
     console.log('PASS reconnect to running job');
-    await p.click("#webSession summary");
+    await a.locator('#tsBtnSettings').click();
     p.once('dialog',d=>d.accept());
-    await p.click('#webSession button');
+    await a.locator('#signOutWeb').click();
     await p.waitForSelector('[name=password]');
     assert.equal((await p.request.get(url+'/web-status')).status(),401);
     assert.equal((await p.request.get(url+'/web-status',{headers:{Cookie:cookie.name+'='+cookie.value}})).status(),401);

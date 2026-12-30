@@ -131,7 +131,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  for(const index of [1,2]){
   await p.selectOption('#modType',{index})
   colors.push(await p.inputValue('#modColor'))
-  assert.equal(await p.inputValue('#modHighlight'),'#ff0000')
+  assert.equal(await p.locator('#modHighlight').count(),0)
  }
  assert.equal(new Set(colors).size,3)
  await p.click('#modBack');await p.click('#modBack')

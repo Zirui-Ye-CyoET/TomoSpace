@@ -48,7 +48,7 @@ function phantom(name){
       assert.equal(await p.evaluate(()=>currentTomo.lab99[0].meshes.length),3)
       await tab('s');await click('isolate')
       await p.waitForFunction(()=>activeLayer.name.endsWith('isolate'))
-      await click('scan');await p.waitForSelector('#lab99 [data-do=centers]');await click('centers')
+      await click('scan');await p.waitForSelector('#lab99 [data-do=centers]');p.once("dialog",d=>d.accept());await click('centers')
       assert.equal(await p.evaluate(()=>obj.records[0].source_type),'segment')
       await click('close')
       await p.evaluate(()=>{modChoose(objects[1],0,false);Lab99.open('f')})

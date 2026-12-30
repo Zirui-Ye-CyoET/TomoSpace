@@ -113,6 +113,7 @@ const {spawn}=require('node:child_process'),path=require('node:path')
  assert.deepEqual(nested,[[7,10,9],[64,48,30],[14,24,9]])
  const background=()=>p.evaluate(()=>getComputedStyle(document.querySelector('header')).backgroundColor)
  const colors=new Set()
+ await p.click('#tsBtnSettings')
  for(const id of ['classic','polar','iris','ember','paper']){
   await p.selectOption('#themeMenu',id);colors.add(await background())
   if(process.env.CAPTURE)await p.screenshot({path:'work/theme-'+id+'.png'})

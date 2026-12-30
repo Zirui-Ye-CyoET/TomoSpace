@@ -36,7 +36,7 @@ for i in range(2):
  subprocess.run(['bash',src,*(['--gpu'] if i else []),'--upgrade'],check=True)
  assert (home/'request').read_text().startswith(str(i)+' ')
  assert 'previous' not in cli.read_text()
- assert '0.9.9b' in subprocess.check_output([cli,'--check'],text=True)
+ assert '0.9.9c' in subprocess.check_output([cli,'--check'],text=True)
 before=cli.read_bytes()
 (base/'sbatch').write_text('#!/bin/bash\nexit 1\n')
 assert subprocess.run(['bash',src,'--upgrade']).returncode!=0

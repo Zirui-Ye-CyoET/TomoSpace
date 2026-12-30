@@ -145,7 +145,7 @@ const path=require('node:path'),{spawn,execFileSync}=require('node:child_process
  await p.click('#rvMarksList button:first-child');await ready()
  assert.deepEqual(await pose(),saved)
  await p.screenshot({path:'work/review23.png'})
- await p.click('#rvShot')
+ await p.selectOption('#visnapFormat','PNG');await p.click('#vipng')
  await p.waitForFunction(()=>!rvBusy)
  assert.match(await p.textContent('#rvStatus'),/Saved/)
  const pngdir=path.join(root,'Image','PNG'),png=fs.readFileSync(path.join(pngdir,fs.readdirSync(pngdir)[0]))

@@ -63,7 +63,7 @@ function file(name, nx = 64, mask = false, offset = 0) {
     const p = page;
     p.on("pageerror", (e) => console.error(e.stack));
     await p.click("#modToggle");
-    await p.selectOption("#annMode", "pair");
+    await p.click("#pickModes button:nth-child(2)");
     async function place(x, y, z, button = "left") {
       const [u, v] = await p.evaluate(
         ([x, y, z]) => {
@@ -104,13 +104,13 @@ function file(name, nx = 64, mask = false, offset = 0) {
     assert.deepEqual(await p.evaluate(() => obj.records[0]), rec);
     await p.keyboard.press("Control+y");
     assert.deepEqual(await p.evaluate(() => obj.records[0].tail), rec.head);
-    await p.selectOption("#annMode", "center");
+    await p.click("#pickModes button:nth-child(1)");
     await place(47, 24, 16);
     assert.equal(await p.evaluate(() => obj.items.length), 2);
-    await p.click("#annReview");
-    await p.click("#annAll");
-    await p.click("#annRatings button");
-    await p.click("#annClose");
+    await p.evaluate(()=>Lab99.review(obj));
+    await p.click("#lab99 [data-do=page]");
+    await p.click("#lab99 [data-do=Accepted]");
+    await p.click("#lab99 [data-do=close]");
     assert.equal(
       await p.evaluate(
         () => obj.records.filter((r) => r.qc === "Accepted").length,
@@ -147,8 +147,11 @@ function file(name, nx = 64, mask = false, offset = 0) {
     await p.click("#modToggle");
     await p.evaluate(() => showTool("segmentPanel"));
     await p.click("#annConvert summary");
-    await p.click("#annCenters");
-    await p.click("#annAccept");
+    await p.click("#labelCenters");
+    await p.waitForSelector("#lab99 [data-do=centers]");
+    p.once("dialog",d=>d.accept());
+    await p.click("#lab99 [data-do=centers]");
+    await p.click("#lab99 [data-do=close]");
     assert.equal(await p.evaluate(() => obj.items.length), 2);
     assert.deepEqual(errors, []);
     await p.click("#annSpatial summary");

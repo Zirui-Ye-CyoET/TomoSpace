@@ -212,7 +212,7 @@ function file(name, nx = 64, mask = false, offset = 0) {
     assert.equal(await p.evaluate(() => obj.items.length), 3);
     await p.click("#particles81 .deskTitle>button");
     await p.click("#navView");
-    await p.click("#returnNavigate");
+    await p.click("#tsTabNavigate");
     await p.waitForFunction(() => !gallery.open);
     assert.deepEqual(errors, []);
     console.log(

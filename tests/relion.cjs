@@ -68,7 +68,7 @@ function file(name, nx = 64, mask = false, offset = 0) {
     const p = page;
     p.on("pageerror", (e) => console.error(e.stack));
     await p.click("#modToggle");
-    await p.selectOption("#annMode", "full");
+    await p.click("#pickModes button:nth-child(3)");
     async function place(x, y, z, button = "left") {
       const [u, v] = await p.evaluate(
         ([x, y, z]) => {
@@ -139,7 +139,7 @@ function file(name, nx = 64, mask = false, offset = 0) {
     await p.selectOption("#relVersion", "3");
     await p.click("#relPreview");
     assert.match(await p.textContent("#relText"), /_rlnAnglePsi/);
-    await p.selectOption("#annMode", "center");
+    await p.click("#pickModes button:nth-child(1)");
     await place(10, 10, 10);
     await p.selectOption("#relVersion", "5");
     const zipped = p.waitForEvent("download");
