@@ -254,7 +254,7 @@
 <div class="pair"><label><input id="barOn" type="checkbox"> Show</label>
 <select id="barUnit" aria-label="Scale bar units"><option value="px">Pixels</option><option value="nm">Distance · nm</option><option value="um">Distance · µm</option><option value="A">Distance · Å</option></select></div>
 <div id="barOptions" hidden><div class="pair"><label for="barSize" id="barLabel">Length (px)</label><input type="number" id="barSize" value="100" min="0" step="any" required></div>
-<select id="barStyle" aria-label="Scale bar style"><option value="outline">White · black outline</option><option value="plain">White · no outline</option></select>
+<select id="barStyle" aria-label="Scale bar style"><option value="outline">White · black outline</option><option value="plain" selected>White · no outline</option></select>
 <label><input type="checkbox" id="barText" checked> Draw label</label></div>
 </details>
 <p id="barNote" role="status"></p>
@@ -518,7 +518,7 @@
 </details>
 <details open><summary>SCALE BAR</summary>
 <div class="sumPair"><select id="sumUnits" aria-label="Scale bar mode"><option value="auto">Auto</option><option value="nm">nm</option><option value="px">px</option><option value="off">Off</option></select><input id="sumLength" aria-label="Bar length" type="number" value="50" step="any" min="0.001" disabled></div>
-<div class="sumPair"><select id="sumPos" aria-label="Scale bar position"><option>Bottom right</option><option>Bottom left</option></select><select id="sumStyle" aria-label="Scale bar style"><option>Outlined</option><option>Plain</option></select></div>
+<div class="sumPair"><select id="sumPos" aria-label="Scale bar position"><option>Bottom right</option><option>Bottom left</option></select><select id="sumStyle" aria-label="Scale bar style"><option>Outlined</option><option selected>Plain</option></select></div>
 <label class="ticked"><input id="sumLabel" type="checkbox" checked>Draw label</label>
 </details>
 <details open><summary>TOMOGRAMS</summary>

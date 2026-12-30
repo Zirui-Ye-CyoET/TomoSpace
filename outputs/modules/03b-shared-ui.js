@@ -52,16 +52,9 @@
       const y = bottom - pad;
       g.save();
       g.font = "600 " + Math.min(16, h * 0.22, w * 0.12) + "px Segoe UI, sans-serif";
-      if(screen)g.font="600 "+Math.min(13,h*.22,w*.12)+"px Consolas, monospace";
       g.textAlign = "right";
       g.textBaseline = "bottom";
       const thick = Math.min(4, h * 0.06);
-      if(screen){
-        const width=Math.max(length,showText?Math.min(w-2*pad,g.measureText(lbl).width):0);
-        const height=thick+(showText?Math.ceil(parseFloat(g.font.split(' ')[1]))+4:0);
-        g.beginPath();g.roundRect(right-width-6,y-height-4,width+12,height+8,7);
-        g.fillStyle="rgba(9,15,24,.72)";g.fill();
-      }
       g.strokeStyle = "#000";
       g.lineWidth = 3;
       g.lineJoin = "round";
