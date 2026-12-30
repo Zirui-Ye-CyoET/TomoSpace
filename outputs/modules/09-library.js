@@ -112,16 +112,94 @@ async function flushRecords() {
   }
   await pendingRecordSave;
 }
+const sessionTagHistory = new Set();
+function recordSessionTags(tags) {
+  if (!Array.isArray(tags)) return;
+  for (const tag of tags) {
+    const clean = String(tag || "").trim();
+    if (clean) sessionTagHistory.add(clean);
+  }
+}
+function collectSessionTags() {
+  const out = new Map();
+  const add = (tag) => {
+    const clean = String(tag || "").trim();
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    if (!out.has(key)) out.set(key, clean);
+  };
+  for (const tag of sessionTagHistory) add(tag);
+  for (const t of tomos) for (const tag of t.tags || []) add(tag);
+  return [...out.values()];
+}
+function hideTagSuggestions() {
+  const pop = $("#rvTagSuggest");
+  if (pop) {
+    pop.hidden = true;
+    pop.replaceChildren();
+  }
+}
+function renderTagSuggestions() {
+  const input = $("#rvTags"), pop = $("#rvTagSuggest");
+  if (!input || !pop) return;
+  const t = tomos[browsing];
+  if (!t) { hideTagSuggestions(); return; }
+  const all = collectSessionTags();
+  if (!all.length) { hideTagSuggestions(); return; }
+  const raw = input.value || "";
+  const parts = raw.split(",");
+  const fragment = (parts.at(-1) || "").trim().toLowerCase();
+  const existing = new Set(Runtime.parseTags(raw).map((x) => x.toLowerCase()));
+  const candidates = all.filter((tag) => {
+    const low = tag.toLowerCase();
+    if (existing.has(low)) return false;
+    return !fragment || low.includes(fragment);
+  });
+  if (!candidates.length) { hideTagSuggestions(); return; }
+  pop.replaceChildren();
+  for (const tag of candidates.slice(0, 24)) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("role", "option");
+    btn.textContent = "+ " + tag;
+    btn.onmousedown = (ev) => {
+      ev.preventDefault();
+      const curParts = (input.value || "").split(",").map((s) => s.trim()).filter(Boolean);
+      const trailing = (input.value || "").split(",").at(-1).trim();
+      if (trailing && !existing.has(trailing.toLowerCase()) && curParts.length && curParts.at(-1) === trailing) {
+        curParts.pop();
+      }
+      if (!curParts.some((x) => x.toLowerCase() === tag.toLowerCase())) curParts.push(tag);
+      input.value = curParts.join(", ") + ", ";
+      t.tags = Runtime.parseTags(input.value);
+      recordSessionTags(t.tags);
+      touchProject();
+      syncRecord(t);
+      renderTagSuggestions();
+      input.focus();
+    };
+    pop.append(btn);
+  }
+  pop.hidden = false;
+}
+$("#rvTags").onfocus = () => renderTagSuggestions();
+$("#rvTags").onclick = () => renderTagSuggestions();
+$("#rvTags").onblur = () => setTimeout(() => {
+  if (document.activeElement !== $("#rvTags")) hideTagSuggestions();
+}, 120);
 $("#rvTags").oninput = (e) => {
   const t = tomos[browsing];
   if (!t) return;
   t.tags = Runtime.parseTags(e.target.value);
+  recordSessionTags(t.tags);
   touchProject();
   syncRecord(t);
+  renderTagSuggestions();
 };
 $("#rvTags").onkeydown = (e) => {
   e.stopPropagation();
-  if (e.key === "Enter") e.target.blur();
+  if (e.key === "Escape") { hideTagSuggestions(); e.target.blur(); return; }
+  if (e.key === "Enter") { hideTagSuggestions(); e.target.blur(); }
 };
 const libQ = [...qcChoices, ["grade", "Grade", ["Good", "Medium", "Bad"]]];
 for (const [key, title, options] of libQ) {
@@ -462,6 +540,7 @@ async function refreshLibrary() {
   libRows = libraryDesktop ? await catalogCall("list", {}) : [];
   const byId = new Map(libRows.map((r) => [r.id, r]));
   tomos.forEach((t, i) => {
+    if (t.inGallery === false) return;
     const record =
       catalogRoots.get(t) === directoryKey && byId.get(t.library?.id);
     if (record) {
@@ -567,7 +646,7 @@ $("#libFolder").onclick = libRun(async () => {
   const previous = directoryKey;
   await browse();
   if (previous === directoryKey) return;
-  await registerSources(tomos);
+  await registerSources(tomos.filter((t) => t.inGallery !== false));
   await refreshLibrary();
 });
 $("#libAll").onchange = (e) => {

@@ -9,7 +9,7 @@ PYTHON="${TOMOSPACE_PYTHON:-python3}"
 }
 command -v openssl >/dev/null
 if [ "$(id -u)" = 0 ]; then echo "Install as your personal account." >&2; exit 1; fi
-dest="$HOME/.local/lib/tomospace-web-0.9.7e"
+dest="$HOME/.local/lib/tomospace-web-0.9.7f"
 cmd="$HOME/.local/bin/tomospace"
 mkdir -p "$HOME/.local/bin" "$HOME/.local/lib"
 mkdir -p "$HOME/.local/share/tomospace-097e"
@@ -18,7 +18,8 @@ install -m 600 tomospace-web.sbatch "$HOME/.local/share/tomospace-097e/job.sbatc
 if [ -L "$cmd" ] || { [ -e "$cmd" ] && ! grep -qx '# TomoSpace managed command' "$cmd"; }; then
   echo "Existing command left unchanged: $cmd" >&2; exit 1
 fi
-mkdir "$dest"
+mkdir -p "$dest"
+rm -rf "$dest/app"
 cp -R app "$dest/"
 sh "$dest/app/build-ray.sh" "$dest/app"
 "$PYTHON" -I - "$dest" "$cmd" <<'PY'

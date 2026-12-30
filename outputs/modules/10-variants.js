@@ -466,11 +466,21 @@ async function removeStartRows() {
       document.documentElement.classList.remove("hasTomo");
       $("#controls").hidden = true;
     }
+    const catalogIds = gone
+      .filter((t) => t.library?.id && catalogRoots.get(t) === directoryKey)
+      .map((t) => t.library.id);
+    let delRes = null;
+    if (libraryDesktop && catalogIds.length) {
+      try { delRes = await catalogCall("delete", { ids: catalogIds }); } catch {}
+    }
     for (const t of gone) {
       tomos.splice(tomos.indexOf(t), 1);
       changes.delete(t);
       startSelection.delete(t);
       for (const x of family(t).values()) discardOriginal(x);
+    }
+    if (typeof libraryDialog !== "undefined" && libraryDialog?.open && typeof refreshLibrary === "function") {
+      try { await refreshLibrary(); } catch {}
     }
     applyingStart = false;
     binEdited = false;
@@ -489,6 +499,9 @@ async function removeStartRows() {
         await warmTask;
       }
       if(history !== appState.project.deletionHistory(directoryKey)) return;
+      if (libraryDesktop && delRes?.rows?.length) {
+        try { await catalogCall("restore_deleted", { rows: delRes.rows }); } catch {}
+      }
       for (const t of gone) {
         if (!tomos.includes(t)) {
           tomos.splice(Math.min(snapshot.indexOf(t), tomos.length), 0, t);
@@ -511,6 +524,103 @@ async function removeStartRows() {
     applyingStart = false;
   }
 }
+
+
+async function removeGallerySelected() {
+  if (
+    !projectAllowed() ||
+    projectBusy ||
+    applyingStart ||
+    importPending ||
+    mdocBusy ||
+    opening
+  )
+    return;
+  const gone = tomos.filter((t) => t.selected && tomoLane(t) === "active");
+  if (!gone.length) return;
+  const snapshot = tomos.slice(),
+    drafts = new Map(changes);
+  applyingStart = true;
+  try {
+    if (warming) {
+      warmAbort.abort();
+      await warmTask;
+    }
+    if (gone.includes(currentTomo)) {
+      if (dirtyModel) {
+        await flushModel();
+        if (dirtyModel) throw Error("Save the current model first");
+      }
+      rememberTomo();
+      if (modOn) modelMode(false);
+      if (oblique.on) slicerMode(false);
+      if (measuring) measureMode(false);
+      resetAutosave();
+      releaseRenderers();
+      currentTomo = null;
+      volume = null;
+      modSource = undefined;
+      document.documentElement.classList.remove("hasTomo");
+      $("#controls").hidden = true;
+    }
+    const catalogIds = gone
+      .filter((t) => t.library?.id && catalogRoots.get(t) === directoryKey)
+      .map((t) => t.library.id);
+    let delRes = null;
+    if (libraryDesktop && catalogIds.length) {
+      try { delRes = await catalogCall("delete", { ids: catalogIds }); } catch {}
+    }
+    for (const t of gone) {
+      const idx = tomos.indexOf(t);
+      if (idx >= 0) tomos.splice(idx, 1);
+      changes.delete(t);
+      startSelection.delete(t);
+      for (const x of family(t).values()) discardOriginal(x);
+    }
+    applyingStart = false;
+    galleryAnchor = null;
+    startAnchor = null;
+    gridXY.replaceChildren();
+    listTomos();
+    if (tomos.length) showGallery();
+    else openStart();
+    if (typeof libraryDialog !== "undefined" && libraryDialog?.open && typeof refreshLibrary === "function") {
+      try { await refreshLibrary(); } catch {}
+    }
+    touchProject();
+    qualityControls();
+    const history = appState.project.deletionHistory(directoryKey);
+    const undoFn = async () => {
+      if (warming) {
+        warmAbort.abort();
+        await warmTask;
+      }
+      if (history !== appState.project.deletionHistory(directoryKey)) return;
+      if (libraryDesktop && delRes?.rows?.length) {
+        try { await catalogCall("restore_deleted", { rows: delRes.rows }); } catch {}
+      }
+      for (const t of gone) {
+        if (!tomos.includes(t)) {
+          tomos.splice(Math.min(snapshot.indexOf(t), tomos.length), 0, t);
+        }
+        t.selected = true;
+        if (drafts.has(t)) changes.set(t, drafts.get(t));
+      }
+      listTomos();
+      showGallery();
+      scheduleOriginal();
+      touchProject();
+      if ($("#batchNote")) $("#batchNote").textContent = "Restored " + gone.length + " tomogram" + (gone.length > 1 ? "s" : "");
+    };
+    if ($("#batchNote")) $("#batchNote").textContent = gone.length + " removed · Ctrl+Z to undo · Files kept";
+    appState.project.rememberDeletion(directoryKey, "gallery", undoFn);
+  } catch (err) {
+    if ($("#batchNote")) $("#batchNote").textContent = err.message;
+  } finally {
+    applyingStart = false;
+  }
+}
+if ($("#galleryDelete")) $("#galleryDelete").onclick = () => removeGallerySelected();
 
 // Derived annotations retain the exact generating grid. Only the display copies
 // below use bounded boxes or nearest-neighbour labels on the source lattice.

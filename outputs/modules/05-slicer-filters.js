@@ -539,7 +539,7 @@ function* sampleSlice(v,preview,native=false){
  const dx=w/W,dy=h/H
  if(volume?.streaming&&volume.entry&&local?.key){
   const fastMode=interactive||preview
-  const cap=fastMode?512:1800
+  const cap=fastMode?384:1800
   const scaleCap=Math.min(1,cap/Math.max(1,W,H))
   const reqW=Math.min(1800,Math.max(1,Math.round(W*scaleCap))),reqH=Math.min(1800,Math.max(1,Math.round(H*scaleCap))),reqC=Math.min(99,Math.max(1,count))
   const rdx=w/reqW,rdy=h/reqH
@@ -997,7 +997,7 @@ function rotateView(dx,dy,dz,pose=null){
   const distance=q=>q.reduce((sum,n,i)=>sum+wrap(n-old[i])**2,0)
   if(distance(alt)<distance(next))next=alt
  }
- if(pose){pose.angles=next;queueView();return}
+ if(pose){if(typeof bumpRvWheel==='function')bumpRvWheel();pose.angles=next;queueView();return}
  const point=cursorXYZ(v)
  v.angles=next
  v.pivot=point.map((p,i)=>p-c[i]*v.offset)
@@ -1627,10 +1627,18 @@ function restoreTomo(state){
 function entryFile(...args){return features.gallery.entryFile(...args)}
 const gallery=$('#gallery'),gridXY=$('#galleryGrid'),viewXY=$('#viewXY')
 let browsing=-1,enterTime=null,opening=false,gridScroll=0
+function formatGalleryLabel(text,maxLen=24){
+ const s=String(text||'')
+ if(s.length<=maxLen)return s
+ const keepTail=Math.min(11,Math.max(8,Math.floor(maxLen*0.46)))
+ const keepHead=Math.max(6,maxLen-keepTail-1)
+ return s.slice(0,keepHead)+'…'+s.slice(-keepTail)
+}
 function galleryTitle(el,i,indices=null){
  const entry=tomos[i],name=document.createElement('span')
  const altName=entry.auxVariant?entry.auxVariant.name:(entry.variant?entry.variant.name:'')
- name.textContent=altName||entry.name
+ const rawLabel=altName||entry.name
+ name.textContent=indices===null?formatGalleryLabel(rawLabel,24):rawLabel
  el.title=altName||entry.label||entry.name
  el.classList.toggle('altVol',!!altName)
  el.replaceChildren(name)
@@ -1740,8 +1748,12 @@ function reviewVolume(s,c,side=false){
  const spacing=startSpacing(tomos[browsing])
  const units=spacing?.every(x=>x>0)?spacing:[1,1,1]
  const dims=s.shape.map((x,i)=>units[i]*x)
- const W=side?520:Math.min(850,Math.max(320,$('#reviewStage').clientWidth))
- const H=side?clamp(Math.round(W*dims[2]/dims[0]),65,300):Math.max(200,$('#reviewStage').clientHeight)
+ const interactive3d=!side&&(!!orbit||(typeof orbitActive!=='undefined'&&orbitActive))
+ const baseW=side?520:Math.min(768,Math.max(320,$('#reviewStage').clientWidth))
+ const baseH=side?clamp(Math.round(baseW*dims[2]/dims[0]),65,300):Math.min(768,Math.max(200,$('#reviewStage').clientHeight))
+ const cpuShrink=!s.remote&&!reviewRay&&interactive3d?Math.min(1,240/Math.max(baseW,baseH)):1
+ const W=Math.max(1,Math.round(baseW*cpuShrink))
+ const H=Math.max(1,Math.round(baseH*cpuShrink))
  if(c.width!==W)c.width=W
  if(c.height!==H)c.height=H
  const m=side?W/dims[0]:Math.min(W,H)/Math.max(...dims)*.9*reviewZoom()
@@ -1749,7 +1761,7 @@ function reviewVolume(s,c,side=false){
  const scale=side?[units[0],units[1],H/m/s.shape[2]]:units
  const pan=[0,0]
  if(!side)slabCamera={s,u,down,m,dims,W,H}
- if(s.remote)return paintServerRay(s,c,u,down,n,W,H,m,scale,dims,settings)
+ if(s.remote)return paintServerRay(s,c,u,down,n,W,H,m,scale,dims,settings,interactive3d)
  try{
   if(reviewRay===undefined)reviewRay=makeRayRenderer(true)
   if(reviewRay){

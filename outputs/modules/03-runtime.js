@@ -116,7 +116,8 @@ var Runtime = (function(exports) {
       return this.deletions;
     }
     rememberDeletion(directory, scope, value) {
-      const stack = this.deletionHistory(directory)[scope];
+      const hist = this.deletionHistory(directory);
+      const stack = (hist[scope] ??= []);
       stack.push(value);
       if (stack.length > 20) stack.shift();
     }

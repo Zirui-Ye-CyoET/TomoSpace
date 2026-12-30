@@ -90,11 +90,16 @@ function setDepth(n){
  s.position[k]=clamp(n,0,s.shape[k]-1)
  queueView()
 }
-let rvWheelActive=false,rvWheelTimer=0
+let rvWheelActive=false,rvWheelTimer=0,orbitActive=false,orbitSettleTimer=0
 function bumpRvWheel(){
  rvWheelActive=true
  clearTimeout(rvWheelTimer)
- rvWheelTimer=setTimeout(()=>{rvWheelActive=false;if(browsing>=0&&viewMode===4)queueView()},120)
+ rvWheelTimer=setTimeout(()=>{rvWheelActive=false;if(browsing>=0&&viewMode===4)queueView()},140)
+}
+function bumpOrbit(){
+ orbitActive=true
+ clearTimeout(orbitSettleTimer)
+ orbitSettleTimer=setTimeout(()=>{orbitActive=false;if(browsing>=0&&viewMode===3)queueView()},160)
 }
 depthBar.oninput=()=>{
  cineStop()
@@ -102,7 +107,7 @@ depthBar.oninput=()=>{
  else setDepth(depthBar.valueAsNumber)
 }
 $('#reviewStage').onwheel=depthBar.onwheel=e=>{
- if(viewMode===3||e.ctrlKey||e.metaKey){e.preventDefault();zoomReview(-Math.sign(e.deltaY));return}
+ if(viewMode===3||e.ctrlKey||e.metaKey){e.preventDefault();if(viewMode===3)bumpOrbit();zoomReview(-Math.sign(e.deltaY));return}
  if(viewMode===4&&tomos[browsing]?.stack){e.preventDefault();bumpRvWheel();rvWheel(e);return}
  e.preventDefault()
  const s=tomos[browsing]?.stack
@@ -117,7 +122,7 @@ viewXY.onpointerdown=e=>{
  viewXY.setPointerCapture(e.pointerId)
  const hit=pickGuide(e)
  if(hit&&Math.hypot(...hit.dz)>.0001){guideDrag={...hit,start:guidePoint(e)};return}
- orbit=[e.clientX,e.clientY]
+ orbit=[e.clientX,e.clientY];orbitActive=true;clearTimeout(orbitSettleTimer)
 }
 viewXY.onpointermove=e=>{
  if(viewMode===4)return rvMove(e)
@@ -129,9 +134,14 @@ viewXY.onpointermove=e=>{
  if(!orbit||!viewXY.hasPointerCapture(e.pointerId))return
  const s=tomos[browsing].stack
  s.angles[0]+=(e.clientY-orbit[1])*.4;s.angles[1]+=(e.clientX-orbit[0])*.4
- orbit=[e.clientX,e.clientY];queueView()
+ orbit=[e.clientX,e.clientY];orbitActive=true;queueView()
 }
-viewXY.onlostpointercapture=()=>{guideDrag=orbit=rvDrag=null}
+viewXY.onlostpointercapture=()=>{
+ const wasOrbit=!!orbit||orbitActive
+ const wasRvDrag=!!rvDrag
+ guideDrag=orbit=rvDrag=null;orbitActive=false
+ if((wasOrbit&&viewMode===3)||(wasRvDrag&&viewMode===4))queueView()
+}
 window.addEventListener('resize',()=>{if(browsing>=0)queueView()})
 function middleFile(...args){return features.gallery.middleFile(...args)}
 function prepareMiddle(...args){return features.gallery.prepareMiddle(...args)}
@@ -496,7 +506,7 @@ async function applyDirectory(){
  $('#projectReceipt').textContent=$('#qcReceipt').textContent=''
  chosen=null;offline=false;local.path=result.path;directoryKey=result.key;setDestination()
  $('#startPath').value=local.path
- await registerSources(tomos)
+ await registerSources(tomos.filter(t=>t.inGallery!==false))
  if(modSource===volume)changedModel()
 }
 const linkStatus=$('#linkStatus')
@@ -570,7 +580,9 @@ async function confirmStart(){
  $('#galleryTop').inert=$('#startPage').inert=$('#startFooter').inert=true
  try{
   await applyDirectory()
-  await registerSources(tomos)
+  const galleryEntries=tomos.filter(t=>tomoLane(t)!=='standby')
+  for(const t of galleryEntries)t.inGallery=true
+  await registerSources(galleryEntries,importTarget||{})
   linkStatus.title=linkStatus.textContent=''
   if([...changes.values()].some(d=>d.target||d.restore)){
    startMessage.textContent='Preparing volumes…'
@@ -651,6 +663,7 @@ function syncGallerySelection(){
   tile.disabled=!tile.entry.cover
  }
  $('#gallerySelected').textContent=count+' selected'
+ const delBtn=$('#galleryDelete');if(delBtn)delBtn.disabled=!count
  $('#viewTab').disabled=!chosenViews().length
  const sendBtn=$('#triageSummary')
  if(sendBtn){sendBtn.textContent=count?'Send to Summary ('+count+')':'Send to Summary';sendBtn.disabled=!count}
@@ -790,14 +803,17 @@ function showGallery(){
  gridXY.scrollTop=gridScroll
  gridXY.children[focus]?.scrollIntoView({block:'nearest'})
 }
-let restoredView=null
+let restoredView=null,viewSwitchToken=0
 async function showXY(i){
+ const token=++viewSwitchToken
  const tile=gridXY.children[i]
  if(tile?.pendingVersion)await tile.pendingVersion
+ if(token!==viewSwitchToken)return
  const list=chosenViews(),pos=list.indexOf(i)
  if(pos<0||opening||switching)return
  const st=tomos[i].stack
- if(browsing!==i)visitVolume(tomos[i])
+ const switched=browsing!==i
+ if(switched)visitVolume(tomos[i])
  const first=browsing<0
  if(first&&rvRotateOn)$('#rvRotate').click()
  if(first)gridScroll=gridXY.scrollTop
@@ -810,11 +826,27 @@ async function showXY(i){
  viewXY.hidden=$('#goNavigate').disabled=$('#viewTools').hidden=!ready
  $('#reviewDock').hidden=$('#reviewPanel').hidden=$('#rvMarks').hidden=!ready
  if(!ready)return
- reviewInit(tomos[i])
+ // Always reset zoom and pan to Fit when entering or switching tomograms in View (Slicer/XY/XZ/YZ/3D).
+ if(switched){
+  const rv=reviewOf(tomos[i])
+  rv.magnification=1
+  if(rv.pose){rv.pose.zoom=1;rv.pose.pan=[0,0]}
+ }
+ reviewInit(tomos[i],true)
  chooseView(first?([0,1,2,3,4].includes(restoredView?.mode)?restoredView.mode:(st.remote?0:4)):viewMode)
  if(first&&restoredView?.rotate&&!rvRotateOn)$('#rvRotate').click()
  restoredView=null
- cancelAnimationFrame(viewFrame);paintView();scheduleOriginal()
+ // Defer secondary profile/slab/original work past first paint to eliminate switching lag.
+ setTimeout(()=>{
+  if(token!==viewSwitchToken||browsing!==i||!gallery.open)return
+  const t=tomos[i]
+  if(!t?.stack)return
+  const r=reviewOf(t)
+  if(!t.qProfile&&!t.stack.remote)t.qProfile=t.stack.rawProfile||reviewProfile(t.stack)
+  if(t.stack.remote)prepareSide(t)
+  if(!r.slab)autoSlab(t)
+  drawReviewSlab();rvList();scheduleOriginal()
+ },40)
 }
 function closeGallery(){
  if(appState.project.pending?.startFirst)return
@@ -991,6 +1023,7 @@ function focusReviewAxis(i){
 function changeReviewAxis(i,value){
  const pose=reviewNow().pose,bar=$('#rv'+'XYZP'[i])
  focusReviewAxis(i)
+ bumpRvWheel()
  value=clamp(value,+bar.min,+bar.max)
  if(i===3)pose.offset=value
  else pose.angles[i]=value
@@ -1007,7 +1040,8 @@ for(const [i,axis] of [...'XYZP'].entries()){
  $('#rvAxes').append(row)
  bar.onfocus=num.onfocus=()=>focusReviewAxis(i)
  bar.oninput=num.oninput=e=>{if(Number.isFinite(e.target.valueAsNumber))changeReviewAxis(i,e.target.valueAsNumber)}
- num.onblur=()=>queueView()
+ bar.onchange=()=>{rvWheelActive=false;clearTimeout(rvWheelTimer);if(browsing>=0&&viewMode===4)queueView()}
+ num.onblur=()=>{rvWheelActive=false;clearTimeout(rvWheelTimer);queueView()}
  row.addEventListener('wheel',e=>{e.stopImmediatePropagation();e.preventDefault();nudgeReview(i,-Math.sign(e.deltaY)*(e.shiftKey?.01:1))},{capture:true,passive:false})
  row.ondblclick=()=>nudgeReview(i,null)
  moveSlider(bar,null)
@@ -1102,21 +1136,28 @@ function reviewOf(...args){return features.review.reviewOf(...args)}
 const reviewNow=()=>reviewOf(tomos[browsing])
 let rvFrame=null,rvDrag=null,rvBusy=false
 const rvRound=n=>+n.toFixed(3)
-function reviewInit(t){
+function reviewInit(t,deferHeavy=false){
  rapidIndex=-1;rapidHighlight()
  const r=reviewOf(t)
  editReview=null
  $('#rvTags').value=(t.tags||[]).join(', ')
+ if(typeof recordSessionTags==='function')recordSessionTags(t.tags)
+ if(typeof hideTagSuggestions==='function')hideTagSuggestions()
  $('#rvNote').value=r.note||''
  initReviewImage()
  $('#rvContrast').value=r.contrast??1
  $('#rvStatus').textContent=''
  reviewGrade()
- if(!t.qProfile&&!t.stack.remote)t.qProfile=t.stack.rawProfile||reviewProfile(t.stack)
- if(t.stack.remote)prepareSide(t)
- if(!r.slab)autoSlab(t)
- if(!t.qProfile){$('#rvLo').value=$('#rvHi').value=''}
- drawReviewSlab();rvList();alignHint()
+ if(!deferHeavy){
+  if(!t.qProfile&&!t.stack.remote)t.qProfile=t.stack.rawProfile||reviewProfile(t.stack)
+  if(t.stack.remote)prepareSide(t)
+  if(!r.slab)autoSlab(t)
+  if(!t.qProfile){$('#rvLo').value=$('#rvHi').value=''}
+  drawReviewSlab();rvList()
+ }else{
+  if(!t.qProfile){$('#rvLo').value=$('#rvHi').value=''}
+ }
+ alignHint()
 }
 function rvRender(s){
  const t=tomos[browsing],pose=reviewNow().pose,[w,h,d]=s.shape
@@ -1133,7 +1174,7 @@ function rvRender(s){
  const center=pose.pivot.map((a,i)=>a+pose.offset*n[i]+pose.pan[0]*u[i]+pose.pan[1]*v[i])
  const stage=$('#reviewStage'),aspect=w/h,width=Math.max(1,Math.min(stage.clientWidth,stage.clientHeight*aspect))
  const interactive=!!rvDrag||!!rvWheelActive
- const maxDim=interactive?512:(quality()==="Original"?1800:1024)
+ const maxDim=interactive?384:(quality()==="Original"?1800:1024)
  const scale=Math.min(pose.zoom,quality()==="Original"&&!interactive?1:Math.max(1,width*devicePixelRatio)/w,maxDim/Math.max(w,h))
  const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale))
  const fx=w/W/pose.zoom,fy=h/H/pose.zoom,cx=W/2-.5+(w%2?0:.5/fx),cy=H/2-.5-(h%2?0:.5/fy)
@@ -1163,7 +1204,7 @@ function rvRender(s){
    native=out
   }
  }
- if(!native&&!isAxisAlignedXY)native=!full&&s.remote&&refineSection(s,rvFrame,count)
+ if(!native&&!isAxisAlignedXY)native=!full&&s.remote&&refineSection(s,rvFrame,count,interactive)
  qualityLabel(s,native)
  if(!native&&s.remote&&!full){
   const mc=$('#rvMarks');if(mc.width!==W)mc.width=W;if(mc.height!==H)mc.height=H
@@ -1743,9 +1784,13 @@ async function appendTomos(entries,target){
  if(switching||applyingStart)throw Error('Finish the active operation and retry this batch.')
  const inStart=gallery.open&&!$('#startPage').hidden
  if(warming&&warmAbort.signal.aborted)await warmTask
- for(const t of entries)t.originalName??=t.name
+ for(const t of entries){
+  t.originalName??=t.name
+  if(inStart)t.inGallery=false
+  else if(t.inGallery===undefined)t.inGallery=true
+ }
  const dir=directoryKey,project=appState.project.id
- await registerSources(entries,inStart&&target?target:{})
+ if(!inStart)await registerSources(entries,target||{})
  if(dir!==directoryKey||project!==appState.project.id)throw Error('Workspace changed. Check the original Library.')
  if(warming&&warmAbort.signal.aborted)await warmTask
  const offset=tomos.length
@@ -1823,6 +1868,7 @@ async function switchTomo(entry,navigate=false,progress=null){
   tomoNote.textContent='Finish the current operation first';listTomos();return false
  }
  const keepModel=modOn&&!navigate
+ if(typeof oblique!=='undefined'){oblique._obCtrl?.abort();oblique._obInFlight=false;oblique._obPending=null}
  switching=true;$('#voxel').disabled=$('#open').disabled=true
  $('main').inert=$('header').inert=true
  tomoNote.textContent='Loading · '+entry.name

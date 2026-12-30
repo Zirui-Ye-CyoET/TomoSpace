@@ -31,7 +31,7 @@ for name in sbatch squeue openssl sha256sum tar; do command -v "$name" >/dev/nul
 active=$(squeue -h -u "$user" -n tomospace -o '%i %T %N')
 if [[ -n "$active" ]]; then echo "Existing job: $active. Save your work and stop the job before upgrading."; exit 0; fi
 unset PYTHONHOME PYTHONPATH
-echo 'TomoSpace 0.9.7e | Personal Web'
+echo 'TomoSpace 0.9.7f | Personal Web'
 echo "[1/4] Verifying installation files"
 tmp=$(mktemp -d "$base/unpack.XXXXXX")
 trap '"$py" -I -c "import sys,shutil;shutil.rmtree(sys.argv[1],ignore_errors=True)" "$tmp"' EXIT
@@ -52,8 +52,8 @@ else
     "$TOMOSPACE_PYTHON" -I -m pip --isolated install --disable-pip-version-check --only-binary=:all: --timeout 20 --retries 1 numpy scipy 'aiohttp>=3.12,<4'
 fi
 echo "[3/4] Installing and configuring HTTPS"
-dest="$HOME/.local/lib/tomospace-web-0.9.7e"
-if [[ ! -d "$dest" ]]; then bash "$tmp/install-web.sh"; fi
+dest="$HOME/.local/lib/tomospace-web-0.9.7f"
+bash "$tmp/install-web.sh"
 grep -Fq "$dest/app/tomospace" "$cli" || die "Unexpected launcher. Existing installation retained."
 "$cli" serve --help >/dev/null
 conf="$HOME/.config/tomospace-web/service.json"

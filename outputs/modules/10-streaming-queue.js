@@ -134,7 +134,7 @@ async function getPlane(t, mode, pos, signal, format="display") {
   return plane;
 }
 let detailJob = null;
-function refineSection(s, frame, count) {
+function refineSection(s, frame, count, interactive = false) {
   const t = tomos[browsing],
     { W: w, H: h, point, u, v, n, fx, fy } = frame;
   const basis = point(0, 0).map((p, i) => [u[i] * fx, -v[i] * fy, n[i], p]);
@@ -143,7 +143,7 @@ function refineSection(s, frame, count) {
     stamp: t.stamp,
     axis: "oblique",
     pos: null,
-    quality: quality()==="Original"?"float":"display8",
+    quality: interactive ? "display8" : (quality()==="Original"?"float":"display8"),
     radius: 0,
     basis,
     w,
@@ -300,27 +300,41 @@ function prepareSide(t){
   },350);
 }
 let serverRay=null;
-function paintServerRay(s,c,u,down,n,W,H,m,scale,dims,settings){
-  const t=tomos[browsing], k=Math.min(1,2048/Math.max(W,H)), extent=Math.hypot(...dims);
+function paintServerRay(s,c,u,down,n,W,H,m,scale,dims,settings,interactive=false){
+  const t=tomos[browsing], extent=Math.hypot(...dims);
+  const sameTomo=serverRay?.tomo===t;
+  const hasFrame=sameTomo&&!!serverRay?.lastValue;
+  const fastMode=interactive||!hasFrame;
+  const cap=fastMode?320:768;
+  const k=Math.min(1,cap/Math.max(1,W,H));
   const spec={index:t.index,stamp:t.stamp,axis:"projection",quality:"display",pos:null,radius:0,
     dims,method:$("#rayMethod").value,w:Math.max(1,Math.round(W*k)),h:Math.max(1,Math.round(H*k)),
     camera:u.map((a,i)=>[a*W/m,down[i]*H/m,n[i]*extent].map(x=>x/(scale[i]*s.shape[i]))),
     window:[settings.low,settings.high,settings.opacity,+settings.invert]};
   const id=JSON.stringify(spec);
-  if(serverRay?.id===id){
-    if(!serverRay.value)return false;
+  if(serverRay?.id===id&&serverRay.value){
     c.getContext("2d").drawImage(serverRay.value,0,0,W,H);
     return true;
   }
-  serverRay?.controller.abort();
-  const job=serverRay={id,spec,controller:new AbortController()};
-  setTimeout(async()=>{
-    if(job!==serverRay||viewMode!==3)return;
+  const prevCanvas=hasFrame?serverRay.lastValue:null;
+  if(prevCanvas){
+    const g=c.getContext("2d");
+    g.imageSmoothingEnabled=true;
+    g.drawImage(prevCanvas,0,0,W,H);
+  }
+  if(serverRay?.inFlight&&sameTomo){
+    serverRay.pending={id,spec,fastMode,interactive};
+    return !!prevCanvas;
+  }
+  if(!sameTomo)serverRay?.controller?.abort();
+  const runRay=async(reqId,reqSpec,reqFast,reqInteractive)=>{
+    const ctrl=new AbortController();
+    const job=serverRay={id:reqId,spec:reqSpec,tomo:t,controller:ctrl,inFlight:true,value:null,lastValue:prevCanvas||serverRay?.lastValue||null,pending:null,renderer:serverRay?.renderer||""};
     try{
-      const res=await new window.VolumeAPI(local.key).slice(spec,job.controller.signal);
+      const res=await new window.VolumeAPI(local.key).slice(reqSpec,ctrl.signal);
       const {w,h,grid,renderer}=JSON.parse(res.headers.get("X-Plane"));
       const pixels=new Uint8Array(await res.arrayBuffer());
-      if(job!==serverRay||t!==tomos[browsing])return;
+      if(job!==serverRay||t!==tomos[browsing]||viewMode!==3){job.inFlight=false;return;}
       const canvas=document.createElement("canvas");
       canvas.width=w;canvas.height=h;
       const im=new ImageData(w,h);
@@ -330,11 +344,28 @@ function paintServerRay(s,c,u,down,n,W,H,m,scale,dims,settings){
       }
       canvas.getContext("2d").putImageData(im,0,0);
       s.projection={w:grid[0],h:grid[1],d:grid[2]};
-      job.renderer=renderer;job.value=canvas;
+      job.renderer=renderer;job.value=canvas;job.lastValue=canvas;job.inFlight=false;
       queueView();
-    }catch(e){if(e?.name==="AbortError"||job!==serverRay)return;serverRay=null;$("#galleryMessage").textContent=e.message}
-  },25);
-  return false;
+      if(job.pending){
+        const next=job.pending;job.pending=null;
+        if(next.id!==job.id&&tomos[browsing]===t&&viewMode===3)runRay(next.id,next.spec,next.fastMode,next.interactive);
+      }else if(reqFast&&!reqInteractive&&tomos[browsing]===t&&viewMode===3){
+        // Automatically refine the fast initial preview to full crisp resolution.
+        setTimeout(()=>{if(tomos[browsing]===t&&viewMode===3&&!orbit&&!(typeof orbitActive!=='undefined'&&orbitActive))queueView();},30);
+      }
+    }catch(e){
+      job.inFlight=false;
+      if(e?.name==="AbortError"||job!==serverRay)return;
+      if(job.pending){
+        const next=job.pending;job.pending=null;
+        runRay(next.id,next.spec,next.fastMode,next.interactive);
+        return;
+      }
+      serverRay=null;$("#galleryMessage").textContent=e.message;
+    }
+  };
+  runRay(id,spec,fastMode,interactive);
+  return !!prevCanvas;
 }
 
 // The project owns the queue. A view change never cancels a transfer.

@@ -1,3 +1,14 @@
+## v0.9.7f
+
+- Fix Gallery card vertical row overlap, switch card plates to 1:1 aspect ratio, and preserve distinguishing filename suffixes with middle-ellipsis formatting.
+- Optimize View 3D volume loading and orbit responsiveness with fast interactive preview, single in-flight coalescing, and automatic high-resolution settle.
+- Remove hardcoded QC tag placeholder examples, disable browser autofill on `#rvTags`, and add a session-scoped clickable tag candidate popover.
+- Optimize Slicer (X/Y/Z/P) rotation and offset responsiveness with interactive `display8` downsampling and automatic high-resolution settle on release.
+- Auto-reset pan and zoom to Fit (`1×`) across Slicer, XY, XZ, YZ, and 3D views whenever switching tomograms in View.
+- Reduce tomogram-switching stutter by aborting stale stream/oblique requests and deferring secondary profile/slab work past first paint.
+- Register tomograms to Library only when sent from Start to Gallery (via top menu or bottom-right button), and synchronize deletions across Start, Gallery, and Library.
+- Move the `Web · Online` status badge to the bottom-left corner so it never covers bottom-right buttons.
+
 ## v0.9.7e
 
 - Add online and offline Slurm installers, personal service controls, 8-character minimum and read-only shared data access.

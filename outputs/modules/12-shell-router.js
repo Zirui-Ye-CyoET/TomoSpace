@@ -252,7 +252,27 @@ async function deleteLibrarySelected() {
     appState.project.rememberDeletion(directoryKey, "library", { rows: delRes?.rows || [], sessionItems: removedSessionItems.reverse() });
     for (const id of idSet) libSelection.delete(id);
     if (removedSession) {
+      for (const { item } of removedSessionItems) {
+        if (typeof changes !== "undefined") changes.delete(item);
+        if (typeof startSelection !== "undefined") startSelection.delete(item);
+      }
       listTomos();
+      if (typeof gridXY !== "undefined" && gridXY) {
+        gridXY.replaceChildren();
+        if (tomos.length && typeof appendGalleryTile === "function") {
+          tomos.forEach((entry, idx) => appendGalleryTile(entry, idx));
+          if (typeof filterCards === "function") filterCards();
+        }
+        if (typeof syncGallerySelection === "function") syncGallerySelection();
+      }
+      if (typeof gallery !== "undefined" && gallery?.open) {
+        if (typeof browsing !== "undefined" && browsing >= 0 && !tomos[browsing]) {
+          if (tomos.length && typeof showGallery === "function") showGallery();
+          else if (typeof openStart === "function") openStart();
+        } else if (!$("#startPage")?.hidden && typeof refreshStart === "function") {
+          refreshStart();
+        }
+      }
       if (typeof appState !== "undefined" && appState.project) appState.project.revision++;
     }
     await refreshLibrary();
@@ -297,7 +317,24 @@ window.addEventListener("keydown", (e) => {
       deleteLibrarySelected();
     }
   }
+  if (e.key === "Delete" && page === "gallery") {
+    if (typeof removeGallerySelected === "function" && tomos.some((t) => t.selected)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      removeGallerySelected();
+    }
+  }
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.code === "KeyZ" || e.key.toLowerCase() === "z")) {
+    if (page === "gallery") {
+      const history = appState.project.deletionHistory(directoryKey);
+      if (history.gallery?.length) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const undo = history.gallery.pop();
+        if (typeof undo === "function") undo();
+      }
+      return;
+    }
     if (page !== "library" || _libDeleting) return;
     const history = appState.project.deletionHistory(directoryKey);
     if (history.library.length) {
@@ -314,7 +351,16 @@ window.addEventListener("keydown", (e) => {
           for (const { item, idx } of (batch.sessionItems || [])) {
             if (!tomos.includes(item)) tomos.splice(Math.min(idx, tomos.length), 0, item);
           }
-          if (batch.sessionItems?.length && typeof listTomos === "function") listTomos();
+          if (batch.sessionItems?.length && typeof listTomos === "function") {
+            listTomos();
+            if (typeof gridXY !== "undefined" && gridXY) {
+              gridXY.replaceChildren();
+              if (typeof appendGalleryTile === "function") tomos.forEach((entry, idx) => appendGalleryTile(entry, idx));
+              if (typeof filterCards === "function") filterCards();
+              if (typeof syncGallerySelection === "function") syncGallerySelection();
+            }
+            if (!$("#startPage")?.hidden && typeof refreshStart === "function") refreshStart();
+          }
           await refreshLibrary();
           const note = $("#libNote");
           if (note) note.textContent = "Restored " + Math.max(batch.rows?.length || 0, batch.sessionItems?.length || 0) + " item(s) to Library";
