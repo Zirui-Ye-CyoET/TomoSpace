@@ -1,0 +1,51 @@
+name: Package TomoSpace v0.9.9c
+on:
+  push:
+    branches: [release-assets/v0.9.9c]
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fc8c933c4fa699504f276fbf85ca2c0fa52eb81b
+          persist-credentials: false
+      - name: Build verified assets
+        run: |
+          python3 scripts/package.py
+          python3 scripts/build-installer.py
+          python3 - <<'PYTHON'
+          import json, urllib.request, pathlib, hashlib
+          folder = pathlib.Path("wheels")
+          folder.mkdir()
+          for line in pathlib.Path("deploy/wheels.sha256").read_text().splitlines():
+              digest, name = line.split()
+              pkg, ver = name.split("-")[:2]
+              print(pkg, ver, flush=True)
+              files = json.load(urllib.request.urlopen(f"https://pypi.org/pypi/{pkg}/{ver}/json"))["urls"]
+              u = next(f["url"] for f in files if f["filename"] == name)
+              assert u.startswith("https://files.pythonhosted.org/")
+              urllib.request.urlretrieve(u, folder/name)
+              assert hashlib.sha256((folder/name).read_bytes()).hexdigest() == digest
+          PYTHON
+          python3 scripts/build-installer.py wheels
+          cd packages
+          echo '6fd8e4faca054b7682fb82731b97000a53624e1e502e24644599ed81e93b08c5  TomoSpace-v0.9.9c-Offline-run.tar.gz
+          05c3b334186645c905394cbd49df41a88ba29c5e1bbf58899bedc468a537b15a  TomoSpace-v0.9.9c-Offline.run
+          27c2cd9f161a36bf39e6f17296d0ae1bc283e35be92715796af3a5ccb0de7e9b  TomoSpace-v0.9.9c-Online.run' >> SHA256SUMS-v0.9.9c.txt
+          echo '6fd8e4faca054b7682fb82731b97000a53624e1e502e24644599ed81e93b08c5  TomoSpace-v0.9.9c-Offline-run.tar.gz
+          05c3b334186645c905394cbd49df41a88ba29c5e1bbf58899bedc468a537b15a  TomoSpace-v0.9.9c-Offline.run
+          27c2cd9f161a36bf39e6f17296d0ae1bc283e35be92715796af3a5ccb0de7e9b  TomoSpace-v0.9.9c-Online.run
+          ae62f785303607cac9c3f661293c7aaaf6daefd89a38003c64b5ec90385d44e0  TomoSpace-v0.9.9c-Server.tar.gz
+          5bdd073b73200bcb25bf7b0af3a0aba32ec313ab6c58d4e6a8b217069113fccb  TomoSpace-v0.9.9c-Workstation.zip' | sha256sum -c -
+      - name: Attach to the matching draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh release view v0.9.9c --json isDraft,targetCommitish --jq 'select(.isDraft).targetCommitish')" = "$(git rev-parse HEAD)"
+          git archive --format=tar.gz --prefix=TomoSpace-v0.9.9c/ -o TomoSpace-v0.9.9c-source.tar.gz HEAD -- . ':!packages'
+          sha256sum guides/TomoSpace-v0.9.9c-zh.md TomoSpace-v0.9.9c-source.tar.gz | sed 's|  guides/|  |' >> packages/SHA256SUMS-v0.9.9c.txt
+          gh release upload v0.9.9c packages/TomoSpace-v0.9.9c-Offline-run.tar.gz packages/TomoSpace-v0.9.9c-*.run packages/TomoSpace-v0.9.9c-Workstation.zip packages/TomoSpace-v0.9.9c-Server.tar.gz packages/SHA256SUMS-v0.9.9c.txt guides/TomoSpace-v0.9.9c-zh.md TomoSpace-v0.9.9c-source.tar.gz
