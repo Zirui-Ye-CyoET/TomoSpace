@@ -43,7 +43,7 @@ bind=$1 host=$2 partition=$3 node=$4 port=$5 py=$6 shared=$7
 [[ "$py" == /* && -x "$py" && "$shared" == /* && -d "$shared" && -x "$shared" ]] || die 'Check the site Python and shared folder.'
 for name in sbatch squeue openssl sha256sum tar; do command -v "$name" >/dev/null || die "Missing $name"; done
 unset PYTHONHOME PYTHONPATH
-echo 'TomoSpace 0.9.9c | Personal Web'
+echo 'TomoSpace 0.9.9d | Personal Web'
 echo "[1/4] Verifying installation files"
 tmp=$(mktemp -d "$base/unpack.XXXXXX")
 trap '"$py" -I -c "import sys,shutil;shutil.rmtree(sys.argv[1],ignore_errors=True)" "$tmp"' EXIT
@@ -53,7 +53,7 @@ echo "@HASH@  $tmp/bundle.tar" | sha256sum -c -
 tar xf "$tmp/bundle.tar" -C "$tmp"
 tar xzf "$tmp/server.tar.gz" -C "$tmp"
 echo "[2/4] Preparing Python"
-venv="$base/venv-099c"
+venv="$base/venv-099d"
 export TOMOSPACE_PYTHON="$venv/bin/python"
 if [[ -d "$tmp/wheels" ]]; then
     "$py" -I -c 'import sys,platform;sys.exit(sys.version_info[:2]!=(3,12) or platform.machine()!="x86_64")' || die "Offline bundle requires x86-64 Python 3.12. Try the online installer."
@@ -64,7 +64,7 @@ else
     "$TOMOSPACE_PYTHON" -I -m pip --isolated install --disable-pip-version-check --only-binary=:all: --timeout 20 --retries 1 numpy scipy 'aiohttp>=3.12,<4'
 fi
 echo "[3/4] Installing and configuring HTTPS"
-dest="$HOME/.local/lib/tomospace-web-0.9.9c"
+dest="$HOME/.local/lib/tomospace-web-0.9.9d"
 active=$(squeue -h -u "$user" -n tomospace -o '%i %T %N')
 if [[ -n "$active" ]]; then
     if [[ $upgrade == 1 && -s "$base/job.id" ]]; then
@@ -121,7 +121,7 @@ for root in [home,shared]:
     name=str(Path(root).resolve(strict=True))
     if name=='/':sys.exit('Root filesystem is not a valid share')
     if name not in cfg['data']:cfg['data'].append(name)
-backup=f.with_name('pre-099c.json')
+backup=f.with_name('pre-099d.json')
 if not backup.exists():
     with backup.open('x') as out:out.write(f.read_text())
 with tempfile.NamedTemporaryFile(mode='w',dir=f.parent,delete=False) as out:json.dump(cfg,out)
