@@ -26,6 +26,8 @@ appState.tools.shortcut('startup',e=>{
  if(e.target.closest?.("#serverProjects,#lamella,#fastNav,.deskDialog"))return
  if(workbenchKey(e))return
  if(e.target.closest('#projectMenu'))return
+ // Let focused Start editors handle Enter before global workspace shortcuts.
+ if(e.key==='Enter'&&e.target.closest('#startTools input,#mdocRow input'))return
  if(e.target.id==='startPath'||e.target.id==='navPath')return
  if(document.getElementById('gallery').open){e.stopImmediatePropagation();galleryKeys(e)}
 },true)
