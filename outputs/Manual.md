@@ -1,4 +1,10 @@
-# TomoSpace 0.9.9d field guide
+# TomoSpace 0.9.9e field guide
+
+- Start applies voxel spacing to the session on Enter. Confirm disk writes and header restoration separately. Turn on Resample only for a new grid. Renaming changes project labels.
+- Library clears multi-date and tag logic together. Save and restore date sets in smart filters. Gallery uses one order for selection, View, Rapid QC and Send to Summary. Review progress is independent of decision.
+- Choose Linked Mask, Score map or Tomogram + Mask for thumbnail inspection. Overlay requires a matched original grid. Missing maps show an explanation. Highest contrast is a heuristic. XZ cross-section is a preview.
+- View and Navigate share filter inputs and estimates. Choose calibrated resolution or cycles per pixel. Apply commits pending edits. Reset clears filtering. The View scale panel is hidden in 3D.
+- Summary identifies source dimensions for captures. Automatic scale controls apply to center slices only. TIFF, JPEG and WebP exports keep PNG previews. Legacy TomoSpace RGB TIFF captures have a compatibility reader.
 
 - The selected object determines the inspector. Particle sets show diameter in nm and radius in voxels. X spacing is identified for anisotropic grids. A missing calibration leaves voxel editing available. Line width belongs to filaments and membranes. The 3D overview retains its existing 3 px limit.
 - Naming is under More. Use Generate Particles for a versioned handoff or Standalone samples for independent filament picks. Empty objects can change type. Existing geometry retains its type.

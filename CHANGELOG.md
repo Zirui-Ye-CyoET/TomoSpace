@@ -1,3 +1,11 @@
+## v0.9.9e · Workflow controls
+
+- Start applies voxel spacing to the session on Enter. Confirm disk writes and header restoration separately. Turn on Resample only for a new grid. Renaming changes project labels.
+- Library clears multi-date and tag logic together. Save and restore date sets in smart filters. Gallery uses one order for selection, View, Rapid QC and Send to Summary. Review progress is independent of decision.
+- Choose Linked Mask, Score map or Tomogram + Mask for thumbnail inspection. Overlay requires a matched original grid. Missing maps show an explanation. Highest contrast is a heuristic. XZ cross-section is a preview.
+- View and Navigate share filter inputs and estimates. Choose calibrated resolution or cycles per pixel. Apply commits pending edits. Reset clears filtering. The View scale panel is hidden in 3D.
+- Summary identifies source dimensions for captures. Automatic scale controls apply to center slices only. TIFF, JPEG and WebP exports keep PNG previews. Legacy TomoSpace RGB TIFF captures have a compatibility reader.
+
 ## TomoSpace v0.9.9d · Contextual properties
 
 [Chinese guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.9.9d/guides/TomoSpace-v0.9.9d-zh.md)

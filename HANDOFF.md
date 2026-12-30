@@ -1,3 +1,9 @@
+## TomoSpace v0.9.9e · Workflow controls
+
+The workflow changes are in 04/05 (filter controls and opacity binding), 06/09 (Start, View, Library, report previews), 10 (Gallery and Compare) and shell styling. No renderer kernels, scientific conversion modules or server algorithms changed. Old section indices and thumbnail aliases are migrated. A prior smart filter that omitted its date array must be saved again. Use the managed --upgrade path after saving a .tsp backup. The installer uses a new per-version runtime with the same wheel manifest and existing site configuration.
+
+Checks passed for 81 Node and 44 Python tests, the 23 checks in tests/workflow99e.cjs, display, properties99d, annotation99b and session99 with TOMO_BASELINE pointing at the previous outputs/TomoSpace.html. Use TOMO_PAGE over local HTTP and TOMO_CHROMIUM for synthetic browser tests. The installer harness accepts the previous offline installer as an optional second argument. Legacy UI scripts are being migrated from hidden controls to the current routes. Do not assume every historical browser script has passed. Verify real HPC source links, date collections and display density after rollout.
+
 ## TomoSpace v0.9.9d · Contextual properties
 
 [Chinese guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.9.9d/guides/TomoSpace-v0.9.9d-zh.md)
@@ -7,7 +13,7 @@
 - Spatial selection matches the reference kind. Cleaning Pro and crop review hide unrelated fields. Invalid filament thresholds stop the action. Segment follows brush shape, slab depth and refinement operation. Thumbnail opacity updates without rereading the mask.
 - The project format, model radius storage, renderer, coordinate conversions and server GPU defaults are unchanged. Back up your .tsp before upgrading. Verify the offline installer, then run `bash TomoSpace-v0.9.9d-Offline.run --upgrade` for a managed installation. Check the result on your own cluster.
 
-Checks for v0.9.9d covered the module build, 81 Node tests, 44 Python tests, Chromium with synthetic annotations and v0.9.9c project round trip. See docs/controls-v0.9.9d-zh.md for control coverage. Verify real cluster permissions and physical displays separately. The installer test uses simulated scheduling.
+Checks for v0.9.9d covered the module build, 81 Node tests, 44 Python tests, Chromium with synthetic annotations and v0.9.9c project round trip. See guides/controls-v0.9.9d-zh.md for control coverage. Verify real cluster permissions and physical displays separately. The installer test uses simulated scheduling.
 
 ## TomoSpace v0.9.9c · Simplified workspace
 
