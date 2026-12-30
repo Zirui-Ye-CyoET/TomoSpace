@@ -9,7 +9,7 @@ PYTHON="${TOMOSPACE_PYTHON:-python3}"
 }
 command -v openssl >/dev/null
 if [ "$(id -u)" = 0 ]; then echo "Install as your personal account." >&2; exit 1; fi
-prefix="$HOME/.local/lib/tomospace-web-0.9.9"
+prefix="$HOME/.local/lib/tomospace-web-0.9.9b"
 cmd="$HOME/.local/bin/tomospace"
 mkdir -p "$HOME/.local/bin" "$HOME/.local/lib"
 mkdir -p "$HOME/.local/share/tomospace-097e"
