@@ -13,6 +13,15 @@ chmod 700 "$base"
 exec 9>"$base/installer.lock"
 flock -n 9 || die 'Installation in progress'
 user=$(id -un)
+upgrade=0
+if [[ ${1:-} == --upgrade ]]; then
+    shift
+    upgrade=1
+    if [[ $# == 0 && -f "$base/site" ]]; then
+        mapfile -t saved <"$base/site"
+        set -- "${saved[@]}"
+    fi
+fi
 # A site file is plain data, never sourced. User rows override the default.
 if [[ $# == 0 && -f "$here/TomoSpace.site" ]]; then
     line=$(awk -v who="$user" '$1==who {print; found=1; exit} $1=="*" {fallback=$0} END{if(!found)print fallback}' "$here/TomoSpace.site")
@@ -28,10 +37,8 @@ bind=$1 host=$2 partition=$3 node=$4 port=$5 py=$6 shared=$7
 [[ "$partition" =~ ^[a-zA-Z0-9_.-]+$ && "$node" =~ ^[a-zA-Z0-9_.-]+$ && "$port" =~ ^[0-9]+$ ]] || die 'Check the site settings.'
 [[ "$py" == /* && -x "$py" && "$shared" == /* && -d "$shared" && -x "$shared" ]] || die 'Check the site Python and shared folder.'
 for name in sbatch squeue openssl sha256sum tar; do command -v "$name" >/dev/null || die "Missing $name"; done
-active=$(squeue -h -u "$user" -n tomospace -o '%i %T %N')
-if [[ -n "$active" ]]; then echo "Existing job: $active. Save your work and stop the job before upgrading."; exit 0; fi
 unset PYTHONHOME PYTHONPATH
-echo 'TomoSpace 0.9.7f | Personal Web'
+echo 'TomoSpace 0.9.7g | Personal Web'
 echo "[1/4] Verifying installation files"
 tmp=$(mktemp -d "$base/unpack.XXXXXX")
 trap '"$py" -I -c "import sys,shutil;shutil.rmtree(sys.argv[1],ignore_errors=True)" "$tmp"' EXIT
@@ -41,7 +48,7 @@ echo "@HASH@  $tmp/bundle.tar" | sha256sum -c -
 tar xf "$tmp/bundle.tar" -C "$tmp"
 tar xzf "$tmp/server.tar.gz" -C "$tmp"
 echo "[2/4] Preparing Python"
-venv="$base/venv"
+venv="$base/venv-097g"
 export TOMOSPACE_PYTHON="$venv/bin/python"
 if [[ -d "$tmp/wheels" ]]; then
     "$py" -I -c 'import sys,platform;sys.exit(sys.version_info[:2]!=(3,12) or platform.machine()!="x86_64")' || die "Offline bundle requires x86-64 Python 3.12. Try the online installer."
@@ -52,9 +59,42 @@ else
     "$TOMOSPACE_PYTHON" -I -m pip --isolated install --disable-pip-version-check --only-binary=:all: --timeout 20 --retries 1 numpy scipy 'aiohttp>=3.12,<4'
 fi
 echo "[3/4] Installing and configuring HTTPS"
-dest="$HOME/.local/lib/tomospace-web-0.9.7f"
+dest="$HOME/.local/lib/tomospace-web-0.9.7g"
+active=$(squeue -h -u "$user" -n tomospace -o '%i %T %N')
+if [[ -n "$active" ]]; then
+    if [[ $upgrade == 1 && -s "$base/job.id" ]]; then
+        jid=$(cat "$base/job.id")
+        [[ "$jid" =~ ^[0-9]+$ && "$active" != *$'\n'* && "${active%% *}" == "$jid" ]] || die "Unmanaged job. Check squeue before upgrading."
+        echo "Stopping managed job $jid"
+        "$cli" stop
+    elif [[ "$active" != *COMPLETING* ]]; then
+        die "Save your work and use --upgrade, or stop your own job first: $active"
+    fi
+    for i in {1..60}; do
+        active=$(squeue -h -u "$user" -n tomospace -o '%i %T %N')
+        [[ -n "$active" ]] || break
+        sleep 2
+    done
+    [[ -z "$active" ]] || die "Job is still stopping. Retry after it finishes."
+fi
+conf="$HOME/.config/tomospace-web/service.json"
+files=("$cli" "$base/manage" "$base/job.sbatch" "$base/site" "$conf")
+for i in "${!files[@]}"; do
+    if [[ -f "${files[i]}" && ! -L "${files[i]}" ]]; then cp -p "${files[i]}" "$tmp/save-$i"; fi
+done
+rollback(){
+    local i target
+    for i in "${!files[@]}"; do
+        target=${files[i]}
+        if [[ -f "$tmp/save-$i" ]]; then
+            cp -p "$tmp/save-$i" "$target.restore.$$" && mv -f "$target.restore.$$" "$target"
+        fi
+    done
+    echo "Upgrade failed. Existing launcher and settings restored. Check job status before restarting." >&2
+}
+trap 'code=$?; if ((code)); then rollback; fi; "$py" -I -c "import sys,shutil;shutil.rmtree(sys.argv[1],ignore_errors=True)" "$tmp"; exit "$code"' EXIT
 bash "$tmp/install-web.sh"
-grep -Fq "$dest/app/tomospace" "$cli" || die "Unexpected launcher. Existing installation retained."
+grep -Fq "$dest." "$cli" || die "Unexpected launcher. Existing installation retained."
 "$cli" serve --help >/dev/null
 conf="$HOME/.config/tomospace-web/service.json"
 if [[ ! -e $conf ]]; then
@@ -76,7 +116,7 @@ for root in [home,shared]:
     name=str(Path(root).resolve(strict=True))
     if name=='/':sys.exit('Root filesystem is not a valid share')
     if name not in cfg['data']:cfg['data'].append(name)
-backup=f.with_name('pre-097e.json')
+backup=f.with_name('pre-097g.json')
 if not backup.exists():
     with backup.open('x') as out:out.write(f.read_text())
 with tempfile.NamedTemporaryFile(mode='w',dir=f.parent,delete=False) as out:json.dump(cfg,out)

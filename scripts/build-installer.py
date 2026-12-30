@@ -28,3 +28,14 @@ header=Path('deploy/bootstrap.sh').read_bytes().replace(b'@HASH@',hashlib.sha256
 out.write_bytes(header+payload)
 out.chmod(0o755)
 print(hashlib.sha256(out.read_bytes()).hexdigest(),out.name)
+
+if kind=="Offline":
+    import gzip
+    bundle=out.with_name(out.stem+"-run.tar.gz")
+    with bundle.open("wb") as sink, gzip.GzipFile(filename="",fileobj=sink,mode="wb",mtime=0,compresslevel=0) as gz:
+        with tarfile.open(fileobj=gz,mode="w|",format=tarfile.GNU_FORMAT) as archive:
+            info=tarfile.TarInfo(out.name)
+            info.mode=0o755
+            info.size=out.stat().st_size
+            with out.open("rb") as src:archive.addfile(info,src)
+    print(hashlib.sha256(bundle.read_bytes()).hexdigest(),bundle.name)

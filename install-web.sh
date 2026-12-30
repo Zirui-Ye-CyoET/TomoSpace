@@ -9,7 +9,7 @@ PYTHON="${TOMOSPACE_PYTHON:-python3}"
 }
 command -v openssl >/dev/null
 if [ "$(id -u)" = 0 ]; then echo "Install as your personal account." >&2; exit 1; fi
-dest="$HOME/.local/lib/tomospace-web-0.9.7f"
+prefix="$HOME/.local/lib/tomospace-web-0.9.7g"
 cmd="$HOME/.local/bin/tomospace"
 mkdir -p "$HOME/.local/bin" "$HOME/.local/lib"
 mkdir -p "$HOME/.local/share/tomospace-097e"
@@ -18,8 +18,7 @@ install -m 600 tomospace-web.sbatch "$HOME/.local/share/tomospace-097e/job.sbatc
 if [ -L "$cmd" ] || { [ -e "$cmd" ] && ! grep -qx '# TomoSpace managed command' "$cmd"; }; then
   echo "Existing command left unchanged: $cmd" >&2; exit 1
 fi
-mkdir -p "$dest"
-rm -rf "$dest/app"
+dest=$(mktemp -d "$prefix.XXXXXXXX")
 cp -R app "$dest/"
 sh "$dest/app/build-ray.sh" "$dest/app"
 "$PYTHON" -I - "$dest" "$cmd" <<'PY'
@@ -28,7 +27,7 @@ import sys,shlex,os
 dest,cmd=map(Path,sys.argv[1:])
 base=shlex.join([sys.executable,'-I','-B',str(dest/'app'/'tomospace')])
 fallback=base+' --cli'
-if cmd.exists():
+if cmd.exists() and 'tomospace-web-' not in cmd.read_text():
     old=dest/'previous'
     old.write_bytes(cmd.read_bytes())
     old.chmod(0o700)
@@ -43,6 +42,8 @@ case "$1" in
 esac
 ''')
 script.chmod(0o700)
+import subprocess
+subprocess.run([sys.executable,'-I','-B',str(dest/'app'/'tomospace'),'--check'],check=True)
 os.replace(script,cmd)
 PY
 "$cmd" --check
