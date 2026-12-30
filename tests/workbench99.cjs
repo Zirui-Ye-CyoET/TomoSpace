@@ -36,6 +36,7 @@ function phantom(name){
       assert.equal(await p.locator('#lab99 canvas').count(),6)
       await click('all');await click('Accepted')
       assert.ok(await p.evaluate(()=>objects[0].records.every(r=>r.qc==='Accepted')))
+      await p.click('#lab99 .body99 > details > summary')
       await p.fill('#lab99 [data-field=name]','Review')
       await click('save');await click('none');await click('load');await click('exclude')
       assert.equal(await p.evaluate(()=>Workspace99.audit(objects).excluded),2)
@@ -60,12 +61,13 @@ function phantom(name){
         const a={kind:'Mask',name:'test labels',relative:false}
         sourceGrid(currentTomo).auxiliary=[a]
         auxSessions.set(a,{file:tomos[0].file})
-        Lab99.open('s')
+        return Lab99.quick(a,'surface')
       })
+      assert.match(await status(),/Multiple positive values/)
       await p.selectOption('#lab99 [data-field=aux]','0')
       await p.selectOption('#lab99 [data-field=predicate]','Label ID')
       await click('importLabel')
-      await p.waitForFunction(()=>activeLayer.name==='test labels Label ID')
+      await p.waitForFunction(()=>activeLayer.name==='test labels Label ID 1')
       assert.deepEqual(await p.evaluate(()=>[...selectionGrid([0,0,0],[3,1,1],[3,1,1])]),[0,1,0])
       await click('close')
       assert.deepEqual(errors,[])

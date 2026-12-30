@@ -42,6 +42,7 @@ const path=require('node:path'),{spawn,execFileSync}=require('node:child_process
  }
  await reopen()
  await p.evaluate(()=>Lab99.open('p'))
+      await p.click('#lab99 .body99 > details > summary')
  await p.fill('#lab99 [data-field=name]','Recovered')
  for(const k of ['all','save','close'])await p.click('#lab99 [data-do='+k+']')
  await p.evaluate(()=>writeProject())
