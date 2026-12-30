@@ -1,0 +1,20 @@
+name: Verify and attach standalone installer
+on:
+  push:
+    branches: [release-assets/v0.9.7d-installer]
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          bash -n TomoSpace-Setup.sh
+          echo 'a863c1c9e7de8522ae453f905c12bd1bc86514e3b6e25603e6cb78d35ffccc52  TomoSpace-Setup.sh' | sha256sum -c -
+      - name: Add one new asset without replacing any existing asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v0.9.7d TomoSpace-Setup.sh
