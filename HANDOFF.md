@@ -1,3 +1,20 @@
+## TomoSpace v0.9.9
+
+[Chinese upgrade and operation guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.9.9/guides/TomoSpace-v0.9.9-zh.md)
+
+- Model, Particles and Segment now share inclusion rules, object identity, workspace history and versioned handoffs. Original volumes are unchanged.
+- Inspect orthogonal and pose-aligned particle galleries, save sets and live filters, compare scores, review across pages and locate picks. Rejected is a review grade. Exclude omits a particle from standard exports.
+- Separate ordinary and helical picks in new RELION-5 tables. Guard duplicate source rows. Preserve the source patch workflow.
+- Import aligned positive, label-ID or threshold masks. Inspect six-connected instances in slabs, isolate a component or review its centroid. Create surface versions, inspect normals, export local-nm OBJ and trace sections.
+- Save work first. Use Linux x86-64 CPython 3.12 and run **bash TomoSpace-v0.9.9-Offline.run --upgrade** for a managed installation. The default Slurm request remains CPU only. Existing 3D rendering paths are unchanged.
+- Review experimental mesh edits, winding and derived picks before scientific use. Gallery, mesh and trace tools operate on the active grid. See the guide for budgets. No live-cluster or external reconstruction validation is claimed.
+
+Verification and follow-up
+
+- Build, Node (78) and Python (44) passed. The Chromium workbench, model, model_io, modal-link, segmentation, cleaning, relion and advanced tests passed. Session99 opened an actual synthetic TSP saved using 0856787, verified QC and geometry and reopened a saved selection. Set TOMO_BASELINE to the old HTML beside its modules directory. Serve the test page over HTTP for tests that use TOMO_PAGE.
+- The old projects.cjs and review.cjs still depend on a single-file app and retired toolbar selectors. Do not count them as passing. Check the dedicated session, web and CLI tests. Test on representative large labeled masks and real hardware before scaling to lab-wide production.
+- The workspace shares record identity and inclusion rules with existing modules. It does not replace all legacy internal stores. Surface editing is bounded and manual. No automatic topology repair, full-volume mesh guarantee or cross-tomogram background pipeline.
+
 ## TomoSpace v0.9.8b
 
 [Chinese upgrade and operation guide](https://github.com/Zirui-Ye-CyoET/TomoSpace/blob/linux/v0.9.8b/guides/TomoSpace-v0.9.8b-zh.md)

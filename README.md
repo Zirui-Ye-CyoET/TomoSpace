@@ -1,10 +1,18 @@
-# TomoSpace v0.9.8b
+# TomoSpace v0.9.9
 
-[Offline Linux installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.8b/TomoSpace-v0.9.8b-Offline.run) · [Online installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.8b/TomoSpace-v0.9.8b-Online.run) · [Lab setup](guides/TomoSpace-v0.9.8b-zh.md)
+[Offline Linux installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.9/TomoSpace-v0.9.9-Offline.run) · [Online installer](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.9/TomoSpace-v0.9.9-Online.run) · [Lab setup](guides/TomoSpace-v0.9.9-zh.md)
 
 Use a trusted, read-only TomoSpace.site beside the installer for password-only personal Slurm setup. Each owner needs a dedicated endpoint and a separate browser hostname. The offline bundle targets Linux x86-64 and CPython 3.12.
 
-[Offline tar wrapper](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.8b/TomoSpace-v0.9.8b-Offline-run.tar.gz) contains the same .run file. Verify SHA-256 before installation. Save work before using `bash TomoSpace-v0.9.8b-Offline.run --upgrade` to replace a managed job. Supply an OpenMP C++ compiler for the native Slicer and CPU ray backend.
+[Offline tar wrapper](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.9/TomoSpace-v0.9.9-Offline-run.tar.gz) contains the same .run file. Verify SHA-256 before installation. Save work before using `bash TomoSpace-v0.9.9-Offline.run --upgrade` to replace a managed job. Supply an OpenMP C++ compiler for the native Slicer and CPU ray backend.
+
+## Model, Particles and Segment
+
+In Navigate, choose Particles → Particle Gallery to review the active tomogram. Select cards across pages, use Z/X/C to reject, defer or accept, and save explicit IDs or live filters. Review grades and export inclusion are independent. Use Exclude to omit picks. Hidden and locked sets still count. Versions shows changes to source traces, active sets and archived revisions. Save a project to persist workspace history, surfaces and selection groups.
+
+In Segment, use Labels & instances to import an aligned mask, select a label value or threshold and analyze 6-connected instances over the active crop and Z range. Isolate components, transfer their centroids for manual review or convert a component to a versioned triangle surface. Review physical area, inspect winding and export local-nm OBJ or vertex CSV. Projection is sampled on large meshes. Smoothing and simplification may change topology. Check before using normals.
+
+Select a Model filament and open Filament → Straighten to inspect a nearest-neighbor longitudinal strip and normal sections. PNG contains display values. The companion JSON records voxel coordinates, physical axes and sampling. New workbench tools use local grids. They do not modify the source volume or the existing 3D renderer.
 
 ## Interactive 3D
 
@@ -19,7 +27,7 @@ For a GPU job, load the site CUDA toolkit first. Use `tomospace start --gpu` for
 
 ## Native HTTPS for Linux
 
-[Chinese deployment guide](guides/TomoSpace-v0.9.8b-zh.md) · [Release downloads](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/tag/v0.9.8b)
+[Chinese deployment guide](guides/TomoSpace-v0.9.9-zh.md) · [Release downloads](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/tag/v0.9.9)
 
 For a personal Linux job behind an authorized private TCP proxy, extract the server archive and run `bash install-web.sh` as yourself. Use Python 3.10+ with NumPy, SciPy and current aiohttp. Set TOMOSPACE_PYTHON to the interpreter path before installation. Configure with `~/.local/bin/tomospace configure --help`, then run `~/.local/bin/tomospace serve` on your allocated node or submit tomospace-web.sbatch. Use a trusted certificate for the browser host. Self-signed certificates are for verified testing only. Use a dedicated hostname, a restricted network and one owner per service. Save before job expiry. Web mode disables source header writes. Use `tomospace send *.mrc` to queue files for acceptance in the current browser project.
 
@@ -29,15 +37,15 @@ TomoSpace is a cryo-electron tomography workstation viewer for project managemen
 
 ## Workstation installation with SSH Bridge
 
-- [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.8b/TomoSpace-v0.9.8b-Workstation.zip) includes the Windows Bridge, server archive, quick start and Chinese upgrade guide.
-- [Linux server only](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.8b/TomoSpace-v0.9.8b-Server.tar.gz) and [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.8b/SHA256SUMS-v0.9.8b.txt)
-- [Installation steps](QUICKSTART.txt) · [Chinese guide](guides/TomoSpace-v0.9.8b-zh.md) · [Field guide](outputs/Manual.md)
+- [Workstation ZIP](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.9/TomoSpace-v0.9.9-Workstation.zip) includes the Windows Bridge, server archive, quick start and Chinese upgrade guide.
+- [Linux server only](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.9/TomoSpace-v0.9.9-Server.tar.gz) and [SHA-256 checksums](https://github.com/Zirui-Ye-CyoET/TomoSpace/releases/download/v0.9.9/SHA256SUMS-v0.9.9.txt)
+- [Installation steps](QUICKSTART.txt) · [Chinese guide](guides/TomoSpace-v0.9.9-zh.md) · [Field guide](outputs/Manual.md)
 
 Use a fresh directory on Ubuntu. Stop the old Windows Bridge after saving your project.
 
 ```sh
 sudo apt-get install python3-numpy python3-scipy g++ ffmpeg
-tar -xzf TomoSpace-v0.9.8b-Server.tar.gz
+tar -xzf TomoSpace-v0.9.9-Server.tar.gz
 sudo bash install-system.sh
 /usr/local/bin/tomospace --check
 ```
@@ -100,8 +108,8 @@ npm run e2e
 sh build-server.sh && bash tests/web-smoke.sh
 TS_DENSE=1 TS_WIFI=1 node -r ./scripts/browser.cjs tests/cinema.cjs
 python3 scripts/package.py
-TS_SYSTEM=1 TS_TAR="$PWD/packages/TomoSpace-v0.9.8b-Server.tar.gz" node -r ./scripts/browser.cjs tests/cli.cjs
-(cd packages && sha256sum -c SHA256SUMS-v0.9.8b.txt)
+TS_SYSTEM=1 TS_TAR="$PWD/packages/TomoSpace-v0.9.9-Server.tar.gz" node -r ./scripts/browser.cjs tests/cli.cjs
+(cd packages && sha256sum -c SHA256SUMS-v0.9.9.txt)
 ```
 
 The demo generator creates synthetic local phantoms. The dense benchmark writes a temporary 2 GiB volume. Set TOMO_CHROMIUM to the installed browser path or install Playwright Chromium. See [handoff notes](HANDOFF.md) for the validation scope and open risks.

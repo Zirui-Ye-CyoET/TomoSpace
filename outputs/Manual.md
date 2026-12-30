@@ -1,4 +1,12 @@
-# TomoSpace 0.9.8b field guide
+# TomoSpace 0.9.9 field guide
+
+## Model, Particles and Segment
+
+In Navigate, choose Particles → Particle Gallery to review the active tomogram. Select cards across pages, use Z/X/C to reject, defer or accept, and save explicit IDs or live filters. Review grades and export inclusion are independent. Use Exclude to omit picks. Hidden and locked sets still count. Versions shows changes to source traces, active sets and archived revisions. Save a project to persist workspace history, surfaces and selection groups.
+
+In Segment, use Labels & instances to import an aligned mask, select a label value or threshold and analyze 6-connected instances over the active crop and Z range. Isolate components, transfer their centroids for manual review or convert a component to a versioned triangle surface. Review physical area, inspect winding and export local-nm OBJ or vertex CSV. Projection is sampled on large meshes. Smoothing and simplification may change topology. Check before using normals.
+
+Select a Model filament and open Filament → Straighten to inspect a nearest-neighbor longitudinal strip and normal sections. PNG contains display values. The companion JSON records voxel coordinates, physical axes and sampling. New workbench tools use local grids. They do not modify the source volume or the existing 3D renderer.
 
 ## Studio
 
